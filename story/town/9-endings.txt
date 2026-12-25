@@ -1,7 +1,7 @@
 # ---- The postcard that comes on Monday morning.
 ending table: A Table for Two
   if: chose last table
-  card: door; table; two; steam; letter; cat if fact cat; bench if built bench_square or built bench_hives; awning if built awning_crate or built awning_cafe; bunting if built line_square; rose if seen saga_bell; lamp if seen elsa_lamp; kite if fact flown; jetty if built jetty; marit; albin
+  card: door; table; two; steam; letter; cat if fact cat; bench if built bench_square or built bench_hives; awning if built awning_crate or built awning_cafe; bunting if built line_square; rose if seen saga_bell; lamp if seen elsa_lamp; kite if fact flown; jetty if built jetty; marit; albin; sunflower if had sunflower; flies if had firefly; bottle if seen bottle_1_read
   > On Monday there's no letter for the Blue Door. There's a postcard instead, to you, and it hasn't been through the post at all. Somebody has pushed it under your own door.
   > "Dear upstairs. She's been here since opening. She's doing her accounts, and there are mistakes in them. I'm putting them right. Don't say anything. N."
   > And under it, in another hand, pressing rather hard: "She thinks that I do not know."
@@ -9,7 +9,7 @@ ending table: A Table for Two
 
 ending noora: By Hand
   if: chose last noora
-  card: door; two; table; steam; cat if fact cat; bench if built bench_square or built bench_hives; awning if built awning_crate or built awning_cafe; bunting if built line_square; rose if seen saga_bell; lamp if seen elsa_lamp; kite if fact flown; jetty if built jetty; marit; albin
+  card: door; two; table; steam; cat if fact cat; bench if built bench_square or built bench_hives; awning if built awning_crate or built awning_cafe; bunting if built line_square; rose if seen saga_bell; lamp if seen elsa_lamp; kite if fact flown; jetty if built jetty; marit; albin; sunflower if had sunflower; flies if had firefly; bottle if seen bottle_1_read
   > On Monday Noora comes into the post office for the first time. She has a letter in her hand, and she isn't sure what it costs.
   > "It's to Mum," she says. "I've told her where I am. I've told her that it's still blue."
   > Halla weighs it. It weighs a good deal. "Three hundred and fourteen," says Halla, "in the other direction." It's the first joke that she has ever made, and she has to go and stand in the back.
@@ -17,7 +17,7 @@ ending noora: By Hand
 
 ending elsa: Forty Steps
   if: chose last elsa
-  card: door; two; table; cat if fact cat; bench if built bench_square or built bench_hives; awning if built awning_crate or built awning_cafe; bunting if built line_square; rose if seen saga_bell; lamp if seen elsa_lamp; kite if fact flown; jetty if built jetty; marit; albin
+  card: door; two; table; cat if fact cat; bench if built bench_square or built bench_hives; awning if built awning_crate or built awning_cafe; bunting if built line_square; rose if seen saga_bell; lamp if seen elsa_lamp; kite if fact flown; jetty if built jetty; marit; albin; sunflower if had sunflower; flies if had firefly; bottle if seen bottle_1_read
   > On Monday evening there's nobody on the bench under the lamp. There's a jam jar on the counter at the café, with coins in it, and it says CHAIRS.
   > "I've told her that I don't want it," says Noora. "She says it isn't for me. She says it's for whoever's not there yet."
   > People have started to talk about it: what was said in the square that day, and who was looking at the ground. They do it quite loudly. It takes the whole week.
@@ -25,14 +25,14 @@ ending elsa: Forty Steps
 
 ending slot: Whoever Writes on Mondays
   if: chose last slot
-  card: door; letter; cat if fact cat; bench if built bench_square or built bench_hives; awning if built awning_crate or built awning_cafe; bunting if built line_square; rose if seen saga_bell; lamp if seen elsa_lamp; kite if fact flown; jetty if built jetty; marit; albin
+  card: door; letter; cat if fact cat; bench if built bench_square or built bench_hives; awning if built awning_crate or built awning_cafe; bunting if built line_square; rose if seen saga_bell; lamp if seen elsa_lamp; kite if fact flown; jetty if built jetty; marit; albin; sunflower if had sunflower; flies if had firefly; bottle if seen bottle_1_read
   > On Monday there are two letters on Halla's counter. One is for the Blue Door. The other is from it.
   > You carry one over the bridge, and one back. On Tuesday there are two again.
   > They aren't in any hurry, those two. It's forty steps, and they've decided to take it by post. "It is irregular," says Halla. "It is *daily*."
   > On Friday one of them says, "Come for coffee." You aren't told which one it was. But you see that there are two cups on the little table, and that somebody has turned a handle to the left.
 
 ending lights: Return to Sender
-  card: door; cat if fact cat; bench if built bench_square or built bench_hives; awning if built awning_crate or built awning_cafe; bunting if built line_square; rose if seen saga_bell; lamp if seen elsa_lamp; kite if fact flown; jetty if built jetty; marit; albin
+  card: door; cat if fact cat; bench if built bench_square or built bench_hives; awning if built awning_crate or built awning_cafe; bunting if built line_square; rose if seen saga_bell; lamp if seen elsa_lamp; kite if fact flown; jetty if built jetty; marit; albin; sunflower if had sunflower; flies if had firefly; bottle if seen bottle_1_read
   > On Monday there's no letter for the Blue Door. It's quiet in the post office. Halla has nothing to not mention.
   > But the door is there now, and it's hard to walk past a door that blue. People slow down. On Wednesday somebody knocked, only to see what it sounded like.
   > In the evening you look out over the canal. There's a light over the hives, and a light beside the blue door. They're both on, for the first time. They stay on very late.

@@ -19,6 +19,12 @@ day sat town: Saturday
   route bram: 0 home holding on to his hat, 0.14 canal_steps fishing, 0.62 bench_w dozing, 0.73 home not cooking
   route marit: 0 crate selling books, 0.7 fountain_chat_b reading
   route albin: 0 home watching gulls through binoculars, 0.3 west_lawn watching the swifts, 0.5 home writing in his bird log
+  night bram: canal_steps looking at the water
+  night halla: flowerbeds sitting in her post cap
+  night albin: west_lawn listening for an owl
+  night aino: home baking tomorrow
+  night ilmari: home winding the clock
+  night saga: home talking to the roses
 
 scene sat_dawn at dawn
   day: sat

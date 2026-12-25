@@ -10,7 +10,7 @@ export interface CrowdDef {
   /** M24: the height they walk at (the Ice Fair's skaters are on the canal ice); default 0. */ y?: number;
 }
 /** M24: a day that brings its own crowd on top of the town's. */
-export type CrowdDay = 'market' | 'ice';
+export type CrowdDay = 'market' | 'ice' | 'night';
 export const crowdDefs = town.crowd as CrowdDef[];
 /** M24: the Lantern Market's extra passers-by and its dragon parade (`market.json`), out on that day only. */
 export const marketCrowdDefs = market.crowd as CrowdDef[];
@@ -30,6 +30,7 @@ const LIVE: Record<CrowdDay | 'none', readonly number[]> = {
   none: range(0, T),
   market: range(0, T + M),
   ice: [...range(0, T), ...range(T + M, allCrowdDefs.length)],
+  night: [], // town life, after dark: everybody is in bed
 };
 /** The walkers out today (indexes into `allCrowdDefs`): the town's, plus the day's own crowd. */
 export const crowdLive = (day?: CrowdDay): readonly number[] => LIVE[day ?? 'none'];

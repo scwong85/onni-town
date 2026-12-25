@@ -479,6 +479,7 @@ export class Hud {
   }
 
   showGoldenBanner(tips = true): void {
+    if (document.body.classList.contains('tw-night')) return;
     this.moment(this.banner, `Golden hour${tips ? ' — tips double!' : ''}`, 4500);
   }
 
@@ -513,8 +514,8 @@ export class Hud {
     const me = state.players.find((q) => q.id === localId), long = state.plan?.goldenFraction;
     const golden = me && perksOf(state.shared, me).nightOwl ? Math.max(0.5, long ?? 0) : long;
     const late = isGoldenHour(f, golden) || f >= 1;
-    this.set(this.clock.querySelector('#ck-name') as HTMLElement, 'ckn', dayPart(f, golden));
-    this.set(this.clock.querySelector('#ck-left') as HTMLElement, 'ckl', f >= 1 ? 'day over' : this.storyHint ? (f > DUSK - 0.01 ? 'dusk' : `dusk in ${Math.max(1, Math.ceil((DUSK - f) * state.day.dayLength / 60))} min`) : `${Math.max(1, Math.ceil((1 - f) * state.day.dayLength / 60))} min left`);
+    this.set(this.clock.querySelector('#ck-name') as HTMLElement, 'ckn', state.plan?.story?.night ? 'Night' : dayPart(f, golden));
+    this.set(this.clock.querySelector('#ck-left') as HTMLElement, 'ckl', f >= 1 ? 'day over' : this.storyHint ? (state.plan?.story?.night ? 'as long as you like' : f > DUSK - 0.01 ? 'dusk' : `dusk in ${Math.max(1, Math.ceil((DUSK - f) * state.day.dayLength / 60))} min`) : `${Math.max(1, Math.ceil((1 - f) * state.day.dayLength / 60))} min left`);
     this.clock.classList.toggle('late', late);
     this.clock.classList.toggle('last', f > 0.9 && f < 1);
 

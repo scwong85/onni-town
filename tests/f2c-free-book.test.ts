@@ -181,7 +181,7 @@ describe('F2c: the free-play book', () => {
 
   it('save v20: an older save gains an empty book; a damaged one is cleaned; v19 books equip their first 8', () => {
     const f = freshSave();
-    expect(f.version).toBe(31);
+    expect(f.version).toBe(32);
     const old: Record<string, unknown> = { ...f, version: 18 };
     delete old.free;
     expect(migrate(old).free).toEqual(emptyFree());

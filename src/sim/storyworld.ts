@@ -5,7 +5,7 @@ import { hashSeed } from './stamps';
 import { CAPSULE_CENTER_Y } from './physics';
 import type { PlayerState } from './players';
 import {
-  advance, askedLetter, askedShow, askLetter, askShow, hideBag, mailScene, offers, sceneById, sitDown, supperScene, canCallIt, choose, closing, dayOf, letterById, letterChoices, letterDue, letterFor, newRun, NOBODY, skillKit, skillTree, nextMorning, learnSkill, mailOver, openScene, taskOver, SHAPES, sceneAt, sceneOpen, sceneWith,
+  advance, askedLetter, askedShow, askLetter, askShow, beginDay, penFriends, hideBag, mailScene, offers, sceneById, sitDown, supperScene, canCallIt, choose, closing, dayOf, letterById, letterChoices, letterDue, letterFor, newRun, NOBODY, skillKit, skillTree, nextMorning, learnSkill, mailOver, openScene, taskOver, SHAPES, sceneAt, sceneOpen, sceneWith,
   type Line, type StoryContent, type StoryEnv, type StoryRun, type StoryState, type Talking,
 } from './story';
 import type { Box } from './level';
@@ -13,7 +13,8 @@ import { PATH, walkRoute } from './petpath';
 import { actorPose, arrived, cueStage, isProp, newStage, readTime, sayTime, type ActorPose, type Route, type Stage } from './stage';
 import type { StoryHook } from './storyhook';
 import type { Vec3 } from './types';
-import { biting, castAt, cook, drift, DUSK, EVENING, give, has, haul, make, newLine, newStray, pickUp, put, STRAY, strayStep, sunkNow, writeInvite, type Line as Cast, type Stray } from './town';
+import { biting, castAt, cook, drift, DUSK, EVENING, FLY, flyAt, flyNear, give, has, haul, HOUR, jobOf, make, newFlies, newLine, newStray, opened, paid, pick, pickUp, plant, plantOf, put, ripe, STRAY, strayStep, sunkNear, sunkNow, water as waterPots, writeInvite, writeLetter, type Fly, type Line as Cast, type Stray } from './town';
+import type { Score } from './townwork';
 import { giveLetter, refreshPerks, startTalk, syncPets, teleportPlayer, townNow, type World } from './world';
 
 /** How close (m) the courier walks to a spot for its scene to begin. */
@@ -41,6 +42,19 @@ export interface StoryPlay extends StoryHook {
   shore(world: World): boolean;
   /** Town life: the stray is near: is it brave enough to come today, if you wait? */
   shy(world: World): 'waits' | 'wary' | null;
+  /** Town life: a firefly is in reach: does it glow just now? */
+  fly(world: World): 'lit' | 'dark' | null;
+  /** Town life: the pots by your door are in reach; and everything done there while the town waits. */
+  readonly garden: GardenPlay;
+  /** Town life: the hour's work is done, and went like this. What it brought. */
+  worked(world: World, score: Score): Record<string, number>;
+}
+export interface GardenPlay {
+  near(world: World): boolean;
+  leave(): void;
+  plant(pot: number, id: string): boolean;
+  water(): boolean;
+  pick(pot: number): Record<string, number> | undefined;
 }
 /** Everything at home happens while the town waits. */
 export interface HomePlay {
@@ -60,6 +74,11 @@ export interface HomePlay {
   /** The guest sits down; then the talk goes on with the `i`th reply (-1: the next line). False: it is over. */
   supper(world: World): boolean;
   say(world: World, i: number): boolean;
+  /** A letter of your own, for tomorrow's mail. */
+  write(letter: { to: string; about: string; paper: string; with?: string }): boolean;
+  /** Out again after dark, once the evening's guest has gone (and from the day it has opened, but for the last). */
+  canWalk(world: World): boolean;
+  walk(world: World): boolean;
   /** To bed: the day is over. Not while somebody is still expected. */
   sleep(world: World): boolean;
 }
@@ -93,9 +112,12 @@ export const filmRoute = (w: World, s: Stage, where: (who: string) => ActorPose)
 
 /** How close to your own door Interact goes in (m). */
 const DOOR = 1.6;
+/** ...and to the pots beside it. */
+const POTS = 1.5;
 
 export function playStory(content: StoryContent, state: StoryState): StoryPlay {
   const run = newRun(state);
+  beginDay(content, run.state);
   let known = JSON.stringify(run.state.skills), mailed = 0;
   /** The line up now, and since when: a film reads on by itself. */
   let beat = '', beatAt = 0, clock = 0;
@@ -104,10 +126,10 @@ export function playStory(content: StoryContent, state: StoryState): StoryPlay {
   const tree = skillTree(content.courier);
   const plan = content.life, life = run.state.life, bed = Boolean(SHAPES[dayOf(content, state).shape].bed && plan && life);
   /** Finds already moved from the world's bag to the story's; a Hook in the water; an animal of nobody's; whoever is only to chat. */
-  let bagged = 0, line: Cast | null = null, stray: Stray | null = null, chat = '';
+  let bagged = 0, line: Cast | null = null, stray: Stray | null = null, chat = '', score: Score | 0 = 0, flies: Fly[] = [];
   const clocked = SHAPES[dayOf(content, state).shape].clock;
   const env = (w: World): StoryEnv => ({
-    weather: w.state.plan.weather, fraction: clocked ? dayFraction(w.state.tick, w.state.day.dayLength) : 0, mail: mailed,
+    weather: w.state.plan.weather, fraction: clocked ? dayFraction(w.state.tick, w.state.day.dayLength) : 0, mail: mailed, ...(run.night ? { night: true } : {}), ...(score ? { work: score } : {}),
   });
   /** Carry out the cues: people, things, the camera and the light. When it is over, everyone stays where they ended up. */
   const perform = (w: World, p: PlayerState, hurry = false): void => {
@@ -227,13 +249,21 @@ export function playStory(content: StoryContent, state: StoryState): StoryPlay {
       if (speedOf(p) > 0.6 || !p.grounded || did.drop) line = null;
       else if (did.hook) {
         if (biting(line, TICK_RATE)) {
-          const got = haul(plan, life, run.state.day, seed, line);
+          const got = haul(plan, life, run.state.day, seed, line, run.state.seen, run.state.n), of = plan.sunk.find((q) => q.thing === got);
           life.casts++;
           give(life, got);
           w.state.events.push({ tick: w.state.tick, type: 'gather', playerId: p.id, kind: got, why: 'cast' });
+          if (of?.scene) openScene(content, run, e, of.scene);
         }
         line = null;
       } else line = drift(line, seed, life, TICK_RATE);
+    } else if (did.next && run.night && flyNear(flies, p.pos, w.state.tick, TICK_RATE) && !atDoor(w)) {
+      const f = flyNear(flies, p.pos, w.state.tick, TICK_RATE)!;
+      if (flyAt(f, w.state.tick, TICK_RATE).lit) {
+        flies = flies.filter((x) => x !== f);
+        give(life, 'firefly');
+        w.state.events.push({ tick: w.state.tick, type: 'gather', playerId: p.id, kind: 'firefly', why: 'cast' });
+      } else f.off = FLY.away * TICK_RATE;
     } else if (did.hook) { const to = landing(w, p); if (to) line = newLine(seed, life, to, TICK_RATE); }
     // The stray keeps to its place, and its own mind.
     const s = plan.stray;
@@ -243,9 +273,12 @@ export function playStory(content: StoryContent, state: StoryState): StoryPlay {
       if (stray.mood !== 'up') stray = strayStep(s, stray, { x: p.pos.x, z: p.pos.z, speed: speedOf(p), fish: has(life, 'fish') }, open, 1 / TICK_RATE);
       if (stray.mood === 'up' && open) openScene(content, run, e, near.id);
     } else stray = null;
-    const show = w.state.plan.story!, { line: _, stray: __, ...rest } = show;
+    for (const f of flies) if (f.off) f.off--;
+    const show = w.state.plan.story!, { line: _, stray: __, flies: ___, ...rest } = show, down = sunkNow(plan, life, run.state.day, run.state.seen, run.state.n);
     w.state.plan.story = {
-      ...rest, door: plan.door, glints: sunkNow(plan, life, run.state.day).map((q) => q.at),
+      ...rest, door: plan.door, glints: down.filter((q) => !q.bottle).map((q) => q.at), bottles: down.filter((q) => q.bottle).map((q) => q.at),
+      ...(plan.garden && opened(life, 'garden') ? { garden: { at: plan.garden.at, pots: life.garden.map((q, i) => q && { plant: q.plant, wet: q.wet, k: ripe(plan, life, i) ? 2 as const : q.grown ? 1 as const : 0 as const }) } } : {}),
+      ...(run.night ? { night: true, flies: flies.map((f) => ({ id: f.id, ...flyAt(f, w.state.tick, TICK_RATE) })) } : {}),
       ...(line ? { line: { x: line.x, y: line.y, z: line.z, bite: biting(line, TICK_RATE) } } : {}), ...(stray && s ? { stray: { ...stray, kind: s.kind } } : {}),
     };
   };
@@ -273,6 +306,20 @@ export function playStory(content: StoryContent, state: StoryState): StoryPlay {
       run.cues = [];
       return Boolean(run.talk);
     },
+    write: (q) => Boolean(plan && life && opened(life, 'letters') && penFriends(content, run.state).includes(q.to) && writeLetter(plan, life, q)),
+    canWalk: (w) => Boolean(plan?.night && life && opened(life, 'night') && !run.night && !run.talk && !dayOf(content, state).evening && home.evening(w) && !home.guest()),
+    walk: (w) => {
+      if (!run.indoors || !home.canWalk(w)) return false;
+      delete run.indoors;
+      setClock(w, DUSK);
+      run.night = true;
+      life!.nights++;
+      flies = newFlies(plan!, hashSeed(seed, 0xf17e));
+      // Most of the town is asleep behind its shutters, the passers-by too.
+      w.env = { ...w.env, crowd: 'night' };
+      w.state.plan.schedule = Object.fromEntries(Object.entries(dayOf(content, state).night ?? {}).map(([id, q]) => [id, [{ at: 0, ...q }]]));
+      return true;
+    },
     sleep: (w) => {
       if (!run.indoors || run.talk || (home.guest() && supperScene(content, run, env(w)))) return false;
       delete run.indoors;
@@ -280,8 +327,32 @@ export function playStory(content: StoryContent, state: StoryState): StoryPlay {
       return true;
     },
   };
+  const atPots = (w: World): boolean => { const p = w.state.players[0]!, g = plan?.garden; return Boolean(bed && g && life && opened(life, 'garden') && !run.night && p.grounded && Math.hypot(p.pos.x - g.at[0], p.pos.z - g.at[2]) <= POTS && Math.abs(p.pos.y - CAPSULE_CENTER_Y - g.at[1]) < 1); };
+  const garden: GardenPlay = {
+    near: atPots,
+    leave: () => { if (run.busy === 'garden') delete run.busy; },
+    plant: (i, id) => Boolean(plan && life && plant(plan, life, i, id)),
+    water: () => Boolean(plan && life && waterPots(plan, life)),
+    pick: (i) => (plan && life ? pick(plan, life, i) : undefined),
+  };
   return {
-    content, run, env, home,
+    content, run, env, home, garden,
+    fly(w) {
+      const f = run.night && !run.talk ? flyNear(flies, w.state.players[0]!.pos, w.state.tick, TICK_RATE) : undefined;
+      return f ? (flyAt(f, w.state.tick, TICK_RATE).lit ? 'lit' : 'dark') : null;
+    },
+    worked(w, n) {
+      const kind = run.work;
+      if (!plan || !life || !kind) return {};
+      const got = paid(plan, life, kind, n), p = w.state.players[0]!;
+      delete run.work;
+      delete run.busy;
+      score = n;
+      setClock(w, Math.min(DUSK, dayFraction(w.state.tick, w.state.day.dayLength) + HOUR));
+      openScene(content, run, env(w), jobOf(plan, kind)!.then);
+      sync(w, p);
+      return got;
+    },
     water: (w) => (line ? (biting(line, TICK_RATE) ? 'bite' : 'line') : landing(w, w.state.players[0]!) ? 'cast' : null),
     shore: (w) => Boolean(!line && landing(w, w.state.players[0]!, true)),
     shy(w) {
@@ -313,7 +384,7 @@ export function playStory(content: StoryContent, state: StoryState): StoryPlay {
     morning: () => nextMorning(content, run),
     step(w, p, did) {
       if (p.id !== 0) return false;
-      if (run.indoors) return false;
+      if (run.indoors || run.busy) return false;
       clock++;
       if (w.state.plan.story?.stage) w.state.plan.story.stage.t = clock;
       animalNow(w);
@@ -357,8 +428,10 @@ export function playStory(content: StoryContent, state: StoryState): StoryPlay {
       }
       taskNow(w);
       outdoors(w, p, did, e);
-      if (run.talk) { /* the stray came */ }
+      if (run.talk) { /* the stray came, or there was a letter in it */ }
+      else if (run.work) { run.busy = 'work'; return true; }
       else if (did.next && atDoor(w)) { run.indoors = true; line = null; return true; }
+      else if (did.next && atPots(w)) { run.busy = 'garden'; line = null; return true; }
       else if (!run.dawned) {
         run.dawned = true;
         const dawn = sceneAt(content, run, e, 'dawn');

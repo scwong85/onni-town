@@ -55,6 +55,72 @@ export function createTownLife(scene: THREE.Scene, kit: Kit) {
   for (let i = 0; i < 8; i++) { const a = (i / 8) * Math.PI * 2, r = i % 2 ? 0.05 : 0.28; if (i) star.lineTo(Math.cos(a) * r, Math.sin(a) * r); else star.moveTo(r, 0); }
   const starGeo = new THREE.ShapeGeometry(star), glints: THREE.Mesh[] = [];
 
+  // A bottle that somebody corked: it lies on the water, green, and bobs.
+  const bottles: THREE.Group[] = [];
+  const bottle = () => {
+    const g = new THREE.Group(), tilt = new THREE.Group();
+    part(tilt, new THREE.CapsuleGeometry(0.13, 0.3, 6, 14), '#4fae74', 0, 0, 0);
+    part(tilt, new THREE.CylinderGeometry(0.05, 0.08, 0.2, 12), '#4fae74', 0, 0.33, 0, 0.7);
+    part(tilt, new THREE.CylinderGeometry(0.055, 0.05, 0.1, 10), '#c9975a', 0, 0.46, 0, 0.7);
+    part(tilt, new THREE.BoxGeometry(0.17, 0.2, 0.27), '#fff6dc', 0, 0.02, 0, 0);
+    tilt.rotation.z = 1.05;
+    g.add(tilt);
+    root.add(g);
+    return g;
+  };
+
+  // The pots by the door, two and two, and whatever is up in them.
+  const garden = new THREE.Group(), pots: { earth: THREE.Mesh; grown: THREE.Group; key: string }[] = [];
+  garden.visible = false;
+  root.add(garden);
+  const dry = kit.variant('#8a6242'), wet = kit.variant('#54382a');
+  const grow = (g: THREE.Group, plant: string, k: number) => {
+    const stem = (x: number, h: number, z: number, w = 0.02) => part(g, new THREE.CylinderGeometry(w, w, h, 6), '#5f9a52', x, h / 2, z, 0);
+    const ball = (x: number, y: number, z: number, r: number, hex: string, outline = 0.7) => part(g, new THREE.IcosahedronGeometry(r, 1), hex, x, y, z, outline);
+    const leaf = (x: number, y: number, z: number, r = 0.07) => { const m = ball(x, y, z, r, '#6fb05c', 0.6); m.scale.set(1.3, 0.5, 1); };
+    if (k === 0) { for (const [x, z] of [[-0.08, 0], [0.09, 0.05], [0.01, -0.08]] as const) { stem(x, 0.09, z, 0.012); leaf(x, 0.1, z, 0.04); } return; }
+    const full = k === 2;
+    if (plant === 'cress') for (let i = 0; i < 14; i++) { const a = i * 2.4, r = 0.045 * Math.sqrt(i); stem(Math.cos(a) * r, 0.16, Math.sin(a) * r, 0.01); leaf(Math.cos(a) * r, 0.18, Math.sin(a) * r, 0.05); }
+    else if (plant === 'berry') for (let i = 0; i < 6; i++) { const a = i * 1.05, x = Math.cos(a) * 0.15, z = Math.sin(a) * 0.15; leaf(x, 0.13, z, 0.1); if (i % 2 === 0 || full) ball(x * 1.45, full ? 0.06 : 0.22, z * 1.45, 0.05, full ? '#e0403a' : '#ffffff'); }
+    else if (plant === 'pea') for (let i = 0; i < 5; i++) { const x = (i - 2) * 0.07, h = (full ? 0.75 : 0.4) + (i % 2) * 0.12; stem(x, h, 0, 0.013); leaf(x, h * 0.5, 0.03); if (full) for (const y of [0.98, 0.72]) ball(x, h * y, 0.05, 0.06, ['#f28fb0', '#b58fe0', '#ffd6e6'][i % 3]!); }
+    else {
+      const h = full ? 1.75 : 0.7;
+      stem(0, h, 0, 0.032);
+      for (const y of [0.35, 0.6]) for (const sx of [-1, 1]) leaf(sx * 0.13, h * y, 0, 0.11);
+      if (full) {
+        const head = new THREE.Group();
+        for (let i = 0; i < 12; i++) { const a = (i / 12) * Math.PI * 2, m = part(head, new THREE.IcosahedronGeometry(0.09, 1), '#ffc93c', Math.cos(a) * 0.22, Math.sin(a) * 0.22, 0, 0.6); m.scale.set(1.3, 0.8, 0.4); m.rotation.z = a; }
+        part(head, new THREE.CylinderGeometry(0.17, 0.17, 0.08, 18).rotateX(Math.PI / 2), '#6b4226', 0, 0, 0.03, 0.7);
+        head.position.set(0, h, 0.05);
+        head.rotation.x = 0.25;
+        g.add(head);
+      }
+    }
+  };
+  const pot = (i: number) => {
+    const g = new THREE.Group();
+    g.position.set((i % 2) * 0.62 - 0.31, 0, Math.floor(i / 2) * 0.6 - 0.3);
+    part(g, new THREE.CylinderGeometry(0.25, 0.18, 0.32, 18), '#c2703f', 0, 0.16, 0);
+    part(g, new THREE.CylinderGeometry(0.28, 0.28, 0.07, 18), '#d08050', 0, 0.33, 0, 0.7);
+    const earth = part(g, new THREE.CylinderGeometry(0.23, 0.23, 0.03, 18), '#8a6242', 0, 0.36, 0, 0);
+    const grown = new THREE.Group();
+    grown.position.y = 0.37;
+    g.add(grown);
+    garden.add(g);
+    return { earth, grown, key: '' };
+  };
+
+  // Fireflies: a small warm light that comes and goes, and a dark speck between.
+  const flyGeo = new THREE.SphereGeometry(0.05, 8, 6), haloGeo = new THREE.CircleGeometry(0.34, 20), flies: { g: THREE.Group; body: THREE.MeshBasicMaterial; halo: THREE.Mesh; k: number }[] = [];
+  const darkFly = new THREE.Color('#3a3a30'), litFly = new THREE.Color('#ffee8a');
+  const fly = () => {
+    const g = new THREE.Group(), body = new THREE.MeshBasicMaterial({ color: '#3a3a30' });
+    const halo = new THREE.Mesh(haloGeo, new THREE.MeshBasicMaterial({ color: '#ffe27a', transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending }));
+    g.add(new THREE.Mesh(flyGeo, body), halo);
+    root.add(g);
+    return { g, body, halo, k: 0 };
+  };
+
   let animal: PetView | null = null;
   const at = new THREE.Vector3();
   return {
@@ -100,6 +166,39 @@ export function createTownLife(scene: THREE.Scene, kit: Kit) {
         g.rotateZ(time * 0.4 + i);
         g.scale.setScalar(0.4 + f * 1.1);
         (g.material as THREE.MeshBasicMaterial).opacity = f * 0.95;
+      });
+      const afloat = s.bottles ?? [];
+      while (bottles.length < afloat.length) bottles.push(bottle());
+      bottles.forEach((g, i) => {
+        const q = afloat[i];
+        g.visible = Boolean(q);
+        if (q) { g.position.set(q[0], -0.24 + Math.sin(time * 1.6 + i) * 0.05, q[1]); g.rotation.set(Math.sin(time * 1.1) * 0.12, 0.5 + Math.sin(time * 0.3) * 0.5, Math.sin(time * 1.4) * 0.14); }
+      });
+      garden.visible = Boolean(s.garden);
+      if (s.garden) {
+        garden.position.set(...s.garden.at);
+        while (pots.length < s.garden.pots.length) pots.push(pot(pots.length));
+        pots.forEach((q, i) => {
+          const now = s.garden!.pots[i], key = now ? `${now.plant}${now.k}` : '';
+          q.earth.material = now?.wet ? wet : dry;
+          if (q.key === key) return;
+          q.key = key;
+          q.grown.traverse((x) => { if (x instanceof THREE.Mesh && x.parent !== q.grown.parent) x.geometry.dispose(); });
+          q.grown.clear();
+          if (now) grow(q.grown, now.plant, now.k);
+        });
+      }
+      const up = s.flies ?? [];
+      while (flies.length < up.length) flies.push(fly());
+      flies.forEach((f, i) => {
+        const q = up[i];
+        f.g.visible = Boolean(q);
+        if (!q) return;
+        f.k += ((q.lit ? 1 : 0) - f.k) * Math.min(1, dt * 9);
+        f.g.position.set(q.x, q.y, q.z);
+        f.body.color.lerpColors(darkFly, litFly, f.k);
+        f.halo.quaternion.copy(camera.quaternion);
+        (f.halo.material as THREE.MeshBasicMaterial).opacity = f.k * 0.5;
       });
       const a = s.stray;
       if (a) {

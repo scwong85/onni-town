@@ -264,10 +264,18 @@ Whoever speaks in a supper scene has a seat; the first to speak gets the chair i
 
 `*word*` in any line is said with weight (italics).
 
-`tries` in `life.json` is what there is to do, in the order it is suggested: `done` and `after` are `cast`, `lost`, `show`, `make`, `place`, `put`, `invite`, `supper`, `friend`, or `fact:`, `had:`, `dish:`, `build:` (the start of its name) or `big:` with an id; `at` is where; `days` is when it is on the list. Put only what is new on a day. A thing with `aside` is not the player's own (the mail): it is offered last.
+`tries` in `life.json` is what there is to do, in the order it is suggested: `done` and `after` are `cast`, `lost`, `show`, `make`, `place`, `put`, `invite`, `supper`, `friend`, or `fact:`, `had:`, `dish:`, `build:` (the start of its name) or `big:` with an id; `at` is where; `days` is when it is on the list. Put only what is new on a day. A thing with `aside` is not the player's own (the mail): it is offered last. Also `wrote`, `plant`, `night` and `worked`.
 
 `python3 tools/story.py` knows every thing by name and says so when one is misspelt; the checker plays the days with bots that fish, make, cook, show and invite, and fails if a scene, an answer or an ending can't be reached.
 
 ## For programmers
 
 `src/sim/story.ts` has the rules (add a condition, a change or a kind of day there, and in `tools/story.py`), `stage.ts` who stands where in a cut scene, `storyworld.ts` runs them in the town, `storycheck.ts` checks and plays stories, `src/ui/story.ts` shows them. `storyskills.ts` has the rules for skills. The trees are in `src/data/storyskills.json`: each rank carries its own `effects`, on the same stats that Stamps use (`PerkStat` in `src/sim/stamps.ts`), and the courier has no Stamps in a story. A few stats need something else before they do anything: `glideFall` and `glideSpeed` need `canGlide`, `hurdler` and `longJump` need `stride`, `juggernaut` needs `ram`, `wideBerth` needs `formation`. A saved story is `save.story[<id>]`, as it was at the last dawn.
+
+### What opens through the week
+
+In `life.json`: `opens` (a day, and what is new from then on: `letters`, `bottles`, `garden`, `night`, `work`, with what the morning card says and what it `gives`), `garden` (where the pots stand, and the plants: seed, nights, three icons, what they give), `night` (how many fireflies, and round which places), `work` (the three jobs with their pay for 1, 2 or 3 stars and the scene `then`; flowers and wishes for the bouquets). In `sunk`, `bottle: true` floats, `scene` is read as it is pulled up, and `after` is the scene that must have been read on an earlier day.
+
+`letters.json`: the `matters` you can write about, the `papers`, and for each person their favourite `paper`, what they `likes`, one answer for each matter, `thanks` (if they got what they like), `ps` (if it was their paper) and what they `sends` back.
+
+Under a day, `night lumi: clock_square_e counting the lamps` puts somebody out after dark (once for each person). A scene with `time: night` plays only then; all others only by day. `! work dough` (or `bouquet`, `hive`) begins an hour's work; the scene after it can ask `if: work 3` (or 2) for how it went.

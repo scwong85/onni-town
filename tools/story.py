@@ -19,7 +19,7 @@ DATA = ROOT / "src" / "data"
 SHAPES = ["round", "climb", "storm", "handover", "question", "quiet", "follow", "town"]
 TASK_SHAPES = ["climb", "storm", "handover"]
 TIMES = ["morning", "midday", "afternoon", "evening"]
-CARD = ["door", "table", "two", "letter", "cat", "bench", "awning", "bunting", "rose", "lamp", "kite", "jetty", "marit", "albin", "steam"]
+CARD = ["door", "table", "two", "letter", "cat", "bench", "awning", "bunting", "rose", "lamp", "kite", "jetty", "marit", "albin", "steam", "sunflower", "flies", "bottle"]
 SKIES = ["rain"]  # what a day in town can have besides
 WEATHERS = ["clear", "fog", "snow", "gale"]
 LOOKS = ["letterbox", "flower", "shell", "feather", "herb", "mark", "beacon", "letter"]
@@ -92,6 +92,17 @@ class Story:
         at, things = f"{self.out['id']}/life.json", [t["id"] for t in self.life["things"]]
         used = [(t["id"], x) for t in self.life["things"] + self.life["dishes"] for x in [*t.get("from", {}), *([t["after"]] if "after" in t else [])]]
         used += [("sunk", q["thing"]) for q in self.life["sunk"]] + [("water", x) for x in self.life["water"]] + [("finds", x) for x in self.life["finds"]["kinds"]]
+        used += [(o["id"], x) for o in self.life.get("opens", []) for x in o.get("gives", {})]
+        for g in self.life.get("garden", {}).get("plants", []):
+            used += [(g["id"], x) for x in [g["seed"], *g["gives"]]]
+        used += [(j["kind"], x) for j in self.life.get("work", {}).get("jobs", []) for got in j["gives"].values() for x in got]
+        used += [(who, x) for who, q in self.life.get("post", {}).get("people", {}).items() for x in [q["likes"], *q["sends"]]]
+        flowers = [f["id"] for f in self.life.get("work", {}).get("flowers", [])]
+        for w in self.life.get("work", {}).get("wishes", []):
+            for x in w["want"]:
+                if x not in flowers:
+                    self.errors.append(f"{at}: a bouquet wants `{x}`, which is not among the flowers" + self.near(x, flowers))
+        self.late.append(lambda: [self.need(at, "scene", x) for x in [q[k] for q in self.life["sunk"] for k in ("scene", "after") if k in q] + [j["then"] for j in self.life.get("work", {}).get("jobs", [])]])
         for what, x in used:
             if x not in things:
                 self.errors.append(f"{at}: `{what}` speaks of `{x}`, which is not among the things" + self.near(x, things))
@@ -352,6 +363,8 @@ class Story:
         if m := re.fullmatch(rf"(trust|side|clock)\s+({ID})\s+(?:(at least|at most|over|under)\s+)?([+-]?\d+)", t):
             n = int(m[4]) + {"over": 1, "under": -1}.get(m[3], 0)
             return {"k": m[1], "id": self.meter(at, m[1], m[2]), ("max" if m[3] in ("at most", "under") else "min"): n}
+        if m := re.fullmatch(r"work\s+([1-3])", t):
+            return {"k": "work", "min": int(m[1])}
         if m := re.fullmatch(r"mail\s+(\d+)", t):
             return {"k": "mail", "min": int(m[1])}
         if m := re.fullmatch(rf"letter\s+({ID})\s+({ID})", t):
@@ -419,6 +432,8 @@ class Story:
             return {"k": "timerOff"}
         if m := re.fullmatch(rf"timer\s+(\d+)\s+({ID}):\s*(.+)", t):
             return {"k": "timer", "s": int(m[1]), "id": self.need(at, "scene", m[2]), "text": m[3]}
+        if m := re.fullmatch(rf"work\s+({ID})", t):
+            return {"k": "work", "id": self.one_of(at, "kind of work (life.json)", m[1], [j["kind"] for j in (self.life or {}).get("work", {}).get("jobs", [])])}
         if t == "end day":
             return {"k": "endDay"}
         if t == "end story":
@@ -598,7 +613,7 @@ class Story:
             m = re.fullmatch(r"([a-z]+)(?:\s+(" + ID + r"))?(?::\s*(.*))?", line.text)
             if not m or m[1] not in keys or line.indent != body[0].indent or (m[3] is None and m[1] not in ("big", "more")):
                 return got, body[i:]
-            if m[1] in got and m[1] not in ("place", "say", "block", "route", "mail"):
+            if m[1] in got and m[1] not in ("place", "say", "block", "route", "mail", "night"):
                 raise Mistake(line.at, f"`{m[1]}` is here twice")
             got.setdefault(m[1], []).append((line.at, m[2], (m[3] or "").strip()))
         return got, []
@@ -649,7 +664,7 @@ class Story:
         elif m := re.fullmatch(rf"day\s+({ID})\s+({ID}):\s*(.+)", t):
             if m[2] not in SHAPES:
                 return
-            got, rest = self.props(body, ["goal", "recap", "weather", "start", "task", "if", "until", "place", "elsewhere", "block", "blocks", "route", "absent", "mail", "evening"])
+            got, rest = self.props(body, ["goal", "recap", "weather", "start", "task", "if", "until", "place", "elsewhere", "block", "blocks", "route", "absent", "mail", "evening", "night"])
             if rest:
                 raise Mistake(rest[0].at, f"a day has no `{rest[0].text[:30]}`: it has goal, recap, weather, start, task, if, until, place, block and elsewhere, and a day in town route, absent, mail and evening")
             day = {"id": m[1], "shape": m[2], "title": m[3], "src": at}
@@ -690,6 +705,11 @@ class Story:
                         raise Mistake(pat, "write it like this: `route saga: 0 home tying bows, 0.3 flowerbeds` (when, as a fraction of the day, where, and what they do there), in order")
                     way.append({"at": float(q[1]), "haunt": self.one_of(pat, "place to stand (routines.json)", q[2], ["home"] + self.known["haunts"] + list(self.out.get("stands", {}))), **({"doing": q[3]} if q[3] else {})})
                 day.setdefault("routes", {})[self.person(pat, alias or "")] = way
+            for pat, alias, what in got.get("night", []):
+                q = re.fullmatch(rf"({ID})\s+(.+)", what)
+                if not q:
+                    raise Mistake(pat, "write it like this: `night lumi: clock_square_e counting the lamps` (where they are after dark, and what they do)")
+                day.setdefault("night", {})[self.person(pat, alias or "")] = {"haunt": self.one_of(pat, "place to stand (routines.json)", q[1], ["home"] + self.known["haunts"] + list(self.out.get("stands", {}))), "doing": q[2]}
             if "absent" in got:
                 day["absent"] = [self.person(got["absent"][0][0], x.strip()) for x in got["absent"][0][2].split(",")]
             for pat, mid, what in got.get("mail", []):
@@ -784,7 +804,9 @@ class Story:
                 self.one_of(got["again"][0][0], "way to repeat", got["again"][0][2], ["daily"])
                 scene["repeat"] = True
             when = {}
-            if "time" in got:
+            if "time" in got and got["time"][0][2] == "night":
+                scene["night"] = True
+            elif "time" in got:
                 when["time"] = self.listed(got, "time", "time of day", TIMES)
             if "weather" in got:
                 when["weather"] = self.listed(got, "weather", "kind of weather", WEATHERS)
@@ -834,7 +856,10 @@ def main():
         if not files:
             continue
         beside = src / name / "life.json"
-        s = Story(name, files, dict(facts), shelf, json.loads(beside.read_text(encoding="utf-8")) if beside.exists() else None)
+        life = json.loads(beside.read_text(encoding="utf-8")) if beside.exists() else None
+        if life and (src / name / "letters.json").exists():
+            life["post"] = json.loads((src / name / "letters.json").read_text(encoding="utf-8"))
+        s = Story(name, files, dict(facts), shelf, life)
         errors += s.errors
         if s.blurb:
             # On the title's list, without its text having to be fetched.

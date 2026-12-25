@@ -1029,6 +1029,12 @@ A test: one week, with an ending. *Town life* on the title screen. You are yours
 - **The stray**: don't walk up to it. Stand still nearby and let it come; it likes fish.
 - **Home**: the door left of the post office. **Room**: put things on the shelves, the walls and the floor. **Bench**: make and mend. **Table**: cook, and write an invitation; give it to somebody, have something on the table by evening, and open the door to them. Most people can be asked again another day. They notice what you have put up, and what you cooked.
 - **Evening**: the sun goes down and waits for you. The day ends when you go to bed. Each morning is saved; leaving in the middle of a day starts that day again.
+- **Something new each day**: the morning card says what, and it stays for the rest of the week.
+  - *Your own letters* (from Tuesday): at home, **Desk**. One a day, to somebody you have met; the answer comes in the morning. Try to find out which paper they like, and what to put in the envelope.
+  - *A bottle in the canal* (from Wednesday): near your own door. Hook it, answer it, and look again tomorrow.
+  - *A garden* (from Thursday): the four pots by your door. Plant, water once a day, pick. A dry pot waits; nothing dies.
+  - *The night* (from Friday): at home in the evening, **Out into the night**. Fireflies: press Interact while one glows; too early, and it goes dark for a while. The clock stands still.
+  - *An hour's work* (from Saturday): ask Aino, Saga or Elsa in the daytime. Dough: push when it stands highest. Bouquets: read what each flower says. Bees: lift, and hold still while they hum. Once a day each; the better it went, the more you bring home.
 - **Building for the town**: some people need something that isn't in anybody's room. Bring what it takes to the one who builds, and it stands the next morning.
 - **The end of the week** depends on what you did and what you know by then. *Play it again* starts a new week.
 
@@ -1061,7 +1067,7 @@ The title's *Free play* button opens it (or `?mode=endless` in the URL). Free pl
 
 ## 16. Saves, options and URL switches
 
-- Progress is saved in the browser (`localStorage`) with a **version number** (30 now); older saves are migrated automatically (`src/save/migrate.ts`).
+- Progress is saved in the browser (`localStorage`) with a **version number** (32 now); older saves are migrated automatically (`src/save/migrate.ts`).
 - **Quit to title**: during a round, Settings → Game has *Quit to title* (tap twice). The run is kept from its last dawn or shop visit.
 - **How to play**: the quick-start card on first launch, and the full guide, from the title screen or Settings → Game. It shows your own key bindings. The words are in `src/data/tutorial.json`; its viewer and the one-time tips are in `src/ui/tutorial.ts`. It is remembered in the browser (`onni.tutorial`, `onni.tips`), not in the save, and is off in the e2e build unless the URL has `?tutorial=1`.
 - **Settings**: controls, camera, see-through, volumes, music (including *Custom music*), art style, reduce motion.

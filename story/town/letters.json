@@ -1,0 +1,124 @@
+{
+  "matters": [
+    {"id": "ask", "name": "Ask how they are, really", "text": "I ask you how you are every day, and you say fine, and I say fine. I'm asking again, on paper, where there is more room."},
+    {"id": "thank", "name": "Say thank you", "text": "You were kind to me this week. You'll say that it was nothing. I had it with me all day, so it must have been something."},
+    {"id": "tell", "name": "Tell them something you saw", "text": "You weren't there, so I'll tell you. A gull stood in the middle of the street this morning, and a man with a barrow waited for it. Neither of them was in a hurry."}
+  ],
+  "papers": [
+    {"id": "plain", "name": "Plain paper"},
+    {"id": "lined", "name": "Lined paper, from downstairs"},
+    {"id": "flowered", "name": "Paper with a pressed flower", "from": {"flower": 1}}
+  ],
+  "people": {
+    "halla_post": {
+      "paper": "lined", "likes": "sea_glass", "sends": {"flour": 1},
+      "about": {
+        "ask": "I received your question at 8.10. I am well. That was the answer that I was going to give, and I had put the stamp on. Then I steamed it off again. I am well, and I eat my supper standing up, so as not to have to look at the other chair. Nobody has asked me that in a form that I could file.",
+        "thank": "You are welcome. I have looked for the correct place to keep your letter. It is not a complaint, a receipt or a lost item. I have had to open a new drawer. It has your letter in it, and a good deal of room.",
+        "tell": "I know that gull. He has stood there every day since April at the same time, and I have twice written to the harbour about him. I did not know that anybody waited. I shall withdraw the second letter."
+      },
+      "thanks": "The piece of glass is on the counter, on top of the forms. They have stayed where they are put for the first time since 1998. I enclose a small bag of flour, as I have been told that you cook.",
+      "ps": "You stayed on the lines. Hardly anybody stays on the lines."
+    },
+    "saga_florist": {
+      "paper": "flowered", "likes": "shell", "sends": {"flower": 3},
+      "about": {
+        "ask": "Really? *Really* really? All right. I'm loud, I'm fine, I'm loud. Then I shut the shop and it goes quiet, and I think, was that too much today? Then I water everything twice. That's how I am. I've never written it down before. It looks quite small, written down. That's good, isn't it?",
+        "thank": "You're thanking ME? I've read it to the roses. I've read it to the *customers*. A man came in for a wreath and he got the whole thing, and he said, \"Well, that's nice,\" and he bought a daisy as well.",
+        "tell": "He WAITED for it! I've been thinking about that man all evening. I bet he's got a bad knee and a garden. I've called him Folke. If you see Folke again, tell him that there's a flower here with nobody's name on it."
+      },
+      "thanks": "And there was a SHELL in it! I put it to my ear and I could hear the shop. I've filled your envelope up with what was on the floor. It's all good, it only fell.",
+      "ps": "You put a flower on it. You *pressed* one. I'm not crying, I'm watering."
+    },
+    "elsa_bees": {
+      "paper": "flowered", "likes": "flower", "sends": {"honey": 2},
+      "about": {
+        "ask": "Thank you for asking. I began an answer, and it was four pages, and I have put it in the stove, where it gave a very good light. The short answer is that I am old enough to be well and sorry on the same day. The bees are well. They do not know that there is anything else to be.",
+        "thank": "It is I who should thank you. One gives somebody a cup of something, and thinks no more about it. I believe that is the only kind of giving that is worth anything. I have tried the other kind. One lies awake counting.",
+        "tell": "I read about the man and the gull twice. When I was young I should have shooed the gull. In the middle of my life I should have scolded the man. Now I think that I should have liked to be the third person, and have stood there with them."
+      },
+      "thanks": "The flowers had travelled well. I showed them to the hive by the wall, and there was a good deal of discussion. They ask me to send you something in return.",
+      "ps": "It is a pleasure to be written to on something that has been alive."
+    },
+    "noora_barista": {
+      "paper": "plain", "likes": "sea_glass", "sends": {"honey": 1},
+      "about": {
+        "ask": "Busy. No. You said \"really\". I had to read that bit in the kitchen. I'm a person who puts the chairs up at night and then takes one down again and sits on it. Some nights that's a good chair and some nights it's only a chair. Ask me again some time. I didn't mind.",
+        "thank": "It was only coffee. But I kept your letter behind the till, and I looked at it when the milk boiled over. I'm better at getting letters than at answering them. This is my third go. The other two were very polite.",
+        "tell": "I had both of them in later. The man had a black coffee and the gull had his biscuit. He told me all about it, and he left out the part where he'd waited. So thank you. I'd never have known that about him."
+      },
+      "thanks": "I've put the glass in the window. At four o'clock there's a green spot on the wall, and by a quarter past it's gone. Three people have moved tables for it. Here's something for your tea.",
+      "ps": "Plain paper. Good. I never know what to do with the fancy sort. I feel that I ought to tidy up first."
+    },
+    "lumi_tinker": {
+      "paper": "lined", "likes": "wool", "sends": {"sea_glass": 2},
+      "about": {
+        "ask": "How I am: 1. Ten (nearly eleven). 2. Good at some things. 3. I don't always know when people have finished talking. 4. I practise with Grandfather, he leaves big gaps. 5. Today I was seven out of ten. Your letter made it eight. I've changed it in the log, in pen.",
+        "thank": "You don't have to say thank you, but I liked it, so you can do it again. I counted the words. There are more than you'd think. I've never had a letter with no bill in it.",
+        "tell": "What TIME was it? Was the gull facing the wind? They always do, or their feathers go up at the back and they feel silly. How long did he wait? If you don't know, say a number, and I'll put a question mark. I put question marks on nearly everything. It's more honest."
+      },
+      "thanks": "The wool is EXACTLY what I needed, it's for a thing. I can't say what thing. It's going to go *up*. Here are two bits of glass to look through. Don't look at the sun, look at a person. They go green and you like them better.",
+      "ps": "You used lines! I write *on* the line and Grandfather writes *through* it."
+    },
+    "aino_baker": {
+      "paper": "flowered", "likes": "honey", "sends": {"flour": 2},
+      "about": {
+        "ask": "Love, I've had flour on my hands for thirty-four years and nobody can shake them, so they pat me on the arm and go. I'm tired at two and I'm happy at five, when the first tray comes out. In between I sing. How are *you*? You never said. I noticed that you never said.",
+        "thank": "You daft thing, it was a bun! But I'll tell you. I had a bad batch that morning, flat as a cap, and then the post came. I've pinned it up over the oven. It's got butter on it already. That means it lives here.",
+        "tell": "That'll be Stellan. He'd wait for a *snail*. He waited for me once, eleven years ago, all through a shower, with my umbrella that I'd left behind. I said, \"You might have used it.\" He said, \"It isn't mine.\""
+      },
+      "thanks": "And honey, in an envelope! It had got out a bit. The postage is stuck to my sleeve. Never mind, I've licked it. Here's flour. Use it, don't look at it.",
+      "ps": "What pretty paper. I'd ice it if I could."
+    },
+    "old_bram": {
+      "paper": "plain", "likes": "shell", "sends": {"fish": 1},
+      "about": {
+        "ask": "Never better! Strong as six oxen. I had eight eggs for breakfast. … I've crossed that out, but you can still read it, so I'll go on. My knee's bad and the house is quiet, and I had one egg. It was a good egg. Don't pass this around.",
+        "thank": "In forty years at sea I've had medals, and I've had a street in Lisbon named after me, twice. I never had a letter that said that. I've put it in the tin with the medals. There's plenty of room in the tin.",
+        "tell": "I've seen a man wait nine days for an albatross. It was me. I tell you, when that bird finally moved we were both in tears. No, listen. Yours is better. I'd not have thought to look at that at all. I'd have told you about the albatross."
+      },
+      "thanks": "I know this shell. This is from the reef off Tahiti. Or it's from the steps by my door, they're very alike. I send you a fish. I've put it in oilcloth. Open it quickly.",
+      "ps": "A plain sheet. That's how the admiral used to write. No fuss, and you'd weep."
+    },
+    "eino_fisher": {
+      "paper": "plain", "likes": "driftwood", "sends": {"fish": 2},
+      "about": {
+        "ask": "Good. Bit cold. Better now.",
+        "thank": "Read it. Twice. Hm.",
+        "tell": "Know that gull. Good gull."
+      },
+      "thanks": "Oak, that. From a boat. Not from here. Will make something. Fish in return. They were many.",
+      "ps": "Plain is good."
+    },
+    "ilmari_clock": {
+      "paper": "lined", "likes": "driftwood", "sends": {"sea_glass": 2},
+      "about": {
+        "ask": "You are kind to enquire. The clock is four seconds slow. You didn't ask about the clock. I beg your pardon. I'm four seconds slow as well, on the stairs, and at night when I put my hand out to the other side of the bed to say that it's raining. Otherwise I keep very good time.",
+        "thank": "I was going to reply at once. Then I thought that one oughtn't to seem hasty, and I put it off until the hour. It was a long forty minutes. I read your letter four times in them. I'm exceedingly glad that you wrote.",
+        "tell": "What a pleasure to be told about somebody who had time. People come to me and say that they haven't any. I've eleven clocks here and they've all got exactly the same amount. I think that he knew that, your man with the barrow. And certainly the gull did."
+      },
+      "thanks": "I was very struck by the wood. It has rings, you know. It has been keeping count all along, and in the dark. I send you two old watch glasses. The sea has had them, and has improved them.",
+      "ps": "Lined paper is a great courtesy to the reader. It says: I shall be punctual."
+    },
+    "marit_books": {
+      "paper": "lined", "likes": "flower", "sends": {"wool": 2},
+      "about": {
+        "ask": "\"Reader, I was fine.\" That isn't how it goes. I've got four hundred books on this boat and every one of them knows how it feels, so I just open one. I couldn't find yours. I looked for it all the way over. I think that I'm lonely in a cheerful sort of way. There! I've had to say it myself. It's rather badly put.",
+        "thank": "People thank me for books all the time. Then they tell me what was in them. You thanked me for *me*, as far as I can make out. I've used it as a bookmark, so I'll keep meeting it.",
+        "tell": "That's a first page, that is! \"A gull stood in the middle of the street, and a man waited.\" I'd buy it. I'd buy it for that, and I'd never forgive it if there turned out to be a murder."
+      },
+      "thanks": "There was a flower in it, pressed at exactly the page I'd have pressed it. I send you some wool. I bought it to learn to knit. I've read three books about it.",
+      "ps": "Lines! It looks like a page that's waiting for somebody."
+    },
+    "albin_birds": {
+      "paper": "plain", "likes": "wool", "sends": {"shell": 2},
+      "about": {
+        "ask": "Nobody has put that question to me in the field. I observed myself for a day before I answered. Subject is shy, feeds alone, moves off when approached. But towards evening it was seen at a window for quite some time, looking *in*. I thought that you might care to have the sighting.",
+        "thank": "I found your letter on the mat, and took it for a bill. I had already put on my spectacles for a bill. One needs quite different spectacles. I've read it out loud to a sparrow, who stayed to the end, which they don't.",
+        "tell": "A herring gull, I think, third summer. I'm so glad that you wrote it down. One records the bird, and it's a matter of pure chance if one also records the man. I've turned to my other page and entered him. \"Barrow. Waits.\""
+      },
+      "thanks": "The wool I've hung in the hedge. By noon a pair of finches had been and taken their pick. So you've had a hand in a nest. It's not many people who can say that.",
+      "ps": "White paper. It's what they've on underneath, you know, most of them. One only sees it when they go."
+    }
+  }
+}

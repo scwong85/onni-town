@@ -71,3 +71,9 @@ If you never found out: the slot comes down and the letter goes back to its send
 - Follow `docs/story-writing.md` and the voice sheets. No one explains a feeling they could show.
 - Each day has one thing that is funny.
 - The truth must be reachable by at least two roads, and none of them may hang on one gift.
+
+## L2: what is behind the five new things
+- **The bottles** are Bram's. "The Captain, off Cape Town" throws them in from his own steps, forty metres away. He was the cook on the Tuesday ferry (Sunday's true story), and each letter lets a bit more of that through: pea soup on Thursdays, one spoon, a list for sixty rolls, and in the fourth no wax and no whale. Shown the letters before the fourth he denies it; afterwards he asks you to supper.
+- **The letters** are where people say what they don't say across a counter. Noora's and Elsa's keep clear of the plot.
+- **The night** (Friday: Lumi, Albin, Aino; Saturday: Bram, Halla, Saga, Ilmari as well) is the same town without its habits: Saga is quiet, Halla has no mail, Bram tells nothing.
+- **The sunflower** planted on Thursday opens on Sunday, and Halla has written it into the staff.

@@ -81,6 +81,7 @@ export function createSky(scene: THREE.Scene, hemi: THREE.HemisphereLight, sun: 
   }
   scene.add(clouds);
 
+  let deep = 0;
   const apply = (a: Stop, b: Stop, k: number, f: number) => {
     mix(uniforms.uTop.value, a.top, b.top, k);
     mix(uniforms.uHorizon.value, a.horizon, b.horizon, k);
@@ -90,6 +91,16 @@ export function createSky(scene: THREE.Scene, hemi: THREE.HemisphereLight, sun: 
     mix(hemi.groundColor, a.ground, b.ground, k);
     sun.intensity = (a.sunI + (b.sunI - a.sunI) * k) * 0.72 * snowK;
     hemi.intensity = (a.hemiI + (b.hemiI - a.hemiI) * k) * 1.3 * snowK;
+    if (deep > 0) {
+      // Really night (a walk after dark, in town): moonlight, and not much of it; the lamps do the rest.
+      uniforms.uTop.value.lerp(c1.set('#0b1230'), deep * 0.85);
+      uniforms.uHorizon.value.lerp(c1.set('#27355f'), deep * 0.8);
+      sun.color.lerp(c1.set('#9db4ff'), deep * 0.9);
+      uniforms.uSun.value.copy(sun.color);
+      hemi.color.lerp(c1.set('#8fa4e6'), deep * 0.8);
+      hemi.groundColor.lerp(c1.set('#4a5684'), deep * 0.8);
+      sun.intensity *= 1 + 0.6 * deep; hemi.intensity *= 1 + 1.4 * deep; // (blue light reads as darker than it is)
+    }
     fog.color.copy(uniforms.uHorizon.value);
     uniforms.uMist.value = mist;
     if (mist > 0) {
@@ -120,6 +131,8 @@ export function createSky(scene: THREE.Scene, hemi: THREE.HemisphereLight, sun: 
     /** Fog distance multiplier (sea fog days pull it in). */
     /** Snow day: the white ground throws the light back, so the sun and sky are dimmed a little. */
     setSnowDay(on: boolean) { snowK = on ? 0.85 : 1; },
+    /** Town life's nights: darker than any dusk. */
+    setDeepNight(on: boolean) { deep = on ? 1 : 0; },
     setFogScale(k: number) { fog.near = 90 * k; fog.far = 330 * k; mist = 1 - THREE.MathUtils.smoothstep(k, 0.45, 0.6); },
     setStyle(s: StyleDef) { style = s; uniforms.uDisc.value = s.sunDisc ? 1 : 0; cloudMat.opacity = s.clouds.opacity; clouds.children.forEach((c, i) => { c.visible = i < s.clouds.count + 2; }); },
     /** Returns the glow (0..1) for windows and lanterns. */

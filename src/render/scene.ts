@@ -775,7 +775,8 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
       // In a film the picture is somewhere else: shadows and detail go along with it.
       if (filming) { const c = follow.camera, d = c.getWorldDirection(tmpStage); focus.set(c.position.x + d.x * 7, 0.9, c.position.z + d.z * 7); }
       const restored = state.plan?.restored ?? [];
-      const glow = sky.update(forcedTod ?? stage?.light ?? (state.plan?.story?.late ? STORY_EVENING : dayFraction(state.tick, state.day.dayLength)), focus, follow.camera, dt);
+      sky.setDeepNight(Boolean(state.plan?.story?.night) && !stage);
+      const glow = sky.update(forcedTod ?? stage?.light ?? (state.plan?.story?.night ? 1 : state.plan?.story?.late ? STORY_EVENING : dayFraction(state.tick, state.day.dayLength)), focus, follow.camera, dt);
       kit.setGlow(glow);
       kit.occ.uCam.value.copy(follow.camera.position);
       kit.occ.uPlayer.value.set(focus.x, focus.y + 0.3, focus.z);
@@ -908,7 +909,7 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
       }
       for (const n of npcs) {
         const def = getNpcDef(n.def.id);
-        n.character.group.visible = isAvailable(def, restored) && (!state.plan?.story?.place || Boolean(schedule?.[n.def.id] || stage?.actors[n.def.id])) && !stage?.gone.includes(n.def.id);
+        n.character.group.visible = isAvailable(def, restored) && (!(state.plan?.story?.place || state.plan?.story?.night) || Boolean(schedule?.[n.def.id] || stage?.actors[n.def.id])) && !stage?.gone.includes(n.def.id);
         const acting = stage?.actors[n.def.id];
         if (!n.character.group.visible) continue;
         const pose = n.pose!;

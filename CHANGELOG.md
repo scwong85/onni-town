@@ -1,5 +1,18 @@
 # Changelog
 
+## 2026-12-25 — Town life: five more things to do
+
+The play test said "I only look forward because I want to know what else I can do". Now each day from Tuesday to Saturday brings a new kind of thing to do, and it stays. The morning card says what is new and how it works. A week that is already under way gets everything that has opened so far.
+
+- **Tuesday: letters of your own.** At the desk at home: to whom, about what, on which paper, and something in the envelope if you like. The answer is there in the morning. Everybody likes one paper and one small thing best.
+- **Wednesday: a bottle in the canal**, with a letter in it. Answer it, and there is another a day later.
+- **Thursday: a garden.** Four pots by your door, five seeds, water once a day (rain does it for you). New dishes and gifts come out of it.
+- **Friday: the night.** Go home in the evening, and out again. The town is dark and nearly everybody is in bed. A few are not. Catch a firefly while it glows.
+- **Saturday: an hour's work** for the baker, the florist or the beekeeper: three small games, by key, touch or controller. Nobody fails.
+- More to put in your room, and on the postcard at the end. Nothing of this is needed for the ending.
+- Also: a tip no longer lies over your room.
+- For developers: `opens`, `garden`, `night`, `work` in `life.json`, `letters.json`, `night` under a day, `time: night`, `! work`, `if: work 3`; rules in `sim/town.ts` and `sim/townwork.ts`, screens in `ui/townwork.ts`. **Save v32** (a life has pots, letters, nights and work). No protocol change.
+
 ## 2026-12-25 — Town life: the whole week
 
 Monday and Tuesday were two days to try; now there are seven, with an ending.

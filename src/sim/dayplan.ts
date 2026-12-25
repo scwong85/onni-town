@@ -51,8 +51,8 @@ export const isKiteDay = (plan: { event?: DayEvent } | null | undefined): boolea
 export const THIN_ICE = icefair.thinIce as { speed: number; grip: number };
 export const THIN_ICE_ZONES: readonly Zone[] = (icefair.patches as { pos: [number, number, number]; size: [number, number, number] }[]).map((z) => ({ pos: [...z.pos], size: [...z.size] }));
 /** M24: the day's own crowd, if any (the Lantern Market's walkers, the Ice Fair's skaters). */
-export const crowdDayOf = (plan: { event?: DayEvent } | null | undefined): CrowdDay | undefined =>
-  plan?.event === 'lantern_market' ? 'market' : plan?.event === 'ice_fair' ? 'ice' : undefined;
+export const crowdDayOf = (plan: { event?: DayEvent; story?: { night?: boolean } } | null | undefined): CrowdDay | undefined =>
+  plan?.story?.night ? 'night' : plan?.event === 'lantern_market' ? 'market' : plan?.event === 'ice_fair' ? 'ice' : undefined;
 /** A crowd day (the Lantern Market): its extra passers-by walk (crowd.ts). */
 export const isMarketDay = (plan: { event?: DayEvent } | null | undefined): boolean => plan?.event === 'lantern_market';
 
@@ -208,7 +208,7 @@ export interface DayPlan {
     /** It rains all day (to be seen and heard: nobody slips). */ rain?: boolean;
     /** How far the tide is in, 0 to 1 (days with a `tide` block). */ tide?: number;
     /** Town life: a Hook in the water, glints on it, and an animal of nobody's. */
-    line?: { x: number; y: number; z: number; bite: boolean }; glints?: [number, number][]; stray?: Stray & { kind: string }; door?: [number, number, number]; };
+    line?: { x: number; y: number; z: number; bite: boolean }; glints?: [number, number][]; /** ...bottles, the pots by your door, and the night with its fireflies. */ bottles?: [number, number][]; garden?: { at: [number, number, number]; pots: ({ plant: string; k: 0 | 1 | 2; wet: boolean } | null)[] }; night?: boolean; flies?: { id: number; x: number; y: number; z: number; lit: boolean }[]; stray?: Stray & { kind: string }; door?: [number, number, number]; };
   /** F2: today is a Festival (free play). */
   festival?: { id: string; name: string };
   /** Pets that came along today, one per courier at most (M13). */

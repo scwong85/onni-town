@@ -33,6 +33,9 @@ export function postcard(on: ReadonlySet<string>): string {
     has('two') ? `${person(198, 171, '#c88a5a', '#2f2f3f', 1.05)}${person(236, 171, '#e8c860', '#f4f0ea', 0.95)}` : '',
     has('table') ? `${r(208, 158, 18, 3, '#fff6e4')}${r(216, 161, 2.4, 11, '#5a5f6c')}${r(210, 153, 5, 5, '#5f9fd0', 'rx="1"')}${r(219, 153, 5, 5, '#5f9fd0', 'rx="1"')}` : '',
     has('steam') ? line('M212 150 q-3 -4 0 -7 q3 -3 0 -6 M222 150 q-3 -4 0 -7 q3 -3 0 -6', '#fffdf6', 1.2) : '',
+    has('sunflower') ? `${r(72, 160, 9, 8, '#c2703f')}${line('M76.5 160 V136', '#5f9a52', 1.8)}${c(76.5, 133, 6.5, '#ffc93c')}${c(76.5, 133, 3, '#6b4226')}` : '',
+    has('flies') ? [[122, 132], [140, 141], [254, 134], [290, 142], [306, 128]].map(([x, y]) => c(x!, y!, 4.5, '#ffee8a', 'opacity="0.25"') + c(x!, y!, 1.5, '#ffee8a')).join('') : '',
+    has('bottle') ? `<g transform="translate(150 214) rotate(68)">${r(-3.5, -7, 7, 14, '#4fae74', 'rx="3"')}${r(-1.5, -12, 3, 6, '#4fae74')}${r(-1.6, -14, 3.2, 3, '#c9975a')}</g>` : '',
     has('cat') ? `${p('M146 172 q-1 -10 6 -10 q8 0 8 10 Z', '#e8923c')}${c(149, 160, 4.2, '#e8923c')}${p('M145.6 158 l0.6 -4.4 l3 2.4 Z M152.6 158 l-0.6 -4.4 l-3 2.4 Z', '#e8923c')}${line('M160 171 q6 0 5 -7', '#e8923c', 2.4)}` : '',
   ];
   return `<div class="st-card" role="img" aria-label="A postcard of the canal in the evening"><svg viewBox="0 0 400 240" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="pc-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a3f74"/><stop offset="0.45" stop-color="#8f6a96"/><stop offset="0.68" stop-color="#f0a878"/></linearGradient></defs>${out.join('')}</svg></div>`;

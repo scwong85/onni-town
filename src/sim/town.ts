@@ -1,7 +1,8 @@
 import { mulberry32 } from './rng';
 import type { PlannedFind } from './home';
 import { hashSeed, type StampEffect } from './stamps';
-import type { Life } from './storyslot';
+import type { Answer, Life } from './storyslot';
+import type { Flower, Score, Wish, WorkKind } from './townwork';
 import type { Vec3 } from './types';
 
 /**
@@ -11,8 +12,8 @@ import type { Vec3 } from './types';
  * What exists in a story is written in `story/<id>/life.json`.
  */
 
-/** `mat`: for making and cooking. `lost`: somebody's, or yours to keep. `gift`: made to be given (or kept). `thing`: only for the room. */
-export type ThingKind = 'mat' | 'lost' | 'gift' | 'thing';
+/** `seed`: for a pot by the door. `mat`: for making and cooking. `lost`: somebody's, or yours to keep. `gift`: made to be given (or kept). `thing`: only for the room. */
+export type ThingKind = 'mat' | 'lost' | 'gift' | 'thing' | 'seed';
 export type Place = 'floor' | 'wall' | 'shelf';
 export interface Thing {
   /** Not yours to show about (the mail): offered last, and nobody is said to be curious about it. */
@@ -29,10 +30,22 @@ export interface Thing {
   /** Its model (render/townthings.ts), when that is not its id. */
   model?: string;
 }
-export interface Dish { id: string; name: string; icon: string; about: string; from: Record<string, number>; /** Known from the first day. */ known?: true }
+export interface Dish { id: string; name: string; icon: string; about: string; from: Record<string, number>; /** Known from the first day. */ known?: true; /** Known once you have had this. */ after?: string }
 export interface Build { id: string; name: string; /** A shortcut of the level (testIsland.json) that stands once it is built. */ shortcut?: string }
 /** Something lying on the bed of the canal: a cast that lands near it brings it up. */
-export interface Sunk { thing: string; days: string[]; at: [number, number]; reach: number }
+export interface Sunk {
+  thing: string; days: string[]; at: [number, number]; reach: number;
+  /** It floats, and can be seen; the scene for when it is on the Hook; and only from the day after this scene. */
+  bottle?: true; scene?: string; after?: string;
+}
+/** Something new to do from a day on (docs/plans/L2-town-activities.md). `gives`: what you have in your hands that morning. */
+export interface Opening { id: 'letters' | 'bottles' | 'garden' | 'night' | 'work'; day: string; icon: string; name: string; text: string; how: string; gives?: Record<string, number> }
+/** What grows in a pot: from which seed, how many nights, and what you pick. */
+export interface Plant { id: string; seed: string; name: string; nights: number; /** Seedling, half grown, ripe. */ icons: [string, string, string]; gives: Record<string, number> }
+/** What somebody writes back. `about`: their answer to each matter; `ps`: for their paper; `likes` and `thanks`: for what was in the envelope, with what they send. */
+export interface Correspondent { paper: string; likes: string; thanks: string; ps: string; sends: Record<string, number>; about: Record<string, string> }
+export interface PostPlan { matters: { id: string; name: string; text: string }[]; papers: { id: string; name: string; from?: Record<string, number> }[]; people: Record<string, Correspondent> }
+export interface WorkPlan { kind: WorkKind; name: string; /** What you do in it, in a line. */ how: string; gives: Record<Score, Record<string, number>>; /** The scene afterwards. */ then: string }
 export interface StrayPlan {
   kind: string;
   /** Where it sits, where it goes when it has had enough of you, and the scene for when it comes to you. */
@@ -52,10 +65,17 @@ export interface LifePlan {
   stray?: StrayPlan;
   /** What lies about town each morning: how many, and thing id to how likely. */
   finds: { count: number; kinds: Record<string, number> };
+  opens?: Opening[];
+  /** The pots: where they stand, how many, and what can grow. */
+  garden?: { at: [number, number, number]; pots: number; plants: Plant[] };
+  post?: PostPlan;
+  /** The night: how many fireflies, and round which places. */
+  night?: { flies: number; round: [number, number, number][] };
+  work?: { jobs: WorkPlan[]; flowers: Flower[]; wishes: Wish[] };
   /** What there is to do here, in the order it is suggested. Each is ticked off once it has been done. */
   tries?: Try[];
 }
-/** Something to try. `done` and `after`: `cast`, `lost`, `show`, `make`, `place`, `put`, `invite`, `supper`, `friend`, `fact:<id>`, `dish:<id>`, `had:<id>`, `build:<how its id begins>` or `big:<id>`. */
+/** Something to try. `done` and `after`: `wrote`, `plant`, `night`, `worked`, `cast`, `lost`, `show`, `make`, `place`, `put`, `invite`, `supper`, `friend`, `fact:<id>`, `dish:<id>`, `had:<id>`, `build:<how its id begins>` or `big:<id>`. */
 export interface Try { id: string; icon: string; text: string; how: string; done: string; after?: string; /** Only on these days. */ days?: string[]; at?: [number, number] }
 
 /** The invitation you write yourself: carried and handed over like any other thing. */
@@ -100,7 +120,7 @@ export function make(p: LifePlan, l: Life, id: string): boolean {
   give(l, id);
   return true;
 }
-export const dishes = (p: LifePlan, l: Life): Dish[] => p.dishes.filter((d) => d.known || l.dishes.includes(d.id));
+export const dishes = (p: LifePlan, l: Life): Dish[] => p.dishes.filter((d) => d.known || l.dishes.includes(d.id) || (d.after && l.had.includes(d.after)));
 /** Put something on the stove for tonight. What was there goes back in the cupboard. */
 export function cook(p: LifePlan, l: Life, id: string): boolean {
   const d = dishes(p, l).find((x) => x.id === id);
@@ -156,12 +176,23 @@ export function fitLife(p: LifePlan, l: Life, mail: readonly string[]): Life {
     built: l.built.filter((id) => p.builds.some((b) => b.id === id)), laid: l.laid.filter((id) => p.builds.some((b) => b.id === id)),
     posted: l.posted.filter((id) => mail.includes(id)), late: l.late.filter((id) => mail.includes(id)),
     room: Object.fromEntries(Object.entries(l.room).filter(([slot, id]) => known(id) && p.slots.some((s) => s.id === slot && s.kind === thingOf(p, id)?.place))),
+    opened: l.opened.filter((id) => p.opens?.some((o) => o.id === id)), garden: l.garden.slice(0, p.garden?.pots ?? 0).map((q) => (q && plantOf(p, q.plant) ? q : null)),
+    ...(l.post && writable(p, l.post) ? { post: l.post } : {}), answers: l.answers.filter((a) => writable(p, { ...a, to: a.from })), nights: l.nights, worked: l.worked,
     dishes: l.dishes.filter((id) => dishOf(p, id)), shown: [...l.shown], casts: l.casts, ...(guest ? { guest } : {}), ...(dish ? { dish } : {}),
   };
 }
 
 /** Overnight: what was paid for stands, and the table is cleared. `mail`: what should have gone out by today. */
-export function nightLife(l: Life, mail: readonly string[]): void {
+export function nightLife(l: Life, mail: readonly string[], p?: LifePlan, n = 1, rain = false): void {
+  if (p) {
+    l.garden = l.garden.map((q) => (q && (q.wet || rain) ? { ...q, grown: q.grown + 1, wet: false } : q));
+    if (l.post) {
+      const { to, ...rest } = l.post, who = p.post?.people[to];
+      l.answers.push({ from: to, ...rest, n });
+      if (who && l.post.with === who.likes) for (const [id, k] of Object.entries(who.sends)) give(l, id, k);
+    }
+    delete l.post;
+  }
   l.built = [...new Set([...l.built, ...l.laid])];
   l.laid = [];
   l.late = mail.filter((id) => !l.posted.includes(id));
@@ -198,17 +229,19 @@ export function drift(q: Line, seed: number, l: Life, rate: number): Line {
   return { ...q, t: 0, tries: q.tries + 1, at: biteAt(seed, l, q.tries + 1, rate) };
 }
 /** What is on the Hook: whatever lies under it, else what the canal has to spare. */
-export function haul(p: LifePlan, l: Life, day: string, seed: number, at: { x: number; z: number }): string {
-  const s = sunkNear(p, l, day, at);
+export function haul(p: LifePlan, l: Life, day: string, seed: number, at: { x: number; z: number }, seen?: Readonly<Record<string, number>>, n?: number): string {
+  const s = sunkNear(p, l, day, at, seen, n);
   if (s) return s.thing;
   const all = Object.entries(p.water).filter(([id]) => thingOf(p, id)?.kind === 'mat' || !l.had.includes(id));
   let r = mulberry32(hashSeed(seed, 0xca7c, l.casts))() * all.reduce((n, [, w]) => n + w, 0);
   for (const [id, w] of all) { r -= w; if (r <= 0) return id; }
   return all[0]![0];
 }
-export const sunkNow = (p: LifePlan, l: Life, day: string): Sunk[] => p.sunk.filter((s) => s.days.includes(day) && !l.had.includes(s.thing));
-const sunkNear = (p: LifePlan, l: Life, day: string, at: { x: number; z: number }): Sunk | undefined =>
-  sunkNow(p, l, day).filter((s) => Math.hypot(s.at[0] - at.x, s.at[1] - at.z) <= s.reach)[0];
+/** What lies in the canal today. `seen`: the scenes there have been, and on which day (what comes after one comes a day later). */
+export const sunkNow = (p: LifePlan, l: Life, day: string, seen: Readonly<Record<string, number>> = {}, n = 0): Sunk[] =>
+  p.sunk.filter((s) => s.days.includes(day) && !l.had.includes(s.thing) && (!s.after || (seen[s.after] ?? Infinity) < n) && (!s.bottle || l.opened.includes('bottles')));
+export const sunkNear = (p: LifePlan, l: Life, day: string, at: { x: number; z: number }, seen?: Readonly<Record<string, number>>, n?: number): Sunk | undefined =>
+  sunkNow(p, l, day, seen, n).filter((s) => Math.hypot(s.at[0] - at.x, s.at[1] - at.z) <= s.reach)[0];
 
 // ---- The stray -----------------------------------------------------------------------------------------
 
@@ -242,4 +275,91 @@ export function strayStep(s: StrayPlan, q: Stray, you: { x: number; z: number; s
     case 'flee': { const to_ = refuge(s, you), m = toward(n, to_[0], to_[2], STRAY.runSpeed * dt); return m.moving ? m : { ...m, mood: 'sit', t: 0 }; }
     case 'up': return { ...n, yaw: Math.atan2(you.x - q.x, you.z - q.z) };
   }
+}
+
+// ---- L2: what opens through the week ---------------------------------------------------------------------
+
+/** What has come up by a day and is still new to you. `days`: the story's days in order. */
+export const newToday = (p: LifePlan, l: Life, day: string, days: readonly string[]): Opening[] =>
+  (p.opens ?? []).filter((o) => days.indexOf(o.day) <= days.indexOf(day) && !l.opened.includes(o.id));
+/** The morning it opens: what goes with it is in your hands. */
+export function openUp(p: LifePlan, l: Life, day: string, days: readonly string[]): void {
+  for (const o of newToday(p, l, day, days)) {
+    l.opened.push(o.id);
+    for (const [id, n] of Object.entries(o.gives ?? {})) give(l, id, n);
+  }
+  while (l.garden.length < (l.opened.includes('garden') ? p.garden?.pots ?? 0 : 0)) l.garden.push(null);
+}
+export const opened = (l: Life, id: Opening['id']): boolean => l.opened.includes(id);
+
+// The garden
+export const plantOf = (p: LifePlan, id: string): Plant | undefined => p.garden?.plants.find((x) => x.id === id);
+export const ripe = (p: LifePlan, l: Life, i: number): boolean => { const q = l.garden[i]; return Boolean(q && q.grown >= plantOf(p, q.plant)!.nights); };
+export function plant(p: LifePlan, l: Life, i: number, id: string): boolean {
+  const x = plantOf(p, id);
+  if (!x || l.garden[i] !== null || !has(l, x.seed)) return false;
+  take(l, x.seed);
+  l.garden[i] = { plant: id, grown: 0, wet: false };
+  return true;
+}
+/** One can does for all of them. */
+export function water(p: LifePlan, l: Life): boolean {
+  if (!l.garden.some((q, i) => q && !q.wet && !ripe(p, l, i))) return false;
+  l.garden = l.garden.map((q, i) => (q && !ripe(p, l, i) ? { ...q, wet: true } : q));
+  return true;
+}
+export function pick(p: LifePlan, l: Life, i: number): Record<string, number> | undefined {
+  if (!ripe(p, l, i)) return undefined;
+  const x = plantOf(p, l.garden[i]!.plant)!;
+  l.garden[i] = null;
+  for (const [id, n] of Object.entries(x.gives)) give(l, id, n);
+  return x.gives;
+}
+
+// Letters of your own
+const writable = (p: LifePlan, q: { to: string; about: string; paper: string }): boolean =>
+  Boolean(p.post?.people[q.to]?.about[q.about] && p.post.papers.some((x) => x.id === q.paper));
+/** What is still to be said to somebody. */
+export const mattersFor = (p: LifePlan, l: Life, to: string): string[] => (p.post?.matters ?? []).map((m) => m.id).filter((id) => p.post!.people[to]?.about[id] && !l.answers.some((a) => a.from === to && a.about === id));
+export function writeLetter(p: LifePlan, l: Life, q: { to: string; about: string; paper: string; with?: string }): boolean {
+  const paper = p.post?.papers.find((x) => x.id === q.paper), cost = paper?.from ?? {};
+  if (l.post || !paper || !mattersFor(p, l, q.to).includes(q.about)) return false;
+  // The paper may need the very thing that goes into the envelope.
+  const all = { ...cost, ...(q.with ? { [q.with]: (cost[q.with] ?? 0) + 1 } : {}) };
+  if ((q.with && thingOf(p, q.with)?.kind !== 'mat') || !affords(l, all)) return false;
+  pay(l, all);
+  l.post = { to: q.to, about: q.about, paper: q.paper, ...(q.with ? { with: q.with } : {}) };
+  return true;
+}
+/** An answer as it reads, and what came with it. */
+export function answerText(p: LifePlan, a: Answer): { text: string[]; sends: Record<string, number> } {
+  const who = p.post!.people[a.from]!, liked = a.with === who.likes;
+  return { text: [who.about[a.about]!, ...(liked ? [who.thanks] : []), ...(a.paper === who.paper ? [`PS. ${who.ps}`] : [])], sends: liked ? who.sends : {} };
+}
+
+// Fireflies
+export const FLY = { reach: 2.4, beat: 2.6, lit: 0.42, away: 4, high: 1.2 } as const;
+/** `off`: ticks until it dares to glow again after a miss. */
+export interface Fly { id: number; home: [number, number, number]; off: number }
+export function newFlies(p: LifePlan, seed: number): Fly[] {
+  const rng = mulberry32(seed), n = p.night;
+  return n ? Array.from({ length: n.flies }, (_, id) => { const c = n.round[id % n.round.length]!, a = rng() * Math.PI * 2, r = 0.8 + rng() * 2.6; return { id, home: [c[0] + Math.cos(a) * r, c[1], c[2] + Math.sin(a) * r] as [number, number, number], off: 0 }; }) : [];
+}
+/** Where it is at a tick, and whether it glows. */
+export function flyAt(f: Fly, tick: number, rate: number): { x: number; y: number; z: number; lit: boolean } {
+  const t = tick / rate + f.id * 1.9;
+  return { x: f.home[0] + Math.sin(t * 0.55) * 1.1, y: f.home[1] + FLY.high + Math.sin(t * 0.9) * 0.35, z: f.home[2] + Math.sin(t * 0.41 + 2) * 1.1, lit: !f.off && (t % FLY.beat) / FLY.beat < FLY.lit };
+}
+export const flyNear = (flies: readonly Fly[], at: { x: number; z: number }, tick: number, rate: number): Fly | undefined =>
+  flies.map((f) => { const q = flyAt(f, tick, rate); return { f, d: Math.hypot(q.x - at.x, q.z - at.z) - (q.lit ? 0.5 : 0) }; }).filter((x) => x.d <= FLY.reach && !x.f.off).sort((a, b) => a.d - b.d)[0]?.f;
+
+// An hour's work
+/** How much of the day it takes. */
+export const HOUR = 0.05;
+export const jobOf = (p: LifePlan, kind: string): WorkPlan | undefined => p.work?.jobs.find((j) => j.kind === kind);
+export function paid(p: LifePlan, l: Life, kind: string, score: Score): Record<string, number> {
+  const got = jobOf(p, kind)!.gives[score];
+  for (const [id, n] of Object.entries(got)) give(l, id, n);
+  l.worked[kind] = Math.max(l.worked[kind] ?? 0, score);
+  return got;
 }

@@ -9,7 +9,7 @@ import { haunts, routineDefs, type Haunt } from './routines';
 import { hashSeed, MAX_RANK } from './stamps';
 import type { LetterPlace, LetterState, StoryState } from './storyslot';
 import { newLife, type Life } from './storyslot';
-import { dayFinds, fitLife, give, has, INVITE, inRoom, nightLife, showable, take, thingOf, type LifePlan, type Try } from './town';
+import { dayFinds, fitLife, give, has, INVITE, inRoom, newToday, nightLife, openUp, showable, take, thingOf, type LifePlan, type Opening, type Try } from './town';
 import { learnSkill, moreTime, rankOf, skillBlock, skillKit, skillTree, XP } from './storyskills';
 
 export * from './storyskills';
@@ -33,6 +33,8 @@ export type Cond =
   /** How a climb, storm or hand-over went: today's, or another day's. */
   | { k: 'task'; is: 'passed' | 'failed'; day?: string }
   /** Town life (sim/town.ts): in the bag; ever had; in the room; standing in town; invited tonight; on the stove; a piece of the written mail handed over. */
+  /** How the hour's work that a scene follows went (1 to 3). */
+  | { k: 'work'; min: number }
   | { k: 'have'; id: string; min?: number } | { k: 'had' | 'room' | 'built' | 'guest' | 'dish' | 'posted'; id: string }
   | { k: 'not'; c: Cond } | { k: 'all' | 'any'; of: Cond[] };
 
@@ -52,7 +54,9 @@ export type Effect =
   | { k: 'then'; id: string } | { k: 'again' } | { k: 'timer'; s: number; id: string; text: string } | { k: 'timerOff' }
   | { k: 'endDay' } | { k: 'endStory' }
   /** Town life: something changes hands, a dish is learned, somebody will come to supper, something is paid for and stands in the morning. */
-  | { k: 'give' | 'take'; id: string; n?: number } | { k: 'dish' | 'guest' | 'build'; id: string };
+  | { k: 'give' | 'take'; id: string; n?: number } | { k: 'dish' | 'guest' | 'build'; id: string }
+  /** An hour's work begins when this conversation is over (sim/townwork.ts). */
+  | { k: 'work'; id: string };
 
 /** `beat`: nothing said, the picture has the floor for so long; or a title. */
 /** `hides`: they aren't telling everything, and a courier with a good ear notices. */
@@ -75,6 +79,8 @@ export interface Scene extends StoryTalk {
   if?: Cond;
   /** Once a day instead of once in the story. */
   repeat?: boolean;
+  /** Only on a walk after dark; without it, never then. */
+  night?: true;
   spot?: [number, number, number];
   /** Reached in the air, by jumping and gliding to it (the deck of a boat, say). */
   air?: true;
@@ -121,6 +127,8 @@ export interface StoryDay {
   /** Town life: who goes where, and when (fraction of the day); who is not in town yet; and the day's own mail. */
   routes?: Record<string, { at: number; haunt: string; doing?: string }[]>;
   absent?: string[];
+  /** Who is still up after dark, and where. */
+  night?: Record<string, { haunt: string; doing: string }>;
   /** What going to bed is called on a day that has its evening somewhere else. */
   evening?: string;
   mail?: { id: string; def: string; to: string }[];
@@ -193,6 +201,9 @@ export interface StoryEnv {
   weather: string; fraction: number;
   /** Parcels handed over today. */
   mail?: number;
+  /** Town life: out after dark; and how the work went that has just been done. */
+  night?: boolean;
+  work?: number;
 }
 export interface Talking {
   /** `scene:<id>`, `letter:<id>:<choice>`, or `ask:<id>` for the choice itself. */
@@ -232,6 +243,10 @@ export interface StoryRun {
   timer?: { left: number; total: number; id: string; text: string };
   /** Town life: at home (the town waits); what is being held out to somebody; supper is over. */
   indoors?: boolean;
+  /** ...at the pots by the door, or at work for somebody; and out again after dark. */
+  busy?: 'garden' | 'work';
+  work?: string;
+  night?: boolean;
   showing?: string;
   supped?: boolean;
 }
@@ -299,6 +314,7 @@ export function holds(c: Cond | undefined, s: StoryState, env: StoryEnv): boolea
     case 'chose': return s.choices[c.id] === c.is;
     case 'mail': return (env.mail ?? 0) >= c.min;
     case 'task': return s.tasks[c.day ?? s.day] === c.is;
+    case 'work': return (env.work ?? 0) >= c.min;
     case 'have': return Boolean(s.life && has(s.life, c.id, c.min ?? 1));
     case 'had': return Boolean(s.life?.had.includes(c.id));
     case 'room': return Boolean(s.life && inRoom(s.life, c.id));
@@ -359,6 +375,7 @@ function apply(c: StoryContent, run: StoryRun, e: Effect, from: string): void {
     }
     case 'timer': { const n = Math.round(e.s * moreTime(skillTree(c.courier), s) * TICK_RATE); run.timer = { left: n, total: n, id: e.id, text: e.text }; break; }
     case 'timerOff': delete run.timer; break;
+    case 'work': run.work = e.id; break;
     case 'endDay': run.dayOver = true; break;
     case 'endStory': run.dayOver = run.storyOver = true; break;
     default: if (s.life) applyLife(s.life, e);
@@ -413,6 +430,7 @@ export function sceneOpen(c: StoryContent, run: StoryRun, scene: Scene, env: Sto
   const s = run.state, last = s.seen[scene.id];
   if (scene.item !== 'any' && last !== undefined && !(scene.repeat && last < s.n)) return false;
   if (scene.days && !scene.days.includes(s.day)) return false;
+  if ((scene.at === 'talk' || scene.at === 'spot') && Boolean(scene.night) !== Boolean(env.night)) return false;
   return holds(scene.if, s, env);
 }
 
@@ -537,6 +555,10 @@ export function triesNow(c: StoryContent, s: StoryState): (Try & { did: boolean 
     if (what.startsWith('had:')) return l.had.includes(what.slice(4));
     if (what.startsWith('big:')) return what.slice(4) in s.choices;
     switch (what) {
+      case 'wrote': return Boolean(l.post) || l.answers.length > 0;
+      case 'plant': return l.garden.some(Boolean) || (p.garden?.plants ?? []).some((x) => Object.keys(x.gives).some((id) => l.had.includes(id) && kind(id)?.kind !== 'seed'));
+      case 'night': return l.nights > 0;
+      case 'worked': return Object.keys(l.worked).length > 0;
       case 'cast': return l.casts > 0;
       case 'lost': return Object.keys(l.bag).some((id) => ['lost', 'gift'].includes(kind(id)?.kind ?? '') && !kind(id)!.aside);
       case 'show': return l.shown.some((x) => { const t = kind(x.split(':')[1]!); return Boolean(t && !t.aside); });
@@ -792,12 +814,19 @@ export const mailOf = (c: StoryContent, s: StoryState): { id: string; def: strin
 export function nextMorning(c: StoryContent, run: StoryRun): StoryState {
   const s = structuredCloneOf(run.state);
   s.xp += XP.day;
-  if (s.life) { nightLife(s.life, mailOf(c, s).map((m) => m.id)); delete s.animal; }
+  if (s.life) { nightLife(s.life, mailOf(c, s).map((m) => m.id), c.life, s.n + 1, dayOf(c, s).rain); delete s.animal; }
   const next = run.storyOver ? undefined : dayAfter(c, s);
   s.past.push(s.day);
   if (next) { s.day = next.id; s.n += 1; } else s.ended = (c.endings.find((e) => holds(e.if, s, CALM)) ?? c.endings[c.endings.length - 1]!).id;
   return s;
 }
+
+/** Town life: what is new to do today; and the day begins with it (nothing happens when it has). */
+export const openings = (c: StoryContent, s: StoryState): Opening[] => (c.life && s.life ? newToday(c.life, s.life, s.day, c.days.map((d) => d.id)) : []);
+export const beginDay = (c: StoryContent, s: StoryState): StoryState => { if (c.life && s.life) openUp(c.life, s.life, s.day, c.days.map((d) => d.id)); return s; };
+/** Whom you could write to: people you have met, on any day but the last (nobody would bring the answer). */
+export const penFriends = (c: StoryContent, s: StoryState): string[] =>
+  (s.day === c.days[c.days.length - 1]!.id ? [] : Object.keys(c.life?.post?.people ?? {}).filter((id) => c.scenes.some((x) => x.npc === id && x.id in s.seen)));
 
 /** Does the day have a climb, storm or hand-over of the game's own? `task: none`: its way up is made of the day's blocks. */
 export const hasTask = (d: StoryDay): boolean => Boolean(SHAPES[d.shape].task) && d.task !== 'none';

@@ -393,6 +393,34 @@ export function createHomeRoom(canvas: HTMLCanvasElement, kit: Kit, slots: reado
         }
         break;
       }
+      case 'peas': {
+        add(new THREE.CylinderGeometry(0.08, 0.06, 0.18, 18), '#e8d8b8', 0, 0.09, 0);
+        for (let i = 0; i < 7; i++) {
+          const a = i * 0.9, x = Math.cos(a) * 0.1, z = Math.sin(a) * 0.06, y = 0.32 + (i % 3) * 0.06;
+          add(new THREE.CylinderGeometry(0.006, 0.006, y - 0.12, 6), '#5f9a52', x * 0.6, y / 2 + 0.06, z * 0.6, 0);
+          add(new THREE.IcosahedronGeometry(0.045, 1), ['#f28fb0', '#b58fe0', '#ffd6e6'][i % 3]!, x, y, z, 0.6);
+        }
+        break;
+      }
+      case 'flyjar': {
+        add(new THREE.CylinderGeometry(0.1, 0.1, 0.24, 18), '#bfe6ee', 0, 0.12, 0, 0.8, keep(new THREE.MeshBasicMaterial({ color: '#c8eef4', transparent: true, opacity: 0.45, depthWrite: false })));
+        add(new THREE.CylinderGeometry(0.105, 0.105, 0.04, 18), '#b98f5e', 0, 0.26, 0, 0.7);
+        const glow = new THREE.PointLight(0xffe27a, 1, 2.2, 1.8);
+        glow.position.set(0, 0.14, 0.08);
+        o.add(glow);
+        const lights = [0, 1, 2, 3].map((i) => { const m = keep(new THREE.MeshBasicMaterial({ color: '#ffee8a' })), at = [Math.sin(i * 1.9) * 0.05, 0.07 + i * 0.04, Math.cos(i * 1.9) * 0.05] as const; add(new THREE.SphereGeometry(0.018, 8, 6), '#ffee8a', at[0], at[1], at[2], 0, m); return m; });
+        const dark = new THREE.Color('#4a4a34'), lit = new THREE.Color('#ffee8a');
+        anim.push((t) => { let sum = 0; lights.forEach((m, i) => { const k = Math.max(0, Math.sin(t * 1.4 + i * 1.57)); sum += k; m.color.lerpColors(dark, lit, k); }); glow.intensity = 0.4 + sum * 0.5; });
+        break;
+      }
+      case 'sunflower': {
+        add(new THREE.CylinderGeometry(0.2, 0.15, 0.28, 18), '#c2703f', 0, 0.14, 0);
+        add(new THREE.CylinderGeometry(0.022, 0.026, 1.15, 8), '#5f9a52', 0, 0.8, 0, 0.6);
+        for (const [x, y] of [[-0.12, 0.6], [0.13, 0.85]] as const) add(new THREE.IcosahedronGeometry(0.1, 1), '#6fb05c', x, y, 0, 0.6).scale.set(1.3, 0.45, 0.8);
+        for (let i = 0; i < 12; i++) { const a = (i / 12) * Math.PI * 2, m = add(new THREE.IcosahedronGeometry(0.075, 1), '#ffc93c', Math.cos(a) * 0.18, 1.4 + Math.sin(a) * 0.18, 0.06, 0.6); m.scale.set(1.3, 0.8, 0.4); m.rotation.z = a; }
+        add(new THREE.CylinderGeometry(0.14, 0.14, 0.07, 18).rotateX(Math.PI / 2), '#6b4226', 0, 1.4, 0.09, 0.7);
+        break;
+      }
       case 'gold_tooth': {
         add(rbox(0.3, 0.06, 0.2, 0.03), '#7a4a6a', 0, 0.03, 0);
         const tooth = add(rbox(0.12, 0.12, 0.1, 0.04), '#f2c14e', 0, 0.15, 0);

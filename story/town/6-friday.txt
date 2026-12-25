@@ -18,6 +18,9 @@ day fri town: Friday
   route aino: 0 home baking, 0.45 fountain_lunch_a having lunch with Halla, 0.55 home baking
   route bram: 0 home sweeping the same leaf back and forth, 0.14 canal_steps fishing, 0.62 bench_w dozing, 0.73 home not cooking
   route albin: 0 home watching gulls through binoculars, 0.3 west_lawn watching the swifts, 0.6 home writing in his bird log
+  night lumi: clock_square_e counting what is left
+  night albin: west_lawn listening for an owl
+  night aino: home baking tomorrow
 
 scene fri_dawn at dawn
   day: fri

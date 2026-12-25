@@ -62,7 +62,11 @@
   "told_truth": "",
   "noora_asked": "",
   "twos": "",
-  "last_done": ""
+  "last_done": "",
+  "far_off": "Somebody writes letters and puts them in bottles. \"The Captain, off Cape Town.\"",
+  "captain": "Bram writes the bottles. He throws them in from his own steps, and they go forty metres.",
+  "bottle_kind": "",
+  "bottle_soup": ""
  },
  "clocks": {},
  "sides": {},
@@ -1072,6 +1076,20 @@
      }
     ]
    },
+   "night": {
+    "lumi_tinker": {
+     "haunt": "clock_square_e",
+     "doing": "counting what is left"
+    },
+    "albin_birds": {
+     "haunt": "west_lawn",
+     "doing": "listening for an owl"
+    },
+    "aino_baker": {
+     "haunt": "home",
+     "doing": "baking tomorrow"
+    }
+   },
    "absent": [
     "marit_books"
    ],
@@ -1300,6 +1318,32 @@
       "doing": "writing in his bird log"
      }
     ]
+   },
+   "night": {
+    "old_bram": {
+     "haunt": "canal_steps",
+     "doing": "looking at the water"
+    },
+    "halla_post": {
+     "haunt": "flowerbeds",
+     "doing": "sitting in her post cap"
+    },
+    "albin_birds": {
+     "haunt": "west_lawn",
+     "doing": "listening for an owl"
+    },
+    "aino_baker": {
+     "haunt": "home",
+     "doing": "baking tomorrow"
+    },
+    "ilmari_clock": {
+     "haunt": "home",
+     "doing": "winding the clock"
+    },
+    "saga_florist": {
+     "haunt": "home",
+     "doing": "talking to the roses"
+    }
    },
    "mail": [
     {
@@ -15247,7 +15291,7 @@
    "id": "fri_dawn",
    "npc": "",
    "at": "dawn",
-   "src": "town/6-friday.txt:22",
+   "src": "town/6-friday.txt:25",
    "days": [
     "fri"
    ],
@@ -15312,7 +15356,7 @@
    "id": "lumi_watch",
    "npc": "lumi_tinker",
    "at": "talk",
-   "src": "town/6-friday.txt:34",
+   "src": "town/6-friday.txt:37",
    "days": [
     "fri"
    ],
@@ -15398,7 +15442,7 @@
    "id": "lane_watch",
    "npc": "",
    "at": "spot",
-   "src": "town/6-friday.txt:49",
+   "src": "town/6-friday.txt:52",
    "spot": [
     11.6,
     0,
@@ -15446,7 +15490,7 @@
    "id": "fri_watch",
    "npc": "",
    "at": "call",
-   "src": "town/6-friday.txt:57",
+   "src": "town/6-friday.txt:60",
    "body": [
     {
      "steps": [
@@ -15684,7 +15728,7 @@
    "id": "lumi_after",
    "npc": "lumi_tinker",
    "at": "talk",
-   "src": "town/6-friday.txt:88",
+   "src": "town/6-friday.txt:91",
    "days": [
     "fri",
     "sat"
@@ -15747,7 +15791,7 @@
    "id": "noora_fri",
    "npc": "noora_barista",
    "at": "talk",
-   "src": "town/6-friday.txt:100",
+   "src": "town/6-friday.txt:103",
    "days": [
     "fri"
    ],
@@ -15813,7 +15857,7 @@
    "id": "noora_known",
    "npc": "noora_barista",
    "at": "talk",
-   "src": "town/6-friday.txt:110",
+   "src": "town/6-friday.txt:113",
    "days": [
     "fri",
     "sat"
@@ -15938,7 +15982,7 @@
    "id": "saga_glass",
    "npc": "saga_florist",
    "at": "mail",
-   "src": "town/6-friday.txt:130",
+   "src": "town/6-friday.txt:133",
    "item": "seaglass",
    "body": [
     {
@@ -15996,7 +16040,7 @@
    "id": "saga_fri",
    "npc": "saga_florist",
    "at": "talk",
-   "src": "town/6-friday.txt:138",
+   "src": "town/6-friday.txt:141",
    "days": [
     "fri"
    ],
@@ -16072,7 +16116,7 @@
    "id": "aino_lanterns",
    "npc": "aino_baker",
    "at": "mail",
-   "src": "town/6-friday.txt:151",
+   "src": "town/6-friday.txt:154",
    "item": "candles",
    "body": [
     {
@@ -16133,7 +16177,7 @@
    "id": "aino_line",
    "npc": "aino_baker",
    "at": "talk",
-   "src": "town/6-friday.txt:160",
+   "src": "town/6-friday.txt:163",
    "days": [
     "fri",
     "sat"
@@ -16245,7 +16289,7 @@
    "id": "aino_line_late",
    "npc": "aino_baker",
    "at": "talk",
-   "src": "town/6-friday.txt:175",
+   "src": "town/6-friday.txt:178",
    "days": [
     "sat"
    ],
@@ -16310,7 +16354,7 @@
    "id": "lumi_cocoa",
    "npc": "lumi_tinker",
    "at": "mail",
-   "src": "town/6-friday.txt:185",
+   "src": "town/6-friday.txt:188",
    "item": "cocoa",
    "body": [
     {
@@ -16365,7 +16409,7 @@
    "id": "elsa_fri",
    "npc": "elsa_bees",
    "at": "talk",
-   "src": "town/6-friday.txt:193",
+   "src": "town/6-friday.txt:196",
    "days": [
     "fri"
    ],
@@ -16446,7 +16490,7 @@
    "id": "bram_fri",
    "npc": "old_bram",
    "at": "talk",
-   "src": "town/6-friday.txt:204",
+   "src": "town/6-friday.txt:207",
    "days": [
     "fri"
    ],
@@ -16498,7 +16542,7 @@
    "id": "albin_fri",
    "npc": "albin_birds",
    "at": "talk",
-   "src": "town/6-friday.txt:212",
+   "src": "town/6-friday.txt:215",
    "days": [
     "fri"
    ],
@@ -16581,7 +16625,7 @@
    "id": "albin_invite",
    "npc": "albin_birds",
    "at": "show",
-   "src": "town/6-friday.txt:225",
+   "src": "town/6-friday.txt:228",
    "item": "invite",
    "days": [
     "wed",
@@ -16655,7 +16699,7 @@
    "id": "ilmari_fri",
    "npc": "ilmari_clock",
    "at": "talk",
-   "src": "town/6-friday.txt:236",
+   "src": "town/6-friday.txt:239",
    "days": [
     "fri"
    ],
@@ -16720,7 +16764,7 @@
    "id": "halla_fri",
    "npc": "halla_post",
    "at": "talk",
-   "src": "town/6-friday.txt:245",
+   "src": "town/6-friday.txt:248",
    "days": [
     "fri"
    ],
@@ -16779,7 +16823,7 @@
    "id": "eino_fri",
    "npc": "eino_fisher",
    "at": "talk",
-   "src": "town/6-friday.txt:254",
+   "src": "town/6-friday.txt:257",
    "days": [
     "fri"
    ],
@@ -16843,7 +16887,7 @@
    "id": "fri_dusk",
    "npc": "",
    "at": "dusk",
-   "src": "town/6-friday.txt:265",
+   "src": "town/6-friday.txt:268",
    "days": [
     "fri"
    ],
@@ -16890,7 +16934,7 @@
    "id": "sat_dawn",
    "npc": "",
    "at": "dawn",
-   "src": "town/7-saturday.txt:23",
+   "src": "town/7-saturday.txt:29",
    "days": [
     "sat"
    ],
@@ -16955,7 +16999,7 @@
    "id": "elsa_last",
    "npc": "elsa_bees",
    "at": "talk",
-   "src": "town/7-saturday.txt:35",
+   "src": "town/7-saturday.txt:41",
    "days": [
     "sat"
    ],
@@ -17199,7 +17243,7 @@
    "id": "elsa_sat",
    "npc": "elsa_bees",
    "at": "talk",
-   "src": "town/7-saturday.txt:74",
+   "src": "town/7-saturday.txt:80",
    "days": [
     "sat"
    ],
@@ -17262,7 +17306,7 @@
    "id": "elsa_herbs",
    "npc": "elsa_bees",
    "at": "mail",
-   "src": "town/7-saturday.txt:84",
+   "src": "town/7-saturday.txt:90",
    "item": "herbs",
    "body": [
     {
@@ -17306,7 +17350,7 @@
    "id": "noora_sat",
    "npc": "noora_barista",
    "at": "talk",
-   "src": "town/7-saturday.txt:91",
+   "src": "town/7-saturday.txt:97",
    "days": [
     "sat"
    ],
@@ -17379,7 +17423,7 @@
    "id": "noora_name",
    "npc": "noora_barista",
    "at": "talk",
-   "src": "town/7-saturday.txt:103",
+   "src": "town/7-saturday.txt:109",
    "days": [
     "thu",
     "fri",
@@ -17459,7 +17503,7 @@
    "id": "noora_both",
    "npc": "noora_barista",
    "at": "talk",
-   "src": "town/7-saturday.txt:116",
+   "src": "town/7-saturday.txt:122",
    "days": [
     "sat"
    ],
@@ -17551,7 +17595,7 @@
    "id": "elsa_both",
    "npc": "elsa_bees",
    "at": "talk",
-   "src": "town/7-saturday.txt:131",
+   "src": "town/7-saturday.txt:137",
    "days": [
     "sat"
    ],
@@ -17645,7 +17689,7 @@
    "id": "lumi_sat",
    "npc": "lumi_tinker",
    "at": "talk",
-   "src": "town/7-saturday.txt:146",
+   "src": "town/7-saturday.txt:152",
    "days": [
     "sat"
    ],
@@ -17749,7 +17793,7 @@
    "id": "lumi_fly",
    "npc": "lumi_tinker",
    "at": "talk",
-   "src": "town/7-saturday.txt:159",
+   "src": "town/7-saturday.txt:165",
    "days": [
     "sat"
    ],
@@ -17821,7 +17865,7 @@
    "id": "kite_flight",
    "npc": "",
    "at": "call",
-   "src": "town/7-saturday.txt:172",
+   "src": "town/7-saturday.txt:178",
    "body": [
     {
      "steps": [
@@ -18080,7 +18124,7 @@
    "id": "lumi_flown",
    "npc": "lumi_tinker",
    "at": "talk",
-   "src": "town/7-saturday.txt:207",
+   "src": "town/7-saturday.txt:213",
    "days": [
     "sat",
     "sun"
@@ -18137,7 +18181,7 @@
    "id": "marit_loaves",
    "npc": "marit_books",
    "at": "mail",
-   "src": "town/7-saturday.txt:217",
+   "src": "town/7-saturday.txt:223",
    "item": "loaves",
    "body": [
     {
@@ -18187,7 +18231,7 @@
    "id": "marit_dry",
    "npc": "marit_books",
    "at": "talk",
-   "src": "town/7-saturday.txt:224",
+   "src": "town/7-saturday.txt:230",
    "days": [
     "sat"
    ],
@@ -18307,7 +18351,7 @@
    "id": "marit_sat",
    "npc": "marit_books",
    "at": "talk",
-   "src": "town/7-saturday.txt:244",
+   "src": "town/7-saturday.txt:250",
    "days": [
     "sat"
    ],
@@ -18366,7 +18410,7 @@
    "id": "eino_nails",
    "npc": "eino_fisher",
    "at": "mail",
-   "src": "town/7-saturday.txt:254",
+   "src": "town/7-saturday.txt:260",
    "item": "nails",
    "body": [
     {
@@ -18416,7 +18460,7 @@
    "id": "saga_sat",
    "npc": "saga_florist",
    "at": "talk",
-   "src": "town/7-saturday.txt:261",
+   "src": "town/7-saturday.txt:267",
    "days": [
     "sat"
    ],
@@ -18472,7 +18516,7 @@
    "id": "saga_sat2",
    "npc": "saga_florist",
    "at": "talk",
-   "src": "town/7-saturday.txt:270",
+   "src": "town/7-saturday.txt:276",
    "days": [
     "sat"
    ],
@@ -18531,7 +18575,7 @@
    "id": "aino_sat",
    "npc": "aino_baker",
    "at": "talk",
-   "src": "town/7-saturday.txt:279",
+   "src": "town/7-saturday.txt:285",
    "days": [
     "sat"
    ],
@@ -18588,7 +18632,7 @@
    "id": "bram_sat",
    "npc": "old_bram",
    "at": "talk",
-   "src": "town/7-saturday.txt:289",
+   "src": "town/7-saturday.txt:295",
    "days": [
     "sat"
    ],
@@ -18640,7 +18684,7 @@
    "id": "ilmari_sat",
    "npc": "ilmari_clock",
    "at": "talk",
-   "src": "town/7-saturday.txt:297",
+   "src": "town/7-saturday.txt:303",
    "days": [
     "sat"
    ],
@@ -18683,7 +18727,7 @@
    "id": "albin_sat",
    "npc": "albin_birds",
    "at": "talk",
-   "src": "town/7-saturday.txt:304",
+   "src": "town/7-saturday.txt:310",
    "days": [
     "sat"
    ],
@@ -18755,7 +18799,7 @@
    "id": "halla_sat",
    "npc": "halla_post",
    "at": "talk",
-   "src": "town/7-saturday.txt:314",
+   "src": "town/7-saturday.txt:320",
    "days": [
     "sat"
    ],
@@ -18814,7 +18858,7 @@
    "id": "sat_dusk",
    "npc": "",
    "at": "dusk",
-   "src": "town/7-saturday.txt:323",
+   "src": "town/7-saturday.txt:329",
    "days": [
     "sat"
    ],
@@ -22201,6 +22245,1889 @@
      "next": 1
     }
    ]
+  },
+  {
+   "id": "bottle_1_read",
+   "npc": "",
+   "at": "call",
+   "src": "town/10-more.txt:9",
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "",
+       "text": "There's a letter in the bottle, rolled up tight. It has been sealed with candle wax, and with a thumb."
+      },
+      {
+       "who": "",
+       "text": "\"To whoever finds this. Forty days without land. The men are losing heart. I am not. I am the Captain.\""
+      },
+      {
+       "who": "",
+       "text": "\"If this reaches a friendly shore, write back and say what they have for supper there. It would cheer the crew.\""
+      },
+      {
+       "who": "",
+       "text": "\"Yours, the Captain. Somewhere off Cape Town.\""
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "Write: \"Fish soup. You don't stir it.\"",
+       "to": 2
+      },
+      {
+       "text": "Write: \"Come and see. There's a chair.\"",
+       "to": 3
+      },
+      {
+       "text": "Write: \"What does the crew like?\"",
+       "to": 4
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "do": {
+        "k": "take",
+        "id": "bottle_1"
+       }
+      },
+      {
+       "do": {
+        "k": "give",
+        "id": "bottle_letters"
+       }
+      },
+      {
+       "do": {
+        "k": "fact",
+        "id": "far_off"
+       }
+      },
+      {
+       "who": "",
+       "text": "You push the cork in, and throw it as far as you can. It bobs once and turns the corner by the bridge, as if it knew the way."
+      }
+     ],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "who": "",
+       "text": "You write it on the back, and draw a bowl, with steam."
+      },
+      {
+       "do": {
+        "k": "fact",
+        "id": "bottle_soup"
+       }
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "",
+       "text": "You write it on the back. It looks very short. You leave it like that."
+      },
+      {
+       "do": {
+        "k": "fact",
+        "id": "bottle_kind"
+       }
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "",
+       "text": "You write it on the back, and underline \"crew\"."
+      }
+     ],
+     "next": 1
+    }
+   ]
+  },
+  {
+   "id": "bottle_2_read",
+   "npc": "",
+   "at": "call",
+   "src": "town/10-more.txt:27",
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "",
+       "text": "The same wax. The same thumb."
+      },
+      {
+       "if": {
+        "k": "fact",
+        "id": "bottle_soup"
+       },
+       "who": "",
+       "text": "\"Not stirred! A blow to all of us here. The cook has gone to his bunk. He says that a man who does not stir has given up.\""
+      },
+      {
+       "if": {
+        "k": "fact",
+        "id": "bottle_kind"
+       },
+       "who": "",
+       "text": "\"A chair! I read that to the men. There was some coughing. It is a damp ship.\""
+      },
+      {
+       "if": {
+        "k": "all",
+        "of": [
+         {
+          "k": "not",
+          "c": {
+           "k": "fact",
+           "id": "bottle_soup"
+          }
+         },
+         {
+          "k": "not",
+          "c": {
+           "k": "fact",
+           "id": "bottle_kind"
+          }
+         }
+        ]
+       },
+       "who": "",
+       "text": "\"The crew like pea soup on a Thursday, with a bit of ham, thirty-one years running. I mean, this voyage.\""
+      },
+      {
+       "who": "",
+       "text": "\"Forty-six days. We sighted a whale the length of a bridge. It had two lamps on it, and a bench.\""
+      },
+      {
+       "who": "",
+       "text": "\"Is anybody still up, over there, when it's late? One sees a light, from out here.\""
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "Write: \"I'm up. Mine's the third one.\"",
+       "to": 2
+      },
+      {
+       "text": "Write: \"A whale with a bench?\"",
+       "to": 3
+      },
+      {
+       "text": "Write: \"Do you ever want to go home?\"",
+       "to": 4
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "do": {
+        "k": "take",
+        "id": "bottle_2"
+       }
+      },
+      {
+       "who": "",
+       "text": "It goes off round the corner again. This time you notice that the current in this canal runs the *other* way."
+      }
+     ],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "who": "",
+       "text": "You write it, and then you look up at your own window, to see what it looks like from the water."
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "",
+       "text": "You write it, and add a very small whale, sitting down."
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "",
+       "text": "You write it before you've thought about it. Then you put the cork in, so that you can't."
+      },
+      {
+       "do": {
+        "k": "fact",
+        "id": "bottle_kind"
+       }
+      }
+     ],
+     "next": 1
+    }
+   ]
+  },
+  {
+   "id": "bottle_3_read",
+   "npc": "",
+   "at": "call",
+   "src": "town/10-more.txt:44",
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "",
+       "text": "The wax is hardly dry."
+      },
+      {
+       "who": "",
+       "text": "\"Fifty-two days. I will tell you a thing that I do not tell the men. It isn't the storms that are bad. Storms are company.\""
+      },
+      {
+       "who": "",
+       "text": "\"It is when it's calm, and all is washed up and put away, and there is one spoon on the board.\""
+      },
+      {
+       "who": "",
+       "text": "\"I tell stories then. There's nobody there, so I make them bigger. It doesn't help, but you can hear them better.\""
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "Write: \"Tell me one that isn't bigger.\"",
+       "to": 2
+      },
+      {
+       "text": "Write: \"I've got two spoons.\"",
+       "to": 3
+      },
+      {
+       "text": "Write: \"How far off are you, really?\"",
+       "to": 4
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "do": {
+        "k": "take",
+        "id": "bottle_3"
+       }
+      },
+      {
+       "who": "",
+       "text": "On the back, in another ink, somebody has once written a list: peas, ham, 60 rolls, soap. You put the letter with the others."
+      }
+     ],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "who": "",
+       "text": "You write it small, to show what you mean."
+      },
+      {
+       "do": {
+        "k": "fact",
+        "id": "bottle_kind"
+       }
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "",
+       "text": "You write it, and think about it, and draw both of them."
+      },
+      {
+       "do": {
+        "k": "fact",
+        "id": "bottle_kind"
+       }
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "",
+       "text": "You write it, and draw a map with a question mark on it. The question mark is about where Bram's steps are."
+      }
+     ],
+     "next": 1
+    }
+   ]
+  },
+  {
+   "id": "bottle_4_read",
+   "npc": "",
+   "at": "call",
+   "src": "town/10-more.txt:60",
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "",
+       "text": "No wax this time. The cork has only been pushed in with a thumb."
+      },
+      {
+       "who": "",
+       "text": "\"You asked, so here's one the right size. There was a cook on a ferry. It went over on Tuesdays and came back on Tuesdays.\""
+      },
+      {
+       "who": "",
+       "text": "\"He gave people soup, and they looked out of the window. He used to wonder what they'd say if he'd been somebody.\""
+      },
+      {
+       "who": "",
+       "text": "\"That's the end. There's no whale in it.\""
+      },
+      {
+       "who": "",
+       "text": "\"I'm on the steps most mornings. I expect that you've known that for a while. B.\""
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "Write: \"It's the best one so far.\"",
+       "to": 2
+      },
+      {
+       "text": "Write: \"I'll bring the other spoon.\"",
+       "to": 3
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "do": {
+        "k": "take",
+        "id": "bottle_4"
+       }
+      },
+      {
+       "do": {
+        "k": "fact",
+        "id": "captain"
+       }
+      },
+      {
+       "do": {
+        "k": "trust",
+        "id": "old_bram",
+        "by": 1
+       }
+      },
+      {
+       "who": "",
+       "text": "It bobs past the bridge. A little way down, somebody reaches out from the steps with a boat hook, quite casually, like a man who's only moving a boat hook."
+      }
+     ],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "who": "",
+       "text": "You write it. There's no need to throw it very far."
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "",
+       "text": "You write it. There's no need to throw it very far."
+      }
+     ],
+     "next": 1
+    }
+   ]
+  },
+  {
+   "id": "bram_letters",
+   "npc": "old_bram",
+   "at": "show",
+   "src": "town/10-more.txt:75",
+   "item": "bottle_letters",
+   "if": {
+    "k": "not",
+    "c": {
+     "k": "fact",
+     "id": "captain"
+    }
+   },
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "old_bram",
+       "text": "What's this? A *message* in a *bottle*? Off Cape Town? Well, I never. He writes a fine hand."
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "You haven't unrolled it yet.",
+       "to": 2
+      },
+      {
+       "text": "Do you know him?",
+       "to": 3
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "who": "old_bram",
+       "text": "You'll have written back, I suppose? No, no, I'm only asking. It's the crew that I'm thinking of."
+      },
+      {
+       "do": {
+        "k": "again"
+       }
+      }
+     ],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "who": "old_bram",
+       "text": "You can tell from the outside. It's a thing you learn at sea."
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "old_bram",
+       "text": "The Captain? Heard of him. Everybody's heard of him. Handsome devil."
+      }
+     ],
+     "next": 1
+    }
+   ]
+  },
+  {
+   "id": "bram_letters2",
+   "npc": "old_bram",
+   "at": "show",
+   "src": "town/10-more.txt:85",
+   "item": "bottle_letters",
+   "if": {
+    "k": "fact",
+    "id": "captain"
+   },
+   "priority": 2,
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "old_bram",
+       "text": "You've kept them. In *order*."
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "Of course I have.",
+       "to": 2
+      },
+      {
+       "text": "How long have you been doing it?",
+       "to": 3
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "who": "old_bram",
+       "text": "You're the only one who asked what we had for *supper*. No. I asked that. You're the only one who said."
+      },
+      {
+       "who": "",
+       "text": "He looks into the canal, where there isn't anything."
+      },
+      {
+       "who": "old_bram",
+       "text": "I've got soup on. It's the right amount for two. It always is, I can't get it down to one. Thirty-one years, and I can't do one."
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "Next Thursday? Pea soup?",
+       "to": 5
+      },
+      {
+       "text": "Don't stop writing them.",
+       "to": 6
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "who": "old_bram",
+       "text": "I threw in a hundred and nine, the first year. They all went under the bridge and out. I thought, well, somebody's got a hundred and nine letters from a captain."
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "old_bram",
+       "text": "Since the house got quiet. You'd be surprised how far a man can get from his own steps."
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "who": "old_bram",
+       "text": "With ham. Bring the letters. I'll do the voices."
+      },
+      {
+       "do": {
+        "k": "trust",
+        "id": "old_bram",
+        "by": 1
+       }
+      }
+     ],
+     "next": 4
+    },
+    {
+     "steps": [
+      {
+       "who": "old_bram",
+       "text": "What'd I have to say? I'm *here*."
+      },
+      {
+       "who": "",
+       "text": "He thinks it over."
+      },
+      {
+       "who": "old_bram",
+       "text": "Well. There was a penguin."
+      }
+     ],
+     "next": 4
+    }
+   ]
+  },
+  {
+   "id": "lumi_night",
+   "npc": "lumi_tinker",
+   "at": "talk",
+   "src": "town/10-more.txt:105",
+   "days": [
+    "fri"
+   ],
+   "night": true,
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "lumi_tinker",
+       "text": "You're not supposed to be here! I've just done you. I wrote \"post office, out, 9.40\". Now you're out as well as *out*."
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "Does your grandfather know you're up?",
+       "to": 2
+      },
+      {
+       "text": "What's left to count?",
+       "to": 3
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "who": "lumi_tinker",
+       "text": "Do you know what I found out? It's never *none*. I thought that if I stayed up late enough I'd see it go to none. There's always one."
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "Whose is it?",
+       "to": 5
+      },
+      {
+       "text": "That's a good thing to find out.",
+       "to": 6
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "who": "lumi_tinker",
+       "text": "He's up there. That's his lamp. We wave at the hour. It's so that nobody has to call."
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "lumi_tinker",
+       "text": "Seven. There's a baker, and a bench, and one that thinks I can't see it. And you, if you've got a lamp."
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "lumi_tinker",
+       "text": "Have you seen the ones by the fountain? They aren't lamps. You have to do it when they're *on*. If you go for them when they're off, they go off somewhere else."
+      }
+     ],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "who": "lumi_tinker",
+       "text": "It goes round. It's as if they'd made a list."
+      }
+     ],
+     "next": 4
+    },
+    {
+     "steps": [
+      {
+       "who": "lumi_tinker",
+       "text": "I know. It isn't even data. I just like it."
+      }
+     ],
+     "next": 4
+    }
+   ]
+  },
+  {
+   "id": "albin_night",
+   "npc": "albin_birds",
+   "at": "talk",
+   "src": "town/10-more.txt:120",
+   "days": [
+    "fri",
+    "sat"
+   ],
+   "night": true,
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "albin_birds",
+       "text": "Sh. She's on the second chimney from the left. No, don't look. She'll know."
+      },
+      {
+       "who": "",
+       "text": "You don't look. Something very soft goes over your heads, and makes no noise at all, on purpose."
+      },
+      {
+       "who": "albin_birds",
+       "text": "Tawny owl. Did you hear it?"
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "No. Nothing.",
+       "to": 2
+      },
+      {
+       "text": "Is she alone?",
+       "to": 3
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "who": "albin_birds",
+       "text": "One can listen for years to the one half, and suppose that the bird's complete."
+      },
+      {
+       "who": "",
+       "text": "From somewhere behind the hill, late, and rather out of breath, comes the other half."
+      },
+      {
+       "who": "albin_birds",
+       "text": "Oh, well *done*."
+      }
+     ],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "who": "albin_birds",
+       "text": "That's it. That is *exactly* what one hears."
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "albin_birds",
+       "text": "She calls, and it's half a call. The other half is somebody else's. Everybody thinks that \"tu-whit, tu-whoo\" is one owl. It's two. One asks and one answers."
+      }
+     ],
+     "next": 1
+    }
+   ]
+  },
+  {
+   "id": "aino_night",
+   "npc": "aino_baker",
+   "at": "talk",
+   "src": "town/10-more.txt:134",
+   "days": [
+    "fri",
+    "sat"
+   ],
+   "night": true,
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "aino_baker",
+       "text": "Who's that? Oh, it's you! Come here where it's warm. It's not late, love, it's *early*. It's all in which end you pick it up by."
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "Do you do this every night?",
+       "to": 2
+      },
+      {
+       "text": "Aren't you lonely?",
+       "to": 3
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "who": "",
+       "text": "She breaks a loaf that would have been somebody's, and gives you the bigger half."
+      },
+      {
+       "who": "aino_baker",
+       "text": "There. That's the best bread there is, and nobody can buy it. You've got to be up."
+      },
+      {
+       "do": {
+        "k": "give",
+        "id": "flour"
+       }
+      }
+     ],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "who": "aino_baker",
+       "text": "Every night. There's a town full of people who think that bread happens. I like them to think so."
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "aino_baker",
+       "text": "With forty loaves? They talk, you know. When they come out they crackle. My mother used to say that they were telling each other what it was like in there."
+      }
+     ],
+     "next": 1
+    }
+   ]
+  },
+  {
+   "id": "night_fountain",
+   "npc": "",
+   "at": "spot",
+   "src": "town/10-more.txt:146",
+   "spot": [
+    0,
+    0,
+    21
+   ],
+   "look": "mark",
+   "days": [
+    "fri",
+    "sat"
+   ],
+   "night": true,
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "",
+       "text": "The fountain has been turned off for the night. The water is quite flat, and has the whole sky in it, the right way up if you were a star."
+      },
+      {
+       "who": "",
+       "text": "You count as far as thirty. Then a leaf comes down on number twelve, and you have to start again."
+      }
+     ],
+     "next": -1
+    }
+   ]
+  },
+  {
+   "id": "night_window",
+   "npc": "",
+   "at": "spot",
+   "src": "town/10-more.txt:152",
+   "spot": [
+    8.9,
+    0,
+    -9.2
+   ],
+   "look": "mark",
+   "days": [
+    "fri",
+    "sat"
+   ],
+   "night": true,
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "",
+       "text": "You look up at the house. That's your window. You've left the lamp on."
+      },
+      {
+       "who": "",
+       "text": "From down here it looks as if somebody lived there. It looks as if they were just about to come back."
+      }
+     ],
+     "next": -1
+    }
+   ]
+  },
+  {
+   "id": "bram_night",
+   "npc": "old_bram",
+   "at": "talk",
+   "src": "town/10-more.txt:158",
+   "days": [
+    "sat"
+   ],
+   "night": true,
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "",
+       "text": "Bram is on his steps, without a rod. He doesn't put on a voice until he has seen you."
+      },
+      {
+       "who": "old_bram",
+       "text": "Ahoy! Just taking the stars. Ship's habit. That one there's the Plough, and that's… that's another one."
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "You haven't got your rod.",
+       "to": 2
+      },
+      {
+       "text": "Can't you sleep?",
+       "to": 3
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "who": "",
+       "text": "He moves over a little. There's room for one more on the step, if it's somebody he knows."
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "I'll sit with you for a bit.",
+       "to": 5
+      },
+      {
+       "text": "Good night, Captain.",
+       "to": 6
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "who": "old_bram",
+       "text": "No. They're asleep. It wouldn't be fair."
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "old_bram",
+       "text": "I sleep like a whale. … Not on Saturdays. There was music, Saturdays. The bed's facing the wrong way for it now."
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "who": "",
+       "text": "You sit. He tells you nothing at all for quite some time. It's one of his best."
+      },
+      {
+       "do": {
+        "k": "trust",
+        "id": "old_bram",
+        "by": 1
+       }
+      }
+     ],
+     "next": 4
+    },
+    {
+     "steps": [
+      {
+       "who": "old_bram",
+       "text": "Good night, sailor."
+      }
+     ],
+     "next": 4
+    }
+   ]
+  },
+  {
+   "id": "halla_night",
+   "npc": "halla_post",
+   "at": "talk",
+   "src": "town/10-more.txt:174",
+   "days": [
+    "sat"
+   ],
+   "night": true,
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "halla_post",
+       "text": "We are closed."
+      },
+      {
+       "who": "",
+       "text": "She is sitting on the edge of the flower bed in her dressing gown and her post cap."
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "I haven't got any mail.",
+       "to": 2
+      },
+      {
+       "text": "Do you sleep in the cap?",
+       "to": 3
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "who": "halla_post",
+       "text": "In the daytime I see where everybody's letters go. At night I like to see that the letters have arrived. That is what a window is, when it is lit."
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "And when it goes out?",
+       "to": 5
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "who": "halla_post",
+       "text": "No. Neither have I. It is a peculiar feeling, on a Saturday."
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "halla_post",
+       "text": "No. I put it on to come out. One does not go into the street without a reason, so I brought one."
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "who": "halla_post",
+       "text": "Then it has been read."
+      }
+     ],
+     "next": 4
+    }
+   ]
+  },
+  {
+   "id": "ilmari_night",
+   "npc": "ilmari_clock",
+   "at": "talk",
+   "src": "town/10-more.txt:187",
+   "days": [
+    "sat"
+   ],
+   "night": true,
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "ilmari_clock",
+       "text": "Good evening. Or good morning. I ought to know. It's the one minute of the day when I'd rather not say."
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "What are you doing up?",
+       "to": 2
+      },
+      {
+       "text": "May I count?",
+       "to": 3
+      },
+      {
+       "text": "Good night, Ilmari.",
+       "to": 4
+      }
+     ]
+    },
+    {
+     "steps": [],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "who": "ilmari_clock",
+       "text": "I wind her at midnight. Forty-one turns. My wife used to count and I used to turn. One can do both. It's only that one keeps arriving at forty-one by oneself."
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "ilmari_clock",
+       "text": "Would you?"
+      },
+      {
+       "who": "",
+       "text": "You count. He turns. At thirty-eight he slows down a good deal, to make it last."
+      },
+      {
+       "who": "you",
+       "text": "Forty-one."
+      },
+      {
+       "who": "ilmari_clock",
+       "text": "Forty-one. Yes. That's quite right. I'd forgotten that it could be a *surprise*."
+      },
+      {
+       "do": {
+        "k": "trust",
+        "id": "ilmari_clock",
+        "by": 1
+       }
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "ilmari_clock",
+       "text": "Good night. It'll be there in the morning. I've seen to it."
+      }
+     ],
+     "next": 1
+    }
+   ]
+  },
+  {
+   "id": "saga_night",
+   "npc": "saga_florist",
+   "at": "talk",
+   "src": "town/10-more.txt:202",
+   "days": [
+    "sat"
+   ],
+   "night": true,
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "saga_florist",
+       "text": "Shh! I'm talking to them. You've got to do it in the dark, they can't see how silly you look."
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "What do you tell them?",
+       "to": 2
+      },
+      {
+       "text": "Can I tell them something?",
+       "to": 3
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "who": "saga_florist",
+       "text": "I'm not loud at night, have you noticed? Nobody knows that. You can know it. Don't be *polite* about it."
+      }
+     ],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "who": "saga_florist",
+       "text": "What happened today. They've been *indoors*. Somebody's got to tell them."
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "saga_florist",
+       "text": "Go on. That one's Gerald, he's a good listener. That one isn't, she's only pretty."
+      },
+      {
+       "who": "",
+       "text": "You tell Gerald about your day. He takes it well."
+      }
+     ],
+     "next": 1
+    }
+   ]
+  },
+  {
+   "id": "night_jar",
+   "npc": "lumi_tinker",
+   "at": "show",
+   "src": "town/10-more.txt:213",
+   "item": "firefly_jar",
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "lumi_tinker",
+       "text": "How many's that? Four. They aren't even on at the same time. They're taking *turns*."
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "It's for you, if you'd like it.",
+       "to": 2
+      },
+      {
+       "text": "I only wanted to show you.",
+       "to": 3
+      }
+     ]
+    },
+    {
+     "steps": [],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "do": {
+        "k": "take",
+        "id": "firefly_jar"
+       }
+      },
+      {
+       "do": {
+        "k": "trust",
+        "id": "lumi_tinker",
+        "by": 2
+       }
+      },
+      {
+       "who": "lumi_tinker",
+       "text": "For my window? Then I'd be in my own log. \"Lumi. On.\" I'd have to put a question mark for when they went out."
+      },
+      {
+       "who": "lumi_tinker",
+       "text": "I'll let them go on Sunday. They ought to see the lamps, once, from outside."
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "lumi_tinker",
+       "text": "That's all right. I'd want to as well."
+      },
+      {
+       "do": {
+        "k": "again"
+       }
+      }
+     ],
+     "next": 1
+    }
+   ]
+  },
+  {
+   "id": "aino_work",
+   "npc": "aino_baker",
+   "at": "talk",
+   "src": "town/10-more.txt:225",
+   "days": [
+    "sat",
+    "sun"
+   ],
+   "priority": -1,
+   "repeat": true,
+   "when": {
+    "time": [
+     "morning",
+     "midday",
+     "afternoon"
+    ]
+   },
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "aino_baker",
+       "text": "You've got two hands and I've got a hundred rolls to do for tomorrow. Would you give me an hour? You don't have to be good at it."
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "I'll wash my hands.",
+       "to": 2
+      },
+      {
+       "text": "Not just now.",
+       "to": 3
+      }
+     ]
+    },
+    {
+     "steps": [],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "who": "aino_baker",
+       "text": "Up to the elbows! Now. You leave it till it's come up, and then you push. Not before! It's like people."
+      },
+      {
+       "do": {
+        "k": "work",
+        "id": "dough"
+       }
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "aino_baker",
+       "text": "Then take your nice clean hands away before I change my mind for you."
+      }
+     ],
+     "next": 1
+    }
+   ]
+  },
+  {
+   "id": "aino_worked",
+   "npc": "",
+   "at": "call",
+   "src": "town/10-more.txt:237",
+   "body": [
+    {
+     "steps": [
+      {
+       "if": {
+        "k": "work",
+        "min": 3
+       },
+       "who": "aino_baker",
+       "text": "Look at that. Look at *that*! It's sitting up by itself. Whoever taught you? I did? I did!"
+      },
+      {
+       "if": {
+        "k": "all",
+        "of": [
+         {
+          "k": "not",
+          "c": {
+           "k": "work",
+           "min": 3
+          }
+         },
+         {
+          "k": "work",
+          "min": 2
+         }
+        ]
+       },
+       "who": "aino_baker",
+       "text": "That's bread. That's proper bread, that is. It leans a bit. So does the town."
+      },
+      {
+       "if": {
+        "k": "not",
+        "c": {
+         "k": "work",
+         "min": 2
+        }
+       },
+       "who": "aino_baker",
+       "text": "Well, it's flat. We'll call it flatbread. They'll *ask* for it, you'll see, and I'll have to pretend that I know how."
+      },
+      {
+       "who": "",
+       "text": "She fills a bag for you, and pats it, and pats you, with the same hand."
+      },
+      {
+       "who": "aino_baker",
+       "text": "You've got flour on your nose. Leave it there. It suits you, it looks like work."
+      }
+     ],
+     "next": -1
+    }
+   ]
+  },
+  {
+   "id": "saga_work",
+   "npc": "saga_florist",
+   "at": "talk",
+   "src": "town/10-more.txt:244",
+   "days": [
+    "sat",
+    "sun"
+   ],
+   "priority": -1,
+   "repeat": true,
+   "when": {
+    "time": [
+     "morning",
+     "midday",
+     "afternoon"
+    ]
+   },
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "saga_florist",
+       "text": "Oh, good, you! There are three people coming for bouquets and not one of them can say what they want. They never can. That's what the flowers are *for*."
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "Tell me what they say, and I'll pick.",
+       "to": 2
+      },
+      {
+       "text": "I'd only get it wrong.",
+       "to": 3
+      }
+     ]
+    },
+    {
+     "steps": [],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "who": "saga_florist",
+       "text": "Every flower means something. It's on the buckets. Two in each bunch. Not three. Three's a speech."
+      },
+      {
+       "do": {
+        "k": "work",
+        "id": "bouquet"
+       }
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "saga_florist",
+       "text": "Nobody's ever died of a tulip! Come back when you're braver."
+      }
+     ],
+     "next": 1
+    }
+   ]
+  },
+  {
+   "id": "saga_worked",
+   "npc": "",
+   "at": "call",
+   "src": "town/10-more.txt:256",
+   "body": [
+    {
+     "steps": [
+      {
+       "if": {
+        "k": "work",
+        "min": 3
+       },
+       "who": "saga_florist",
+       "text": "They *cried*. All three! One of them came back in to cry again. You've got it. You've got the thing. I've been trying to teach it to people for years."
+      },
+      {
+       "if": {
+        "k": "all",
+        "of": [
+         {
+          "k": "not",
+          "c": {
+           "k": "work",
+           "min": 3
+          }
+         },
+         {
+          "k": "work",
+          "min": 2
+         }
+        ]
+       },
+       "who": "saga_florist",
+       "text": "She went red, and he said, \"How did you know?\" I said that we don't tell. We nearly got the other one as well. He's going to *think* about it."
+      },
+      {
+       "if": {
+        "k": "not",
+        "c": {
+         "k": "work",
+         "min": 2
+        }
+       },
+       "who": "saga_florist",
+       "text": "Well. She asked for \"sorry\" and she's got \"I'm watching you\". Never mind! They'll have to talk about it now. That's better than flowers."
+      },
+      {
+       "who": "saga_florist",
+       "text": "These are yours. They fell out of the good bucket. I pushed them."
+      }
+     ],
+     "next": -1
+    }
+   ]
+  },
+  {
+   "id": "elsa_work",
+   "npc": "elsa_bees",
+   "at": "talk",
+   "src": "town/10-more.txt:262",
+   "days": [
+    "sat",
+    "sun"
+   ],
+   "priority": -1,
+   "repeat": true,
+   "when": {
+    "time": [
+     "morning",
+     "midday",
+     "afternoon"
+    ]
+   },
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "elsa_bees",
+       "text": "I have three frames to lift, and my wrists are not what they were. Would you be my hands for an hour? One must only be slow."
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "What do I have to do?",
+       "to": 2
+      },
+      {
+       "text": "I'm a bit afraid of them.",
+       "to": 3
+      }
+     ]
+    },
+    {
+     "steps": [],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "who": "elsa_bees",
+       "text": "You lift. When they begin to hum, you stop, and you wait, and you think about something kind. Then you lift again."
+      },
+      {
+       "do": {
+        "k": "work",
+        "id": "hive"
+       }
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "elsa_bees",
+       "text": "So are they, of you. It is very often mutual. Another day, then."
+      }
+     ],
+     "next": 1
+    }
+   ]
+  },
+  {
+   "id": "elsa_worked",
+   "npc": "",
+   "at": "call",
+   "src": "town/10-more.txt:274",
+   "body": [
+    {
+     "steps": [
+      {
+       "if": {
+        "k": "work",
+        "min": 3
+       },
+       "who": "elsa_bees",
+       "text": "Not one of them was cross. Do you know how seldom that is? You waited each time. I was fifty before I could do that."
+      },
+      {
+       "if": {
+        "k": "all",
+        "of": [
+         {
+          "k": "not",
+          "c": {
+           "k": "work",
+           "min": 3
+          }
+         },
+         {
+          "k": "work",
+          "min": 2
+         }
+        ]
+       },
+       "who": "elsa_bees",
+       "text": "That was well done. One of them told you off, and she was right, and you stopped. That is all that anybody can ask."
+      },
+      {
+       "if": {
+        "k": "not",
+        "c": {
+         "k": "work",
+         "min": 2
+        }
+       },
+       "who": "elsa_bees",
+       "text": "They were out of temper, and so you got a little out of breath. We shall let them be. They will have forgotten it by supper. It is I who remember things."
+      },
+      {
+       "who": "",
+       "text": "She holds the honey up against the light before she gives it to you, the way other people read an address."
+      },
+      {
+       "who": "elsa_bees",
+       "text": "This is from the lime trees. It is the only one that I do not have to stir."
+      }
+     ],
+     "next": -1
+    }
+   ]
+  },
+  {
+   "id": "elsa_peas",
+   "npc": "elsa_bees",
+   "at": "show",
+   "src": "town/10-more.txt:282",
+   "item": "sweet_peas",
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "elsa_bees",
+       "text": "Sweet peas! You grew these yourself. No, do not tell me how. One should be allowed to stand here for a moment first."
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "They're for you.",
+       "to": 2
+      },
+      {
+       "text": "I grew them in an old pot by the door.",
+       "to": 3
+      }
+     ]
+    },
+    {
+     "steps": [],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "do": {
+        "k": "take",
+        "id": "sweet_peas"
+       }
+      },
+      {
+       "do": {
+        "k": "trust",
+        "id": "elsa_bees",
+        "by": 2
+       }
+      },
+      {
+       "who": "elsa_bees",
+       "text": "I shall put them where I write. My mother had them by the gate. You could smell that you were home before you had seen it."
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "elsa_bees",
+       "text": "Then the post office will be full of my bees by noon, and Halla will want them to take a number."
+      },
+      {
+       "do": {
+        "k": "again"
+       }
+      }
+     ],
+     "next": 1
+    }
+   ]
+  },
+  {
+   "id": "saga_peas",
+   "npc": "saga_florist",
+   "at": "show",
+   "src": "town/10-more.txt:292",
+   "item": "sweet_peas",
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "saga_florist",
+       "text": "You *grew* those? In a *pot*? From a *seed*? You're a mother!"
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "Do they need a name?",
+       "to": 2
+      },
+      {
+       "text": "Would you like them?",
+       "to": 3
+      }
+     ]
+    },
+    {
+     "steps": [],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "who": "saga_florist",
+       "text": "Sweet peas come in families. They're the Lindgrens. That one's an uncle."
+      },
+      {
+       "do": {
+        "k": "again"
+       }
+      },
+      {
+       "go": -1
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "do": {
+        "k": "take",
+        "id": "sweet_peas"
+       }
+      },
+      {
+       "do": {
+        "k": "trust",
+        "id": "saga_florist",
+        "by": 2
+       }
+      },
+      {
+       "who": "saga_florist",
+       "text": "Nobody gives me flowers! D'you know that? Nobody *ever* gives a florist flowers. They think I've got some."
+      }
+     ],
+     "next": 1
+    }
+   ]
+  },
+  {
+   "id": "halla_sunflower",
+   "npc": "halla_post",
+   "at": "talk",
+   "src": "town/10-more.txt:303",
+   "days": [
+    "sun"
+   ],
+   "if": {
+    "k": "had",
+    "id": "sunflower"
+   },
+   "priority": 1,
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "halla_post",
+       "text": "There is a sunflower outside my office. It was not there on Wednesday. I have measured it against the door."
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "Is it in the way?",
+       "to": 2
+      },
+      {
+       "text": "I can move it.",
+       "to": 3
+      }
+     ]
+    },
+    {
+     "steps": [],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "who": "halla_post",
+       "text": "It is exactly in the way. People have to go round it, and then they say good morning to it, and then they say it to me."
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "halla_post",
+       "text": "You will do nothing of the kind. I have written it into the staff."
+      }
+     ],
+     "next": 1
+    }
+   ]
   }
  ],
  "letters": [],
@@ -22309,6 +24236,27 @@
     },
     {
      "show": "albin"
+    },
+    {
+     "show": "sunflower",
+     "if": {
+      "k": "had",
+      "id": "sunflower"
+     }
+    },
+    {
+     "show": "flies",
+     "if": {
+      "k": "had",
+      "id": "firefly"
+     }
+    },
+    {
+     "show": "bottle",
+     "if": {
+      "k": "seen",
+      "id": "bottle_1_read"
+     }
     }
    ],
    "if": {
@@ -22419,6 +24367,27 @@
     },
     {
      "show": "albin"
+    },
+    {
+     "show": "sunflower",
+     "if": {
+      "k": "had",
+      "id": "sunflower"
+     }
+    },
+    {
+     "show": "flies",
+     "if": {
+      "k": "had",
+      "id": "firefly"
+     }
+    },
+    {
+     "show": "bottle",
+     "if": {
+      "k": "seen",
+      "id": "bottle_1_read"
+     }
     }
    ],
    "if": {
@@ -22526,6 +24495,27 @@
     },
     {
      "show": "albin"
+    },
+    {
+     "show": "sunflower",
+     "if": {
+      "k": "had",
+      "id": "sunflower"
+     }
+    },
+    {
+     "show": "flies",
+     "if": {
+      "k": "had",
+      "id": "firefly"
+     }
+    },
+    {
+     "show": "bottle",
+     "if": {
+      "k": "seen",
+      "id": "bottle_1_read"
+     }
     }
    ],
    "if": {
@@ -22630,6 +24620,27 @@
     },
     {
      "show": "albin"
+    },
+    {
+     "show": "sunflower",
+     "if": {
+      "k": "had",
+      "id": "sunflower"
+     }
+    },
+    {
+     "show": "flies",
+     "if": {
+      "k": "had",
+      "id": "firefly"
+     }
+    },
+    {
+     "show": "bottle",
+     "if": {
+      "k": "seen",
+      "id": "bottle_1_read"
+     }
     }
    ],
    "if": {
@@ -22731,6 +24742,27 @@
     },
     {
      "show": "albin"
+    },
+    {
+     "show": "sunflower",
+     "if": {
+      "k": "had",
+      "id": "sunflower"
+     }
+    },
+    {
+     "show": "flies",
+     "if": {
+      "k": "had",
+      "id": "firefly"
+     }
+    },
+    {
+     "show": "bottle",
+     "if": {
+      "k": "seen",
+      "id": "bottle_1_read"
+     }
     }
    ],
    "src": "town/9-endings.txt:34"
@@ -23077,6 +25109,126 @@
     },
     "place": "shelf",
     "model": "jar"
+   },
+   {
+    "id": "seed_cress",
+    "name": "Cress seeds",
+    "icon": "🌱",
+    "kind": "seed",
+    "about": "Up overnight, if it's had water. It can't wait either."
+   },
+   {
+    "id": "seed_berry",
+    "name": "Strawberry plant",
+    "icon": "🌱",
+    "kind": "seed",
+    "about": "From Saga. \"Two nights. She's shy.\""
+   },
+   {
+    "id": "seed_pea",
+    "name": "Sweet pea seeds",
+    "icon": "🫘",
+    "kind": "seed",
+    "about": "Two nights. They climb up whatever is nearest."
+   },
+   {
+    "id": "seed_sun",
+    "name": "One large striped seed",
+    "icon": "🌻",
+    "kind": "seed",
+    "about": "Three nights. The packet says STAND BACK."
+   },
+   {
+    "id": "cress",
+    "name": "Cress",
+    "icon": "🌿",
+    "kind": "mat",
+    "about": "It tastes as if it had an opinion."
+   },
+   {
+    "id": "strawberry",
+    "name": "Strawberries",
+    "icon": "🍓",
+    "kind": "mat",
+    "about": "Four. There were five."
+   },
+   {
+    "id": "sweet_peas",
+    "name": "Bunch of sweet peas",
+    "icon": "💐",
+    "kind": "gift",
+    "about": "You grew them yourself. They smell of somebody's garden gate.",
+    "place": "shelf",
+    "model": "peas"
+   },
+   {
+    "id": "sunflower",
+    "name": "Sunflower",
+    "icon": "🌻",
+    "kind": "thing",
+    "about": "It is taller than you are, and looks the other way, out of tact.",
+    "place": "floor",
+    "model": "sunflower"
+   },
+   {
+    "id": "firefly",
+    "name": "Firefly",
+    "icon": "🟡",
+    "kind": "mat",
+    "about": "It goes on and off in your hands, as if it were asking something."
+   },
+   {
+    "id": "firefly_jar",
+    "name": "Jar of fireflies",
+    "icon": "🏮",
+    "kind": "gift",
+    "about": "There are holes in the lid. They take it in turns.",
+    "from": {
+     "firefly": 4,
+     "sea_glass": 1
+    },
+    "after": "firefly",
+    "place": "shelf",
+    "model": "flyjar"
+   },
+   {
+    "id": "bottle_1",
+    "name": "Bottle with a letter in it",
+    "icon": "🍾",
+    "kind": "lost",
+    "aside": true,
+    "about": "Green glass, and something rolled up inside."
+   },
+   {
+    "id": "bottle_2",
+    "name": "Another bottle",
+    "icon": "🍾",
+    "kind": "lost",
+    "aside": true,
+    "about": "The same green glass. The same corner of the canal."
+   },
+   {
+    "id": "bottle_3",
+    "name": "The third bottle",
+    "icon": "🍾",
+    "kind": "lost",
+    "aside": true,
+    "about": "It is still warm on one side, as if it had stood by a stove."
+   },
+   {
+    "id": "bottle_4",
+    "name": "The fourth bottle",
+    "icon": "🍾",
+    "kind": "lost",
+    "aside": true,
+    "about": "This one has a label on it. It says PEA SOUP, WITHOUT."
+   },
+   {
+    "id": "bottle_letters",
+    "name": "Letters out of a bottle",
+    "icon": "📜",
+    "kind": "lost",
+    "about": "\"Yours, the Captain.\" They have dried in waves."
    }
   ],
   "dishes": [
@@ -23143,6 +25295,27 @@
      "apple": 2,
      "honey": 1
     }
+   },
+   {
+    "id": "cress_rolls",
+    "name": "Cress sandwiches",
+    "icon": "🥪",
+    "about": "From your own pot by the door. You can say so, casually.",
+    "from": {
+     "cress": 2
+    },
+    "after": "cress"
+   },
+   {
+    "id": "strawberry_cake",
+    "name": "Strawberry cake",
+    "icon": "🍓",
+    "about": "Four strawberries. Everybody will count.",
+    "from": {
+     "strawberry": 4,
+     "flour": 1
+    },
+    "after": "strawberry"
    }
   ],
   "kit": [
@@ -23342,6 +25515,71 @@
      -24.6
     ],
     "reach": 3.2
+   },
+   {
+    "thing": "bottle_1",
+    "days": [
+     "wed",
+     "thu",
+     "fri",
+     "sat",
+     "sun"
+    ],
+    "at": [
+     3.5,
+     -25
+    ],
+    "reach": 3.2,
+    "bottle": true,
+    "scene": "bottle_1_read"
+   },
+   {
+    "thing": "bottle_2",
+    "days": [
+     "thu",
+     "fri",
+     "sat",
+     "sun"
+    ],
+    "at": [
+     3.5,
+     -25
+    ],
+    "reach": 3.2,
+    "bottle": true,
+    "scene": "bottle_2_read",
+    "after": "bottle_1_read"
+   },
+   {
+    "thing": "bottle_3",
+    "days": [
+     "fri",
+     "sat",
+     "sun"
+    ],
+    "at": [
+     3.5,
+     -25
+    ],
+    "reach": 3.2,
+    "bottle": true,
+    "scene": "bottle_3_read",
+    "after": "bottle_2_read"
+   },
+   {
+    "thing": "bottle_4",
+    "days": [
+     "sat",
+     "sun"
+    ],
+    "at": [
+     3.5,
+     -25
+    ],
+    "reach": 3.2,
+    "bottle": true,
+    "scene": "bottle_4_read",
+    "after": "bottle_3_read"
    }
   ],
   "water": {
@@ -23462,7 +25700,413 @@
     "flower": 3
    }
   },
+  "opens": [
+   {
+    "id": "letters",
+    "day": "tue",
+    "icon": "✒️",
+    "name": "Letters of your own",
+    "text": "You carry everybody else's. There's a desk upstairs, and paper.",
+    "how": "At home: Desk. Pick somebody you've met. The answer is on your mat in the morning."
+   },
+   {
+    "id": "bottles",
+    "day": "wed",
+    "icon": "🍾",
+    "name": "A bottle in the canal",
+    "text": "Something green came in with the fog. It bobs near your own door.",
+    "how": "Stand at the edge, facing it, and throw the Hook. You can answer it, too."
+   },
+   {
+    "id": "garden",
+    "day": "thu",
+    "icon": "🌱",
+    "name": "A garden",
+    "text": "Halla has put four pots by your door, \"since it is raining anyway\". Saga has sent seeds.",
+    "how": "Plant them, and give them water once a day. On a rainy day you needn't.",
+    "gives": {
+     "seed_cress": 2,
+     "seed_berry": 1,
+     "seed_pea": 1,
+     "seed_sun": 1
+    }
+   },
+   {
+    "id": "night",
+    "day": "fri",
+    "icon": "🌙",
+    "name": "The night",
+    "text": "It's going to be clear tonight, and Halla has given you a key for the front door.",
+    "how": "Go home in the evening, and then out again. There are fireflies. Catch one while it glows."
+   },
+   {
+    "id": "work",
+    "day": "sat",
+    "icon": "🧤",
+    "name": "An hour's work",
+    "text": "Everybody is getting ready for Sunday, and nobody has enough hands.",
+    "how": "Aino has dough, Saga has bouquets and Elsa has bees. Ask them in the daytime."
+   }
+  ],
+  "garden": {
+   "at": [
+    11,
+    0,
+    -13.1
+   ],
+   "pots": 4,
+   "plants": [
+    {
+     "id": "cress",
+     "seed": "seed_cress",
+     "name": "Cress",
+     "nights": 1,
+     "icons": [
+      "🌱",
+      "🌱",
+      "🌿"
+     ],
+     "gives": {
+      "cress": 2,
+      "seed_cress": 1
+     }
+    },
+    {
+     "id": "berry",
+     "seed": "seed_berry",
+     "name": "Strawberries",
+     "nights": 2,
+     "icons": [
+      "🌱",
+      "🌼",
+      "🍓"
+     ],
+     "gives": {
+      "strawberry": 4
+     }
+    },
+    {
+     "id": "pea",
+     "seed": "seed_pea",
+     "name": "Sweet peas",
+     "nights": 2,
+     "icons": [
+      "🌱",
+      "🌿",
+      "💐"
+     ],
+     "gives": {
+      "sweet_peas": 1,
+      "seed_pea": 1
+     }
+    },
+    {
+     "id": "sun",
+     "seed": "seed_sun",
+     "name": "Sunflower",
+     "nights": 3,
+     "icons": [
+      "🌱",
+      "🌿",
+      "🌻"
+     ],
+     "gives": {
+      "sunflower": 1
+     }
+    }
+   ]
+  },
+  "night": {
+   "flies": 12,
+   "round": [
+    [
+     0,
+     0,
+     25
+    ],
+    [
+     -16,
+     0,
+     23
+    ],
+    [
+     6,
+     0,
+     -46
+    ],
+    [
+     -6,
+     0,
+     -50
+    ]
+   ]
+  },
+  "work": {
+   "jobs": [
+    {
+     "kind": "dough",
+     "name": "A hundred rolls",
+     "how": "Let it rise. Push when it stands highest.",
+     "then": "aino_worked",
+     "gives": {
+      "1": {
+       "flour": 1
+      },
+      "2": {
+       "flour": 2
+      },
+      "3": {
+       "flour": 2,
+       "honey": 1
+      }
+     }
+    },
+    {
+     "kind": "bouquet",
+     "name": "Three bouquets",
+     "how": "Pick the two flowers that say it for them.",
+     "then": "saga_worked",
+     "gives": {
+      "1": {
+       "flower": 1
+      },
+      "2": {
+       "flower": 3
+      },
+      "3": {
+       "flower": 3,
+       "seed_pea": 1
+      }
+     }
+    },
+    {
+     "kind": "hive",
+     "name": "Three frames",
+     "how": "Lift slowly. When they hum, stop, and wait until they are calm.",
+     "then": "elsa_worked",
+     "gives": {
+      "1": {
+       "honey": 1
+      },
+      "2": {
+       "honey": 2
+      },
+      "3": {
+       "honey": 3
+      }
+     }
+    }
+   ],
+   "flowers": [
+    {
+     "id": "daisy",
+     "name": "Daisy",
+     "icon": "🌼",
+     "says": "I'm not angry any more"
+    },
+    {
+     "id": "rose",
+     "name": "Rose",
+     "icon": "🌹",
+     "says": "I love you"
+    },
+    {
+     "id": "tulip",
+     "name": "Tulip",
+     "icon": "🌷",
+     "says": "Will you…?"
+    },
+    {
+     "id": "sunflower",
+     "name": "Sunflower",
+     "icon": "🌻",
+     "says": "Look how well you did"
+    },
+    {
+     "id": "lavender",
+     "name": "Lavender",
+     "icon": "🪻",
+     "says": "Get some rest"
+    },
+    {
+     "id": "clover",
+     "name": "Clover",
+     "icon": "🍀",
+     "says": "Good luck"
+    },
+    {
+     "id": "hibiscus",
+     "name": "Hibiscus",
+     "icon": "🌺",
+     "says": "I'm far away, and I think of you"
+    },
+    {
+     "id": "wheat",
+     "name": "Wheat",
+     "icon": "🌾",
+     "says": "Thank you for all of it"
+    },
+    {
+     "id": "fern",
+     "name": "Fern",
+     "icon": "🌿",
+     "says": "I'll be there"
+    },
+    {
+     "id": "blossom",
+     "name": "Cherry blossom",
+     "icon": "🌸",
+     "says": "It's a new beginning"
+    }
+   ],
+   "wishes": [
+    {
+     "who": "A boy with his cap in his hand",
+     "text": "It's for a girl. There's a dance. I can't dance. She knows that. I'd still like to go.",
+     "want": [
+      "tulip",
+      "rose"
+     ]
+    },
+    {
+     "who": "A woman with a suitcase",
+     "text": "My sister starts at the school tomorrow, as a teacher. She hasn't slept since Tuesday.",
+     "want": [
+      "clover",
+      "lavender"
+     ]
+    },
+    {
+     "who": "A man who looks at the floor",
+     "text": "We fell out over a fence. It was eight years ago. The fence has fallen down.",
+     "want": [
+      "daisy",
+      "blossom"
+     ]
+    },
+    {
+     "who": "Two children with eleven coins",
+     "text": "It's for the crossing lady. She's stopping. She's helped us over every day since we were *small*.",
+     "want": [
+      "wheat",
+      "sunflower"
+     ]
+    },
+    {
+     "who": "A sailor",
+     "text": "It's for my mum. I'm off again tonight. I'll be home for her birthday this time. I will.",
+     "want": [
+      "hibiscus",
+      "fern"
+     ]
+    },
+    {
+     "who": "A very tidy old lady",
+     "text": "My neighbour has been up with a baby for a month. One hears everything. She is doing it beautifully.",
+     "want": [
+      "sunflower",
+      "lavender"
+     ]
+    },
+    {
+     "who": "A bride's father",
+     "text": "I'm supposed to say something tomorrow. I get as far as her name.",
+     "want": [
+      "rose",
+      "blossom"
+     ]
+    }
+   ]
+  },
   "tries": [
+   {
+    "id": "write",
+    "icon": "✒️",
+    "text": "Write somebody a letter of your own",
+    "how": "At your desk at home. The answer comes in the morning.",
+    "done": "wrote",
+    "at": [
+     8.9,
+     -13.2
+    ],
+    "days": [
+     "tue",
+     "wed"
+    ]
+   },
+   {
+    "id": "bottle",
+    "icon": "🍾",
+    "text": "Something green bobs in the canal",
+    "how": "Near your own door. Stand at the edge, facing it: {hook}.",
+    "done": "had:bottle_1",
+    "at": [
+     5.6,
+     -21.4
+    ],
+    "days": [
+     "wed",
+     "thu",
+     "fri"
+    ]
+   },
+   {
+    "id": "garden",
+    "icon": "🌱",
+    "text": "Plant something in the pots by your door",
+    "how": "Halla put them out. Saga left you seeds: they're in your bag. {use}",
+    "done": "plant",
+    "at": [
+     11.2,
+     -13
+    ],
+    "days": [
+     "thu",
+     "fri"
+    ]
+   },
+   {
+    "id": "night",
+    "icon": "🌙",
+    "text": "Go for a walk after dark",
+    "how": "Go home in the evening, and then out again.",
+    "done": "night",
+    "at": [
+     8.9,
+     -13.2
+    ],
+    "days": [
+     "fri",
+     "sat"
+    ]
+   },
+   {
+    "id": "work",
+    "icon": "🧤",
+    "text": "Give somebody an hour's help",
+    "how": "Aino, Saga or Elsa: talk to them in the daytime.",
+    "done": "worked",
+    "days": [
+     "sat"
+    ]
+   },
+   {
+    "id": "captain",
+    "icon": "🧭",
+    "text": "Find out who the Captain is",
+    "how": "Answer each bottle. The next one comes a day later.",
+    "done": "fact:captain",
+    "after": "had:bottle_2",
+    "days": [
+     "fri",
+     "sat",
+     "sun"
+    ],
+    "at": [
+     5.6,
+     -21.4
+    ]
+   },
    {
     "id": "letter",
     "icon": "✉️",
@@ -23548,8 +26192,7 @@
     ],
     "days": [
      "mon",
-     "tue",
-     "wed"
+     "tue"
     ]
    },
    {
@@ -23565,8 +26208,7 @@
     ],
     "days": [
      "mon",
-     "tue",
-     "wed"
+     "tue"
     ]
    },
    {
@@ -23784,7 +26426,199 @@
      -53.6
     ]
    }
-  ]
+  ],
+  "post": {
+   "matters": [
+    {
+     "id": "ask",
+     "name": "Ask how they are, really",
+     "text": "I ask you how you are every day, and you say fine, and I say fine. I'm asking again, on paper, where there is more room."
+    },
+    {
+     "id": "thank",
+     "name": "Say thank you",
+     "text": "You were kind to me this week. You'll say that it was nothing. I had it with me all day, so it must have been something."
+    },
+    {
+     "id": "tell",
+     "name": "Tell them something you saw",
+     "text": "You weren't there, so I'll tell you. A gull stood in the middle of the street this morning, and a man with a barrow waited for it. Neither of them was in a hurry."
+    }
+   ],
+   "papers": [
+    {
+     "id": "plain",
+     "name": "Plain paper"
+    },
+    {
+     "id": "lined",
+     "name": "Lined paper, from downstairs"
+    },
+    {
+     "id": "flowered",
+     "name": "Paper with a pressed flower",
+     "from": {
+      "flower": 1
+     }
+    }
+   ],
+   "people": {
+    "halla_post": {
+     "paper": "lined",
+     "likes": "sea_glass",
+     "sends": {
+      "flour": 1
+     },
+     "about": {
+      "ask": "I received your question at 8.10. I am well. That was the answer that I was going to give, and I had put the stamp on. Then I steamed it off again. I am well, and I eat my supper standing up, so as not to have to look at the other chair. Nobody has asked me that in a form that I could file.",
+      "thank": "You are welcome. I have looked for the correct place to keep your letter. It is not a complaint, a receipt or a lost item. I have had to open a new drawer. It has your letter in it, and a good deal of room.",
+      "tell": "I know that gull. He has stood there every day since April at the same time, and I have twice written to the harbour about him. I did not know that anybody waited. I shall withdraw the second letter."
+     },
+     "thanks": "The piece of glass is on the counter, on top of the forms. They have stayed where they are put for the first time since 1998. I enclose a small bag of flour, as I have been told that you cook.",
+     "ps": "You stayed on the lines. Hardly anybody stays on the lines."
+    },
+    "saga_florist": {
+     "paper": "flowered",
+     "likes": "shell",
+     "sends": {
+      "flower": 3
+     },
+     "about": {
+      "ask": "Really? *Really* really? All right. I'm loud, I'm fine, I'm loud. Then I shut the shop and it goes quiet, and I think, was that too much today? Then I water everything twice. That's how I am. I've never written it down before. It looks quite small, written down. That's good, isn't it?",
+      "thank": "You're thanking ME? I've read it to the roses. I've read it to the *customers*. A man came in for a wreath and he got the whole thing, and he said, \"Well, that's nice,\" and he bought a daisy as well.",
+      "tell": "He WAITED for it! I've been thinking about that man all evening. I bet he's got a bad knee and a garden. I've called him Folke. If you see Folke again, tell him that there's a flower here with nobody's name on it."
+     },
+     "thanks": "And there was a SHELL in it! I put it to my ear and I could hear the shop. I've filled your envelope up with what was on the floor. It's all good, it only fell.",
+     "ps": "You put a flower on it. You *pressed* one. I'm not crying, I'm watering."
+    },
+    "elsa_bees": {
+     "paper": "flowered",
+     "likes": "flower",
+     "sends": {
+      "honey": 2
+     },
+     "about": {
+      "ask": "Thank you for asking. I began an answer, and it was four pages, and I have put it in the stove, where it gave a very good light. The short answer is that I am old enough to be well and sorry on the same day. The bees are well. They do not know that there is anything else to be.",
+      "thank": "It is I who should thank you. One gives somebody a cup of something, and thinks no more about it. I believe that is the only kind of giving that is worth anything. I have tried the other kind. One lies awake counting.",
+      "tell": "I read about the man and the gull twice. When I was young I should have shooed the gull. In the middle of my life I should have scolded the man. Now I think that I should have liked to be the third person, and have stood there with them."
+     },
+     "thanks": "The flowers had travelled well. I showed them to the hive by the wall, and there was a good deal of discussion. They ask me to send you something in return.",
+     "ps": "It is a pleasure to be written to on something that has been alive."
+    },
+    "noora_barista": {
+     "paper": "plain",
+     "likes": "sea_glass",
+     "sends": {
+      "honey": 1
+     },
+     "about": {
+      "ask": "Busy. No. You said \"really\". I had to read that bit in the kitchen. I'm a person who puts the chairs up at night and then takes one down again and sits on it. Some nights that's a good chair and some nights it's only a chair. Ask me again some time. I didn't mind.",
+      "thank": "It was only coffee. But I kept your letter behind the till, and I looked at it when the milk boiled over. I'm better at getting letters than at answering them. This is my third go. The other two were very polite.",
+      "tell": "I had both of them in later. The man had a black coffee and the gull had his biscuit. He told me all about it, and he left out the part where he'd waited. So thank you. I'd never have known that about him."
+     },
+     "thanks": "I've put the glass in the window. At four o'clock there's a green spot on the wall, and by a quarter past it's gone. Three people have moved tables for it. Here's something for your tea.",
+     "ps": "Plain paper. Good. I never know what to do with the fancy sort. I feel that I ought to tidy up first."
+    },
+    "lumi_tinker": {
+     "paper": "lined",
+     "likes": "wool",
+     "sends": {
+      "sea_glass": 2
+     },
+     "about": {
+      "ask": "How I am: 1. Ten (nearly eleven). 2. Good at some things. 3. I don't always know when people have finished talking. 4. I practise with Grandfather, he leaves big gaps. 5. Today I was seven out of ten. Your letter made it eight. I've changed it in the log, in pen.",
+      "thank": "You don't have to say thank you, but I liked it, so you can do it again. I counted the words. There are more than you'd think. I've never had a letter with no bill in it.",
+      "tell": "What TIME was it? Was the gull facing the wind? They always do, or their feathers go up at the back and they feel silly. How long did he wait? If you don't know, say a number, and I'll put a question mark. I put question marks on nearly everything. It's more honest."
+     },
+     "thanks": "The wool is EXACTLY what I needed, it's for a thing. I can't say what thing. It's going to go *up*. Here are two bits of glass to look through. Don't look at the sun, look at a person. They go green and you like them better.",
+     "ps": "You used lines! I write *on* the line and Grandfather writes *through* it."
+    },
+    "aino_baker": {
+     "paper": "flowered",
+     "likes": "honey",
+     "sends": {
+      "flour": 2
+     },
+     "about": {
+      "ask": "Love, I've had flour on my hands for thirty-four years and nobody can shake them, so they pat me on the arm and go. I'm tired at two and I'm happy at five, when the first tray comes out. In between I sing. How are *you*? You never said. I noticed that you never said.",
+      "thank": "You daft thing, it was a bun! But I'll tell you. I had a bad batch that morning, flat as a cap, and then the post came. I've pinned it up over the oven. It's got butter on it already. That means it lives here.",
+      "tell": "That'll be Stellan. He'd wait for a *snail*. He waited for me once, eleven years ago, all through a shower, with my umbrella that I'd left behind. I said, \"You might have used it.\" He said, \"It isn't mine.\""
+     },
+     "thanks": "And honey, in an envelope! It had got out a bit. The postage is stuck to my sleeve. Never mind, I've licked it. Here's flour. Use it, don't look at it.",
+     "ps": "What pretty paper. I'd ice it if I could."
+    },
+    "old_bram": {
+     "paper": "plain",
+     "likes": "shell",
+     "sends": {
+      "fish": 1
+     },
+     "about": {
+      "ask": "Never better! Strong as six oxen. I had eight eggs for breakfast. … I've crossed that out, but you can still read it, so I'll go on. My knee's bad and the house is quiet, and I had one egg. It was a good egg. Don't pass this around.",
+      "thank": "In forty years at sea I've had medals, and I've had a street in Lisbon named after me, twice. I never had a letter that said that. I've put it in the tin with the medals. There's plenty of room in the tin.",
+      "tell": "I've seen a man wait nine days for an albatross. It was me. I tell you, when that bird finally moved we were both in tears. No, listen. Yours is better. I'd not have thought to look at that at all. I'd have told you about the albatross."
+     },
+     "thanks": "I know this shell. This is from the reef off Tahiti. Or it's from the steps by my door, they're very alike. I send you a fish. I've put it in oilcloth. Open it quickly.",
+     "ps": "A plain sheet. That's how the admiral used to write. No fuss, and you'd weep."
+    },
+    "eino_fisher": {
+     "paper": "plain",
+     "likes": "driftwood",
+     "sends": {
+      "fish": 2
+     },
+     "about": {
+      "ask": "Good. Bit cold. Better now.",
+      "thank": "Read it. Twice. Hm.",
+      "tell": "Know that gull. Good gull."
+     },
+     "thanks": "Oak, that. From a boat. Not from here. Will make something. Fish in return. They were many.",
+     "ps": "Plain is good."
+    },
+    "ilmari_clock": {
+     "paper": "lined",
+     "likes": "driftwood",
+     "sends": {
+      "sea_glass": 2
+     },
+     "about": {
+      "ask": "You are kind to enquire. The clock is four seconds slow. You didn't ask about the clock. I beg your pardon. I'm four seconds slow as well, on the stairs, and at night when I put my hand out to the other side of the bed to say that it's raining. Otherwise I keep very good time.",
+      "thank": "I was going to reply at once. Then I thought that one oughtn't to seem hasty, and I put it off until the hour. It was a long forty minutes. I read your letter four times in them. I'm exceedingly glad that you wrote.",
+      "tell": "What a pleasure to be told about somebody who had time. People come to me and say that they haven't any. I've eleven clocks here and they've all got exactly the same amount. I think that he knew that, your man with the barrow. And certainly the gull did."
+     },
+     "thanks": "I was very struck by the wood. It has rings, you know. It has been keeping count all along, and in the dark. I send you two old watch glasses. The sea has had them, and has improved them.",
+     "ps": "Lined paper is a great courtesy to the reader. It says: I shall be punctual."
+    },
+    "marit_books": {
+     "paper": "lined",
+     "likes": "flower",
+     "sends": {
+      "wool": 2
+     },
+     "about": {
+      "ask": "\"Reader, I was fine.\" That isn't how it goes. I've got four hundred books on this boat and every one of them knows how it feels, so I just open one. I couldn't find yours. I looked for it all the way over. I think that I'm lonely in a cheerful sort of way. There! I've had to say it myself. It's rather badly put.",
+      "thank": "People thank me for books all the time. Then they tell me what was in them. You thanked me for *me*, as far as I can make out. I've used it as a bookmark, so I'll keep meeting it.",
+      "tell": "That's a first page, that is! \"A gull stood in the middle of the street, and a man waited.\" I'd buy it. I'd buy it for that, and I'd never forgive it if there turned out to be a murder."
+     },
+     "thanks": "There was a flower in it, pressed at exactly the page I'd have pressed it. I send you some wool. I bought it to learn to knit. I've read three books about it.",
+     "ps": "Lines! It looks like a page that's waiting for somebody."
+    },
+    "albin_birds": {
+     "paper": "plain",
+     "likes": "wool",
+     "sends": {
+      "shell": 2
+     },
+     "about": {
+      "ask": "Nobody has put that question to me in the field. I observed myself for a day before I answered. Subject is shy, feeds alone, moves off when approached. But towards evening it was seen at a window for quite some time, looking *in*. I thought that you might care to have the sighting.",
+      "thank": "I found your letter on the mat, and took it for a bill. I had already put on my spectacles for a bill. One needs quite different spectacles. I've read it out loud to a sparrow, who stayed to the end, which they don't.",
+      "tell": "A herring gull, I think, third summer. I'm so glad that you wrote it down. One records the bird, and it's a matter of pure chance if one also records the man. I've turned to my other page and entered him. \"Barrow. Waits.\""
+     },
+     "thanks": "The wool I've hung in the hedge. By noon a pair of finches had been and taken their pick. So you've had a hand in a nest. It's not many people who can say that.",
+     "ps": "White paper. It's what they've on underneath, you know, most of them. One only sees it when they go."
+    }
+   }
+  }
  },
  "town": [
   "cafe"

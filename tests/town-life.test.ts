@@ -7,6 +7,9 @@ import { CAPSULE_CENTER_Y, initPhysics } from '../src/sim/physics';
 import { askedShow, atTable, curious, endingCard, openScene, triesNow, withItem, fitSlot, kitOf, mailOf, askShow, newRun, newStory, openBook, planStoryDay, showChoices, storyDayLength, type StoryContent, type StoryState } from '../src/sim/story';
 import { playStory, type StoryPlay } from '../src/sim/storyworld';
 import { biting, castAt, cook, dayFinds, dishes, drift, DUSK, fitLife, give, haul, INVITE, make, newLine, newStray, nightLife, pickUp, put, recipes, STRAY, strayStep, take, writeInvite, type LifePlan, type Stray } from '../src/sim/town';
+import { answerText, flyAt, mattersFor, newFlies, pick, plant, ripe, sunkNow, water, writeLetter } from '../src/sim/town';
+import { beginDay, openings, penFriends } from '../src/sim/story';
+import { bouquetHits, bouquets, bouquetScore, doughOver, doughPush, doughScore, doughStep, hiveHand, hiveOver, hiveScore, hiveStep, humming, newDough, newHive, riseTime } from '../src/sim/townwork';
 import { newLife } from '../src/sim/storyslot';
 import { createWorld, setCourier, teleportPlayer, townNow, type World } from '../src/sim/world';
 import { level } from '../src/sim/level';
@@ -361,6 +364,195 @@ describe('the week', () => {
       expect(postcard(new Set(all)).length).toBeGreaterThan(postcard(new Set(plain)).length);
       expect(postcard(new Set(all))).toMatch(/role="img" aria-label="[^"]+"[^]*<svg/);
     }
+  }, 30_000);
+});
+
+// ---- L2: something new each day -------------------------------------------------------------------------
+
+describe('five things that open through the week', () => {
+  const on = (day: string, more: Partial<StoryState> = {}): StoryState => ({ ...newStory(town, 7), day, n: town.days.findIndex((d) => d.id === day) + 1, ...more });
+  const met = (...ids: string[]) => Object.fromEntries(town.scenes.filter((x) => x.at === 'talk' && ids.includes(x.npc)).map((x) => [x.id, 1]));
+  it('one a day from Tuesday to Saturday, and a week that is well under way gets all there has been so far', () => {
+    const s = newStory(town, 7), ids: string[][] = [];
+    for (const d of town.days) { s.day = d.id; ids.push(openings(town, s).map((o) => o.id)); beginDay(town, s); expect(openings(town, s)).toEqual([]); }
+    expect(ids).toEqual([[], ['letters'], ['bottles'], ['garden'], ['night'], ['work'], []]);
+    const late = beginDay(town, on('fri'));
+    expect(late.life!.opened).toEqual(['letters', 'bottles', 'garden', 'night']);
+    expect(late.life!.garden).toEqual([null, null, null, null]);
+    expect(late.life!.bag).toMatchObject({ seed_cress: 2, seed_sun: 1 });
+    beginDay(town, late);
+    expect(late.life!.bag.seed_cress).toBe(2); // the seeds come once
+  });
+  it('a pot grows in a night that follows water (or rain), and gives what it promised', () => {
+    const { life } = beginDay(town, on('thu')), l = life!;
+    expect(plant(plan, l, 0, 'cress')).toBe(true);
+    expect(plant(plan, l, 0, 'pea')).toBe(false); // taken
+    expect(plant(plan, l, 1, 'pea')).toBe(true);
+    expect(plant(plan, l, 2, 'pea')).toBe(false); // one seed only
+    nightLife(l, [], plan, 5);
+    expect(ripe(plan, l, 0)).toBe(false); // dry
+    expect(water(plan, l)).toBe(true);
+    expect(water(plan, l)).toBe(false);
+    nightLife(l, [], plan, 6);
+    expect([ripe(plan, l, 0), ripe(plan, l, 1)]).toEqual([true, false]);
+    nightLife(l, [], plan, 7, true);
+    expect(ripe(plan, l, 1)).toBe(true);
+    expect(pick(plan, l, 0)).toEqual({ cress: 2, seed_cress: 1 });
+    expect(pick(plan, l, 0)).toBeUndefined();
+    expect(l.bag.cress).toBe(2);
+    expect(dishes(plan, l).map((d) => d.id)).toContain('cress_rolls');
+  });
+  it('a letter of your own costs its paper, is answered in the morning, and what was sent and how makes a difference', () => {
+    const l = beginDay(town, on('tue')).life!, who = 'saga_florist', q = plan.post!.people[who]!;
+    const flower = plan.post!.papers.find((x) => x.from)!;
+    expect(writeLetter(plan, l, { to: who, about: 'ask', paper: flower.id })).toBe(false); // no flower to press
+    give(l, 'flower'); give(l, q.likes);
+    const had = l.bag[q.likes]!;
+    expect(writeLetter(plan, l, { to: who, about: 'ask', paper: flower.id, with: q.likes })).toBe(true);
+    expect(l.bag[q.likes] ?? 0).toBe(had - 1);
+    expect(writeLetter(plan, l, { to: 'halla_post', about: 'ask', paper: 'plain' })).toBe(false); // one a day
+    nightLife(l, [], plan, 3);
+    expect(l.post).toBeUndefined();
+    const a = l.answers[0]!, best = answerText(plan, a);
+    expect(a).toMatchObject({ from: who, n: 3 });
+    expect(best.text).toEqual([q.about.ask, q.thanks, `PS. ${q.ps}`]);
+    for (const [id, n] of Object.entries(best.sends)) expect(l.bag[id]).toBeGreaterThanOrEqual(n);
+    expect(answerText(plan, { ...a, paper: 'plain', with: undefined })).toEqual({ text: [q.about.ask], sends: {} });
+    expect(mattersFor(plan, l, who)).not.toContain('ask');
+  });
+  it('everybody you can write to answers every matter in their own words, and likes something that can be sent', () => {
+    const { matters, papers, people } = plan.post!, all: string[] = [];
+    for (const [id, q] of Object.entries(people)) {
+      expect(Object.keys(q.about).sort(), id).toEqual(matters.map((m) => m.id).sort());
+      expect(papers.some((x) => x.id === q.paper), id).toBe(true);
+      expect(plan.things.find((t) => t.id === q.likes)?.kind, id).toBe('mat');
+      all.push(...Object.values(q.about), q.thanks, q.ps);
+    }
+    expect(new Set(all).size).toBe(all.length);
+    expect(penFriends(town, on('tue'))).toEqual([]); // nobody met yet
+    expect(penFriends(town, on('tue', { seen: met('saga_florist') }))).toEqual(['saga_florist']);
+    expect(penFriends(town, on('sun', { seen: met('saga_florist') }))).toEqual([]); // no morning after that
+  });
+  it('the bottles come one after another, a day apart, and only once you know of them', () => {
+    const l = beginDay(town, on('wed')).life!, there = (day: string, seen: Record<string, number>, n: number) => sunkNow(plan, l, day, seen, n).filter((q) => q.bottle).map((q) => q.thing);
+    expect(sunkNow(plan, newLife(), 'wed').filter((q) => q.bottle)).toEqual([]);
+    expect(there('wed', {}, 3)).toEqual(['bottle_1']);
+    give(l, 'bottle_1');
+    expect(there('wed', { bottle_1_read: 3 }, 3)).toEqual([]);
+    expect(there('thu', { bottle_1_read: 3 }, 4)).toEqual(['bottle_2']);
+    expect(there('thu', {}, 4)).toEqual([]);
+  });
+  it('fireflies glow by turns, near where they live', () => {
+    const flies = newFlies(plan, 3);
+    expect(flies).toHaveLength(plan.night!.flies);
+    for (const f of flies) {
+      const lit = Array.from({ length: 600 }, (_, t) => flyAt(f, t, TICK_RATE));
+      expect(lit.some((q) => q.lit)).toBe(true);
+      expect(lit.some((q) => !q.lit)).toBe(true);
+      for (const q of lit) expect(Math.hypot(q.x - f.home[0], q.z - f.home[2])).toBeLessThan(2);
+      expect(Array.from({ length: 600 }, (_, t) => flyAt({ ...f, off: 5 }, t, TICK_RATE)).some((q) => q.lit)).toBe(false);
+    }
+  });
+
+  it('in town: the pots open and the town waits; a bottle has a letter in it', async () => {
+    const { w, play } = await start(on('thu'));
+    run(w, 2, frame());
+    read(w, play);
+    const at = plan.garden!.at;
+    stand(w, at[0], at[2] + 0.9);
+    expect(play.garden.near(w)).toBe(true);
+    press(w, Button.INTERACT);
+    expect(play.run.busy).toBe('garden');
+    expect(play.garden.plant(0, 'sun')).toBe(true);
+    expect(play.garden.water()).toBe(true);
+    play.garden.leave();
+    run(w, 2, frame());
+    expect(w.state.plan.story!.garden!.pots[0]).toEqual({ plant: 'sun', wet: true, k: 0 });
+    stand(w, 4.8, -21.4);
+    w.state.players[0]!.facing = Math.PI;
+    expect(w.state.plan.story!.bottles).toHaveLength(1);
+    press(w, Button.HOOK);
+    for (let k = 0; k < 600 && play.water(w) !== 'bite'; k++) run(w, 1, frame());
+    press(w, Button.HOOK);
+    expect(play.run.talk?.body).toBe('scene:bottle_1_read');
+    read(w, play);
+    expect(bag(play).bottle_1).toBeUndefined();
+    expect(play.run.state.n).toBe(4);
+    expect(play.morning().seen.bottle_1_read).toBe(4);
+  });
+  it('in town: out again after dark, among the few who are up, and a firefly is caught while it glows', async () => {
+    const { w, play } = await start(on('fri'));
+    run(w, 2, frame());
+    read(w, play);
+    stand(w, 8.9, -12.6);
+    press(w, Button.INTERACT);
+    expect(play.run.indoors).toBe(true);
+    expect(play.home.canWalk(w)).toBe(false); // by day
+    play.home.rest(w);
+    expect(play.home.canWalk(w)).toBe(true);
+    expect(play.home.walk(w)).toBe(true);
+    run(w, 2, frame());
+    const day = town.days.find((d) => d.id === 'fri')!;
+    expect(Object.keys(w.state.plan.schedule!).sort()).toEqual(Object.keys(day.night!).sort());
+    expect(w.state.plan.story!.night).toBe(true);
+    // After each of them until one glows.
+    for (let k = 0; k < 900 && !bag(play).firefly; k++) {
+      const q = w.state.plan.story!.flies!.find((x) => x.lit)!;
+      if (q) { teleportPlayer(w, 0, { x: q.x, y: CAPSULE_CENTER_Y + 0.05, z: q.z }); run(w, 6, frame()); if (play.fly(w) === 'lit') press(w, Button.INTERACT); read(w, play); }
+      run(w, 5, frame());
+    }
+    expect(bag(play).firefly).toBeGreaterThanOrEqual(1);
+    expect(play.run.state.life!.nights).toBe(1);
+    // It is still the same evening: home, and to bed.
+    stand(w, 8.9, -12.6);
+    press(w, Button.INTERACT);
+    expect(play.home.canWalk(w)).toBe(false); // once a night
+    expect(play.home.sleep(w)).toBe(true);
+  });
+  it('in town: an hour of work is paid, thanked for by how it went, and takes an hour', async () => {
+    const { w, play } = await start(on('sat'));
+    run(w, 2, frame());
+    read(w, play);
+    for (const { kind, gives, then } of plan.work!.jobs) {
+      const before = { ...bag(play) }, tick = w.state.tick;
+      play.run.work = kind;
+      run(w, 2, frame());
+      expect(play.run.busy).toBe('work');
+      expect(play.worked(w, 3)).toEqual(gives[3]);
+      for (const [id, n] of Object.entries(gives[3])) expect(bag(play)[id]).toBe((before[id] ?? 0) + n);
+      expect(play.run.talk?.body).toBe(`scene:${then}`);
+      read(w, play);
+      expect(w.state.tick).toBeGreaterThan(tick + 60);
+      expect(play.run.state.life!.worked[kind]).toBe(3);
+    }
+  });
+});
+
+describe('the three hours of work', () => {
+  it('dough: pushed at the top it is perfect, pushed at once or never it is flat', () => {
+    const play = (when: (h: number, t: number) => boolean) => { let d = newDough(); for (let k = 0; k < 60 * 60 && !doughOver(d); k++) d = when(d.t / riseTime(d.fold), d.t) ? doughPush(d) : doughStep(d, 1 / 60); expect(doughOver(d)).toBe(true); return doughScore(d); };
+    expect(play((h) => h >= 0.5)).toBe(3);
+    expect(play((h) => h >= 0.35)).toBe(2);
+    expect(play((_, t) => t > 0.27)).toBe(1);
+    expect(play(() => false)).toBe(1);
+  });
+  it('bouquets: three customers, the right two always among the six, the same for a seed', () => {
+    const { flowers, wishes } = plan.work!;
+    for (let seed = 1; seed < 40; seed++) {
+      const b = bouquets(flowers, wishes, seed);
+      expect(b).toEqual(bouquets(flowers, wishes, seed));
+      expect(new Set(b.map((x) => x.wish.who)).size).toBe(3);
+      for (const x of b) { expect(new Set(x.choice).size).toBe(6); expect(bouquetHits(x.wish, x.choice)).toBe(2); }
+    }
+    expect([6, 5, 4, 3, 2, 0].map(bouquetScore)).toEqual([3, 3, 2, 2, 1, 1]);
+  });
+  it('bees: whoever waits while they hum gets all three frames out in time, whoever does not is told off', () => {
+    const play = (seed: number, calm: boolean) => { let h = newHive(seed); for (let k = 0; k < 60 * 60 && !hiveOver(h); k++) { const lift = !calm || !humming(h); if (lift !== h.lifting) h = hiveHand(h); h = hiveStep(h, 1 / 60); } return h; };
+    for (let seed = 1; seed < 20; seed++) {
+      expect(hiveScore(play(seed, true)), String(seed)).toBe(3);
+      expect(play(seed, false).slips).toBeGreaterThan(0);
+      expect(hiveScore(play(seed, false))).toBeLessThan(3);
+    }
   });
 });
 
@@ -380,6 +572,19 @@ describe('saved', () => {
     const on = fitSlot(town, s)!;
     expect(on).toMatchObject({ day: 'wed', n: 3, life: { room: { shelf1: 'odd_boot' } } });
     expect(on.ended).toBeUndefined();
+  });
+  it('v32: a slot from before the pots and the letters goes on as it was, with none of them yet', () => {
+    const s = newStory(town, 5), { opened: _o, garden: _g, answers: _a, nights: _n, worked: _w, ...old } = s.life!;
+    old.bag.fish = 2;
+    const back = migrate(JSON.parse(JSON.stringify({ ...freshSave('Onni'), version: 31, story: { town: { ...s, life: old } } })));
+    expect(back.version).toBe(32);
+    expect(back.story.town!.life).toEqual({ ...newLife(), bag: { fish: 2 } });
+  });
+  it('v32: what grows, what was written and what was answered is kept', () => {
+    const s = beginDay(town, { ...newStory(town, 5), day: 'thu', n: 4 });
+    Object.assign(s.life!, { garden: [{ plant: 'cress', grown: 1, wet: true }, null, null, null], post: { to: 'halla_post', about: 'ask', paper: 'plain' }, answers: [{ from: 'saga_florist', about: 'ask', paper: 'plain', n: 3 }], nights: 1, worked: { dough: 2 } });
+    const back = migrate(JSON.parse(JSON.stringify({ ...freshSave('Onni'), story: { town: s } })));
+    expect(fitSlot(town, back.story.town!)).toEqual(s);
   });
   it('a slot from before v31 has no life, and gets one when the story is opened', () => {
     const { life: _, ...old } = newStory(town, 5);

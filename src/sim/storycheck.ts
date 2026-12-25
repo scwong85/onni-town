@@ -1,9 +1,10 @@
 import { hashSeed } from './stamps';
-import { affords, canInvite, cook, dayFinds, dishes, EVENING, give, haul, make, put, recipes, sunkNow, writeInvite } from './town';
+import { affords, canInvite, cook, dayFinds, dishes, EVENING, give, haul, jobOf, make, mattersFor, opened, paid, pick as pickPot, plant, put, recipes, sunkNow, water, writeInvite, writeLetter } from './town';
+import type { Score } from './townwork';
 import { level } from './level';
 import { mulberry32 } from './rng';
 import {
-  advance, animalsOf, askedLetter, askedShow, askShow, mailOf, mailScene, offers, sceneById, sceneOpen, showChoices, showScene, sitDown, supperScene, askLetter, bodyOf, canCallIt, hereOn, choose, closing, dayOf, holds, learnSkill, letterById, letterChoices, letterDue, newRun, newStory,
+  advance, animalsOf, beginDay, penFriends, askedLetter, askedShow, askShow, mailOf, mailScene, offers, sceneById, sceneOpen, showChoices, showScene, sitDown, supperScene, askLetter, bodyOf, canCallIt, hereOn, choose, closing, dayOf, holds, learnSkill, letterById, letterChoices, letterDue, newRun, newStory,
   hasTask, nextMorning, openScene, sceneAt, sceneWith, SHAPES, skillBlock, skillTree, taskOver,
   type Body, type Cond, type Effect, type LetterChoice, type StoryContent, type StoryEnv, type StoryRun, type StoryState,
 } from './story';
@@ -67,6 +68,7 @@ export function replyRange(c: StoryContent, conds: readonly (Cond | undefined)[]
       vars.set(key, [none, ...(['bag', 'delivered', 'returned'] as const).flatMap((at) => [false, true].flatMap((held) => [false, true].map((opened): Set1 => (s) => { s.letters[id] = { at, held, opened }; })))]);
     } else if (a.k === 'chose') vars.set(key, [none, ...(bigChoices(c)[id] ?? []).map((is): Set1 => (s) => { s.choices[id] = is; })]);
     else if (a.k === 'mail') vars.set(`${key}${a.min}`, [none, (_, env) => { env.mail = 99; }]);
+    else if (a.k === 'work') vars.set(key, [0, 1, 2, 3].map((n) => (_, env) => { env.work = n; }));
     else if (a.k === 'have') vars.set(key, [0, 1, 2, 3, 4, 5].map((n) => (s) => { if (s.life) { if (n) s.life.bag[id] = n; else delete s.life.bag[id]; } }));
     else if (a.k === 'had' || a.k === 'built' || a.k === 'posted') { const k = a.k; vars.set(key, [none, (s) => { s.life?.[k].push(id); }]); }
     else if (a.k === 'room') vars.set(key, [none, (s) => { if (s.life) s.life.room[id] = id; }]);
@@ -153,12 +155,24 @@ export function playBot(c: StoryContent, seed: number, o: BotOptions = {}): Play
   let s = newStory(c, seed);
 
   const talk = (run: StoryRun, env: StoryEnv): void => {
-    for (let k = 0; run.talk; k++) {
+    for (let k = 0; run.talk || run.work; k++) {
+      if (!run.talk) {
+        // An hour's work, done well or badly.
+        const kind = run.work!, n = (1 + Math.floor(rng() * 3)) as Score, then = jobOf(c.life!, kind)!.then;
+        delete run.work;
+        paid(c.life!, run.state.life!, kind, n);
+        env.work = n;
+        seen.scenes.add(then);
+        openScene(c, run, env, then);
+        continue;
+      }
       if (k > BUSY) throw new Error(`${c.id}: ${run.talk.body} on ${s.day} never ends (seed ${seed})`);
       const letter = askedLetter(run);
       if (askedShow(run)) {
         const all = showChoices(c, run, env), who = askedShow(run)!, news = all.findIndex((id) => id !== null && !seen.scenes.has(showScene(c, run, env, who, id)?.id ?? ''));
         const i = news >= 0 && rng() < 0.7 ? news : all.length > 1 && rng() < 0.3 ? Math.floor(rng() * all.length) : Math.max(0, all.findIndex((id) => id !== null));
+        const shown = all[i] ? showScene(c, run, env, who, all[i]!) : undefined;
+        if (shown) seen.scenes.add(shown.id); // (a refused gift leaves no trace in the slot)
         choose(c, run, env, i);
         continue;
       }
@@ -204,7 +218,16 @@ export function playBot(c: StoryContent, seed: number, o: BotOptions = {}): Play
       for (const x of c.scenes) if (x.at === 'spot' && (!x.days || x.days.includes(day.id)) && sceneOpen(c, run, x, env)) todo.push({ id: x.id, go: () => start(x.id) });
       for (const m of mail) life(() => { mail = mail.filter((x) => x !== m); l.posted.push(m.id); const x = mailScene(c, run, env, m.to); if (x) start(x.id); });
       if (finds.length) life(() => { give(l, finds.pop()!.kind); });
-      if (idle < 12) life(() => { idle++; const at = sunkNow(plan, l, day.id)[0]?.at; give(l, haul(plan, l, day.id, daySeed, at && rng() < 0.7 ? { x: at[0], z: at[1] } : { x: 1e3, z: 0 })); l.casts++; });
+      if (idle < 12) life(() => {
+        idle++;
+        const { seen: was, n } = run.state, down = sunkNow(plan, l, day.id, was, n), at = (down.find((q) => q.bottle) ?? down[0])?.at;
+        const got = haul(plan, l, day.id, daySeed, at && rng() < 0.7 ? { x: at[0], z: at[1] } : { x: 1e3, z: 0 }, was, n), of = plan.sunk.find((q) => q.thing === got);
+        give(l, got); l.casts++;
+        if (of?.scene) start(of.scene);
+      });
+      // The pots, and a letter of your own.
+      l.garden.forEach((q, i) => { const own = plan.garden!.plants.filter((g) => l.bag[g.seed]), x = own.length ? pick(own) : undefined; if (!q && x) life(() => { plant(plan, l, i, x.id); }); else if (q) life(() => { water(plan, l); pickPot(plan, l, i); }); });
+      if (!l.post && opened(l, 'letters')) for (const to of penFriends(c, run.state)) for (const about of mattersFor(plan, l, to)) if (rng() < 0.1) life(() => { writeLetter(plan, l, { to, about, paper: plan.post!.people[to]!.paper }) || writeLetter(plan, l, { to, about, paper: 'plain' }); });
       for (const t of recipes(plan, l)) if (affords(l, t.from!) && !l.had.includes(t.id)) life(() => { make(plan, l, t.id); });
       if (canInvite(l)) life(() => { writeInvite(l); });
       if (!l.dish) for (const d of dishes(plan, l)) if (affords(l, d.from)) life(() => { cook(plan, l, d.id); });
@@ -222,6 +245,19 @@ export function playBot(c: StoryContent, seed: number, o: BotOptions = {}): Play
       seen.scenes.add(run.talk?.body.slice(6) ?? '');
       talk(run, env);
     } else if (l.guest) problems.push(`${day.id}: ${l.guest} was asked to supper and has nothing to say there`);
+    // Out again after dark: whoever is still up, whatever there is to see.
+    if (busy && opened(l, 'night') && !day.evening && rng() < 0.8) {
+      l.nights++;
+      run.night = env.night = true;
+      for (let k = Math.floor(rng() * 8); k > 0; k--) give(l, 'firefly');
+      for (let k = 0; k < 40; k++) {
+        const up = Object.keys(day.night ?? {}).flatMap((who) => { const x = sceneWith(c, run, env, who); return x ? [x.id] : []; });
+        const all = [...up, ...c.scenes.filter((x) => x.at === 'spot' && x.night && sceneOpen(c, run, x, env)).map((x) => x.id)];
+        if (!all.length) break;
+        start(fresh(all, (x) => seen.scenes.has(x)));
+      }
+      env.night = false;
+    }
     run.dayOver = true;
   };
 
@@ -236,7 +272,7 @@ export function playBot(c: StoryContent, seed: number, o: BotOptions = {}): Play
       const mine = open.filter((x) => x.branch === liking);
       s = learnSkill(tree, s, pick(mine.length ? mine : open).id);
     }
-    const run = newRun(s);
+    const run = newRun(beginDay(c, s));
     const env: StoryEnv = { weather: day.weather ?? 'clear', fraction: 0, mail: 0 }, brisk = rng() < 0.6;
     const start = (id: string) => { seen.scenes.add(id); openScene(c, run, env, id); talk(run, env); };
     run.dawned = true;

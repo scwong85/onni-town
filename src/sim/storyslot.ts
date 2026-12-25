@@ -33,8 +33,18 @@ export interface Life {
   shown: string[];
   /** Casts that came to something, for what bites next. */
   casts: number;
+  /** v32. What there is to do that has opened (sim/town.ts, `Opening`); the pots by the door; the letter written today, and the answers that came. */
+  opened: string[];
+  garden: (Pot | null)[];
+  post?: OwnLetter; answers: Answer[];
+  /** Nights out, and how well each kind of work went at best. */
+  nights: number; worked: Record<string, number>;
 }
-export const newLife = (): Life => ({ bag: {}, had: [], built: [], laid: [], posted: [], late: [], room: {}, dishes: [], shown: [], casts: 0 });
+export interface Pot { plant: string; /** Nights it has grown. */ grown: number; wet: boolean }
+export interface OwnLetter { to: string; about: string; paper: string; /** Something in the envelope. */ with?: string }
+/** `n`: the day it came. */
+export interface Answer { from: string; about: string; paper: string; with?: string; n: number }
+export const newLife = (): Life => ({ bag: {}, had: [], built: [], laid: [], posted: [], late: [], room: {}, dishes: [], shown: [], casts: 0, opened: [], garden: [], answers: [], nights: 0, worked: {} });
 
 /** A story as it stands at a dawn: plain data, saved as it is. */
 export interface StoryState {
@@ -88,9 +98,15 @@ const mark = (v: unknown) => (whole(v) ? Math.max(-3, Math.min(3, v)) : undefine
 function readLife(x: Raw): Life {
   const count = (v: unknown) => (whole(v) && v > 0 ? Math.min(999, v) : undefined), text = (v: unknown) => (typeof v === 'string' && v ? v : undefined);
   const guest = text(x.guest), dish = text(x.dish);
+  const letter = (v: unknown): OwnLetter | undefined => (isObj(v) && text(v.to) && text(v.about) && text(v.paper) ? { to: v.to as string, about: v.about as string, paper: v.paper as string, ...(text(v.with) ? { with: v.with as string } : {}) } : undefined);
+  const post = letter(x.post);
+  const pot = (v: unknown): Pot | null => (isObj(v) && text(v.plant) ? { plant: v.plant as string, grown: whole(v.grown) ? Math.max(0, v.grown) : 0, wet: v.wet === true } : null);
+  const answer = (v: unknown): Answer[] => { const q = isObj(v) ? letter({ ...v, to: v.from }) : undefined; return q && isObj(v) ? [{ from: q.to, about: q.about, paper: q.paper, ...(q.with ? { with: q.with } : {}), n: whole(v.n) ? v.n : 1 }] : []; };
   return {
     bag: only(x.bag, count), had: strings(x.had), built: strings(x.built), laid: strings(x.laid), posted: strings(x.posted), late: strings(x.late), room: only(x.room, text), dishes: strings(x.dishes),
     ...(guest ? { guest } : {}), ...(dish ? { dish } : {}), shown: strings(x.shown), casts: whole(x.casts) ? Math.max(0, x.casts) : 0,
+    opened: strings(x.opened), garden: Array.isArray(x.garden) ? x.garden.slice(0, 12).map(pot) : [], ...(post ? { post } : {}), answers: Array.isArray(x.answers) ? x.answers.slice(0, MAX_ENTRIES).flatMap(answer) : [],
+    nights: whole(x.nights) ? Math.max(0, x.nights) : 0, worked: only(x.worked, count),
   };
 }
 

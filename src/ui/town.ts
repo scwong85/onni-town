@@ -7,11 +7,11 @@ import { pageTurn } from './audio';
 import { keepFocus, leave } from './feel';
 import { livedInRoom, type HomeRoomUi } from './home';
 import type { PetKind } from '../sim/content';
-import { atTable, dayOf } from '../sim/story';
+import { atTable, dayOf, penFriends } from '../sim/story';
 import type { StoryContent } from '../sim/story';
 import type { StoryPlay } from '../sim/storyworld';
-import { affords, canInvite, dishes, dishOf, has, INVITE, recipes, thingOf, type LifePlan } from '../sim/town';
-import type { Life } from '../sim/storyslot';
+import { affords, answerText, canInvite, dishes, dishOf, has, INVITE, mattersFor, opened, recipes, thingOf, type LifePlan } from '../sim/town';
+import type { Answer, Life } from '../sim/storyslot';
 import { keyIs } from '../input/keymap';
 import type { World } from '../sim/world';
 import type { Look } from '../sim/content';
@@ -28,11 +28,20 @@ export const nameThing = (p: LifePlan, id: string): { icon: string; name: string
 /** The bag as a list with a line on each thing (the notebook's page). */
 export const bagHtml = (p: LifePlan, l: Life): string => Object.entries(l.bag).map(([id, n]) => { const t = nameThing(p, id); return `<li><span class="tw-ico">${t.icon}</span><span><b>${esc(t.name)}${n > 1 ? ` ×${n}` : ''}</b><br><span class="muted">${esc(t.about)}</span></span></li>`; }).join('');
 
+const said = (s: string) => esc(s).replace(/\*([^*]+)\*/g, '<em>$1</em>');
+/** A letter that came back: what they wrote, on their own paper, and what was in it. */
+export const answerHtml = (p: LifePlan, a: Answer, name: (id: string) => string, me: string): string => {
+  const { text, sends } = answerText(p, a), got = Object.entries(sends).map(([id, n]) => { const t = nameThing(p, id); return `${t.icon} ${esc(t.name)}${n > 1 ? ` ×${n}` : ''}`; }).join(' · ');
+  return `<div class="tw-letter ${p.post!.people[a.from]!.paper}"><p>Dear ${esc(me)},</p>${text.map((x) => `<p>${said(x)}</p>`).join('')}<p class="tw-sign">${esc(name(a.from))}</p></div>${got ? `<p class="muted">In the envelope: ${got}</p>` : ''}`;
+};
+
 export interface HouseOptions {
   content: StoryContent;
   play: StoryPlay;
   world: World;
   name: (npc: string) => string;
+  /** What you are called. */
+  me: string;
   /** Your look and the animal that lives with you, for the room. */
   look: Look;
   pet?: string;
@@ -41,7 +50,7 @@ export interface HouseOptions {
   /** The house was left: out of the door, or into bed. */
   onClose: () => void;
 }
-type Tab = 'room' | 'bench' | 'table';
+type Tab = 'room' | 'bench' | 'table' | 'desk';
 
 export function openHouse(o: HouseOptions): { close: () => void } {
   const p = o.content.life!, l = o.play.run.state.life!, home = o.play.home, w = o.world;
@@ -58,6 +67,8 @@ export function openHouse(o: HouseOptions): { close: () => void } {
   ui.className = 'hm-ui';
   root.appendChild(ui);
   let tab: Tab = 'room', note = '', sure = false;
+  /** The letter as it lies on the desk. */
+  const draft: { to?: string; about?: string; paper: string; with?: string } = { paper: 'plain' };
 
   const cost = (from: Readonly<Partial<Record<string, number>>>) => Object.entries(from).map(([id, n]) => { const t = nameThing(p, id); return `<span class="hm-cost${has(l, id, n!) ? '' : ' short'}" title="${esc(t.name)}">${t.icon} ${l.bag[id] ?? 0}<small>/${n}</small></span>`; }).join(' ');
   const model = (id: string) => { const m = thingOf(p, id)?.model ?? id; return m === 'chime' ? 'mobile' : m; };
@@ -74,6 +85,28 @@ export function openHouse(o: HouseOptions): { close: () => void } {
     const say = done ? 'Two bowls in the basin.' : guest ? `<b>${esc(o.name(guest))}</b> is coming to supper tonight.${l.dish ? '' : ' What will there be?'}` : has(l, INVITE) ? 'The invitation is in your bag. Give it to somebody: talk to them and open your bag.' : 'One stool is yours. The other one is for somebody.';
     return `<p>${say}</p>${canInvite(l) && !done ? '<p><button class="btn small" id="invite">💌 Write an invitation</button></p>' : ''}
       ${done ? '' : `<h3>On the stove</h3><div class="hm-grid">${dishes(p, l).map((d) => { const on = l.dish === d.id, ok = affords(l, d.from); return `<div class="hm-card${on ? ' pinned' : ''}"><div class="hm-big">${d.icon}</div><b>${esc(d.name)}</b><div class="muted">${esc(d.about ?? '')}</div><div>${cost(d.from)}</div><div><button class="btn tiny" id="cook-${d.id}" ${ok && !on ? '' : 'disabled'}>${on ? 'On the table' : 'Make it'}</button></div></div>`; }).join('')}</div>`}`;
+  };
+  const deskPane = () => {
+    const post = p.post!, came = [...l.answers].reverse().map((a, i) => `<details class="tw-came"${i ? '' : ' open'}><summary>From ${esc(o.name(a.from))}, day ${a.n}</summary>${answerHtml(p, a, o.name, o.me)}</details>`).join('');
+    const kept = came ? `<h3>Letters you got</h3>${came}` : '';
+    if (l.post) return `<p>✉️ Your letter to <b>${esc(o.name(l.post.to))}</b> is in the box downstairs. The answer comes in the morning.</p>${kept}`;
+    const friends = penFriends(o.content, o.play.run.state).filter((id) => mattersFor(p, l, id).length);
+    if (!friends.length) return `<p class="muted">${penFriends(o.content, o.play.run.state).length ? 'You have written everything that you had to say. For now.' : 'Nobody could bring you an answer now.'}</p>${kept}`;
+    if (!friends.includes(draft.to ?? '')) delete draft.to;
+    const about = draft.to ? mattersFor(p, l, draft.to) : [];
+    if (!about.includes(draft.about ?? '')) delete draft.about;
+    const chip = (id: string, on: boolean, text: string, off = false) => `<button class="btn tiny secondary${on ? ' on' : ''}" id="${id}" aria-pressed="${on}" ${off ? 'disabled' : ''}>${text}</button>`;
+    const row = (title: string, html: string) => `<h3>${title}</h3><div class="tw-chips">${html}</div>`;
+    const loose = Object.keys(l.bag).filter((id) => thingOf(p, id)?.kind === 'mat'), paper = post.papers.find((x) => x.id === draft.paper)!, matter = post.matters.find((m) => m.id === draft.about);
+    if (draft.with && !loose.includes(draft.with)) delete draft.with;
+    const need = { ...(paper.from ?? {}) } as Record<string, number>;
+    if (draft.with) need[draft.with] = (need[draft.with] ?? 0) + 1;
+    return `${row('To whom?', friends.map((id) => chip(`to-${id}`, draft.to === id, esc(o.name(id)))).join(''))}
+      ${draft.to ? row('About what?', about.map((id) => chip(`about-${id}`, draft.about === id, esc(post.matters.find((m) => m.id === id)!.name))).join('')) : ''}
+      ${matter ? `${row('On what?', post.papers.map((x) => chip(`paper-${x.id}`, draft.paper === x.id, `${esc(x.name)}${x.from ? ` ${cost(x.from)}` : ''}`, !affords(l, x.from ?? {}))).join(''))}
+        ${row('Anything in the envelope?', chip('with-none', !draft.with, 'Only the letter') + loose.map((id) => { const t = nameThing(p, id); return chip(`with-${id}`, draft.with === id, `${t.icon} ${esc(t.name)}`); }).join(''))}
+        <div class="tw-letter ${draft.paper}"><p>Dear ${esc(o.name(draft.to!))},</p><p>${esc(matter.text)}</p><p class="tw-sign">${esc(o.me)}</p></div>
+        <p><button class="btn" id="post-it" ${affords(l, need) ? '' : 'disabled'}>📮 Put it in the box</button></p>` : ''}${kept}`;
   };
   const talkHtml = () => `<div class="tw-talk card" id="tw-talk">${o.said()}<button class="btn tiny" id="tw-next" data-pad-start>Go on</button></div>`;
   const render = () => {
@@ -93,15 +126,16 @@ export function openHouse(o: HouseOptions): { close: () => void } {
       if (asks) box.querySelector<HTMLElement>('[data-reply]')?.focus({ preventScroll: true });
       return;
     }
-    const tabs: [Tab, string][] = [['room', 'Room'], ['bench', 'Bench'], ['table', 'Table']], left = w.state.parcels.filter((q) => !q.delivered).length;
+    const tabs: [Tab, string][] = [['room', 'Room'], ['bench', 'Bench'], ['table', 'Table'], ...(p.post && opened(l, 'letters') ? [['desk', 'Desk'] as [Tab, string]] : [])], left = w.state.parcels.filter((q) => !q.delivered).length;
     ui.innerHTML = `<div class="card home-card">
       <div class="shop-head"><h2>Above the post office</h2><div class="shop-pills"><span class="chip">${late ? '🌙 evening' : '☀️ day'}</span></div></div>
       <div class="hm-bag">${Object.entries(l.bag).map(([id, n]) => { const t = nameThing(p, id); return `<span class="chip" title="${esc(t.name)}">${t.icon}${n > 1 ? ` ${n}` : ''}</span>`; }).join('') || '<span class="muted">Your bag is empty.</span>'}</div>
       <div class="hm-tabs">${tabs.map(([id, t]) => `<button class="btn tiny${tab === id ? ' on' : ''}" id="tab-${id}">${t}${id === 'table' && guest && !l.dish ? '<span class="hm-dot"></span>' : ''}</button>`).join('')}</div>
-      <div class="hm-pane">${tab === 'room' ? roomPane() : tab === 'bench' ? benchPane() : tablePane()}</div>
+      <div class="hm-pane">${tab === 'room' ? roomPane() : tab === 'bench' ? benchPane() : tab === 'desk' ? deskPane() : tablePane()}</div>
       <div class="hm-note">${note}</div>
       <div class="sticky-foot"><button class="btn secondary" id="home-done">Go out</button>
         ${!late ? '<button class="btn secondary" id="wait">Wait for evening</button>' : ''}
+        ${home.canWalk(w) ? '<button class="btn secondary" id="walk">🌙 Out into the night</button>' : ''}
         ${guest && late ? `<button class="btn" id="supper" ${l.dish ? '' : 'disabled title="There is nothing on the table yet"'}>Open the door to ${esc(o.name(guest))}</button>` : `<button class="btn" id="bed" ${guest ? 'disabled title="Somebody is coming"' : ''}>${sure ? 'Sure? It is still light' : `${esc(dayOf(o.content, o.play.run.state).evening ?? 'Go to bed')}${left ? ` <span class="muted">(${left} ${left === 1 ? 'piece' : 'pieces'} of mail for tomorrow)</span>` : ''}`}</button>`}</div></div>`;
     const pane = ui.querySelector<HTMLElement>('.hm-pane');
     if (room && pane) room.inset(Math.max(0, window.innerWidth - pane.getBoundingClientRect().left));
@@ -114,6 +148,13 @@ export function openHouse(o: HouseOptions): { close: () => void } {
     for (const s of p.slots) on(`take-${s.id}`, () => { home.pickUp(s.id); note = ''; });
     for (const d of p.dishes) on(`cook-${d.id}`, () => { if (home.cook(d.id)) note = `${d.icon} ${esc(dishOf(p, d.id)!.name)}, for two.`; });
     on('invite', () => { if (home.invite()) note = '💌 It is in your bag. Who will you give it to?'; });
+    for (const id of Object.keys(p.post?.people ?? {})) on(`to-${id}`, () => { draft.to = id; note = ''; });
+    for (const m of p.post?.matters ?? []) on(`about-${m.id}`, () => { draft.about = m.id; });
+    for (const x of p.post?.papers ?? []) on(`paper-${x.id}`, () => { draft.paper = x.id; });
+    for (const id of Object.keys(l.bag)) on(`with-${id}`, () => { draft.with = id; });
+    on('with-none', () => { delete draft.with; });
+    on('post-it', () => { if (draft.to && draft.about && home.write({ to: draft.to, about: draft.about, paper: draft.paper, ...(draft.with ? { with: draft.with } : {}) })) { note = '📮 It drops, and you hear it land.'; delete draft.about; delete draft.with; draft.paper = 'plain'; pageTurn(); } });
+    on('walk', () => { if (home.walk(w)) shut(); });
     on('home-done', () => { home.leave(); shut(); });
     on('wait', () => { home.rest(w); note = 'You sit at the window until the lamps are lit.'; });
     on('supper', () => { if (home.supper(w)) { note = ''; pageTurn(); } });

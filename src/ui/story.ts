@@ -6,7 +6,7 @@ import { getNpcDef, getParcelDef, getPetDef } from '../sim/content';
 import { Button } from '../sim/input';
 import { courierTheme } from '../sim/round';
 import {
-  curious, triesNow, withItem, askedLetter, askedShow, showChoices, kitOf, bodyOf, deedsNow, matters, notesOf, trailBefore, trailNow, weighs, type TrailStep, castOf, dayOf, endingCard, endingText, fitSlot, goalNow, questionNow, forgetSkill, learnSkill, letterById, letterChoices, letterDue, letterReady, newStory, planStoryDay, pointsLeft, sceneWith, sceneOpen,
+  curious, triesNow, withItem, askedLetter, askedShow, showChoices, kitOf, bodyOf, deedsNow, matters, notesOf, trailBefore, trailNow, weighs, type TrailStep, castOf, dayOf, endingCard, endingText, fitSlot, openings, goalNow, questionNow, forgetSkill, learnSkill, letterById, letterChoices, letterDue, letterReady, newStory, planStoryDay, pointsLeft, sceneWith, sceneOpen,
   SHAPES, levelOf, rankOf, XP, skillTree, storyDayLength,
   type Cond, type LetterChoice, type Line, type StoryContent, type StoryState,
 } from '../sim/story';
@@ -28,7 +28,8 @@ import css from './story.css?raw';
  * Story mode on screen: the dawn, evening and ending cards, the conversation (inside the HUD's own dialogue box), the
  * story page and the choice about a letter. Fetched only when a story is opened; the rules are in sim/story.ts.
  */
-import { bagHtml, nameThing, openHouse } from './town';
+import { answerHtml, bagHtml, nameThing, openHouse } from './town';
+import { openGarden, openWork, type Sheet } from './townwork';
 import { dishOf, INVITE, thingOf } from '../sim/town';
 export interface StoryOptions {
   content: StoryContent;
@@ -93,6 +94,7 @@ export function openStory(o: StoryOptions): StoryMode {
   let card: HTMLElement | null = null;
   let page: HTMLElement | null = null;
   let house: { close: () => void } | null = null; // town life: indoors
+  let sheet: Sheet | null = null; // ...or at the pots, or at somebody's work
   const life = c.life;
   let seen: Device = 'keyboard';
   let told: { steps: string[]; deeds: string[]; letters: number; taught: number; canEnd: boolean; animal?: string; level: number; gained: number; had: number; dishes: number } = { steps: [], deeds: [], letters: 0, taught: 0, canEnd: false, level: 1, gained: 0, had: 0, dishes: 0 };
@@ -122,19 +124,25 @@ export function openStory(o: StoryOptions): StoryMode {
   const on = (root: HTMLElement, sel: string, f: (b: HTMLElement) => void) => root.querySelectorAll<HTMLElement>(sel).forEach((b) => b.addEventListener('click', () => f(b)));
 
   /** Before a day: what it is, and the skills when there is something to do about them. */
-  const dawn = (tab: 'day' | 'skills' = 'day') => {
+  const dawn = (tab: 'day' | 'skills' | 'post' = 'day') => {
     const day = dayOf(c, state), left = pointsLeft(tree, state);
     const shape = dayOf(c, state).shape;
-    const root = show('story-dawn', tab === 'skills'
+    const news = openings(c, state), came = life ? state.life?.answers.find((a) => a.n === state.n) : undefined;
+    const root = show('story-dawn', tab === 'post' && life && came
+      ? `<h2>From ${esc(name(came.from))}</h2>${answerHtml(life, came, name, me)}<div class="sticky-foot st-foot"><button class="btn" id="st-skills-done" data-back data-pad-start>Put it away</button></div>`
+      : tab === 'skills'
       ? `<div id="st-tree"></div><div class="sticky-foot st-foot">${shape === 'quiet' && Object.keys(state.skills).length ? '<span class="muted">A quiet day: you may take ranks back this morning.</span>' : ''}<button class="btn" id="st-skills-done" data-back>Done</button></div>`
       : `<p class="muted st-kind">${esc(c.title)} · day ${state.n}${life ? '' : ` · ${SHAPES[day.shape].name.toLowerCase()}`}</p><h2>${esc(day.title)}</h2>
         ${day.recap ? `<p class="st-recap">${words(day.recap)}</p>` : ''}${asked(state)}${day.goal ? `<p class="st-goal">${words(day.goal)}</p>` : ''}
+        ${news.map((x) => `<div class="tw-new" data-new="${x.id}"><i>${x.icon}</i><p><small>New today</small><b>${words(x.name)}</b><span>${words(x.text)}</span><span class="muted">${howTo(x.how)}</span></p></div>`).join('')}
+        ${came ? `<p><button class="btn small secondary" id="st-post">✉️ There is a letter for you from ${esc(name(came.from))}</button></p>` : ''}
         <p class="muted">${life ? 'The sun moves, and at dusk it waits for you. Your day ends when you go to bed.' : SHAPES[day.shape].clock ? 'The sun moves today.' : 'No clock today.'}</p>
         ${tree.length ? levelBar(state.xp) : ''}
         <div class="sticky-foot st-foot"><button class="btn secondary" id="st-title" data-back>Back to title</button>${tree.length ? `<button class="btn secondary${left ? ' st-some' : ''}" id="st-skills">Skills${left ? ` (${left})` : ''}</button>` : ''}<button class="btn" id="st-start" data-pad-start>Start the day</button></div>
         ${state.n > 1 ? '<p class="st-again"><button class="btn tiny" id="st-again">Start this story again</button></p>' : ''}`);
     on(root, '#st-start', () => void start());
     on(root, '#st-title', o.toTitle);
+    on(root, '#st-post', () => { pageTurn(); dawn('post'); });
     on(root, '#st-skills', () => dawn('skills'));
     on(root, '#st-skills-done', () => dawn());
     on(root, '#st-again', (b) => { if (b.dataset.sure) again(); else { b.dataset.sure = '1'; b.textContent = 'Sure? Everything so far is forgotten.'; } });
@@ -228,12 +236,15 @@ export function openStory(o: StoryOptions): StoryMode {
     hud.thing = (kind) => nameThing(life, kind);
     hud.storyHint = (device, busy) => {
       const w = host.world;
-      if (!play || house || play.run.dayOver) return null;
+      if (!play || house || sheet || play.run.dayOver) return null;
       const at = play.water(w), key = `<b>${device === 'touch' ? 'Hook' : first('hook', device)}</b>`;
       if (at === 'bite') return `${key} <b>Now! Pull!</b>`;
       if (at === 'line') return `Wait for the tug… <span class="muted">(walk off to let it be)</span>`;
       if (busy) return at === 'cast' ? `+${key} Throw the Hook in the water` : null;
       if (play.home.near(w)) return `<b>${glyph(device, 'interact')}</b> Go in <span class="muted">home, above the post office</span>`;
+      if (play.garden.near(w)) { const g = play.run.state.life!.garden; return `<b>${glyph(device, 'interact')}</b> See to your pots <span class="muted">${g.some((q) => q) ? 'by your door' : 'nothing is planted yet'}</span>`; }
+      const fly = play.fly(w);
+      if (fly) return fly === 'lit' ? `<b>${glyph(device, 'interact')}</b> <b>Now! Catch it!</b>` : 'A firefly. <span class="muted">Wait until it glows…</span>';
       if (at === 'cast') return `${key} Throw the Hook in the water <span class="muted">and see what bites</span>`;
       const cat = play.shy(w);
       if (cat) return cat === 'waits' ? '🐈 It is watching you. <span class="muted">Stand still, and let it come</span>' : '🐈 It is not sure about you today. <span class="muted">Something that smells of fish might help</span>';
@@ -251,7 +262,7 @@ export function openStory(o: StoryOptions): StoryMode {
   let catchT = 0;
   if (life) hud.caught = (kind) => {
     const t = nameThing(life, kind), rare = !['mat'].includes(thingOf(life, kind)?.kind ?? 'mat');
-    caught.innerHTML = `<div class="ray"></div><div class="big">${t.icon}</div><small>You pulled up</small><b>${esc(t.name)}</b><span>${esc(t.about)}</span>`;
+    caught.innerHTML = `<div class="ray"></div><div class="big">${t.icon}</div><small>${kind === 'firefly' ? 'In your hands' : 'You pulled up'}</small><b>${esc(t.name)}</b><span>${esc(t.about)}</span>`;
     caught.classList.toggle('rare', rare);
     caught.classList.remove('on'); void caught.offsetWidth; caught.classList.add('on');
     fished.add(kind);
@@ -292,7 +303,7 @@ export function openStory(o: StoryOptions): StoryMode {
   const closePage = () => { if (page) leave(page); page = null; };
   const togglePage = () => {
     if (page) { closePage(); return; }
-    if (!play || card || house || play.run.talk || host.world.state.players[0]?.scene || host.world.state.day.phase !== 'playing') return;
+    if (!play || card || house || sheet || play.run.talk || host.world.state.players[0]?.scene || host.world.state.day.phase !== 'playing') return;
     pageTurn();
     page = document.createElement('div');
     page.id = 'story-page';
@@ -404,8 +415,8 @@ export function openStory(o: StoryOptions): StoryMode {
   return {
     pets: () => { const a = (play?.run.state ?? state).animal; return a ? [a] : []; },
     round: () => ({ courier: c.courier, ...kitOf(c, state), snacks: [] }),
-    get open() { return Boolean(card || page || house); },
-    get atWater() { return Boolean(life && play && !house && host.world.story === play && play.water(host.world)); },
+    get open() { return Boolean(card || page || house || sheet); },
+    get atWater() { return Boolean(life && play && !house && !sheet && host.world.story === play && play.water(host.world)); },
     get indoors() { return Boolean(house); },
     togglePage,
     get chasing() { return Boolean(play) && !card && performance.now() - chased < 3500; },
@@ -439,12 +450,18 @@ export function openStory(o: StoryOptions): StoryMode {
       if (play?.run.indoors && !house && !card) {
         closePage();
         const now = play;
-        house = openHouse({ content: c, play: now, world: host.world, name, look: o.you.look, ...(now.run.state.animal ? { pet: now.run.state.animal } : {}), said: () => hud.story!(seen)?.html ?? '', onClose: () => { house = null; } });
+        house = openHouse({ content: c, play: now, world: host.world, name, me, look: o.you.look, ...(now.run.state.animal ? { pet: now.run.state.animal } : {}), said: () => hud.story!(seen)?.html ?? '', onClose: () => { house = null; } });
       }
-      const on_ = Boolean(play) && !card && !house && host.world.state.day.phase === 'playing';
+      if (play?.run.busy && !sheet && !house && !card) {
+        closePage();
+        const now = play, onClose = () => { sheet = null; };
+        sheet = now.run.busy === 'garden' ? openGarden({ content: c, play: now, onClose }) : openWork({ content: c, play: now, world: host.world, onClose });
+      }
+      const on_ = Boolean(play) && !card && !house && !sheet && host.world.state.day.phase === 'playing';
       if ((button.style.display !== 'none') !== on_) button.style.display = on_ ? 'flex' : 'none';
       // Any conversation, the thank-you after a delivery too (play test: the label below lay over it).
       // Town life: in bed, what is said is seen from there, not from the street. A cut scene is seen where it is.
+      document.body.classList.toggle('tw-night', Boolean(life && play?.run.night));
       document.body.classList.toggle('tw-abed', Boolean(life && play?.run.dayOver && on_ && !host.world.state.plan.story?.stage?.film));
       const talking = on_ && Boolean(play?.run.talk || host.world.state.players[0]?.scene);
       document.body.classList.toggle('story-talk', talking);
@@ -517,7 +534,7 @@ export function openStory(o: StoryOptions): StoryMode {
         const did = triesNow(c, s).filter((t) => t.did);
         for (const t of did) if (ticked && !ticked.has(t.id)) { news.push(`✔️ ${words(t.text)}`); chime(); }
         ticked = new Set([...(ticked ?? []), ...did.map((t) => t.id)]);
-        for (const id of s.life.had.slice(told.had)) { if (fished.delete(id)) continue; const x = nameThing(life, id); finds.push(`<small>In your bag</small><b>${x.icon} ${esc(x.name)}</b><span>${esc(x.about)}</span>`); }
+        for (const id of s.life.had.slice(told.had)) { if (fished.delete(id) || thingOf(life, id)?.kind === 'seed') continue; const x = nameThing(life, id); finds.push(`<small>In your bag</small><b>${x.icon} ${esc(x.name)}</b><span>${esc(x.about)}</span>`); }
         for (const id of s.life.dishes.slice(told.dishes)) { const d = dishOf(life, id)!; news.push(`${d.icon} You know how to make <b>${esc(d.name.toLowerCase())}</b> now.`); }
       }
       news.push(...letters.slice(told.letters).map((id) => `✉️ <b>${esc(letterById(c, id)!.name)}</b> is in your bag.`));

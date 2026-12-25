@@ -1,0 +1,311 @@
+# L2: a bottle in the canal, the night, and an hour's work. Rules: docs/plans/L2-town-activities.md.
+
+fact far_off: Somebody writes letters and puts them in bottles. "The Captain, off Cape Town."
+fact captain: Bram writes the bottles. He throws them in from his own steps, and they go forty metres.
+flag bottle_kind
+flag bottle_soup
+
+# ---- The bottles. Each comes a day after the one before was answered.
+scene bottle_1_read at call
+  > There's a letter in the bottle, rolled up tight. It has been sealed with candle wax, and with a thumb.
+  > "To whoever finds this. Forty days without land. The men are losing heart. I am not. I am the Captain."
+  > "If this reaches a friendly shore, write back and say what they have for supper there. It would cheer the crew."
+  > "Yours, the Captain. Somewhere off Cape Town."
+  * Write: "Fish soup. You don't stir it."
+    > You write it on the back, and draw a bowl, with steam.
+    ! fact bottle_soup
+  * Write: "Come and see. There's a chair."
+    > You write it on the back. It looks very short. You leave it like that.
+    ! fact bottle_kind
+  * Write: "What does the crew like?"
+    > You write it on the back, and underline "crew".
+  ! take bottle_1
+  ! give bottle_letters
+  ! fact far_off
+  > You push the cork in, and throw it as far as you can. It bobs once and turns the corner by the bridge, as if it knew the way.
+
+scene bottle_2_read at call
+  > The same wax. The same thumb.
+  [if fact bottle_soup] > "Not stirred! A blow to all of us here. The cook has gone to his bunk. He says that a man who does not stir has given up."
+  [if fact bottle_kind] > "A chair! I read that to the men. There was some coughing. It is a damp ship."
+  [if not fact bottle_soup, not fact bottle_kind] > "The crew like pea soup on a Thursday, with a bit of ham, thirty-one years running. I mean, this voyage."
+  > "Forty-six days. We sighted a whale the length of a bridge. It had two lamps on it, and a bench."
+  > "Is anybody still up, over there, when it's late? One sees a light, from out here."
+  * Write: "I'm up. Mine's the third one."
+    > You write it, and then you look up at your own window, to see what it looks like from the water.
+  * Write: "A whale with a bench?"
+    > You write it, and add a very small whale, sitting down.
+  * Write: "Do you ever want to go home?"
+    > You write it before you've thought about it. Then you put the cork in, so that you can't.
+    ! fact bottle_kind
+  ! take bottle_2
+  > It goes off round the corner again. This time you notice that the current in this canal runs the *other* way.
+
+scene bottle_3_read at call
+  > The wax is hardly dry.
+  > "Fifty-two days. I will tell you a thing that I do not tell the men. It isn't the storms that are bad. Storms are company."
+  > "It is when it's calm, and all is washed up and put away, and there is one spoon on the board."
+  > "I tell stories then. There's nobody there, so I make them bigger. It doesn't help, but you can hear them better."
+  * Write: "Tell me one that isn't bigger."
+    > You write it small, to show what you mean.
+    ! fact bottle_kind
+  * Write: "I've got two spoons."
+    > You write it, and think about it, and draw both of them.
+    ! fact bottle_kind
+  * Write: "How far off are you, really?"
+    > You write it, and draw a map with a question mark on it. The question mark is about where Bram's steps are.
+  ! take bottle_3
+  > On the back, in another ink, somebody has once written a list: peas, ham, 60 rolls, soap. You put the letter with the others.
+
+scene bottle_4_read at call
+  > No wax this time. The cork has only been pushed in with a thumb.
+  > "You asked, so here's one the right size. There was a cook on a ferry. It went over on Tuesdays and came back on Tuesdays."
+  > "He gave people soup, and they looked out of the window. He used to wonder what they'd say if he'd been somebody."
+  > "That's the end. There's no whale in it."
+  > "I'm on the steps most mornings. I expect that you've known that for a while. B."
+  * Write: "It's the best one so far."
+    > You write it. There's no need to throw it very far.
+  * Write: "I'll bring the other spoon."
+    > You write it. There's no need to throw it very far.
+  ! take bottle_4
+  ! fact captain
+  ! trust bram +1
+  > It bobs past the bridge. A little way down, somebody reaches out from the steps with a boat hook, quite casually, like a man who's only moving a boat hook.
+
+scene bram_letters with bram at show bottle_letters
+  if: not fact captain
+  bram: What's this? A *message* in a *bottle*? Off Cape Town? Well, I never. He writes a fine hand.
+  * You haven't unrolled it yet.
+    bram: You can tell from the outside. It's a thing you learn at sea.
+  * Do you know him?
+    bram: The Captain? Heard of him. Everybody's heard of him. Handsome devil.
+  bram: You'll have written back, I suppose? No, no, I'm only asking. It's the crew that I'm thinking of.
+  ! again
+
+scene bram_letters2 with bram at show bottle_letters
+  if: fact captain
+  priority: 2
+  bram: You've kept them. In *order*.
+  * Of course I have.
+    bram: I threw in a hundred and nine, the first year. They all went under the bridge and out. I thought, well, somebody's got a hundred and nine letters from a captain.
+  * How long have you been doing it?
+    bram: Since the house got quiet. You'd be surprised how far a man can get from his own steps.
+  bram: You're the only one who asked what we had for *supper*. No. I asked that. You're the only one who said.
+  > He looks into the canal, where there isn't anything.
+  bram: I've got soup on. It's the right amount for two. It always is, I can't get it down to one. Thirty-one years, and I can't do one.
+  * Next Thursday? Pea soup?
+    bram: With ham. Bring the letters. I'll do the voices.
+    ! trust bram +1
+  * Don't stop writing them.
+    bram: What'd I have to say? I'm *here*.
+    > He thinks it over.
+    bram: Well. There was a penguin.
+
+# ---- The night. `time: night`: only on a walk after dark.
+scene lumi_night with lumi
+  day: fri
+  time: night
+  lumi: You're not supposed to be here! I've just done you. I wrote "post office, out, 9.40". Now you're out as well as *out*.
+  * Does your grandfather know you're up?
+    lumi: He's up there. That's his lamp. We wave at the hour. It's so that nobody has to call.
+  * What's left to count?
+    lumi: Seven. There's a baker, and a bench, and one that thinks I can't see it. And you, if you've got a lamp.
+  lumi: Do you know what I found out? It's never *none*. I thought that if I stayed up late enough I'd see it go to none. There's always one.
+  * Whose is it?
+    lumi: It goes round. It's as if they'd made a list.
+  * That's a good thing to find out.
+    lumi: I know. It isn't even data. I just like it.
+  lumi: Have you seen the ones by the fountain? They aren't lamps. You have to do it when they're *on*. If you go for them when they're off, they go off somewhere else.
+
+scene albin_night with albin
+  day: fri, sat
+  time: night
+  albin: Sh. She's on the second chimney from the left. No, don't look. She'll know.
+  > You don't look. Something very soft goes over your heads, and makes no noise at all, on purpose.
+  albin: Tawny owl. Did you hear it?
+  * No. Nothing.
+    albin: That's it. That is *exactly* what one hears.
+  * Is she alone?
+    albin: She calls, and it's half a call. The other half is somebody else's. Everybody thinks that "tu-whit, tu-whoo" is one owl. It's two. One asks and one answers.
+  albin: One can listen for years to the one half, and suppose that the bird's complete.
+  > From somewhere behind the hill, late, and rather out of breath, comes the other half.
+  albin: Oh, well *done*.
+
+scene aino_night with aino
+  day: fri, sat
+  time: night
+  aino: Who's that? Oh, it's you! Come here where it's warm. It's not late, love, it's *early*. It's all in which end you pick it up by.
+  * Do you do this every night?
+    aino: Every night. There's a town full of people who think that bread happens. I like them to think so.
+  * Aren't you lonely?
+    aino: With forty loaves? They talk, you know. When they come out they crackle. My mother used to say that they were telling each other what it was like in there.
+  > She breaks a loaf that would have been somebody's, and gives you the bigger half.
+  aino: There. That's the best bread there is, and nobody can buy it. You've got to be up.
+  ! give flour
+
+scene night_fountain at spot 0 0 21 mark
+  day: fri, sat
+  time: night
+  > The fountain has been turned off for the night. The water is quite flat, and has the whole sky in it, the right way up if you were a star.
+  > You count as far as thirty. Then a leaf comes down on number twelve, and you have to start again.
+
+scene night_window at spot 8.9 0 -9.2 mark
+  day: fri, sat
+  time: night
+  > You look up at the house. That's your window. You've left the lamp on.
+  > From down here it looks as if somebody lived there. It looks as if they were just about to come back.
+
+scene bram_night with bram
+  day: sat
+  time: night
+  > Bram is on his steps, without a rod. He doesn't put on a voice until he has seen you.
+  bram: Ahoy! Just taking the stars. Ship's habit. That one there's the Plough, and that's… that's another one.
+  * You haven't got your rod.
+    bram: No. They're asleep. It wouldn't be fair.
+  * Can't you sleep?
+    bram: I sleep like a whale. … Not on Saturdays. There was music, Saturdays. The bed's facing the wrong way for it now.
+  > He moves over a little. There's room for one more on the step, if it's somebody he knows.
+  * I'll sit with you for a bit.
+    > You sit. He tells you nothing at all for quite some time. It's one of his best.
+    ! trust bram +1
+  * Good night, Captain.
+    bram: Good night, sailor.
+
+scene halla_night with halla
+  day: sat
+  time: night
+  halla: We are closed.
+  > She is sitting on the edge of the flower bed in her dressing gown and her post cap.
+  * I haven't got any mail.
+    halla: No. Neither have I. It is a peculiar feeling, on a Saturday.
+  * Do you sleep in the cap?
+    halla: No. I put it on to come out. One does not go into the street without a reason, so I brought one.
+  halla: In the daytime I see where everybody's letters go. At night I like to see that the letters have arrived. That is what a window is, when it is lit.
+  * And when it goes out?
+    halla: Then it has been read.
+
+scene ilmari_night with ilmari
+  day: sat
+  time: night
+  ilmari: Good evening. Or good morning. I ought to know. It's the one minute of the day when I'd rather not say.
+  * What are you doing up?
+    ilmari: I wind her at midnight. Forty-one turns. My wife used to count and I used to turn. One can do both. It's only that one keeps arriving at forty-one by oneself.
+  * May I count?
+    ilmari: Would you?
+    > You count. He turns. At thirty-eight he slows down a good deal, to make it last.
+    you: Forty-one.
+    ilmari: Forty-one. Yes. That's quite right. I'd forgotten that it could be a *surprise*.
+    ! trust ilmari +1
+  * Good night, Ilmari.
+    ilmari: Good night. It'll be there in the morning. I've seen to it.
+
+scene saga_night with saga
+  day: sat
+  time: night
+  saga: Shh! I'm talking to them. You've got to do it in the dark, they can't see how silly you look.
+  * What do you tell them?
+    saga: What happened today. They've been *indoors*. Somebody's got to tell them.
+  * Can I tell them something?
+    saga: Go on. That one's Gerald, he's a good listener. That one isn't, she's only pretty.
+    > You tell Gerald about your day. He takes it well.
+  saga: I'm not loud at night, have you noticed? Nobody knows that. You can know it. Don't be *polite* about it.
+
+scene night_jar with lumi at show firefly_jar
+  lumi: How many's that? Four. They aren't even on at the same time. They're taking *turns*.
+  * It's for you, if you'd like it.
+    ! take firefly_jar
+    ! trust lumi +2
+    lumi: For my window? Then I'd be in my own log. "Lumi. On." I'd have to put a question mark for when they went out.
+    lumi: I'll let them go on Sunday. They ought to see the lamps, once, from outside.
+  * I only wanted to show you.
+    lumi: That's all right. I'd want to as well.
+    ! again
+
+# ---- An hour's work
+scene aino_work with aino
+  day: sat, sun
+  again: daily
+  time: morning, midday, afternoon
+  priority: -1
+  aino: You've got two hands and I've got a hundred rolls to do for tomorrow. Would you give me an hour? You don't have to be good at it.
+  * I'll wash my hands.
+    aino: Up to the elbows! Now. You leave it till it's come up, and then you push. Not before! It's like people.
+    ! work dough
+  * Not just now.
+    aino: Then take your nice clean hands away before I change my mind for you.
+
+scene aino_worked at call
+  [if work 3] aino: Look at that. Look at *that*! It's sitting up by itself. Whoever taught you? I did? I did!
+  [if not work 3, work 2] aino: That's bread. That's proper bread, that is. It leans a bit. So does the town.
+  [if not work 2] aino: Well, it's flat. We'll call it flatbread. They'll *ask* for it, you'll see, and I'll have to pretend that I know how.
+  > She fills a bag for you, and pats it, and pats you, with the same hand.
+  aino: You've got flour on your nose. Leave it there. It suits you, it looks like work.
+
+scene saga_work with saga
+  day: sat, sun
+  again: daily
+  time: morning, midday, afternoon
+  priority: -1
+  saga: Oh, good, you! There are three people coming for bouquets and not one of them can say what they want. They never can. That's what the flowers are *for*.
+  * Tell me what they say, and I'll pick.
+    saga: Every flower means something. It's on the buckets. Two in each bunch. Not three. Three's a speech.
+    ! work bouquet
+  * I'd only get it wrong.
+    saga: Nobody's ever died of a tulip! Come back when you're braver.
+
+scene saga_worked at call
+  [if work 3] saga: They *cried*. All three! One of them came back in to cry again. You've got it. You've got the thing. I've been trying to teach it to people for years.
+  [if not work 3, work 2] saga: She went red, and he said, "How did you know?" I said that we don't tell. We nearly got the other one as well. He's going to *think* about it.
+  [if not work 2] saga: Well. She asked for "sorry" and she's got "I'm watching you". Never mind! They'll have to talk about it now. That's better than flowers.
+  saga: These are yours. They fell out of the good bucket. I pushed them.
+
+scene elsa_work with elsa
+  day: sat, sun
+  again: daily
+  time: morning, midday, afternoon
+  priority: -1
+  elsa: I have three frames to lift, and my wrists are not what they were. Would you be my hands for an hour? One must only be slow.
+  * What do I have to do?
+    elsa: You lift. When they begin to hum, you stop, and you wait, and you think about something kind. Then you lift again.
+    ! work hive
+  * I'm a bit afraid of them.
+    elsa: So are they, of you. It is very often mutual. Another day, then.
+
+scene elsa_worked at call
+  [if work 3] elsa: Not one of them was cross. Do you know how seldom that is? You waited each time. I was fifty before I could do that.
+  [if not work 3, work 2] elsa: That was well done. One of them told you off, and she was right, and you stopped. That is all that anybody can ask.
+  [if not work 2] elsa: They were out of temper, and so you got a little out of breath. We shall let them be. They will have forgotten it by supper. It is I who remember things.
+  > She holds the honey up against the light before she gives it to you, the way other people read an address.
+  elsa: This is from the lime trees. It is the only one that I do not have to stir.
+
+# ---- What grew
+scene elsa_peas with elsa at show sweet_peas
+  elsa: Sweet peas! You grew these yourself. No, do not tell me how. One should be allowed to stand here for a moment first.
+  * They're for you.
+    ! take sweet_peas
+    ! trust elsa +2
+    elsa: I shall put them where I write. My mother had them by the gate. You could smell that you were home before you had seen it.
+  * I grew them in an old pot by the door.
+    elsa: Then the post office will be full of my bees by noon, and Halla will want them to take a number.
+    ! again
+
+scene saga_peas with saga at show sweet_peas
+  saga: You *grew* those? In a *pot*? From a *seed*? You're a mother!
+  * Do they need a name?
+    saga: Sweet peas come in families. They're the Lindgrens. That one's an uncle.
+    ! again
+    -> end
+  * Would you like them?
+    ! take sweet_peas
+    ! trust saga +2
+    saga: Nobody gives me flowers! D'you know that? Nobody *ever* gives a florist flowers. They think I've got some.
+
+scene halla_sunflower with halla
+  day: sun
+  if: had sunflower
+  priority: 1
+  halla: There is a sunflower outside my office. It was not there on Wednesday. I have measured it against the door.
+  * Is it in the way?
+    halla: It is exactly in the way. People have to go round it, and then they say good morning to it, and then they say it to me.
+  * I can move it.
+    halla: You will do nothing of the kind. I have written it into the staff.
