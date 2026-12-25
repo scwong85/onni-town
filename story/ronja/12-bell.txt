@@ -90,7 +90,7 @@ scene bell_ring at spot 0 9 223.6 mark
   ! evening
   @ light 0.9
   @ black on
-  @ put boat boat_n1
+  @ put rowboat boat_n1
   @ put lantern lamp_n1
   @ put brynja meet_brynja12
   @ put siv meet_siv12
@@ -106,7 +106,7 @@ scene bell_ring at spot 0 9 223.6 mark
   @ face you brynja
   @ wait 0.6
   @ black off
-  @ shot -7 3.4 203.6 look 0.6 1 213
+  @ shot 0.6 2.8 203.4 look 0 1 213
   > They came when it got dark. I'd thought that there would be thirteen strangers. It was the people who had been selling me herring.
   @ close ilse
   ilse (shy): There you are. I'm number six. I'm sorry about the scales.
@@ -116,7 +116,7 @@ scene bell_ring at spot 0 9 223.6 mark
   you (brave): I only want to know where he IS. It's for Hilda. She has written to him nine hundred and four times.
   @ close brynja
   brynja (calm): He carried us, and he asked us to keep quiet. Who says that we tell?
-  @ shot -7 3.4 203.6 look 0.6 1 213
+  @ shot 0.6 2.8 203.4 look 0 1 213
   > They put up their hands, one after the other. Gunnar measured his first. I counted. I counted again.
   @ close you
   you (doubt): Twelve.
@@ -136,7 +136,7 @@ scene bell_ring at spot 0 9 223.6 mark
   ilse (shocked): There's four of them hung up on the boards! All the way down to the pier!
   @ close you
   you (brave): I'm the fastest!
-  @ gone boat
+  @ gone rowboat
   @ gone lantern
   ! fact rung
   ! timer 9 lamps_late: PUT THE LANTERNS OUT! The first is behind you, on the boards to the right!

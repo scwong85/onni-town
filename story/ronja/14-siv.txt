@@ -45,7 +45,7 @@ scene siv_dawn14 at dawn
   @ face gunnar sack
   @ face ilse sack
   @ face you siv
-  @ shot -7 3.4 203.6 look 0.6 1 213
+  @ shot 0.6 2.8 203.4 look 0 1 213
   > I put the sack down in front of the chapel. They all looked at it, and they left a lot of room.
   @ close ilse
   ilse (worried): It's so small. I thought that it'd be bigger. I've been cross with it for forty years.
@@ -170,7 +170,7 @@ scene siv_letter with siv
   @ face ilse siv
   @ face brynja siv
   @ face you siv
-  @ shot -7 3.4 203.6 look 0.6 1 213
+  @ shot 0.6 2.8 203.4 look 0 1 213
   > There were nine letters in it. The stamp was on the first one. They gave that to Siv, and she gave it to me.
   @ close siv
   siv (stern): You read it. You're the post.
@@ -198,7 +198,7 @@ scene siv_letter with siv
   siv (sad): He was three weeks too late. For the leg. He was in time for the rest of me.
   ! fact doctor_letters
   ! xp 80 Why the Night Post began
-  @ two you siv
+  @ close siv
   > She folded it up, and she looked for a pocket to put it in.
   siv (thinking): He's never told us. He has come here every Tuesday for forty years, and he's asked me how the leg is, and he has never said that he'd had a letter.
   * Would you have forgiven him?
@@ -214,7 +214,7 @@ scene siv_dusk at dusk
   day: siv
   @ film
   @ light 0.9
-  @ put boat boat_n1
+  @ put rowboat boat_n1
   @ put lantern lamp_n1
   @ put brynja meet_brynja12
   @ put siv meet_siv12
@@ -226,7 +226,7 @@ scene siv_dusk at dusk
   @ face gunnar siv
   @ face ilse siv
   @ face you siv
-  @ shot -7 3.4 203.6 look 0.6 1 213
+  @ shot 0.6 2.8 203.4 look 0 1 213
   > They voted again. Nobody said what it was about. Everybody was looking somewhere else.
   @ close siv
   @ feel siv thinking
@@ -263,7 +263,7 @@ scene siv_dusk at dusk
     [if chose map doctor] @ close brynja
     [if chose map doctor] brynja (sly): He's got a map of where we were. We'll have to be somewhere else, then.
   @ sound bell
-  @ shot 4 4 206 look 4 0.6 196
+  @ shot -9 4 119 look 6 1 140
   > That night I slept at Ilse's. I woke up at four, because the wind had started.
 
 deed if chose boats day: You told the Night Post to take Halla's stamp and row by day.

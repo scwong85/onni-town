@@ -38905,14 +38905,14 @@
        "cue": {
         "c": "shot",
         "from": [
-         8,
-         2.4,
-         231.6
+         9,
+         2.6,
+         230
         ],
         "look": [
-         1,
-         0.6,
-         246
+         2,
+         0.8,
+         240
         ]
        }
       },
@@ -38946,7 +38946,7 @@
       {
        "cue": {
         "c": "put",
-        "who": "boat",
+        "who": "rowboat",
         "at": "boat_night11"
        }
       },
@@ -39153,7 +39153,7 @@
       {
        "cue": {
         "c": "gone",
-        "who": "boat"
+        "who": "rowboat"
        }
       },
       {
@@ -39167,14 +39167,14 @@
        "cue": {
         "c": "shot",
         "from": [
-         8,
-         2.4,
-         231.6
+         9,
+         2.6,
+         230
         ],
         "look": [
-         1,
-         0.6,
-         246
+         2,
+         0.8,
+         240
         ]
        }
       },
@@ -39242,7 +39242,7 @@
       {
        "cue": {
         "c": "put",
-        "who": "boat",
+        "who": "rowboat",
         "at": "boat_catch11"
        }
       },
@@ -39285,13 +39285,13 @@
        "cue": {
         "c": "shot",
         "from": [
-         5,
-         2.8,
-         276.6
+         2.2,
+         1.9,
+         276.4
         ],
         "look": [
-         0.8,
-         0.9,
+         0,
+         0.7,
          272
         ]
        }
@@ -39505,7 +39505,7 @@
       {
        "cue": {
         "c": "gone",
-        "who": "boat"
+        "who": "rowboat"
        }
       },
       {
@@ -40095,7 +40095,7 @@
       {
        "cue": {
         "c": "put",
-        "who": "boat",
+        "who": "rowboat",
         "at": "boat_n1"
        }
       },
@@ -40206,12 +40206,12 @@
        "cue": {
         "c": "shot",
         "from": [
-         -7,
-         3.4,
-         203.6
+         0.6,
+         2.8,
+         203.4
         ],
         "look": [
-         0.6,
+         0,
          1,
          213
         ]
@@ -40269,12 +40269,12 @@
        "cue": {
         "c": "shot",
         "from": [
-         -7,
-         3.4,
-         203.6
+         0.6,
+         2.8,
+         203.4
         ],
         "look": [
-         0.6,
+         0,
          1,
          213
         ]
@@ -40388,7 +40388,7 @@
       {
        "cue": {
         "c": "gone",
-        "who": "boat"
+        "who": "rowboat"
        }
       },
       {
@@ -42687,12 +42687,12 @@
        "cue": {
         "c": "shot",
         "from": [
-         -7,
-         3.4,
-         203.6
+         0.6,
+         2.8,
+         203.4
         ],
         "look": [
-         0.6,
+         0,
          1,
          213
         ]
@@ -43534,12 +43534,12 @@
        "cue": {
         "c": "shot",
         "from": [
-         -7,
-         3.4,
-         203.6
+         0.6,
+         2.8,
+         203.4
         ],
         "look": [
-         0.6,
+         0,
          1,
          213
         ]
@@ -43696,9 +43696,8 @@
       },
       {
        "cue": {
-        "c": "two",
-        "a": "you",
-        "b": "ronja_siv"
+        "c": "close",
+        "who": "ronja_siv"
        }
       },
       {
@@ -43800,7 +43799,7 @@
       {
        "cue": {
         "c": "put",
-        "who": "boat",
+        "who": "rowboat",
         "at": "boat_n1"
        }
       },
@@ -43892,12 +43891,12 @@
        "cue": {
         "c": "shot",
         "from": [
-         -7,
-         3.4,
-         203.6
+         0.6,
+         2.8,
+         203.4
         ],
         "look": [
-         0.6,
+         0,
          1,
          213
         ]
@@ -44084,14 +44083,14 @@
        "cue": {
         "c": "shot",
         "from": [
+         -9,
          4,
-         4,
-         206
+         119
         ],
         "look": [
-         4,
-         0.6,
-         196
+         6,
+         1,
+         140
         ]
        }
       },
@@ -44312,6 +44311,11 @@
        }
       },
       {
+       "do": {
+        "k": "evening"
+       }
+      },
+      {
        "who": "ilse_keeper",
        "text": "It isn't six yet. He's never early. He's... that's funny.",
        "mood": "doubt"
@@ -44325,7 +44329,7 @@
    "id": "ilse_sees",
    "npc": "ilse_keeper",
    "at": "talk",
-   "src": "ronja/15-sea.txt:55",
+   "src": "ronja/15-sea.txt:56",
    "days": [
     "sea"
    ],
@@ -44335,6 +44339,12 @@
       {
        "cue": {
         "c": "film"
+       }
+      },
+      {
+       "cue": {
+        "c": "light",
+        "at": 0.9
        }
       },
       {
@@ -44401,7 +44411,7 @@
       {
        "cue": {
         "c": "put",
-        "who": "boat",
+        "who": "rowboat",
         "at": "hilda_boat15"
        }
       },
@@ -44500,7 +44510,7 @@
    "id": "lamp15_1",
    "npc": "",
    "at": "spot",
-   "src": "ronja/15-sea.txt:83",
+   "src": "ronja/15-sea.txt:85",
    "spot": [
     5.2,
     5.1,
@@ -44554,7 +44564,7 @@
    "id": "lamp15_2",
    "npc": "",
    "at": "spot",
-   "src": "ronja/15-sea.txt:90",
+   "src": "ronja/15-sea.txt:92",
    "spot": [
     0,
     9,
@@ -44610,7 +44620,7 @@
    "id": "light_late",
    "npc": "",
    "at": "call",
-   "src": "ronja/15-sea.txt:98",
+   "src": "ronja/15-sea.txt:100",
    "days": [
     "sea"
    ],
@@ -44632,7 +44642,7 @@
    "id": "roof_light",
    "npc": "",
    "at": "call",
-   "src": "ronja/15-sea.txt:102",
+   "src": "ronja/15-sea.txt:104",
    "days": [
     "sea"
    ],
@@ -44642,6 +44652,12 @@
       {
        "cue": {
         "c": "film"
+       }
+      },
+      {
+       "cue": {
+        "c": "light",
+        "at": 0.9
        }
       },
       {
@@ -44661,7 +44677,7 @@
       {
        "cue": {
         "c": "put",
-        "who": "boat",
+        "who": "rowboat",
         "at": "hilda_boat15"
        }
       },
@@ -44778,7 +44794,7 @@
    "id": "sea_leap",
    "npc": "",
    "at": "spot",
-   "src": "ronja/15-sea.txt:122",
+   "src": "ronja/15-sea.txt:125",
    "air": true,
    "spot": [
     6,
@@ -44836,7 +44852,7 @@
    "id": "leap_late",
    "npc": "",
    "at": "call",
-   "src": "ronja/15-sea.txt:130",
+   "src": "ronja/15-sea.txt:133",
    "days": [
     "sea"
    ],
@@ -44858,7 +44874,7 @@
    "id": "number_1",
    "npc": "",
    "at": "call",
-   "src": "ronja/15-sea.txt:134",
+   "src": "ronja/15-sea.txt:137",
    "days": [
     "sea"
    ],
@@ -44872,6 +44888,12 @@
       },
       {
        "cue": {
+        "c": "light",
+        "at": 0.92
+       }
+      },
+      {
+       "cue": {
         "c": "gone",
         "who": "lantern"
        }
@@ -44879,7 +44901,7 @@
       {
        "cue": {
         "c": "put",
-        "who": "boat",
+        "who": "rowboat",
         "at": "hilda_boat15"
        }
       },
@@ -44915,13 +44937,13 @@
        "cue": {
         "c": "shot",
         "from": [
-         12.6,
-         2.4,
-         252.6
+         8.4,
+         2,
+         252.8
         ],
         "look": [
-         7,
-         0.9,
+         6,
+         0.6,
          248
         ]
        }
@@ -44932,7 +44954,7 @@
         "id": "sea_leap"
        },
        "who": "",
-       "text": "I came down on the bow, and one of her oars went over the side."
+       "text": "I came down in the middle of it, and one of her oars went over the side."
       },
       {
        "if": {
@@ -45015,13 +45037,13 @@
       {
        "cue": {
         "c": "gone",
-        "who": "boat"
+        "who": "rowboat"
        }
       },
       {
        "cue": {
         "c": "put",
-        "who": "boat",
+        "who": "rowboat",
         "at": "np_boat15"
        }
       },
@@ -45064,13 +45086,13 @@
        "cue": {
         "c": "shot",
         "from": [
-         8.6,
-         2.4,
-         253.6
+         7.8,
+         1.9,
+         253
         ],
         "look": [
-         11.6,
-         1,
+         10.6,
+         0.7,
          248.4
         ]
        }
@@ -45328,7 +45350,7 @@
       {
        "cue": {
         "c": "gone",
-        "who": "boat"
+        "who": "rowboat"
        }
       },
       {
@@ -45516,7 +45538,7 @@
    "id": "sea_dusk",
    "npc": "",
    "at": "dusk",
-   "src": "ronja/15-sea.txt:234",
+   "src": "ronja/15-sea.txt:238",
    "days": [
     "sea"
    ],
@@ -47325,7 +47347,7 @@
     "And the letter is in your pocket."
    ],
    "more": true,
-   "src": "ronja/15-sea.txt:300"
+   "src": "ronja/15-sea.txt:304"
   }
  ],
  "stands": {
@@ -49725,9 +49747,9 @@
   },
   "boat_night11": {
    "pos": [
-    0,
+    6,
     -0.35,
-    262
+    256
    ],
    "yaw": 0.0,
    "name": "the sound"
@@ -49743,27 +49765,27 @@
   },
   "brynja_deck11": {
    "pos": [
-    2.4,
-    0.72,
-    272.2
+    1,
+    0.15,
+    272.1
    ],
    "yaw": -1.5708,
    "name": "Brynja's boat"
   },
   "you_deck11": {
    "pos": [
-    0.9,
-    0.72,
-    271.8
+    -0.9,
+    0.15,
+    272
    ],
    "yaw": 1.5708,
    "name": "Brynja's boat"
   },
   "lamp_deck11": {
    "pos": [
-    2.9,
-    1.25,
-    272.9
+    1.7,
+    0.5,
+    272.4
    ],
    "yaw": 0.0,
    "name": "Brynja's boat"
@@ -50086,44 +50108,44 @@
   "hilda_sit15": {
    "pos": [
     6.9,
-    0.72,
-    247.8
+    0.15,
+    248
    ],
    "yaw": 1.5708,
    "name": "the rowing boat"
   },
   "you_sit15": {
    "pos": [
-    7.4,
-    0.72,
-    248.8
+    5.2,
+    0.15,
+    248.1
    ],
-   "yaw": 3.4907,
+   "yaw": 1.5708,
    "name": "the rowing boat"
   },
   "np_boat15": {
    "pos": [
-    13,
+    11.6,
     -0.35,
-    248.4
+    248.6
    ],
-   "yaw": -1.5708,
+   "yaw": 1.5708,
    "name": "boat number 1"
   },
   "np_stand15": {
    "pos": [
-    11.8,
-    0.72,
-    248.2
+    10.6,
+    0.15,
+    248.6
    ],
    "yaw": -1.5708,
    "name": "boat number 1"
   },
   "lamp_np15": {
    "pos": [
-    11.3,
-    1.25,
-    249.1
+    12.6,
+    0.5,
+    248.7
    ],
    "yaw": 0.0,
    "name": "boat number 1"

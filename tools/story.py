@@ -21,7 +21,7 @@ TASK_SHAPES = ["climb", "storm", "handover"]
 TIMES = ["morning", "midday", "afternoon", "evening"]
 WEATHERS = ["clear", "fog", "snow", "gale"]
 LOOKS = ["letterbox", "flower", "shell", "feather", "herb", "mark", "beacon", "letter"]
-PROPS = ["van", "boat", "box", "gull", "envelope", "lantern", "wall", "hole", "mail", "flash", "lens", "sack", "table", "chair"]
+PROPS = ["van", "boat", "box", "gull", "envelope", "lantern", "wall", "hole", "mail", "flash", "lens", "sack", "table", "chair", "rowboat", "ledger", "urn", "plaque"]
 BLOCKS = ["crate", "raft", "skiff", "pole", "plank", "stone", "tide"]
 SOUNDS = ["van", "horn", "bell", "catch", "paper", "heart", "gull", "splash"]
 ACTS = ["idle", "sweep", "knit", "read", "chat", "eat", "work", "look", "doze"]
@@ -29,7 +29,7 @@ MOODS = ["calm", "warm", "happy", "sad", "crying", "angry", "worried", "shocked"
 WALK, RUN, DRIVE = 1.9, 5.5, 11
 LETTER_IS = ["bag", "held", "opened", "delivered", "returned"]
 CHOICES = ["deliver", "return", "open", "hold"]
-RESERVED = {"you", "day", "if", "priority", "again", "time", "weather", "big", "from", "to", "on", "goal", "place", "start", "task", "until", "elsewhere", "cover", "ready", "say", "look", "coat", "more", "van", "boat", "box", "gull", "envelope", "lantern", "wall", "hole", "mail", "flash", "lens", "sack", "table", "chair", "block", "question", "trail", "deed", "so", "recap"}
+RESERVED = {"you", "day", "if", "priority", "again", "time", "weather", "big", "from", "to", "on", "goal", "place", "start", "task", "until", "elsewhere", "cover", "ready", "say", "look", "coat", "more", "van", "boat", "box", "gull", "envelope", "lantern", "wall", "hole", "mail", "flash", "lens", "sack", "table", "chair", "rowboat", "ledger", "urn", "plaque", "block", "question", "trail", "deed", "so", "recap"}
 MAX_LINE, MAX_REPLY, MAX_REPLIES = 180, 70, 3
 ID = r"[a-z][a-z0-9_]*"
 

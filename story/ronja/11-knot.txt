@@ -166,13 +166,13 @@ scene chapel_wait at spot 3.4 0 233.4 mark
   @ put you chapel_you
   @ gone ilse
   @ face you boat_night11
-  @ shot 8 2.4 231.6 look 1 0.6 246
+  @ shot 9 2.6 230 look 2 0.8 240
   > I sat behind the chapel until I couldn't see my boots. I counted lights. There weren't any. So I listened.
   @ sound splash
   @ close you
   @ feel you thinking
   > Somebody was rowing. Somebody was rowing very, very well.
-  @ put boat boat_night11
+  @ put rowboat boat_night11
   @ shot 5 3 236 look 0 0.6 262
   @ feel you shocked
   > And out in the middle of the sound a bit of the dark was moving, with no light on it, right past me!
@@ -202,9 +202,9 @@ scene night_leap at air 0 1.8 269 beacon
 scene boat_gone at call
   day: knot
   @ film
-  @ gone boat
+  @ gone rowboat
   @ put you chapel_you
-  @ shot 8 2.4 231.6 look 1 0.6 246
+  @ shot 9 2.6 230 look 2 0.8 240
   @ feel you tired
   > It was gone. I shouted "HERRING!" after it, in the rudest way I could.
   @ sound splash
@@ -216,13 +216,13 @@ scene on_boat at call
   day: knot
   @ film
   @ light 0.92
-  @ put boat boat_catch11
+  @ put rowboat boat_catch11
   @ put brynja brynja_deck11
   @ put you you_deck11
   @ put lantern lamp_deck11
   @ face you brynja
   @ face brynja you
-  @ shot 5 2.8 276.6 look 0.8 0.9 272
+  @ shot 2.2 1.9 276.4 look 0 0.7 272
   [if fact brynja_caught] > I landed on something soft. It was post. The whole boat was full of post.
   [if not fact brynja_caught] > She'd come back for me. She said that she couldn't row and laugh at the same time. The whole boat was full of post.
   @ close brynja
@@ -260,7 +260,7 @@ scene knot_dusk at dusk
   day: knot
   @ film
   @ light 0.95
-  @ gone boat
+  @ gone rowboat
   @ gone lantern
   @ gone brynja
   @ put boat sk_boat

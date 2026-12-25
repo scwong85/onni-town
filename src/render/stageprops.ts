@@ -69,6 +69,34 @@ export function makeStageProp(kit: Kit, id: StageProp): THREE.Group {
     part(new THREE.SphereGeometry(0.33, 18, 12).scale(1, 0.3, 0.92), '#a8506a', 0, 0.54, 0.01);
     for (const x of [-0.27, 0.27]) { part(box(0.07, 0.44, 0.07), '#7a4f30', x, 0.22, 0.25); part(box(0.07, 1.16, 0.07), '#7a4f30', x, 0.58, -0.27); }
     for (const y of [0.76, 1.04]) part(box(0.5, 0.12, 0.05), '#8a5c38', 0, y, -0.27);
+  } else if (id === 'rowboat') {
+    // A small open boat, tarred outside: two benches, a pair of oars, and a number burned into the side.
+    part(new THREE.CylinderGeometry(0.8, 0.52, 0.72, 22, 1).scale(1, 1, 2.6), '#4a3a30', 0, 0.36, 0);
+    part(new THREE.TorusGeometry(0.8, 0.055, 8, 30).rotateX(Math.PI / 2).scale(1, 1, 2.6), '#d9b27c', 0, 0.74, 0);
+    part(new THREE.CylinderGeometry(0.72, 0.72, 0.03, 22).scale(1, 1, 2.6), '#a97f50', 0, 0.725, 0);
+    for (const z of [-0.75, 0.55]) part(box(1.36, 0.07, 0.32), '#c9a06a', 0, 0.86, z);
+    for (const x of [-1, 1]) {
+      const oar = new THREE.CylinderGeometry(0.035, 0.035, 2.2, 8).rotateZ(Math.PI / 2 - x * 0.28);
+      part(oar, '#d9b27c', x * 1.35, 0.72, 0.1);
+      part(box(0.42, 0.04, 0.17), '#d9b27c', x * 2.35, 0.42, 0.1);
+      part(box(0.03, 0.26, 0.07), '#ffe9a8', x * 0.72, 0.5, 0.5);
+    }
+  } else if (id === 'ledger') {
+    // A big account book, open, with a red ribbon.
+    part(box(1.02, 0.06, 0.7), '#6b2f2a', 0, 0.03, 0);
+    for (const x of [-0.24, 0.24]) part(box(0.46, 0.07, 0.62), '#f7edd2', x, 0.09, 0);
+    for (const x of [-0.24, 0.24]) for (let k = 0; k < 5; k++) part(box(0.34, 0.006, 0.02), '#8a7a66', x, 0.128, -0.2 + k * 0.1);
+    part(box(0.04, 0.012, 0.86), '#c8402f', 0.02, 0.13, 0.08);
+  } else if (id === 'urn') {
+    // The box they vote in: oak, with a slot, and a brass lock.
+    part(box(0.84, 0.62, 0.62), '#8a5c38', 0, 0.31, 0);
+    part(box(0.92, 0.09, 0.7), '#6e4526', 0, 0.66, 0);
+    part(box(0.36, 0.012, 0.06), '#14121a', 0, 0.71, 0);
+    part(box(0.16, 0.2, 0.03), '#d9a441', 0, 0.46, 0.325);
+  } else if (id === 'plaque') {
+    part(box(1.3, 1.5, 0.46), '#9a958c', 0, 0.75, 0);
+    part(box(1.02, 0.86, 0.05), '#d9a441', 0, 0.88, 0.24);
+    for (let k = 0; k < 5; k++) part(box(0.72 - (k % 2) * 0.16, 0.045, 0.02), '#6e4a1c', 0, 1.18 - k * 0.14, 0.27);
   } else if (id === 'wall' || id === 'hole') {
     for (const x of [-0.95, 0.95]) part(box(0.34, 2.4, 0.36), '#8d877e', x, 1.2, 0);
     part(box(2.4, 0.36, 0.4), '#8d877e', 0, 2.5, 0);

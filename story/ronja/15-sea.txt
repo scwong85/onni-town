@@ -50,11 +50,13 @@ scene sea_dawn at dawn
   @ close you
   you (worried): And him? Has he come?
   @ close ilse
+  ! evening
   ilse (doubt): It isn't six yet. He's never early. He's... that's funny.
 
 scene ilse_sees with ilse
   day: sea
   @ film
+  @ light 0.9
   @ put ilse chapel_ilse
   @ put you chapel_you
   @ face you ilse
@@ -65,7 +67,7 @@ scene ilse_sees with ilse
   @ feel you shocked
   > She'd had one lesson, from Eino. It was four words.
   you (shocked): HILDA!
-  @ put boat hilda_boat15
+  @ put rowboat hilda_boat15
   @ put hilda hilda_sit15
   @ shot 4 3 238 look 6.6 0.6 248
   @ sound splash
@@ -102,9 +104,10 @@ scene light_late at call
 scene roof_light at call
   day: sea
   @ film
+  @ light 0.9
   @ put you roof_you12
   @ put lantern lamp_roof15
-  @ put boat hilda_boat15
+  @ put rowboat hilda_boat15
   @ put hilda hilda_sit15
   @ shot 7 13 215 look 0 10 225
   [if fact lit_in_time] > I hung it on the bell. And then I rang the bell as well.
@@ -134,14 +137,15 @@ scene leap_late at call
 scene number_1 at call
   day: sea
   @ film
+  @ light 0.92
   @ gone lantern
-  @ put boat hilda_boat15
+  @ put rowboat hilda_boat15
   @ put hilda hilda_sit15
   @ put you you_sit15
   @ face hilda you
   @ face you hilda
-  @ shot 12.6 2.4 252.6 look 7 0.9 248
-  [if seen sea_leap] > I came down on the bow, and one of her oars went over the side.
+  @ shot 8.4 2 252.8 look 6 0.6 248
+  [if seen sea_leap] > I came down in the middle of it, and one of her oars went over the side.
   [if not seen sea_leap] > I swam the last bit. She got me in by the hood. One of her oars went over the side.
   @ close hilda
   hilda (stern): That was mine. I have one more. What would you say one can do with one?
@@ -155,14 +159,14 @@ scene number_1 at call
   @ close you
   @ feel you shocked
   > And then there was a light, low down on the water, and it wasn't going round at all.
-  @ gone boat
-  @ put boat np_boat15
+  @ gone rowboat
+  @ put rowboat np_boat15
   @ put np np_stand15
   @ put lantern lamp_np15
   @ face np hilda
   @ face hilda np
   @ face you np
-  @ shot 8.6 2.4 253.6 look 11.6 1 248.4
+  @ shot 7.8 1.9 253 look 10.6 0.7 248.4
   > It was a very small rowing boat. It had a 1 burned into the side.
   @ close np
   np (calm): Good evening. It's no weather for it, miss. If you'd take hold of this rope.
@@ -217,7 +221,7 @@ scene number_1 at call
   ! fact found_him
   ! fact aboard15
   ! xp 120 You found him
-  @ gone boat
+  @ gone rowboat
   @ gone lantern
   @ put np np_shore15
   @ put hilda hilda_shore15
