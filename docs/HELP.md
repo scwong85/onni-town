@@ -24,7 +24,7 @@ This guide has three parts. **Part 1** is for players: what the game is and how 
 12. [The town, townsfolk and quests](#12-the-town-townsfolk-and-quests)
 13. [Records: album, badges, commissions, trophies](#13-records-album-badges-commissions-trophies)
 14. [Controls](#14-controls)
-15. [Co-op and online play](#15-co-op-and-online-play), [Story mode](#story-mode) and [Free play](#free-play)
+15. [Co-op and online play](#15-co-op-and-online-play), [Town life](#town-life), [Story mode](#story-mode) and [Free play](#free-play)
 16. [Saves, options and URL switches](#16-saves-options-and-url-switches)
 17. [Developer guide](#17-developer-guide)
 18. [Cookbook: adding content](#18-cookbook-adding-content)
@@ -1017,6 +1017,16 @@ Up to four couriers share a town over WebRTC peer-to-peer (Trystero). The host r
 
 More couriers bring more mail: about one more parcel waits at a time for each. The day waits for a dialogue or a menu only when everybody is in one. Stories and rounds are for one courier.
 
+
+## Town life
+
+A test: two days for now. *Town life* on the title screen. You are yourself, you live over the post office, and nobody counts stars, coins or Stamps.
+
+- **The mail**: Halla hands over the day's few parcels. The rest of the day is yours. What you don't deliver waits until tomorrow.
+- **The water**: stand still at the canal and press the Mail Hook's button to throw it in. When the float goes under and **Now! Pull!** shows, press again. Something glints where something lies.
+- **Your bag**: Tab (controller: D-pad ▼, touch: the book) shows what you have found and noticed. Talk to somebody when you have something of theirs, or something for them, and you can open your bag to them. *Only a chat* closes it.
+- **Home**: the door left of the post office. **Room**: put things on the shelves, the walls and the floor. **Bench**: make and mend. **Table**: cook, and write an invitation; give it to somebody, have something on the table by evening, and open the door to them.
+- **Evening**: the sun goes down and waits for you. The day ends when you go to bed. Each morning is saved; leaving in the middle of a day starts that day again.
 
 ## Story mode
 

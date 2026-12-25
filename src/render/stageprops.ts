@@ -249,6 +249,15 @@ export function storyBlock(kit: Kit, b: StoryBlock): THREE.Group {
     water.name = 'tide';
     water.visible = false;
     g.add(water);
+  } else if (b.kind === 'slot') {
+    // A length of old wall between two houses, with a brass letter slot in it and no door.
+    const front = d / 2;
+    part(box(w, h, d), '#d9cdb8', 0, -h / 2, 0);
+    part(box(w + 0.06, 0.16, d + 0.14), '#b0553f', 0, -0.08, 0);
+    part(box(w, 0.42, d + 0.06), '#a89a86', 0, -h + 0.21, 0);
+    for (let i = 0; i < 9; i++) part(box(0.42, 0.17, 0.03), i % 3 ? '#cbbca3' : '#c2a58d', ((i * 0.618) % 1 - 0.5) * (w - 0.7), -0.5 - ((i * 0.37) % 1) * (h - 1.2), front + 0.01);
+    part(box(0.52, 0.2, 0.05), '#e2b44a', 0, -h + 1.25, front + 0.02);
+    part(box(0.36, 0.05, 0.03), '#3a2e2a', 0, -h + 1.25, front + 0.05);
   } else if (b.kind === 'pole') {
     // Mooring poles: three posts lashed together, planks on top for the nets.
     for (const [x, z] of [[-0.3, -0.24], [0.32, -0.2], [0, 0.34]] as const) part(new THREE.CylinderGeometry(0.17, 0.2, h + 1.2, 12), '#8a6239', x * w * 0.6, -(h + 1.2) / 2 - 0.1, z * d * 0.6);

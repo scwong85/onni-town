@@ -196,8 +196,23 @@ describe('a day in town', () => {
     expect(bag(play).gold_tooth).toBe(1);
     expect(play.water(w)).toBe('cast');
     press(w, Button.HOOK);
-    run(w, 20, frame({ moveZ: 1 }));
+    run(w, 20, frame({ moveX: 1 }));
     expect(play.water(w)).not.toBe('line'); // walking off reels it in
+  });
+
+  it('a gale does not pull anybody off the quay while they wait for a bite', async () => {
+    const { w, play } = await start({ ...newStory(town, 7), day: 'tue', n: 2 });
+    run(w, 2, frame());
+    read(w, play);
+    expect(w.state.plan.weather).toBe('gale');
+    for (const [x, z, f] of [[4, -21.4, Math.PI], [4, -37, 0]] as const) {
+      stand(w, x, z);
+      w.state.players[0]!.facing = f;
+      press(w, Button.HOOK);
+      expect(play.water(w)).toBe('line');
+      for (let k = 0; k < 60 * 15; k++) { run(w, 1, frame()); expect(play.water(w)).toMatch(/line|bite/); }
+      press(w, Button.DROP);
+    }
   });
 
   it('something in the bag can be shown: its owner has words for it, and there is always "never mind"', async () => {

@@ -1,0 +1,148 @@
+/**
+ * Town life: the room you live in, above the post office. A bench to make and mend at, a stove, a table for somebody
+ * you asked to supper, spots to put things you found, and a bed, which is what ends a day. It draws over the game
+ * (`#home`, the same screen the evening at home uses); the town waits meanwhile.
+ */
+import { pageTurn } from './audio';
+import { keepFocus, leave } from './feel';
+import { livedInRoom, type HomeRoomUi } from './home';
+import type { PetKind } from '../sim/content';
+import type { StoryContent } from '../sim/story';
+import type { StoryPlay } from '../sim/storyworld';
+import { affords, canInvite, dishes, dishOf, has, INVITE, recipes, thingOf, type LifePlan } from '../sim/town';
+import type { Life } from '../sim/storyslot';
+import { keyIs } from '../input/keymap';
+import type { World } from '../sim/world';
+import type { Look } from '../sim/content';
+
+const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
+
+export const INVITATION = { icon: '💌', name: 'Invitation', about: '"Supper, at mine. Bring nothing." Give it to somebody.' } as const;
+/** Anything in the bag, by id. */
+export const nameThing = (p: LifePlan, id: string): { icon: string; name: string; about: string } => {
+  const t = thingOf(p, id);
+  return id === INVITE ? INVITATION : { icon: t?.icon ?? '❔', name: t?.name ?? id, about: t?.about ?? '' };
+};
+
+/** The bag as a list with a line on each thing (the notebook's page). */
+export const bagHtml = (p: LifePlan, l: Life): string => Object.entries(l.bag).map(([id, n]) => { const t = nameThing(p, id); return `<li><span class="tw-ico">${t.icon}</span><span><b>${esc(t.name)}${n > 1 ? ` ×${n}` : ''}</b><br><span class="muted">${esc(t.about)}</span></span></li>`; }).join('');
+
+export interface HouseOptions {
+  content: StoryContent;
+  play: StoryPlay;
+  world: World;
+  name: (npc: string) => string;
+  /** Your look and the animal that lives with you, for the room. */
+  look: Look;
+  pet?: string;
+  /** The words at the table now, as the dialogue box writes them. */
+  said: () => string;
+  /** The house was left: out of the door, or into bed. */
+  onClose: () => void;
+}
+type Tab = 'room' | 'bench' | 'table';
+
+export function openHouse(o: HouseOptions): { close: () => void } {
+  const p = o.content.life!, l = o.play.run.state.life!, home = o.play.home, w = o.world;
+  const root = document.createElement('div');
+  root.id = 'home';
+  root.className = 'ui screen full tw-house';
+  document.body.appendChild(root);
+  const canvas = document.createElement('canvas');
+  canvas.id = 'home-room';
+  root.appendChild(canvas);
+  const room: HomeRoomUi | null = livedInRoom(canvas, p.slots as never, o.pet ? [{ kind: o.pet as PetKind, courier: o.content.courier, slot: 0 }] : [], { you: o.look, courier: o.content.courier });
+  if (room) root.classList.add('hm-3d'); else canvas.remove();
+  const ui = document.createElement('div');
+  ui.className = 'hm-ui';
+  root.appendChild(ui);
+  let tab: Tab = 'room', note = '', sure = false;
+
+  const cost = (from: Readonly<Partial<Record<string, number>>>) => Object.entries(from).map(([id, n]) => { const t = nameThing(p, id); return `<span class="hm-cost${has(l, id, n!) ? '' : ' short'}" title="${esc(t.name)}">${t.icon} ${l.bag[id] ?? 0}<small>/${n}</small></span>`; }).join(' ');
+  const model = (id: string) => { const m = thingOf(p, id)?.model ?? id; return m === 'chime' ? 'mobile' : m; };
+  const roomPane = () => {
+    const here = p.slots.map((s) => ({ s, id: l.room[s.id] })), loose = Object.keys(l.bag).filter((id) => thingOf(p, id)?.place);
+    const free = (id: string) => p.slots.some((s) => s.kind === thingOf(p, id)!.place && !l.room[s.id]);
+    return `${here.some((x) => x.id) ? `<h3>In the room</h3><div class="tw-list">${here.filter((x) => x.id).map(({ s, id }) => { const t = nameThing(p, id!); return `<div class="tw-row"><span class="tw-ico">${t.icon}</span><b>${esc(t.name)}</b><button class="btn tiny secondary" id="take-${s.id}">Into the bag</button></div>`; }).join('')}</div>` : '<p class="muted">A bed, a stove, a table and two stools. The rest is up to you.</p>'}
+      ${loose.length ? `<h3>You could put up</h3><div class="tw-list">${loose.map((id) => { const t = nameThing(p, id); return `<div class="tw-row"><span class="tw-ico">${t.icon}</span><b>${esc(t.name)}</b><button class="btn tiny" id="put-${id}" ${free(id) ? '' : 'disabled'}>${free(id) ? { shelf: 'On a shelf', wall: 'On the wall', floor: 'On the floor' }[thingOf(p, id)!.place!] : 'No space left'}</button></div>`; }).join('')}</div>` : ''}
+      <p class="muted">Whoever comes to supper will look at what you keep.</p>`;
+  };
+  const benchPane = () => `<div class="hm-grid">${recipes(p, l).map((t) => { const ok = affords(l, t.from!); return `<div class="hm-card"><div class="hm-big">${t.icon}</div><b>${esc(t.name)}</b><div class="muted">${esc(t.about ?? '')}</div><div>${cost(t.from!)}</div>${l.bag[t.id] ? `<div class="muted">${l.bag[t.id]} in your bag</div>` : ''}<div><button class="btn tiny" id="make-${t.id}" ${ok ? '' : 'disabled'}>${t.after ? 'Mend' : 'Make'}</button></div></div>`; }).join('')}</div>`;
+  const tablePane = () => {
+    const guest = home.guest(), done = o.play.run.supped;
+    const say = done ? 'Two bowls in the basin.' : guest ? `<b>${esc(o.name(guest))}</b> is coming to supper tonight.${l.dish ? '' : ' What will there be?'}` : has(l, INVITE) ? 'The invitation is in your bag. Give it to somebody: talk to them and open your bag.' : 'One stool is yours. The other one is for somebody.';
+    return `<p>${say}</p>${canInvite(l) && !done ? '<p><button class="btn small" id="invite">💌 Write an invitation</button></p>' : ''}
+      ${done ? '' : `<h3>On the stove</h3><div class="hm-grid">${dishes(p, l).map((d) => { const on = l.dish === d.id, ok = affords(l, d.from); return `<div class="hm-card${on ? ' pinned' : ''}"><div class="hm-big">${d.icon}</div><b>${esc(d.name)}</b><div class="muted">${esc(d.about ?? '')}</div><div>${cost(d.from)}</div><div><button class="btn tiny" id="cook-${d.id}" ${ok && !on ? '' : 'disabled'}>${on ? 'On the table' : 'Make it'}</button></div></div>`; }).join('')}</div>`}`;
+  };
+  const talkHtml = () => `<div class="tw-talk card" id="tw-talk">${o.said()}<button class="btn tiny" id="tw-next" data-pad-start>Go on</button></div>`;
+  const render = () => {
+    const talk = o.play.run.talk, late = home.evening(w), guest = home.guest();
+    room?.setPlaced(Object.fromEntries(Object.entries(l.room).flatMap(([s, id]): [string, string][] => (id ? [[s, model(id)]] : []))));
+    room?.setSpots(false, null);
+    room?.table(talk && w.state ? sitting : null, Boolean(l.dish) || Boolean(talk));
+    if (talk) {
+      ui.innerHTML = talkHtml();
+      room?.inset(0);
+      const box = ui.querySelector<HTMLElement>('#tw-talk')!, asks = Boolean(talk.replies);
+      box.querySelector('.next')?.remove();
+      ui.querySelector<HTMLElement>('#tw-next')!.style.display = asks ? 'none' : '';
+      ui.querySelector('#tw-next')!.addEventListener('click', (e) => { e.stopPropagation(); say(-1); });
+      box.addEventListener('click', () => { if (!asks) say(-1); });
+      box.querySelectorAll<HTMLElement>('[data-reply]').forEach((b, i) => { b.tabIndex = 0; b.classList.add('tw-reply'); b.setAttribute('role', 'button'); b.dataset.nav = ''; if (!i) b.setAttribute('data-pad-start', ''); b.addEventListener('click', (e) => { e.stopPropagation(); say(Number(b.dataset.reply)); }); });
+      if (asks) box.querySelector<HTMLElement>('[data-reply]')?.focus({ preventScroll: true });
+      return;
+    }
+    const tabs: [Tab, string][] = [['room', 'Room'], ['bench', 'Bench'], ['table', 'Table']], left = w.state.parcels.filter((q) => !q.delivered).length;
+    ui.innerHTML = `<div class="card home-card">
+      <div class="shop-head"><h2>Above the post office</h2><div class="shop-pills"><span class="chip">${late ? '🌙 evening' : '☀️ day'}</span></div></div>
+      <div class="hm-bag">${Object.entries(l.bag).map(([id, n]) => { const t = nameThing(p, id); return `<span class="chip" title="${esc(t.name)}">${t.icon}${n > 1 ? ` ${n}` : ''}</span>`; }).join('') || '<span class="muted">Your bag is empty.</span>'}</div>
+      <div class="hm-tabs">${tabs.map(([id, t]) => `<button class="btn tiny${tab === id ? ' on' : ''}" id="tab-${id}">${t}${id === 'table' && guest && !l.dish ? '<span class="hm-dot"></span>' : ''}</button>`).join('')}</div>
+      <div class="hm-pane">${tab === 'room' ? roomPane() : tab === 'bench' ? benchPane() : tablePane()}</div>
+      <div class="hm-note">${note}</div>
+      <div class="sticky-foot"><button class="btn secondary" id="home-done">Go out</button>
+        ${guest && !late ? '<button class="btn secondary" id="wait">Wait for evening</button>' : ''}
+        ${guest && late ? `<button class="btn" id="supper" ${l.dish ? '' : 'disabled title="There is nothing on the table yet"'}>Open the door to ${esc(o.name(guest))}</button>` : `<button class="btn" id="bed" ${guest ? 'disabled title="Somebody is coming"' : ''}>${sure ? 'Sure? It is still light' : `Go to bed${left ? ` <span class="muted">(${left} ${left === 1 ? 'piece' : 'pieces'} of mail for tomorrow)</span>` : ''}`}</button>`}</div></div>`;
+    const pane = ui.querySelector<HTMLElement>('.hm-pane');
+    if (room && pane) room.inset(Math.max(0, window.innerWidth - pane.getBoundingClientRect().left));
+    const on = (id: string, f: () => void) => ui.querySelector(`#${CSS.escape(id)}`)?.addEventListener('click', keepFocus(() => { if (id !== 'bed') sure = false; f(); if (alive) render(); }));
+    for (const [id] of tabs) on(`tab-${id}`, () => { tab = id; note = ''; });
+    for (const t of p.things) {
+      on(`make-${t.id}`, () => { if (home.make(t.id)) note = `${t.icon} ${esc(t.name)}: done.`; });
+      on(`put-${t.id}`, () => { if (home.put(t.id)) note = `${t.icon} There. It looks as if it had always been there.`; });
+    }
+    for (const s of p.slots) on(`take-${s.id}`, () => { home.pickUp(s.id); note = ''; });
+    for (const d of p.dishes) on(`cook-${d.id}`, () => { if (home.cook(d.id)) note = `${d.icon} ${esc(dishOf(p, d.id)!.name)}, for two.`; });
+    on('invite', () => { if (home.invite()) note = '💌 It is in your bag. Who will you give it to?'; });
+    on('home-done', () => { home.leave(); shut(); });
+    on('wait', () => { home.rest(w); note = 'You sit at the window until the lamps are lit.'; });
+    on('supper', () => { sitting = home.guest()!; if (home.supper(w)) { note = ''; pageTurn(); } });
+    on('bed', () => {
+      if (!late && !sure) { sure = true; return; }
+      if (home.sleep(w)) shut();
+    });
+  };
+  let sitting: string | null = null, alive = true;
+  const say = (i: number) => { if (!alive || !o.play.run.talk) return; home.say(w, i); render(); };
+  const onKey = (e: KeyboardEvent) => {
+    if (!alive || !o.play.run.talk || document.getElementById('settings')?.classList.contains('show')) return;
+    const n = ['Digit1', 'Digit2', 'Digit3'].indexOf(e.code), replies = o.play.run.talk.replies;
+    if (replies ? n < 0 || n >= replies.length : !(isKey(e.code) || e.code === 'Space') || (e.target as HTMLElement)?.id === 'tw-next') return;
+    e.preventDefault();
+    say(replies ? n : -1);
+  };
+  const isKey = (code: string) => keyIs(code, 'interact');
+  window.addEventListener('keydown', onKey);
+  const fit = () => render();
+  window.addEventListener('resize', fit);
+  const shut = () => {
+    if (!alive) return;
+    alive = false;
+    window.removeEventListener('keydown', onKey);
+    window.removeEventListener('resize', fit);
+    room?.dispose();
+    leave(root);
+    o.onClose();
+  };
+  render();
+  return { close: shut };
+}

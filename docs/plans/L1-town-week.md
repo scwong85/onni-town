@@ -1,6 +1,6 @@
 # L1: the test week in town (plan, for review)
 
-Status: **plan, 2026-12-25, second version: more small-town life (section 4), after the owner asked for it; nothing built.** No spoilers: people, places and rules only. What the week is about, and what each person wants, is in `L1-town-week-SPOILERS.md`.
+Status: **plan, 2026-12-25, second version: more small-town life (section 4), after the owner asked for it; approved, and Monday and Tuesday are built.** The other days wait for the play test. No spoilers: people, places and rules only. What the week is about, and what each person wants, is in `L1-town-week-SPOILERS.md`.
 Comes from `R-town-life.md`. Agreed by the owner: **you play yourself, friendship first, and it is a new mode of its own for testing.**
 
 ## 1. What we want to find out

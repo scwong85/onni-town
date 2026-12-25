@@ -1,4 +1,5 @@
 import { isFineLine } from '../sim/lines';
+import { DUSK } from '../sim/town';
 import { TICK_DT } from '../sim/constants';
 import { chainReady, lostAt, taskDef } from '../sim/tasks';
 import { ROLL, STAY } from '../sim/players';
@@ -75,6 +76,8 @@ export const glyph = (device: Device, action: 'interact' | 'drop' | 'throw' | 's
   : device === 'touch' ? (action === 'interact' ? icon('hand') : action === 'drop' ? icon('drop') : icon('throw')) : first(action, device);
 /** What a tip calls a control: the button on a phone, else the key or pad button of the device in use. */
 const TOUCH_NAMES: Partial<Record<Action, string>> = { jump: 'Jump', hook: 'Hook' };
+/** "A box of cogs" after "the": "box of cogs". */
+const bare = (name: string): string => name.replace(/^An? (?=\w)/, '');
 const tipKey = (device: Device, a: 'jump' | 'hook' | 'throw'): string => (device === 'touch' ? TOUCH_NAMES[a] ?? icon('throw') : first(a, device));
 /** Pick / reply keys (1 2 3 4, or the D-pad) from the bindings. */
 export const pickKeys = (device: Device): string[] => (device === 'touch' ? ['', '', '', ''] : (['pick1', 'pick2', 'pick3', 'skip'] as const).map((a) => first(a, device)));
@@ -168,6 +171,9 @@ export class Hud {
   /** Play test: what a tap on empty screen does to the chat showing ('next' line or 'choose' the first reply). */
   chat: 'none' | 'next' | 'choose' = 'none';
   /** Story mode's words for the dialogue box (ui/story.ts); `next`: a tap moves on, false while it waits for an answer. */
+  /** Town life: what a thing found is called, and a prompt of its own (`busy`: something else is in reach). */
+  thing: ((kind: string) => { icon: string; name: string }) | null = null;
+  storyHint: ((device: Device, busy: boolean) => string | null) | null = null;
   story: ((device: Device) => { html: string; next: boolean } | null) | null = null;
   /** A prompt swiped away on a phone stays away until it says something else (numbers aside). */
   private promptGone = '';
@@ -313,7 +319,7 @@ export class Hud {
       this.dayKey = key;
       this.watch.reset();
       const ds = mailDistricts(state.plan);
-      this.mailText = ds.length ? `<span class="ma-top">Today's mail waits in</span><b>${ds.map(districtTitle).join(' · ')}</b>` : '';
+      this.mailText = ds.length && !this.storyHint ? `<span class="ma-top">Today's mail waits in</span><b>${ds.map(districtTitle).join(' · ')}</b>` : '';
       this.mailUntil = 0;
     }
     if (running && this.mailText) { this.moment(this.mailAreas, this.mailText, 5000); this.mailUntil = this.momentFree; this.mailText = ''; }
@@ -388,6 +394,8 @@ export class Hud {
     else if (e.type === 'coins' && e.playerId === localId && e.why === 'rescue') this.whisper(`😤 Rescued! +${e.coins} 🪙`);
     else if (e.type === 'coins' && e.playerId === localId && e.why === 'treasure') this.whisper(`💰 Buried treasure! +${e.coins} 🪙`, 2200);
     else if (e.type === 'gather' && e.playerId === localId) {
+      const own = this.thing?.(e.kind);
+      if (own) { this.whisper(`${own.icon} ${own.name}`); return; }
       const m = getMaterial(e.kind);
       // M28: what it is for tonight (a pet's wish, the pinned project), if anything.
       const why = this.gatherNote?.(e.kind) || 'for tonight';
@@ -503,7 +511,7 @@ export class Hud {
     const golden = me && perksOf(state.shared, me).nightOwl ? Math.max(0.5, long ?? 0) : long;
     const late = isGoldenHour(f, golden) || f >= 1;
     this.set(this.clock.querySelector('#ck-name') as HTMLElement, 'ckn', dayPart(f, golden));
-    this.set(this.clock.querySelector('#ck-left') as HTMLElement, 'ckl', f >= 1 ? 'day over' : `${Math.max(1, Math.ceil((1 - f) * state.day.dayLength / 60))} min left`);
+    this.set(this.clock.querySelector('#ck-left') as HTMLElement, 'ckl', f >= 1 ? 'day over' : this.storyHint ? (f > DUSK - 0.01 ? 'dusk' : `dusk in ${Math.max(1, Math.ceil((DUSK - f) * state.day.dayLength / 60))} min`) : `${Math.max(1, Math.ceil((1 - f) * state.day.dayLength / 60))} min left`);
     this.clock.classList.toggle('late', late);
     this.clock.classList.toggle('last', f > 0.9 && f < 1);
 
@@ -695,7 +703,7 @@ export class Hud {
     if (playing && p && perksOf(state.shared, p).rollOn >= 1) this.onTip?.('roll');
     if (playing && p && perksOf(state.shared, p).stayUp >= 1) this.onTip?.('stayUp', { jump: jumpKey });
     if (playing && p?.line && isFineLine(p)) this.onTip?.('line');
-    if (playing && p && perksOf(state.shared, p).canHook >= 1) this.onTip?.('hook', { hook: tipKey(device, 'hook') });
+    if (playing && p && perksOf(state.shared, p).canHook >= 1 && (!this.story || (state.tick > 15 * TICK_RATE && !p.scene))) this.onTip?.('hook', { hook: tipKey(device, 'hook') });
     // M22 play-test: a style turning on (or its capstone) says so once, with its cost.
     if (playing && p) {
       const keys = styles.map((a) => `${a.def.courier}:${a.def.id}:${a.rank}`);
@@ -716,7 +724,7 @@ export class Hud {
     this.guide = null;
     let html = '';
     const held = state.parcels.find((q) => !q.delivered && (q.holder === localId || q.holder2 === localId));
-    let key = promptKey(null, held);
+    let key = promptKey(null, held), busy = false;
     if (p && playing && !p.scene) {
       const perks = perksOf(state.shared, p);
       const dueWordsFor = (uid: number) => {
@@ -730,6 +738,7 @@ export class Hud {
         ...courierOptsFor(perks, state, localId, p.mode === 'grounded' || p.mode === 'sledding'),
       });
       key = promptKey(act as Parameters<typeof promptKey>[0], held);
+      busy = Boolean(act);
       // The pet that would take it: the goat for heavy parcels, another pet first for light ones.
       const petName = (defId: string) => { const k = petFor(state, localId, defId, perks.petCarry, perks.heavyHerd > 0)?.kind; return k ? getPetDef(k).name.toLowerCase().replace('harbour ', '') : 'pet'; };
       if (act?.kind === 'pickup') {
@@ -737,7 +746,7 @@ export class Hud {
         const cart = isDuo(act.parcel.defId) && state.players.length === 1;
         const from = act.parcel.withSender ? state.plan?.parcels[act.parcel.uid]?.senderId : undefined;
         const to = getNpcDef(act.parcel.recipientId);
-        const verb = from ? `Receive the ${getParcelDef(act.parcel.defId).name} from ${getNpcDef(from).name}` : `${cart ? 'Load' : 'Pick up'} ${getParcelDef(act.parcel.defId).name}`;
+        const verb = from ? `Receive the ${bare(getParcelDef(act.parcel.defId).name)} from ${getNpcDef(from).name}` : `${cart ? 'Load' : 'Pick up'} ${getParcelDef(act.parcel.defId).name}`;
         const dueF = state.plan?.parcels[act.parcel.uid]?.due;
         const dueTxt = dueF !== undefined ? ` <span class="due">due ${dueWords(dueF - f)}</span>` : '';
         const riddle = riddleFor(state, act.parcel.uid);
@@ -748,12 +757,12 @@ export class Hud {
         const rings = (tier ? ` <span class="tier" title="Tier ${tier}: tips ×${TIER_TIPS[tier]}">${'◉'.repeat(tier)}</span>` : '')
           + (kind === 'black' ? ' <span class="seal">⚫ black seal</span>' : kind === 'seal' ? ' <span class="seal">🏅 gold seal</span>' : kind === 'bottle' ? ' <span class="seal">🍾 message in a bottle</span>' : kind === 'treasure' ? ' <span class="seal">💰 treasure</span>' : '');
         html = `<b>${glyph(device, 'interact')}</b> ${verb}${rings}${cart ? ' onto your cart' : ''}${dueTxt}${tags ? ` <span class="muted">(${tags})</span>` : ''}${act.parcel.late ? ' <span class="muted">late mail</span>' : ''}<br><span class="muted">for</span> ${forWhom}`;
-      } else if (act?.kind === 'petPickup') html = `<b>${glyph(device, 'interact')}</b> ${isHeavy(act.parcel.defId) ? `Hitch the ${getParcelDef(act.parcel.defId).name} to your ${petName(act.parcel.defId)}` : `Let your ${petName(act.parcel.defId)} carry the ${getParcelDef(act.parcel.defId).name}`}${dueWordsFor(act.parcel.uid)}<br><span class="muted">for</span> <b>${getNpcDef(act.parcel.recipientId).name}</b>`;
-      else if (act?.kind === 'stackPickup') html = `<b>${glyph(device, 'interact')}</b> Stack the ${getParcelDef(act.parcel.defId).name} on top <span class="muted">(${stackedBy(state, localId) + 1} of ${Math.round(perks.stack)} · a fall scatters the stack)</span>${dueWordsFor(act.parcel.uid)}<br><span class="muted">for</span> <b>${getNpcDef(act.parcel.recipientId).name}</b>`;
-      else if (act?.kind === 'bagPickup') html = `<b>${glyph(device, 'interact')}</b> Slip the ${getParcelDef(act.parcel.defId).name} into your satchel${dueWordsFor(act.parcel.uid)}<br><span class="muted">for</span> <b>${getNpcDef(act.parcel.recipientId).name}</b>`;
+      } else if (act?.kind === 'petPickup') html = `<b>${glyph(device, 'interact')}</b> ${isHeavy(act.parcel.defId) ? `Hitch the ${bare(getParcelDef(act.parcel.defId).name)} to your ${petName(act.parcel.defId)}` : `Let your ${petName(act.parcel.defId)} carry the ${bare(getParcelDef(act.parcel.defId).name)}`}${dueWordsFor(act.parcel.uid)}<br><span class="muted">for</span> <b>${getNpcDef(act.parcel.recipientId).name}</b>`;
+      else if (act?.kind === 'stackPickup') html = `<b>${glyph(device, 'interact')}</b> Stack the ${bare(getParcelDef(act.parcel.defId).name)} on top <span class="muted">(${stackedBy(state, localId) + 1} of ${Math.round(perks.stack)} · a fall scatters the stack)</span>${dueWordsFor(act.parcel.uid)}<br><span class="muted">for</span> <b>${getNpcDef(act.parcel.recipientId).name}</b>`;
+      else if (act?.kind === 'bagPickup') html = `<b>${glyph(device, 'interact')}</b> Slip the ${bare(getParcelDef(act.parcel.defId).name)} into your satchel${dueWordsFor(act.parcel.uid)}<br><span class="muted">for</span> <b>${getNpcDef(act.parcel.recipientId).name}</b>`;
       else if (act?.kind === 'swap' && held) {
         const into = act.stash === 'bag' ? 'your satchel' : `your ${petName(held.defId)}`;
-        html = `<b>${glyph(device, 'interact')}</b> Put the ${getParcelDef(held.defId).name} in ${into} and pick up the ${getParcelDef(act.parcel.defId).name}${dueWordsFor(act.parcel.uid)}<br><span class="muted">for</span> <b>${getNpcDef(act.parcel.recipientId).name}</b>`;
+        html = `<b>${glyph(device, 'interact')}</b> Put the ${bare(getParcelDef(held.defId).name)} in ${into} and pick up the ${bare(getParcelDef(act.parcel.defId).name)}${dueWordsFor(act.parcel.uid)}<br><span class="muted">for</span> <b>${getNpcDef(act.parcel.recipientId).name}</b>`;
       }
       else if (act?.kind === 'shop') {
         const sh = shopDefs.find((x) => x.id === act.shopId)!;
@@ -766,7 +775,7 @@ export class Hud {
         const load = held ? ` <span class="muted">(your ${getParcelDef(held.defId).name} comes too)</span>` : '';
         html = `<b>${glyph(device, 'interact')}</b> ${lift ? '🚡 Ride the lift' : ferry ? '⛴️ Take the ferry' : '🚌 Take the post bus'} ${where}${load} <span class="muted">· free, skips 10 s of the day</span>`;
       }
-      else if (act?.kind === 'join') html = `<b>${glyph(device, 'interact')}</b> Grab the other end of the ${getParcelDef(act.parcel.defId).name}`;
+      else if (act?.kind === 'join') html = `<b>${glyph(device, 'interact')}</b> Grab the other end of the ${bare(getParcelDef(act.parcel.defId).name)}`;
       else if (act?.kind === 'catch') html = `<b>${glyph(device, 'interact')}</b> Catch!`;
       else if (act?.kind === 'deliver' && getParcelDef(act.parcel.defId).traits.includes('secret') && watched(level, act.npcId, secs, state.plan?.restored ?? [], now.posOf, crowdDayOf(state.plan))) {
         html = `Secret! Someone is near ${recipientName(act.parcel)} · <span class="muted">wait for a quiet moment</span>`;
@@ -903,6 +912,8 @@ export class Hud {
       html = html ? `${html}<br>${line}` : line;
       if (key.startsWith('|')) key = `wild${key}${wild.kind}`; // to be read on the move
     }
+    const own = p && playing && !p.scene ? this.storyHint?.(device, busy) : null;
+    if (own) { html = own; key = 'story'; }
     this.set(this.prompt, 'prompt', html);
     this.promptNow = key;
     // Swiped away: it stays away until there is something new to do (or nothing at all for a moment).

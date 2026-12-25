@@ -4551,3 +4551,65 @@ describe('Courier moves: the live dialog', () => {
     await page.close();
   }, 240_000);
 });
+
+describe('Town life (a test)', () => {
+  it('from the title into the first day: the notebook, the Hook in the water, the room, supper and bed, and the next morning is saved', async () => {
+    const { page, errors } = await open(BASE);
+    await page.waitForSelector('#title-town');
+    expect(await page.textContent('#title-town')).toBe('Town life (a test: two days)');
+    await page.click('#title-town');
+    await page.waitForSelector('#story-dawn #st-start', { timeout: 60_000 });
+    expect(page.url()).toContain('story=town');
+    await page.click('#st-start');
+    const talk = () => page.evaluate(() => { const t = (window as any).__onni.world.story?.run.talk; return t ? (t.replies ? 'reply' : 'line') : ''; });
+    const read = async () => { for (let i = 0; i < 90; i++) { const t = await talk(); if (!t) return; await page.keyboard.press(t === 'reply' ? 'Digit1' : 'KeyE', { delay: 40 }); await page.waitForTimeout(80); } throw new Error('the conversation never ended'); };
+    await page.waitForFunction(() => Boolean((window as any).__onni.world.story?.run.talk), undefined, { timeout: 20_000 });
+    await read();
+    const prompt = (text: string) => page.waitForFunction((t) => { const el = document.querySelector<HTMLElement>('#prompt'); return el?.style.display === 'block' && el.textContent!.includes(t); }, text, { timeout: 15_000 });
+    // At the water the Hook goes in, comes back with something, and the notebook has it.
+    await teleport(page, 4, 0.95, -21.2);
+    await page.evaluate(() => { (window as any).__onni.world.state.players[0].facing = Math.PI; });
+    await prompt('Throw the Hook in the water');
+    await page.keyboard.press('KeyV', { delay: 60 });
+    await page.waitForFunction(() => (window as any).__onni.world.state.plan.story.line?.bite, undefined, { timeout: 25_000, polling: 30 });
+    await snap(page, '130-town-hook');
+    await page.keyboard.press('KeyV', { delay: 60 });
+    await page.waitForFunction(() => !(window as any).__onni.world.state.plan.story.line, undefined, { timeout: 5000 });
+    await page.evaluate(() => { const l = (window as any).__onni.world.story.run.state.life; Object.assign(l.bag, { driftwood: 2, wool: 3, odd_boot: 1 }); l.guest = 'elsa_bees'; });
+    await page.keyboard.press('Tab', { delay: 60 });
+    await page.waitForSelector('#story-page .tw-bag');
+    expect(await page.textContent('#story-page')).toContain('One boot');
+    await page.click('#st-close');
+    // Home: something up on the shelf, something made, supper on the table, and somebody at it.
+    await teleport(page, 8.9, 0.95, -12.8);
+    await prompt('Go in');
+    await page.keyboard.press('KeyE', { delay: 60 });
+    await page.waitForSelector('#home #put-odd_boot', { timeout: 15_000 });
+    const press = (id: string) => page.evaluate((s) => { const b = document.querySelector<HTMLButtonElement>(s)!; if (!b || b.disabled) throw new Error(`cannot press ${s}`); b.click(); }, id);
+    const tick = await page.evaluate(() => (window as any).__onni.world.state.tick);
+    await press('#put-odd_boot');
+    await press('#tab-bench'); await press('#make-rag_rug');
+    await press('#tab-room'); await press('#put-rag_rug');
+    const pieces = await page.evaluate(() => Object.values((window as any).__onni.homeRoom().pieces));
+    expect(pieces).toEqual(expect.arrayContaining(['odd_boot', 'rug']));
+    expect(await page.isDisabled('#bed')).toBe(true); // not while somebody is on the way
+    await press('#tab-table'); await press('#cook-bread');
+    expect(await page.evaluate(() => (window as any).__onni.world.state.tick)).toBeLessThanOrEqual(tick + 2); // the town waits
+    await press('#wait'); await press('#supper');
+    await page.waitForSelector('#tw-talk');
+    await page.waitForTimeout(900);
+    await snap(page, '130-town-supper');
+    for (let i = 0; i < 80 && await page.$('#tw-talk'); i++) await press(await page.$('#tw-talk [data-reply]') ? '#tw-talk [data-reply]' : '#tw-next');
+    await press('#bed');
+    await page.waitForSelector('#home', { state: 'detached', timeout: 10_000 });
+    await page.waitForFunction(() => document.querySelector('#story-evening') || (window as any).__onni.world.story.run.talk, undefined, { timeout: 15_000 });
+    if (!await page.$('#story-evening')) await read();
+    await page.waitForSelector('#story-evening', { timeout: 15_000 });
+    const kept = await page.evaluate(() => (window as any).__onni.save().story.town);
+    expect(kept).toMatchObject({ day: 'tue', n: 2, life: { late: ['rose', 'cogs', 'coffee'] } });
+    expect(Object.values(kept.life.room)).toContain('odd_boot');
+    await page.click('#st-next');
+    expect(await page.textContent('#story-dawn')).toContain('day 2');
+    expect(errors).toEqual([]);
+  }, 180_000);
+});

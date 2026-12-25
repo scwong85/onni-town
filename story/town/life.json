@@ -1,7 +1,7 @@
 {
   "things": [
     { "id": "driftwood", "name": "Driftwood", "icon": "🪵", "kind": "mat", "about": "Salt-white and dry. It has been somewhere." },
-    { "id": "sea_glass", "name": "Sea glass", "icon": "🔹", "kind": "mat", "about": "Somebody's bottle, once. The sea has taken the corners off." },
+    { "id": "sea_glass", "name": "Sea glass", "icon": "💠", "kind": "mat", "about": "Somebody's bottle, once. The sea has taken the corners off." },
     { "id": "shell", "name": "Shell", "icon": "🐚", "kind": "mat", "about": "Nobody home." },
     { "id": "wool", "name": "Tuft of wool", "icon": "🧶", "kind": "mat", "about": "The sheep are up on the hill. The wool gets about more than they do." },
     { "id": "flower", "name": "Wild flowers", "icon": "🌼", "kind": "mat", "about": "Growing where nobody planted them." },
@@ -32,6 +32,7 @@
     { "id": "cardamom_buns", "name": "Cardamom buns", "icon": "🥐", "about": "Aino's, written on the back of a flour bag. Step four is only \"Wait.\"", "from": { "flour": 1, "honey": 1 } }
   ],
   "kit": [
+    { "stat": "canGlide", "op": "flag", "value": 1 }, { "stat": "canHook", "op": "flag", "value": 1 },
     { "stat": "canAirJump", "op": "flag", "value": 0 }, { "stat": "canWallKick", "op": "flag", "value": 0 }, { "stat": "canDash", "op": "flag", "value": 0 }, { "stat": "canGust", "op": "flag", "value": 0 },
     { "stat": "satchel", "op": "add", "value": 8 }, { "stat": "sortingOffice", "op": "flag", "value": 1 }
   ],

@@ -113,3 +113,21 @@ body.story-run #hud-clock { visibility:hidden !important; }
 #story-timer u { display:inline-block; text-decoration:none; color:var(--courier, #3f8f5a); font-size:26px; line-height:1; } #story-timer q { quotes:none; }
 #story-timer.soon b { color:#c8402f; } #story-timer.soon i { background:#c8402f; }
 @media (prefers-reduced-motion: reduce) { #story-film .black, #story-film .bar { transition:none; } }
+/* Town life: the house and the bag (ui/town.ts). */
+.tw-bag { list-style:none; padding:0; margin:4px 0; } .tw-bag li { display:flex; gap:10px; align-items:flex-start; margin:7px 0; font-size:15px; line-height:1.25; }
+.tw-ico { font-size:22px; line-height:1.1; flex:none; }
+.tw-list { display:flex; flex-direction:column; gap:6px; margin:4px 0 10px; }
+.tw-row { display:flex; align-items:center; gap:10px; padding:6px 10px; border-radius:12px; background:var(--paper, #fff); font-size:15px; } .tw-row b { flex:1; font-weight:600; } .tw-row .btn { margin:0; }
+.tw-house .hm-pane h3 { margin:8px 0 2px; font-size:16px; } .tw-house .hm-pane p { margin:6px 0; }
+.tw-house .hm-bag .chip { border-radius:10px; padding:2px 8px; font-size:15px; }
+.tw-house .shop-pills .chip { font-size:13px; }
+.tw-talk { position:absolute; left:50%; bottom:24px; transform:translateX(-50%); width:min(680px, 94vw); box-sizing:border-box; pointer-events:auto; text-align:left; cursor:pointer; padding:14px 20px; }
+.tw-talk .name { font-weight:700; margin-bottom:4px; } .tw-talk .text { font-size:18px; line-height:1.35; min-height:2.6em; } .tw-talk .text.st-told { font-style:italic; } .tw-talk .you { opacity:.7; margin-bottom:4px; }
+.tw-talk .replies { display:flex; flex-direction:column; gap:6px; margin-top:8px; } .tw-reply { padding:8px 12px; border-radius:10px; background:rgba(51,65,92,.08); } .tw-reply:hover, .tw-reply:focus { background:rgba(51,65,92,.18); outline:2px solid var(--accent); }
+.tw-talk #tw-next { display:block; margin:8px 0 0 auto; }
+@media (max-height:520px) { .tw-talk { bottom:8px; padding:8px 14px; } .tw-talk .text { font-size:15px; } }
+body.story-mode::after { content:''; position:fixed; inset:0; z-index:8; pointer-events:none; opacity:0; transition:opacity .9s; background:linear-gradient(#141a33, #2a3157 62%, #4a3f5c); }
+body.story-mode.tw-abed::after { opacity:1; }
+body.tw-abed #hud-clock, body.tw-abed #labels, body.tw-abed #story-btn { display:none !important; }
+/* What went into the bag is news, not a chapter: beside the town, not over it. */
+body.town-life #story-found { left:auto; right:12px; top:150px; bottom:auto; transform:none; width:max-content; max-width:min(240px, 28vw); text-align:left; padding:8px 14px; font-size:14px; }

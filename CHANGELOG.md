@@ -1,5 +1,16 @@
 # Changelog
 
+## 2026-12-25 — Town life, a test: Monday and Tuesday
+
+- **A new mode, *Town life* on the title screen** (`?story=town`). You are yourself, you live in the room over the post office, and there are no Stamps, coins, stars or levels. A few parcels a day; the rest of the day is yours. Rounds, free play and the five stories are untouched.
+- **Fish the canal with the Mail Hook**: throw it in, wait for the tug, pull. The camera comes round so you can see the water. Something glints where something lies.
+- **Things to find, mend, make, give back, give away or keep.** Open your bag to people: they have something to say about what is theirs, or was meant for them.
+- **A home**: put things up on shelves, walls and floor; a bench; a stove; an invitation to write, and supper at your table with whoever comes.
+- **The sun waits at dusk.** The day ends when you go to bed. Mail left over waits until tomorrow.
+- Nobody has a mark over their head. Two days for now: they are there to be tried before the rest of the week is written.
+- "Receive the A box of cogs" now reads "Receive the box of cogs", everywhere in the game.
+- For developers: save version 31 (a life in a story slot; nothing changes for older saves). `sim/town.ts` (rules), `ui/town.ts` (the room), `render/townlife.ts` (door, line, glints, stray), `story/town/life.json`; the writing format is in `docs/story-writing.md`. New tests: `tests/town-life.test.ts`, and one in the browser suite.
+
 ## 2026-12-25 — Plan: a test week of town life
 
 - `docs/plans/L1-town-week.md`, for review: a separate mode for testing, seven days, two districts, six people, things to make and four things to build. What happens in it is in `L1-town-week-SPOILERS.md`. Second version the same day, after the owner asked for more small-town life: hook-fishing, lost things to return or keep, mending, suppers by invitation, a room of your own and a stray. Nothing is built.

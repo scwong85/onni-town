@@ -239,6 +239,24 @@ run catch like <course>               # a course from story/courses.json, known 
 
 A course is the way of a run on one of Ronja's days, with its seconds and with what stood in the way (that day's `block`s come along). The run makes the scenes `catch_1`, `catch_2`…, one per stretch, and starts its clock when `if:` comes true. `tests/story-runs.test.ts` plays every run without skills and wants 2 to 6.5 seconds left on each stretch: set `pace:` until it agrees. Snow makes a run slower and its jumps shorter; not every course can be won in it.
 
+## A town to live in
+
+A story with a `life.json` beside its texts (`story/town/`) is one you live as yourself: `courier: self`. Its days are of the kind `town`: the clock runs, waits at dusk, and the day ends when you go to bed. It has no skills and no blurb, so it is not on the Stories list.
+
+`life.json` holds the things (`mat` to make something of, `lost` with an owner, `gift` to give away, `thing` for your room; `from` is what it is made of, `after` what has to be found first, `place` where it can stand), the dishes, what can be built, what lies in the canal and where, what else the water gives, your front door, the spots in your room, the stray, and what lies on the ground.
+
+| In the text | What it does |
+|---|---|
+| `with lumi at show kite_reel` | what they say when you show them that thing (`any`: whatever you show). `{item}` is its name. Each is said once |
+| `with saga at mail rose` | what they say the moment that parcel is theirs |
+| `with elsa at supper` | at your table, once they were asked |
+| `have fish 2`, `had fish`, `room odd_boot`, `built jetty`, `guest elsa`, `dish fish_soup`, `posted rose` | conditions: in the bag, ever found, in your room, stands, comes tonight, is on the table, was delivered |
+| `give honey`, `take fish 2`, `dish fish_soup`, `guest elsa`, `build jetty` | changes: into the bag, out of it, a recipe learned, is coming to supper, stands from tomorrow |
+
+Under a `day`: `route elsa: 0 home knitting, 0.3 garden with the bees` (where somebody is, by the part of the day), `absent: kai`, and `mail rose: florist_box to saga` for each parcel of the day.
+
+`python3 tools/story.py` knows every thing by name and says so when one is misspelt; the checker plays the days with bots that fish, make, cook, show and invite, and fails if a scene, an answer or an ending can't be reached.
+
 ## For programmers
 
 `src/sim/story.ts` has the rules (add a condition, a change or a kind of day there, and in `tools/story.py`), `stage.ts` who stands where in a cut scene, `storyworld.ts` runs them in the town, `storycheck.ts` checks and plays stories, `src/ui/story.ts` shows them. `storyskills.ts` has the rules for skills. The trees are in `src/data/storyskills.json`: each rank carries its own `effects`, on the same stats that Stamps use (`PerkStat` in `src/sim/stamps.ts`), and the courier has no Stamps in a story. A few stats need something else before they do anything: `glideFall` and `glideSpeed` need `canGlide`, `hurdler` and `longJump` need `stride`, `juggernaut` needs `ram`, `wideBerth` needs `formation`. A saved story is `save.story[<id>]`, as it was at the last dawn.

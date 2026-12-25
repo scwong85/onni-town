@@ -265,7 +265,7 @@ async function boot() {
   // The evening at home's live pets.
   setPetStage((cv, kind, courier, slot) => renderer.petStage(cv, kind, courier, slot));
   // M27: the Home screen's 3D room (`?room=0` keeps the flat slot grid).
-  if (params.get('room') !== '0') setHomeRoom((cv, slots, pets) => renderer.homeRoom(cv, slots, pets));
+  if (params.get('room') !== '0') setHomeRoom((cv, slots, pets, lived) => renderer.homeRoom(cv, slots, pets, lived));
   let roundScreen: 'title' | 'run' | 'shop' | null = roundMode ? 'title' : null;
   const settings = createSettings(STYLES, { ...stored, style: renderer.style.id }, {
     onSeeThrough: (on) => renderer.setSeeThrough(on),
@@ -740,7 +740,7 @@ async function boot() {
     try { setCourierPortraits(renderer.portraits()); } catch (err) { console.warn('courier portraits', err); }
     try { setDresser((c, l) => renderer.dressed(c, l)); } catch (err) { console.warn('try-on', err); }
     show(showTitle({
-      save, onNew: newRunScreen, onStory: storiesScreen, onFreePlay: () => { location.href = `${menuUrl()}?mode=endless`; }, onResetFree: () => { persist(resetFreePlay(save)); toTitle(); }, onSettings: settings.toggle, onHelp: () => { showTutorial(input.lastDevice); },
+      save, onNew: newRunScreen, onStory: storiesScreen, onTown: () => { location.href = `${menuUrl()}?story=town`; }, onFreePlay: () => { location.href = `${menuUrl()}?mode=endless`; }, onResetFree: () => { persist(resetFreePlay(save)); toTitle(); }, onSettings: settings.toggle, onHelp: () => { showTutorial(input.lastDevice); },
       onWardrobe: () => show(showWardrobe(save, persist, toTitle), 'title'),
       // M27: the house from the title: craft and arrange any time (no evening points needed).
       onHome: () => {
@@ -852,7 +852,7 @@ async function boot() {
   if (storyText && host) {
     const { openStory } = await import('./ui/story'), content: StoryContent = storyText;
     story = openStory({
-      content, host, hud, saved: save.story[content.id],
+      content, host, hud, you: { name: playerName, look: lookOf(save) }, saved: save.story[content.id],
       keep: (s) => persist({ ...save, story: { ...save.story, [content.id]: s } }),
       begin: async (plan, length) => { unlockAudio(); await host!.nextDay(plan, params.get('day') ? dayLength : length); resetDay(); },
       toTitle: () => { location.href = menuUrl(); },
@@ -927,7 +927,7 @@ async function boot() {
     const upNow = state.players.find((q) => q.id === session.localId)?.up ?? 0;
     if (upNow > upWas) { stepUp(upNow); buzz('pickup'); }
     upWas = upNow;
-    renderer.draw(positions, state, dt, session.localId);
+    if (!story?.indoors) renderer.draw(positions, state, dt, session.localId);
     hud.update(state, input.lastDevice, session.localId);
     draftWaiting = Boolean(state.players.find((p) => p.id === session.localId)?.drafts.length);
     input.draftOpen = draftWaiting;

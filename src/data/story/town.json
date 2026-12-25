@@ -5924,7 +5924,7 @@
    {
     "id": "sea_glass",
     "name": "Sea glass",
-    "icon": "🔹",
+    "icon": "💠",
     "kind": "mat",
     "about": "Somebody's bottle, once. The sea has taken the corners off."
    },
@@ -6146,6 +6146,16 @@
    }
   ],
   "kit": [
+   {
+    "stat": "canGlide",
+    "op": "flag",
+    "value": 1
+   },
+   {
+    "stat": "canHook",
+    "op": "flag",
+    "value": 1
+   },
    {
     "stat": "canAirJump",
     "op": "flag",
