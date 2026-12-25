@@ -55,8 +55,8 @@ export interface LifePlan {
   /** What there is to do here, in the order it is suggested. Each is ticked off once it has been done. */
   tries?: Try[];
 }
-/** Something to try. `done` and `after`: `cast`, `lost`, `show`, `make`, `place`, `put`, `invite`, `supper`, `friend` or `fact:<id>`. */
-export interface Try { id: string; icon: string; text: string; how: string; done: string; after?: string; at?: [number, number] }
+/** Something to try. `done` and `after`: `cast`, `lost`, `show`, `make`, `place`, `put`, `invite`, `supper`, `friend`, `fact:<id>`, `dish:<id>`, `had:<id>`, `build:<how its id begins>` or `big:<id>`. */
+export interface Try { id: string; icon: string; text: string; how: string; done: string; after?: string; /** Only on these days. */ days?: string[]; at?: [number, number] }
 
 /** The invitation you write yourself: carried and handed over like any other thing. */
 export const INVITE = 'invite';
@@ -144,7 +144,7 @@ export const inRoom = (l: Life, id: string): boolean => Object.values(l.room).in
 
 /** What you could show or give somebody: lost things, gifts and the invitation, the newest first. Each only once to a person. */
 export const showable = (p: LifePlan, l: Life, npc: string): string[] =>
-  Object.keys(l.bag).filter((id) => (id === INVITE || ['lost', 'gift'].includes(thingOf(p, id)?.kind ?? '')) && !l.shown.includes(`${npc}:${id}`)).reverse()
+  Object.keys(l.bag).filter((id) => (id === INVITE || ['lost', 'gift'].includes(thingOf(p, id)?.kind ?? '')) && (id === INVITE || !l.shown.includes(`${npc}:${id}`))).reverse()
     .sort((a, b) => Number(Boolean(thingOf(p, a)?.aside)) - Number(Boolean(thingOf(p, b)?.aside)));
 
 /** A slot that fits the story as it is written now. */

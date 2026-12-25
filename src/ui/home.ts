@@ -26,7 +26,7 @@ export interface HomeRoomUi {
   setPlaced(placed: Readonly<Record<string, string | undefined>>): void;
   setSpots(show: boolean, picking: string | null): void;
   onPick(f: (slot: string) => void): void;
-  table(guest: string | null, laid: boolean): void;
+  table(guests: readonly string[], laid: boolean): void;
   react(pet: number, mood: 'feed' | 'brush' | 'play'): void;
   greet(pet: number): void;
   petScreen(pet: number): { x: number; y: number } | null;

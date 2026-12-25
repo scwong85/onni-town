@@ -478,8 +478,8 @@ export class Hud {
     this.moment(this.happenBanner, `<b>${h.name}</b><div class="muted">${h.line}</div>`, 4500);
   }
 
-  showGoldenBanner(): void {
-    this.moment(this.banner, 'Golden hour — tips double!', 4500);
+  showGoldenBanner(tips = true): void {
+    this.moment(this.banner, `Golden hour${tips ? ' — tips double!' : ''}`, 4500);
   }
 
   /** M39: the task's name, its brief once, and a line that says how it stands. */

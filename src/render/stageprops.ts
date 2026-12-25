@@ -5,6 +5,15 @@ import type { Kit } from './kit';
 import { paintSculpt, sculptGeometry, type Prim, type V3 } from './petsculpt';
 
 type Part = (geo: THREE.BufferGeometry, hex: string, x: number, y: number, z: number, rot?: number) => unknown;
+/** Lumi's kite, up over the roofs, with a yellow patch where a clock went through it. */
+function kiteAt(part: Part, w: number): void {
+  const box = (a: number, b: number, c: number) => new THREE.BoxGeometry(a, b, c);
+  const sail = new THREE.CylinderGeometry(w / 2, w / 2, 0.05, 4).rotateX(Math.PI / 2);
+  sail.scale(1, 1.3, 1);
+  part(sail, '#e0605a', 0, 0, 0);
+  part(box(w * 0.3, w * 0.26, 0.08), '#ffd166', w * 0.16, -w * 0.1, 0);
+  for (let i = 0; i < 6; i++) part(box(0.34, 0.12, 0.04).rotateZ(i % 2 ? 0.5 : -0.5), i % 2 ? '#ffd166' : '#5f9fd0', Math.sin(i * 1.3) * 0.3, -w * 0.8 - i * 0.5, 0);
+}
 /** A small black post office stove, one leg shorter than the others and half a slate under it. */
 function stoveAt(part: Part, x: number, z: number): void {
   const iron = '#33323a';
@@ -76,6 +85,22 @@ export function makeStageProp(kit: Kit, id: StageProp): THREE.Group {
     part(new THREE.CylinderGeometry(0.24, 0.24, 0.8, 16), '#dff6fa', 0, 0.5, 0);
     for (const y of [0.04, 0.97]) part(new THREE.CylinderGeometry(0.4, 0.4, 0.08, 18), '#d9a441', 0, y, 0);
     for (let k = 0; k < 4; k++) part(box(0.06, 0.94, 0.06), '#d9a441', Math.cos(k * Math.PI / 2 + 0.78) * 0.43, 0.5, Math.sin(k * Math.PI / 2 + 0.78) * 0.43);
+  } else if (id === 'bluedoor') {
+    // What was under the plaster: a blue door in its frame, the brass slot in the middle of it, and the lintel's old lamp lit.
+    part(box(1.72, 2.4, 0.16), '#fff6e4', 0, 1.2, 0);
+    part(box(1.34, 2.16, 0.18), '#1766d6', 0, 1.08, 0.03);
+    for (const y of [0.52, 1.72]) for (const x of [-0.32, 0.32]) part(box(0.46, y > 1 ? 0.62 : 0.6, 0.05), '#2f86f2', x, y, 0.12);
+    part(box(0.52, 0.18, 0.05), '#e2b44a', 0, 1.16, 0.14); part(box(0.36, 0.05, 0.03), '#3a2e2a', 0, 1.16, 0.17);
+    part(new THREE.SphereGeometry(0.06, 12, 10), '#e2b44a', 0.54, 1.02, 0.16);
+    part(box(1.9, 0.12, 0.6), '#a89a86', 0, 0.06, 0.3);
+    g.add(Object.assign(new THREE.Mesh(new THREE.SphereGeometry(0.13, 14, 10), new THREE.MeshBasicMaterial({ color: '#ffdf8a' }))));
+    g.children[g.children.length - 1]!.position.set(0, 2.56, 0.22);
+  } else if (id === 'kite') {
+    kiteAt(part, 2.6);
+  } else if (id === 'tin') {
+    // A biscuit tin, full to the lid with letters standing on edge.
+    part(box(0.62, 0.3, 0.42), '#a83a2c', 0, 0.15, 0); part(box(0.64, 0.05, 0.44), '#e2b44a', 0, 0.29, 0);
+    for (let k = 0; k < 9; k++) part(box(0.5, 0.2, 0.022), k % 3 ? '#fffdf6' : '#f2e6c8', 0, 0.36 + (k % 2) * 0.02, -0.16 + k * 0.04);
   } else if (id === 'sack') {
     // A mail sack, flat from forty years of waiting, tied at the neck, with its label.
     part(new THREE.SphereGeometry(0.42, 20, 14).scale(1.15, 0.42, 0.8), '#8d8a80', 0, 0.17, 0);
@@ -249,13 +274,87 @@ export function storyBlock(kit: Kit, b: StoryBlock): THREE.Group {
     water.name = 'tide';
     water.visible = false;
     g.add(water);
-  } else if (b.kind === 'slot') {
+  } else if (b.kind === 'backwall') {
+    part(box(w, h, d), '#cbbca3', 0, -h / 2, 0);
+    part(box(w + 0.06, 0.14, d + 0.12), '#b0553f', 0, -0.07, 0);
+    for (let i = 0; i < 7; i++) part(box(0.42, 0.17, 0.03), i % 3 ? '#bfae94' : '#b3967f', ((i * 0.618) % 1 - 0.5) * (w - 0.7), -0.4 - ((i * 0.37) % 1) * (h - 0.8), -d / 2 - 0.01);
+  } else if (b.kind === 'backdoor' || b.kind === 'openback') {
+    // A narrow door at the back, gone grey, with blue left in the grain; shut, or standing open.
+    const shut = b.kind === 'backdoor';
+    for (const x of [-1, 1]) part(box((w - 1.1) / 2, h, d), '#cbbca3', x * (w + 1.1) / 4, -h / 2, 0);
+    part(box(w + 0.06, 0.14, d + 0.12), '#b0553f', 0, -0.07, 0);
+    const leaf = new THREE.Group();
+    leaf.position.set(-0.55, -h, -d / 2 + 0.06);
+    leaf.rotation.y = shut ? 0 : 1.9;
+    const on = (geo: THREE.BufferGeometry, hex: string, x: number, y: number, z: number) => { const m = new THREE.Mesh(geo, kit.variant(hex)); m.position.set(x, y, z); m.castShadow = true; m.add(new THREE.Mesh(kit.hull(geo), kit.outlineMaterial(0.8))); leaf.add(m); };
+    on(box(1.08, h - 0.2, 0.09), '#8b98a2', 0.55, (h - 0.2) / 2, 0);
+    for (const [x, y, k] of [[0.25, 0.5, 0.5], [0.72, 0.9, 0.7], [0.4, 1.3, 0.6]] as const) on(box(0.1, k, 0.01), '#5f9fd0', x, y, -0.05);
+    on(new THREE.SphereGeometry(0.05, 10, 8), '#e2b44a', 0.94, 0.85, -0.07);
+    g.add(leaf);
+  } else if (b.kind === 'nook') {
+    // Behind the wall: a chair, a lantern on a nail, a shelf under the slot with a tea towel on it, and a biscuit tin.
+    part(box(0.9, 0.05, 0.36), '#8a5c38', 0, 0.98, 1.7); part(box(0.6, 0.03, 0.3), '#fff6e4', 0, 1.02, 1.7);
+    part(box(0.5, 0.06, 0.48), '#8a5c38', -1.3, 0.45, 0.9);
+    for (const x of [-0.2, 0.2]) { part(box(0.06, 0.45, 0.06), '#7a4f30', -1.3 + x, 0.22, 1.08); part(box(0.06, 1, 0.06), '#7a4f30', -1.3 + x, 0.5, 0.68); }
+    part(box(0.46, 0.12, 0.05), '#8a5c38', -1.3, 0.86, 0.68);
+    part(box(0.56, 0.26, 0.38), '#a83a2c', -0.3, 0.13, 1.1); part(box(0.58, 0.05, 0.4), '#e2b44a', -0.3, 0.27, 1.1);
+    part(new THREE.CylinderGeometry(0.1, 0.12, 0.26, 12), '#ffe9a8', -2.3, 1.35, 1.6); part(new THREE.ConeGeometry(0.13, 0.12, 12), '#3a3a46', -2.3, 1.54, 1.6);
+    part(box(0.12, 2.0, 0.12), '#fff6e4', 2.6, 1, 0.4);
+    for (let k = 0; k < 9; k++) part(box(0.02, 0.012, k % 3 ? 0.05 : 0.08), '#3a2e2a', 2.535, 0.95 + k * 0.095, 0.4);
+  } else if (b.kind === 'seat') {
+    // A bench Eino made: no two boards the same colour.
+    const pale = ['#c9a06a', '#b98f5e', '#d9b27c'];
+    for (let i = 0; i < 3; i++) part(box(w, 0.07, d / 3.4), pale[i]!, 0, -0.04, (i - 1) * (d / 3));
+    for (const x of [-w * 0.4, w * 0.4]) part(box(0.12, h - 0.08, d * 0.8), '#8a6239', x, -h / 2 - 0.04, 0);
+  } else if (b.kind === 'awning') {
+    // Striped canvas on four driftwood posts. It is solid on top.
+    const n = Math.round(w / 0.55);
+    for (let i = 0; i < n; i++) part(box(w / n, h, d), i % 2 ? '#fff6e4' : '#2a8a7a', -w / 2 + (w / n) * (i + 0.5), -h / 2, 0);
+    for (let i = 0; i < n; i++) part(box((w / n) * 0.96, 0.26, 0.05), i % 2 ? '#fff6e4' : '#2a8a7a', -w / 2 + (w / n) * (i + 0.5), -h - 0.1, -d / 2);
+    for (const x of [-w / 2 + 0.15, w / 2 - 0.15]) for (const z of [-d / 2 + 0.15, d / 2 - 0.15]) part(new THREE.CylinderGeometry(0.06, 0.08, b.pos[1] - h, 10), '#b98f5e', x, -h - (b.pos[1] - h) / 2, z);
+  } else if (b.kind === 'greenlamp') {
+    // The lamp in a window: a frame, warm green panes, and a little of it on the ledge.
+    part(box(0.08, h, d), '#fff6e4', 0, -h / 2, 0);
+    g.add(Object.assign(new THREE.Mesh(box(0.04, h * 0.84, d * 0.84), new THREE.MeshBasicMaterial({ color: '#a8f0bc' })), {}));
+    g.children[g.children.length - 1]!.position.set(0.05, -h / 2, 0);
+    part(box(0.02, h * 0.84, 0.05), '#fff6e4', 0.08, -h / 2, 0); part(box(0.02, 0.05, d * 0.84), '#fff6e4', 0.08, -h / 2, 0);
+    part(box(0.26, 0.06, d + 0.2), '#8a5c38', 0.1, -h - 0.02, 0);
+  } else if (b.kind === 'rosepot' || b.kind === 'rosebell') {
+    // Saga's rose on its stool: in a bad wind, or in bloom under a glass bell.
+    const open = b.kind === 'rosebell', y = -h * 0.42;
+    part(new THREE.CylinderGeometry(w * 0.5, w * 0.42, 0.07, 18), '#b98f5e', 0, y - 0.24, 0);
+    for (const a of [0, 2.1, 4.2]) part(new THREE.CylinderGeometry(0.035, 0.04, h * 0.58 - 0.24, 8), '#8a6239', Math.cos(a) * w * 0.3, y - 0.27 - (h * 0.58 - 0.24) / 2, Math.sin(a) * w * 0.3);
+    part(new THREE.CylinderGeometry(0.15, 0.11, 0.2, 16), '#c2703f', 0, y - 0.1, 0);
+    part(new THREE.CylinderGeometry(0.016, 0.02, 0.24, 8), '#5f9a52', 0, y + 0.1, 0);
+    part(new THREE.IcosahedronGeometry(open ? 0.12 : 0.065, 1), '#b8263f', 0, y + 0.27, 0);
+    if (open) for (let k = 0; k < 5; k++) part(new THREE.SphereGeometry(0.06, 10, 8).scale(1, 0.5, 1), '#d8405a', Math.cos(k * 1.257) * 0.11, y + 0.24, Math.sin(k * 1.257) * 0.11);
+    if (open) { const bell = new THREE.Mesh(new THREE.SphereGeometry(0.27, 24, 16).scale(1, 1.35, 1), new THREE.MeshStandardMaterial({ color: '#c8f4ec', transparent: true, opacity: 0.3, roughness: 0.1, depthWrite: false })); bell.position.y = y + 0.18; g.add(bell); part(new THREE.SphereGeometry(0.035, 10, 8), '#a77e58', 0, y + 0.57, 0); }
+  } else if (b.kind === 'kite') {
+    kiteAt(part, w);
+  } else if (b.kind === 'cuptable') {
+    // The little table by the wall, and the cup that nobody uses.
+    part(new THREE.CylinderGeometry(w / 2, w / 2, 0.06, 22), '#fff6e4', 0, -0.03, 0);
+    part(new THREE.CylinderGeometry(0.05, 0.07, h - 0.08, 10), '#5a5f6c', 0, -h / 2 - 0.02, 0);
+    part(new THREE.CylinderGeometry(w * 0.32, w * 0.36, 0.05, 16), '#5a5f6c', 0, -h + 0.03, 0);
+    part(new THREE.CylinderGeometry(0.11, 0.08, 0.12, 16), '#2f7fe6', 0.08, 0.08, 0.05); part(new THREE.TorusGeometry(0.05, 0.016, 8, 14), '#2f7fe6', -0.05, 0.08, 0.05);
+  } else if (b.kind === 'bunting') {
+    // A line right across the square: flags, and wild flowers where there was a gap.
+    const n = Math.round(w / 0.9), hues = ['#d9506a', '#ffd166', '#5f9fd0', '#fff6e4', '#6fae6a'], sag = (x: number) => -h * (1 - (2 * x / w) ** 2);
+    for (const x of [-w / 2, w / 2]) part(new THREE.CylinderGeometry(0.08, 0.1, b.pos[1] + 0.2, 10), '#b98f5e', x, -b.pos[1] / 2 + 0.1, 0);
+    for (let i = 0; i < n; i++) {
+      const x = -w / 2 + (w / n) * (i + 0.5), y = sag(x);
+      part(box(w / n + 0.04, 0.03, 0.03).rotateZ(Math.atan(8 * h * x / (w * w))), '#6a5a4a', x, y, 0);
+      part(new THREE.ConeGeometry(0.26, 0.5, 3).rotateX(Math.PI).scale(1, 1, 0.12), hues[i % 5]!, x, y - 0.27, 0);
+    }
+  } else if (b.kind === 'slot' || b.kind === 'wetslot') {
     // A length of old wall between two houses, with a brass letter slot in it and no door.
     const front = d / 2;
     part(box(w, h, d), '#d9cdb8', 0, -h / 2, 0);
     part(box(w + 0.06, 0.16, d + 0.14), '#b0553f', 0, -0.08, 0);
     part(box(w, 0.42, d + 0.06), '#a89a86', 0, -h + 0.21, 0);
     for (let i = 0; i < 9; i++) part(box(0.42, 0.17, 0.03), i % 3 ? '#cbbca3' : '#c2a58d', ((i * 0.618) % 1 - 0.5) * (w - 0.7), -0.5 - ((i * 0.37) % 1) * (h - 1.2), front + 0.01);
+    // Wet through, the whitewash lets go of what is under it.
+    if (b.kind === 'wetslot') for (const [x, y, bw, bh] of [[-0.02, 0.62, 0.86, 0.5], [0.22, 1.02, 0.5, 0.34], [-0.3, 1.66, 0.44, 0.62], [0.14, 1.9, 0.7, 0.3], [0.36, 1.5, 0.2, 0.4]] as const) part(box(bw, bh, 0.012), y > 1.2 ? '#4f8fc4' : '#5f9fd0', x, -h + y, front + 0.012);
     part(box(0.52, 0.2, 0.05), '#e2b44a', 0, -h + 1.25, front + 0.02);
     part(box(0.36, 0.05, 0.03), '#3a2e2a', 0, -h + 1.25, front + 0.05);
   } else if (b.kind === 'pole') {

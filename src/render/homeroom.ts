@@ -35,7 +35,8 @@ export interface HomeRoom {
   /** For tests: the models standing, the pets and what they are doing. */
   info(): { pieces: Record<string, string>; pets: { kind: string; idle: string; x: number; z: number }[]; spots: boolean; screen: Record<string, { x: number; y: number }> };
   /** Town life: who sits at the table with you (`null`: nobody), and what is on it. */
-  table(guest: string | null, laid: boolean): void;
+  /** Who sits down with you: one guest, or two. */
+  table(guests: readonly string[], laid: boolean): void;
   dispose(): void;
 }
 
@@ -161,8 +162,8 @@ export function createHomeRoom(canvas: HTMLCanvasElement, kit: Kit, slots: reado
   // ---- Town life: you live here, so there is a bed, a stove and a table with two stools.
   const TABLE = { x: 1.25, z: -0.75 } as const;
   const sitters = new Map<string, Character>();
-  let atTable: string | null = null;
-  const laidOut = new THREE.Group();
+  let atTable: readonly string[] = [];
+  const laidOut = new THREE.Group(), extra = new THREE.Group(); // `extra`: a crate to sit on, for a third
   if (figure) {
     const at = (parent: THREE.Object3D, geo: THREE.BufferGeometry, hex: string, x: number, y: number, z: number, outline = 1) => mesh(parent, geo, hex, x, y, z, outline);
     const bed = new THREE.Group();
@@ -197,6 +198,10 @@ export function createHomeRoom(canvas: HTMLCanvasElement, kit: Kit, slots: reado
       at(table, new THREE.CylinderGeometry(0.23, 0.23, 0.07, 20), '#d9786a', sx * 0.86, 0.36, 0);
       for (const [lx, lz] of [[-0.12, -0.12], [0.12, -0.12], [0, 0.15]] as const) at(table, new THREE.CylinderGeometry(0.025, 0.03, 0.34, 8), '#8a5f3c', sx * 0.86 + lx, 0.17, lz, 0);
     }
+    at(extra, rbox(0.46, 0.38, 0.4, 0.03), '#c39a62', 0.05, 0.19, -0.84);
+    at(extra, new THREE.CylinderGeometry(0.11, 0.08, 0.07, 20), '#7fb0d8', 0.05, 0.69, -0.32, 0.6);
+    extra.visible = false;
+    table.add(extra);
     laidOut.visible = false;
     table.add(laidOut);
     for (const sx of [-1, 1]) {
@@ -212,6 +217,7 @@ export function createHomeRoom(canvas: HTMLCanvasElement, kit: Kit, slots: reado
   const seat = (id: string, dt: number) => {
     const c = sitters.get(id);
     if (!c) return;
+    if (id !== 'you' && id !== atTable[0]) { c.placeActivity({ x: TABLE.x + 0.05, y: 0.06, z: TABLE.z - 0.84 }, 0, 'idle', dt, 5); return; }
     const side = id === 'you' ? -1 : 1;
     c.placeActivity({ x: TABLE.x + side * 0.84, y: 0.06, z: TABLE.z }, -side * (Math.PI / 2 - 0.35), 'idle', dt, side + 3);
   };
@@ -431,6 +437,51 @@ export function createHomeRoom(canvas: HTMLCanvasElement, kit: Kit, slots: reado
         add(rbox(0.04, 0.2, 0.14, 0.01), '#8a6a4a', x + 0.12, 0.1, 0, 0.6); // a bookend
         break;
       }
+      case 'cup': {
+        const blue = '#5f9fd0', gold = '#f2c14e';
+        add(new THREE.CylinderGeometry(0.17, 0.12, 0.03, 24), '#fff6e4', 0, 0.02, 0, 0.6);
+        add(new THREE.CylinderGeometry(0.12, 0.08, 0.15, 24), blue, 0, 0.11, 0);
+        add(new THREE.CylinderGeometry(0.105, 0.105, 0.01, 24), '#fff6e4', 0, 0.186, 0, 0);
+        add(new THREE.TorusGeometry(0.05, 0.016, 8, 20), '#8fd8cc', -0.13, 0.12, 0, 0.6);
+        for (const [x, r] of [[-0.03, 0.5], [0.02, -0.35], [0.05, 0.45]] as const) add(rbox(0.012, 0.08, 0.01, 0.003), gold, x, 0.1 + x, 0.105, 0).rotation.z = r;
+        break;
+      }
+      case 'kite': {
+        const k = add(new THREE.CylinderGeometry(0.27, 0.27, 0.012, 4).rotateX(Math.PI / 2), '#e0605a', 0, 0.04, 0.06);
+        k.scale.y = 1.25;
+        add(rbox(0.012, 0.66, 0.012, 0.003), '#8a6239', 0, 0.04, 0.075, 0); add(rbox(0.52, 0.012, 0.012, 0.003), '#8a6239', 0, 0.08, 0.075, 0);
+        add(rbox(0.16, 0.14, 0.014, 0.004), '#ffd166', 0.09, -0.06, 0.07, 0);
+        for (let i = 0; i < 3; i++) add(rbox(0.09, 0.03, 0.012, 0.004), i % 2 ? '#ffd166' : '#5f9fd0', Math.sin(i * 2) * 0.05, -0.36 - i * 0.07, 0.06, 0).rotation.z = i % 2 ? 0.4 : -0.4;
+        break;
+      }
+      case 'sign': {
+        add(rbox(0.7, 0.36, 0.025, 0.02), '#5f9fd0', 0, 0, 0.04);
+        add(rbox(0.62, 0.28, 0.01, 0.01), '#fff6e4', 0, 0, 0.056, 0);
+        for (const [y, w] of [[0.06, 0.44], [-0.05, 0.3]] as const) add(rbox(w, 0.05, 0.008, 0.003), '#3f6f98', 0, y, 0.063, 0);
+        break;
+      }
+      case 'watch': {
+        add(new THREE.CylinderGeometry(0.13, 0.13, 0.035, 28).rotateX(Math.PI / 2), '#d9a441', 0, 0.15, 0);
+        add(new THREE.CylinderGeometry(0.108, 0.108, 0.01, 28).rotateX(Math.PI / 2), '#fff6e4', 0, 0.15, 0.018, 0);
+        add(rbox(0.012, 0.075, 0.006, 0.002), '#3a2e2a', 0, 0.185, 0.026, 0); add(rbox(0.055, 0.012, 0.006, 0.002), '#3a2e2a', 0.025, 0.15, 0.026, 0);
+        add(new THREE.TorusGeometry(0.03, 0.009, 8, 16), '#d9a441', 0, 0.31, 0, 0.5);
+        break;
+      }
+      case 'harmonica': {
+        add(rbox(0.34, 0.09, 0.09, 0.02), '#c9ced4', 0, 0.06, 0); add(rbox(0.35, 0.03, 0.095, 0.004), '#a83a2c', 0, 0.06, 0, 0);
+        for (let i = 0; i < 7; i++) add(rbox(0.022, 0.018, 0.004, 0.001), '#2a2630', -0.12 + i * 0.04, 0.06, 0.049, 0);
+        break;
+      }
+      case 'cake_figure': {
+        add(new THREE.CylinderGeometry(0.13, 0.14, 0.04, 22), '#fff6e4', 0, 0.02, 0);
+        for (const [x, hex] of [[-0.05, '#ffffff'], [0.05, '#3a3f56']] as const) { add(new THREE.ConeGeometry(x < 0 ? 0.06 : 0.04, 0.17, 14), hex, x, 0.125, 0, 0.6); add(new THREE.SphereGeometry(0.032, 12, 10), '#f0c8a8', x, 0.225, 0, 0.5); }
+        break;
+      }
+      case 'scarf': {
+        add(rbox(0.11, 0.56, 0.03, 0.02), '#d9786a', -0.05, -0.04, 0.07); add(rbox(0.11, 0.4, 0.03, 0.02), '#d9786a', 0.07, 0.04, 0.08);
+        for (const [x, y] of [[-0.05, 0.08], [-0.05, -0.12], [0.07, 0.06], [0.07, -0.08]] as const) add(rbox(0.112, 0.045, 0.034, 0.01), '#ffe3a3', x, y, x > 0 ? 0.081 : 0.071, 0);
+        break;
+      }
       default:
         add(rbox(0.3, 0.3, 0.3, 0.05), '#cdb89c', 0, 0.15, 0);
     }
@@ -552,10 +603,10 @@ export function createHomeRoom(canvas: HTMLCanvasElement, kit: Kit, slots: reado
     size();
     yawGoal = Math.max(-YAW.span, Math.min(YAW.span, yawGoal + turnRate * dt));
     yaw += (yawGoal - yaw) * Math.min(1, dt * 6);
-    near += ((atTable ? 1 : 0) - near) * Math.min(1, dt * 3);
+    near += ((atTable.length ? 1 : 0) - near) * Math.min(1, dt * 3);
     if (near < 0.002) near = 0;
     frameCam();
-    if (atTable) { seat(atTable, dt); seat('you', dt); }
+    if (atTable.length) for (const id of [...atTable, 'you']) seat(id, dt);
     // Spots: shown while arranging, pulsing; the one being filled brighter.
     const pulse = 0.45 + Math.sin(time * 3.2) * 0.2;
     spotMat.opacity = pulse;
@@ -639,12 +690,13 @@ export function createHomeRoom(canvas: HTMLCanvasElement, kit: Kit, slots: reado
         })),
       };
     },
-    table(guest, laid) {
+    table(guests, laid) {
       laidOut.visible = laid;
-      if (guest === atTable || !figure) return;
+      if (guests.join() === atTable.join() || !figure) return;
+      extra.visible = guests.length > 1;
       for (const c of sitters.values()) c.group.visible = false;
-      atTable = guest;
-      for (const id of guest ? [guest, 'you'] : []) {
+      atTable = [...guests];
+      for (const id of guests.length ? [...guests, 'you'] : []) {
         let c = sitters.get(id);
         if (!c) { c = figure(id); sitters.set(id, c); scene.add(c.group); }
         c.group.visible = true;

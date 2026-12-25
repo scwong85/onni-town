@@ -6,7 +6,7 @@ import type { Vec3 } from './types';
  * Cut scenes of story mode: the `@` lines of a story (docs/story-writing.md). A cue moves someone, the camera or the
  * light; what stands on the stage is a pure function of its clock, so the picture never has to be saved or sent.
  */
-export const STAGE_PROPS = ['van', 'boat', 'box', 'gull', 'envelope', 'lantern', 'wall', 'hole', 'mail', 'flash', 'lens', 'sack', 'table', 'chair', 'rowboat', 'ledger', 'urn', 'plaque', 'suitcase', 'goat', 'gate', 'opengate', 'stove', 'board', 'barn', 'fullbarn'] as const;
+export const STAGE_PROPS = ['van', 'boat', 'box', 'gull', 'envelope', 'lantern', 'wall', 'hole', 'mail', 'flash', 'lens', 'sack', 'table', 'chair', 'rowboat', 'ledger', 'urn', 'plaque', 'suitcase', 'goat', 'gate', 'opengate', 'stove', 'board', 'barn', 'fullbarn', 'bluedoor', 'tin', 'kite'] as const;
 export type StageProp = (typeof STAGE_PROPS)[number];
 export const isProp = (id: string): id is StageProp => (STAGE_PROPS as readonly string[]).includes(id);
 export type StageSound = 'van' | 'horn' | 'bell' | 'catch' | 'paper' | 'heart' | 'gull' | 'splash';

@@ -6,7 +6,7 @@ day mon town: Monday
   goal if fact posted_blue_day: Nothing you have to do. Have a look round. Your own bed ends the day.
   weather: clear
   start: counter
-  absent: marit
+  absent: marit, albin
   block slot: 6.5 2.5 -55 5.6 2.5 0.4
   mail rose: odd_parcel to saga
   mail cogs: cog_box to lumi
@@ -303,6 +303,7 @@ scene noora_any with noora at show any
     noora: It's a nice nothing. Mind the cups with it.
 
 scene noora_invite with noora at show invite
+  day: mon, tue, wed
   noora: No.
   * It's only supper.
     noora: I know what it is. I can read. It's nicely written. No.

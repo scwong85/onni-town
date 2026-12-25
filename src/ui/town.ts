@@ -7,6 +7,7 @@ import { pageTurn } from './audio';
 import { keepFocus, leave } from './feel';
 import { livedInRoom, type HomeRoomUi } from './home';
 import type { PetKind } from '../sim/content';
+import { atTable, dayOf } from '../sim/story';
 import type { StoryContent } from '../sim/story';
 import type { StoryPlay } from '../sim/storyworld';
 import { affords, canInvite, dishes, dishOf, has, INVITE, recipes, thingOf, type LifePlan } from '../sim/town';
@@ -79,7 +80,7 @@ export function openHouse(o: HouseOptions): { close: () => void } {
     const talk = o.play.run.talk, late = home.evening(w), guest = home.guest();
     room?.setPlaced(Object.fromEntries(Object.entries(l.room).flatMap(([s, id]): [string, string][] => (id ? [[s, model(id)]] : []))));
     room?.setSpots(false, null);
-    room?.table(talk && w.state ? sitting : null, Boolean(l.dish) || Boolean(talk));
+    room?.table(talk && w.state ? atTable(o.content, o.play.run) : [], Boolean(l.dish) || Boolean(talk));
     if (talk) {
       ui.innerHTML = talkHtml();
       room?.inset(0);
@@ -100,8 +101,8 @@ export function openHouse(o: HouseOptions): { close: () => void } {
       <div class="hm-pane">${tab === 'room' ? roomPane() : tab === 'bench' ? benchPane() : tablePane()}</div>
       <div class="hm-note">${note}</div>
       <div class="sticky-foot"><button class="btn secondary" id="home-done">Go out</button>
-        ${guest && !late ? '<button class="btn secondary" id="wait">Wait for evening</button>' : ''}
-        ${guest && late ? `<button class="btn" id="supper" ${l.dish ? '' : 'disabled title="There is nothing on the table yet"'}>Open the door to ${esc(o.name(guest))}</button>` : `<button class="btn" id="bed" ${guest ? 'disabled title="Somebody is coming"' : ''}>${sure ? 'Sure? It is still light' : `Go to bed${left ? ` <span class="muted">(${left} ${left === 1 ? 'piece' : 'pieces'} of mail for tomorrow)</span>` : ''}`}</button>`}</div></div>`;
+        ${!late ? '<button class="btn secondary" id="wait">Wait for evening</button>' : ''}
+        ${guest && late ? `<button class="btn" id="supper" ${l.dish ? '' : 'disabled title="There is nothing on the table yet"'}>Open the door to ${esc(o.name(guest))}</button>` : `<button class="btn" id="bed" ${guest ? 'disabled title="Somebody is coming"' : ''}>${sure ? 'Sure? It is still light' : `${esc(dayOf(o.content, o.play.run.state).evening ?? 'Go to bed')}${left ? ` <span class="muted">(${left} ${left === 1 ? 'piece' : 'pieces'} of mail for tomorrow)</span>` : ''}`}</button>`}</div></div>`;
     const pane = ui.querySelector<HTMLElement>('.hm-pane');
     if (room && pane) room.inset(Math.max(0, window.innerWidth - pane.getBoundingClientRect().left));
     const on = (id: string, f: () => void) => ui.querySelector(`#${CSS.escape(id)}`)?.addEventListener('click', keepFocus(() => { if (id !== 'bed') sure = false; f(); if (alive) render(); }));
@@ -115,13 +116,13 @@ export function openHouse(o: HouseOptions): { close: () => void } {
     on('invite', () => { if (home.invite()) note = '💌 It is in your bag. Who will you give it to?'; });
     on('home-done', () => { home.leave(); shut(); });
     on('wait', () => { home.rest(w); note = 'You sit at the window until the lamps are lit.'; });
-    on('supper', () => { sitting = home.guest()!; if (home.supper(w)) { note = ''; pageTurn(); } });
+    on('supper', () => { if (home.supper(w)) { note = ''; pageTurn(); } });
     on('bed', () => {
       if (!late && !sure) { sure = true; return; }
       if (home.sleep(w)) shut();
     });
   };
-  let sitting: string | null = null, alive = true;
+  let alive = true;
   const say = (i: number) => { if (!alive || !o.play.run.talk) return; home.say(w, i); render(); };
   const onKey = (e: KeyboardEvent) => {
     if (!alive || !o.play.run.talk || document.getElementById('settings')?.classList.contains('show')) return;

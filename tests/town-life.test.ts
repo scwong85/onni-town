@@ -4,12 +4,14 @@ import { TICK_RATE } from '../src/sim/constants';
 import { dayFraction } from '../src/sim/day';
 import { Button } from '../src/sim/input';
 import { CAPSULE_CENTER_Y, initPhysics } from '../src/sim/physics';
-import { askedShow, curious, triesNow, withItem, fitSlot, kitOf, mailOf, askShow, newRun, newStory, openBook, planStoryDay, showChoices, storyDayLength, type StoryContent, type StoryState } from '../src/sim/story';
+import { askedShow, atTable, curious, endingCard, openScene, triesNow, withItem, fitSlot, kitOf, mailOf, askShow, newRun, newStory, openBook, planStoryDay, showChoices, storyDayLength, type StoryContent, type StoryState } from '../src/sim/story';
 import { playStory, type StoryPlay } from '../src/sim/storyworld';
 import { biting, castAt, cook, dayFinds, dishes, drift, DUSK, fitLife, give, haul, INVITE, make, newLine, newStray, nightLife, pickUp, put, recipes, STRAY, strayStep, take, writeInvite, type LifePlan, type Stray } from '../src/sim/town';
 import { newLife } from '../src/sim/storyslot';
 import { createWorld, setCourier, teleportPlayer, townNow, type World } from '../src/sim/world';
 import { level } from '../src/sim/level';
+import { newCoverage, playBot } from '../src/sim/storycheck';
+import { postcard } from '../src/ui/postcard';
 import { migrate } from '../src/save/migrate';
 import { freshSave } from '../src/save/types';
 import { frame, run } from './helpers';
@@ -314,6 +316,54 @@ describe('a day in town', () => {
   });
 });
 
+describe('the week', () => {
+  const on = (day: string, more: Partial<StoryState> = {}): StoryState => ({ ...newStory(town, 7), day, n: town.days.findIndex((d) => d.id === day) + 1, ...more });
+  const f = (...ids: string[]) => Object.fromEntries(ids.map((id) => [id, { from: '', n: 1 }]));
+  it('has seven days, each with a morning, and people who are where they say', () => {
+    expect(town.days.map((d) => d.id)).toEqual(['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun']);
+    for (const d of town.days) expect(town.scenes.some((x) => x.at === 'dawn' && x.days?.includes(d.id)), d.id).toBe(true);
+  });
+  it('rains on one of them, and nobody slips', () => {
+    const wet = town.days.filter((d) => d.rain);
+    expect(wet).toHaveLength(1);
+    const plan = planStoryDay(town, on(wet[0]!.id));
+    expect([plan.weather, plan.story?.rain]).toEqual(['clear', true]);
+    expect(planStoryDay(town, on('mon')).story?.rain).toBeUndefined();
+  });
+  it('what was built in town is there the next morning, and not before', () => {
+    const kinds = (built: string[]) => { const s = on('sat'); s.life!.built = built; return planStoryDay(town, s).story!.blocks!.map((b) => b.kind); };
+    expect(kinds([])).not.toContain('seat');
+    expect(kinds(['bench_square'])).toContain('seat');
+    expect(kinds(['line_square'])).toContain('bunting');
+    expect(kinds(['awning_crate'])).toContain('awning');
+  });
+  it('the list gets shorter: every day but the first has less that is new, and nothing on it is over', () => {
+    const left = (day: string) => triesNow(town, on(day)).length;
+    for (const d of ['wed', 'thu', 'fri', 'sat', 'sun']) expect(left(d), d).toBeLessThanOrEqual(5);
+    expect(triesNow(town, on('fri')).map((t) => t.id)).not.toContain('fish');
+  });
+  it('two can sit at your table, and both are in the picture', () => {
+    const s = on('sat', { facts: f('both') }), r = newRun(s);
+    s.life!.guest = 'elsa_bees';
+    const two = town.scenes.find((x) => x.at === 'supper' && x.days?.includes('sat'))!;
+    openScene(town, r, { weather: 'clear', fraction: 0.95, mail: 0 }, two.id);
+    expect(atTable(town, r)).toHaveLength(2);
+    expect(atTable(town, newRun(on('mon')))).toEqual([]);
+  });
+  it('ends in more than one way, each with its picture, and what you did is on it', () => {
+    const met = new Set<string>();
+    for (let seed = 1; seed <= 60; seed++) met.add(playBot(town, seed, { seen: newCoverage() }).state.ended!);
+    expect(met.size).toBeGreaterThanOrEqual(4);
+    for (const e of town.endings) {
+      const plain = endingCard(e, on('sun')), all = endingCard(e, on('sun', { facts: f('flown', 'cat') }));
+      expect(plain).not.toContain('kite');
+      expect(all).toEqual(expect.arrayContaining(['kite', 'cat']));
+      expect(postcard(new Set(all)).length).toBeGreaterThan(postcard(new Set(plain)).length);
+      expect(postcard(new Set(all))).toMatch(/role="img" aria-label="[^"]+"[^]*<svg/);
+    }
+  });
+});
+
 describe('saved', () => {
   it('v31: a life in town comes back as it was, and what the story no longer knows is dropped', () => {
     const s = newStory(town, 5);
@@ -323,6 +373,13 @@ describe('saved', () => {
     expect(fitSlot(town, back.story.town!)).toEqual(s);
     const odd = fitLife(plan, { ...s.life!, bag: { gone: 1, fish: 1 }, room: { shelf1: 'gone', nowhere: 'odd_boot' }, built: ['castle'] }, ['rose']);
     expect(odd).toMatchObject({ bag: { fish: 1 }, room: {}, built: [], posted: ['rose'] });
+  });
+  it('a week that stopped after Tuesday, when there was no more of it, goes on with Wednesday', () => {
+    const s: StoryState = { ...newStory(town, 5), day: 'tue', n: 2, past: ['mon', 'tue'], ended: 'so_far' };
+    s.life!.room = { shelf1: 'odd_boot' };
+    const on = fitSlot(town, s)!;
+    expect(on).toMatchObject({ day: 'wed', n: 3, life: { room: { shelf1: 'odd_boot' } } });
+    expect(on.ended).toBeUndefined();
   });
   it('a slot from before v31 has no life, and gets one when the story is opened', () => {
     const { life: _, ...old } = newStory(town, 5);

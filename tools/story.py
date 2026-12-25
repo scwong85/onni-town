@@ -19,11 +19,13 @@ DATA = ROOT / "src" / "data"
 SHAPES = ["round", "climb", "storm", "handover", "question", "quiet", "follow", "town"]
 TASK_SHAPES = ["climb", "storm", "handover"]
 TIMES = ["morning", "midday", "afternoon", "evening"]
+CARD = ["door", "table", "two", "letter", "cat", "bench", "awning", "bunting", "rose", "lamp", "kite", "jetty", "marit", "albin", "steam"]
+SKIES = ["rain"]  # what a day in town can have besides
 WEATHERS = ["clear", "fog", "snow", "gale"]
 LOOKS = ["letterbox", "flower", "shell", "feather", "herb", "mark", "beacon", "letter"]
-PROPS = ["van", "boat", "box", "gull", "envelope", "lantern", "wall", "hole", "mail", "flash", "lens", "sack", "table", "chair", "rowboat", "ledger", "urn", "plaque", "suitcase", "goat", "gate", "opengate", "stove", "board", "barn", "fullbarn"]
+PROPS = ["van", "boat", "box", "gull", "envelope", "lantern", "wall", "hole", "mail", "flash", "lens", "sack", "table", "chair", "rowboat", "ledger", "urn", "plaque", "suitcase", "goat", "gate", "opengate", "stove", "board", "barn", "fullbarn", "bluedoor", "tin", "kite"]
 HAIR = ["short", "crop", "bald", "swept", "spiky", "bob", "long", "ponytail", "braids", "curly", "bun"]
-BLOCKS = ["crate", "raft", "skiff", "pole", "plank", "stone", "tide", "slot"]
+BLOCKS = ["crate", "raft", "skiff", "pole", "plank", "stone", "tide", "slot", "wetslot", "backwall", "backdoor", "openback", "nook", "seat", "awning", "greenlamp", "rosepot", "rosebell", "kite", "cuptable", "bunting"]
 SOUNDS = ["van", "horn", "bell", "catch", "paper", "heart", "gull", "splash"]
 ACTS = ["idle", "sweep", "knit", "read", "chat", "eat", "work", "look", "doze"]
 MOODS = ["calm", "warm", "happy", "sad", "crying", "angry", "worried", "shocked", "stern", "sly", "thinking", "shy", "brave", "tired", "doubt", "wince"]
@@ -304,6 +306,8 @@ class Story:
         elif m := re.fullmatch(rf"clock\s+({ID})\s+(\d+):\s*(.+)", t):
             self.name(at, "clock", m[1])
             self.out["clocks"][m[1]] = {"name": m[3], "size": int(m[2])}
+        elif re.match(r"scenery\s", t):
+            pass  # laid out once everything has a name
         elif m := re.fullmatch(rf"day\s+({ID})\s+({ID}):\s*(.+)", t):
             self.name(at, "day", m[1])
             self.one_of(at, "kind of day", m[2], SHAPES)
@@ -611,8 +615,19 @@ class Story:
 
     # ---- blocks ----
 
+    def thing_in_town(self, at, kind, where):
+        """`raft: 26 0 -326 4 0.5 4`, and if you like ` if built bench` after it."""
+        where, _, cond = where.partition(" if ")
+        if not re.fullmatch(r"(-?\d+(\.\d+)?\s+){5}\d+(\.\d+)?", where.strip()):
+            raise Mistake(at, "write it like this: `block raft: 26 0 -326 4 0.5 4` (the middle of its top: x y z, then how wide, high and deep)")
+        v = [float(x) if "." in x else int(x) for x in where.split()]
+        return {"kind": self.one_of(at, "thing to put in the way", kind or "", BLOCKS), "pos": v[:3], "size": v[3:], **({"if": self.cond(at, cond)} if cond else {})}
+
     def block(self, line, body):
         t, at = line.text, line.at
+        if m := re.fullmatch(r"scenery\s+([a-z]+):\s*(.+)", t):
+            self.out.setdefault("scenery", []).append(self.thing_in_town(at, m[1], m[2]))
+            return
         if m := re.fullmatch(rf"person\s+({ID}):\s*([^,]+),\s*(.+)", t):
             got, rest = self.props(body, ["look", "coat", "size", "hair"])
             if rest or "look" not in got:
@@ -634,12 +649,14 @@ class Story:
         elif m := re.fullmatch(rf"day\s+({ID})\s+({ID}):\s*(.+)", t):
             if m[2] not in SHAPES:
                 return
-            got, rest = self.props(body, ["goal", "recap", "weather", "start", "task", "if", "until", "place", "elsewhere", "block", "blocks", "route", "absent", "mail"])
+            got, rest = self.props(body, ["goal", "recap", "weather", "start", "task", "if", "until", "place", "elsewhere", "block", "blocks", "route", "absent", "mail", "evening"])
             if rest:
-                raise Mistake(rest[0].at, f"a day has no `{rest[0].text[:30]}`: it has goal, recap, weather, start, task, if, until, place, block and elsewhere, and a day in town route, absent and mail")
+                raise Mistake(rest[0].at, f"a day has no `{rest[0].text[:30]}`: it has goal, recap, weather, start, task, if, until, place, block and elsewhere, and a day in town route, absent, mail and evening")
             day = {"id": m[1], "shape": m[2], "title": m[3], "src": at}
             if "goal" in got:
                 day["goal"] = got["goal"][0][2]
+            if "evening" in got:
+                day["evening"] = got["evening"][0][2]
             if "recap" in got:
                 day["recap"] = got["recap"][0][2]
             if "goals" in got:
@@ -650,7 +667,10 @@ class Story:
                     raise Mistake(pat, "write it like this: `elsewhere fogpoint: Koivu Bay`")
                 day["away"] = {"district": self.one_of(pat, "district", district or "", self.known["districts"]), "name": name}
             if "weather" in got:
-                day["weather"] = self.one_of(got["weather"][0][0], "kind of weather", got["weather"][0][2], WEATHERS)
+                if got["weather"][0][2] in SKIES:
+                    day["weather"], day["rain"] = "clear", True
+                else:
+                    day["weather"] = self.one_of(got["weather"][0][0], "kind of weather", got["weather"][0][2], WEATHERS)
             if "start" in got:
                 day["start"] = self.one_of(got["start"][0][0], "district", got["start"][0][2], self.known["districts"] + list(self.out.get("stands", {})))
             if "task" in got:
@@ -682,11 +702,8 @@ class Story:
                 got.setdefault("block", [])[:0] = self.known["blocks"][self.one_of(pat, "day of the story that is used", other, self.known["blocks"])]
             for x in self.known["laid"].get(m[1], []):
                 got.setdefault("block", []).append(x)
-            for pat, kind, where in got.get("block", []):
-                if not re.fullmatch(r"(-?\d+(\.\d+)?\s+){5}\d+(\.\d+)?", where):
-                    raise Mistake(pat, "write it like this: `block raft: 26 0 -326 4 0.5 4` (the middle of its top: x y z, then how wide, high and deep)")
-                v = [float(x) if "." in x else int(x) for x in where.split()]
-                day.setdefault("blocks", []).append({"kind": self.one_of(pat, "thing to put in the way", kind or "", BLOCKS), "pos": v[:3], "size": v[3:]})
+            for x in got.get("block", []):
+                day.setdefault("blocks", []).append(self.thing_in_town(*x))
             self.out["days"].append(day)
         elif m := re.fullmatch(rf"letter\s+({ID}):\s*(.+)", t):
             got, rest = self.props(body, ["from", "to", "big", "cover", "ready", "say"])
@@ -715,7 +732,11 @@ class Story:
                     raise Mistake(at, f"the letter needs `on {what}:`")
             self.out["letters"].append(letter)
         elif m := re.fullmatch(rf"ending\s+({ID}):\s*(.+)", t):
-            got, rest = self.props(body, ["if", "more"])
+            got, rest = self.props(body, ["if", "more", "card"])
+            card = []
+            for x in (got["card"][0][2].split(";") if "card" in got else []):
+                what, _, when = x.strip().partition(" if ")
+                card.append({"show": self.one_of(got["card"][0][0], "thing to draw on a postcard", what, CARD), **({"if": self.cond(got["card"][0][0], when)} if when else {})})
             told = []
             for x in rest:
                 e = re.fullmatch(r"(?:\[if\s+([^\]]*)\]\s*)?>\s*(.+)", x.text)
@@ -724,7 +745,7 @@ class Story:
                 told.append({"if": self.cond(x.at, e[1]), "text": e[2]} if e[1] else e[2])
             if not rest:
                 raise Mistake(at, "the ending has no words")
-            self.out["endings"].append({"id": m[1], "title": m[2], "text": told, **({"more": True} if "more" in got else {}), **({"if": self.cond(got["if"][0][0], got["if"][0][2])} if "if" in got else {}), "src": at})
+            self.out["endings"].append({"id": m[1], "title": m[2], "text": told, **({"more": True} if "more" in got else {}), **({"card": card} if card else {}), **({"if": self.cond(got["if"][0][0], got["if"][0][2])} if "if" in got else {}), "src": at})
         elif m := re.fullmatch(rf"scene\s+({ID})\s+(with|at)\s+(.+)", t):
             got, rest = self.props(body, ["day", "if", "priority", "again", "time", "weather"])
             scene = {"id": m[1], "npc": "", "at": "talk", "src": at}

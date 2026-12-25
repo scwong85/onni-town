@@ -1,5 +1,5 @@
 # The town week (L1). SPOILERS: what is behind it is in docs/plans/L1-town-week-SPOILERS.md.
-# You play yourself. Monday and Tuesday are written; the rest follows once these two are good.
+# You play yourself. Seven days, one file each; the suppers and the endings have files of their own.
 story: A week in town
 courier: self
 town: cafe
@@ -13,12 +13,45 @@ cast aino = aino_baker
 cast bram = old_bram
 cast eino = eino_fisher
 cast ilmari = ilmari_clock
+cast vesa = vesa_teacher
 cast marit = marit_books
+cast albin = albin_birds
 
 stand counter 12.5 0 -9.6 180: Halla's counter
 stand lamp_bench -3.2 0 29 90: the bench under the lamp
 stand jetty_end 19.4 0 -20.6 180: the jetty posts
 stand crate -7.4 0 36.4 180: Marit's crate
+stand hive_side -24.2 0 -0.6 90: beside the hives
+stand square_bench 1.2 0 36 180: the bench in the square
+stand nook 6.6 0 -57.6 0: behind the wall
+stand lane 8.35 0 -62.4 0: the back lane
+stand nook_in 8.9 0 -58.2 -90: the hatch in the side of the café
+stand t_noora 10.5 0 -50.7 -90: the little table
+stand t_elsa 8.1 0 -50.9 90: the little table
+stand w_you 5 0 -49.6 160: in front of the wall
+stand e_aside 3.8 0 -53 20: beside the door
+stand w_eino 7.9 0 -53.2 200: at the wall
+stand w_halla 3.4 0 -51.6 130: in front of the wall
+stand w_saga 2.6 0 -50 130: in front of the wall
+stand w_lumi 12.6 0 -49.2 210: the terrace
+stand w_ilmari 13.8 0 -48.8 210: the terrace
+stand w_aino 1.6 0 -48.4 140: in front of the wall
+stand w_bram 0.6 0 -49.8 130: in front of the wall
+stand w_marit 11.2 0 -47.6 200: the terrace
+stand w_albin 9.8 0 -47 180: the terrace
+stand w_far -3 0 -45.4 120: the corner by the pine
+stand door_front 6.5 0 -53.4 180: the blue door
+stand cafe_door 13.4 0 -51 -90: the café
+stand corner -1.6 0 -45.8 -60: the corner by the pine
+stand by_elsa -1.8 0 -45.8 -60: the corner by the pine
+stand by_you 6.1 0 -49.2 200: in front of the wall
+stand blue 6.5 0 -54.72 0: the blue door
+stand kite_sky 9 13 -96 0: over the clock
+stand kite_mid 8.2 4.2 -91 0: over the clock square
+stand kite_low 6.7 1.9 -80.5 0: the clock square
+stand kite_hold 7.6 0 -84.6 180: the clock square
+stand kite_lumi 5.6 0 -84.4 180: the clock square
+stand kite_hat 9.8 0 -86.2 -40: the clock square
 
 # ---- What you write down
 fact slot: The Blue Door, Canal Row, is a letter slot in a bare wall. There's no door.
@@ -46,12 +79,89 @@ flag elsa_signed
 flag elsa_nameless
 flag noora_said_no
 
+fact albin: Albin the bird-watcher has come for the week. He eats alone, and faces the other way.
+fact bench_idea: Eino would build a bench. Three pieces of driftwood, and somebody to say where.
+fact honeyed: Somebody spoiled an envelope by the lamp bench: "The Blue D", a blot, and a smell of honey.
+fact notice: The town is opening up the wall on Sunday. It's damp. The slot comes out before the lamps are lit.
+fact back_door: The key is for the side door of Canal Row 3, round the back of the wall.
+fact door_stiff: The key fits the door round the back. The lock has rusted.
+fact glove_albin: Albin found a glove on the boat. He has never dared to ask whose.
+fact blue_wall: In the rain the whitewash goes thin. The wall beside the café is blue underneath.
+fact oldname: Twelve blue cups came six years late, for Lindqvist, Canal Row 3.
+fact sign: The café by the blue door had a sign painted: OPEN IN THE EVENINGS TOO. It was never hung.
+fact awning_idea: Eino would build an awning. Two pieces of driftwood, two tufts of wool, and somebody to say where.
+fact soup_idea: The old café had an apple soup. Nobody makes it now.
+fact soup_half: Aino knows how the apple soup begins: apples, and honey, and an onion that you take out again.
+fact nook: Behind the wall are a chair, a lantern, and a biscuit tin with every letter in it. They have all been opened.
+fact marks: Behind the wall are pencil marks on a door post. "N., 4 years" at the bottom. "N., 17" at the top.
+fact read_one: You read one of the letters.
+fact tin_shut: You put the lid back on the tin.
+fact line_idea: Aino wants a line across the square for Sunday. Two tufts of wool and three wild flowers.
+fact watched: Noora went to the slot with a lantern on Friday evening.
+fact taker: Noora takes the letters. She has read every one.
+fact daughter: Noora grew up behind the blue door. She was seventeen when they left.
+fact sender: Elsa writes the letters.
+fact loan: Elsa lent the café money, heard that they were leaving with it, and asked for it back in front of the whole square.
+fact rumour: They were never leaving. They had ordered twelve new cups and had a sign painted.
+fact knows_name: The cat's name is Rent. "He turned up on the first of every month."
+fact kite_ready: The kite is mended. It wants wind, and somebody to hold the string.
+fact flown: The kite went up over Old Town, with you on the string.
+
+flag bench_where
+flag awning_where
+flag noora_signed
+flag noora_nameless
+flag both
+flag elsa_hopes
+flag told_truth
+flag noora_asked
+flag twos
+
+scenery cuptable: 9.4 0.76 -51.2 0.9 0.76 0.9
+scenery rosepot: -16.6 1.0 20.6 0.7 1 0.7 if seen saga_rose, not seen saga_bell
+scenery rosebell: -16.6 1.0 20.6 0.7 1 0.7 if seen saga_bell
+scenery greenlamp: -29.25 2.1 4.4 0.1 1.0 0.8 if seen elsa_lamp
+scenery seat: 0 0.5 37 2.6 0.5 0.7 if built bench_square
+scenery seat: -23.4 0.5 0.4 0.7 0.5 2.4 if built bench_hives
+scenery awning: -8.4 2.7 37.8 4.6 0.14 3.2 if built awning_crate
+scenery awning: 14.4 2.7 -49.4 4.6 0.14 2.8 if built awning_cafe
+scenery bunting: 0 4.6 27 20 0.9 0.1 if built line_square
+scenery kite: 14 21 -70 2.6 1 1 if fact flown
+scenery backwall: 5.5 2 -60.7 3.7 2 0.35
+scenery backdoor: 8.35 2 -60.7 2 2 0.35 if not built side_door
+scenery openback: 8.35 2 -60.7 2 2 0.35 if built side_door
+scenery nook: 6.5 0 -57.4 5.6 2 4
+scenery crate: 4.3 0.9 -59.7 0.9 0.9 0.9
+
 question by 7 Sunday if fact slot: Who takes the letters for the Blue Door?
 trail if fact weekly: How long has it been going on? = Six years of Mondays. Halla has counted 311 letters.
 trail if fact lantern: When are they taken? = At night. Somebody with a lantern.
-trail: Who writes them?
+trail if fact blue_wall or fact back_door: Was there ever a door? = Yes. Canal Row 3. It was blue, and it is still there under the whitewash.
+trail if fact sender: Who writes them? = Elsa. On her knee, in the evenings, six years of them.
+trail if fact loan: What do they say? = That she is sorry. She asked for her money back in front of the whole square.
+trail if fact taker: And who reads them? = Noora. She was seventeen, and lived behind the blue door.
 
-ending so_far: Two days of seven
-  more:
-  > That's as far as it goes for now. The kettle is still warm.
-  > Wednesday isn't written yet. You can play Monday and Tuesday again, and do other things.
+deed if fact saga_signed or fact saga_nameless: You put a glass bell over Saga's rose.
+  so if seen saga_named: She has a name now, and a label.
+deed if fact elsa_signed or fact elsa_nameless: You gave Elsa a lamp to write by.
+  so: There's a green window over the hives at night.
+deed if built jetty: You found the wood for Eino's jetty.
+  so: Half the town goes that way now, and says it always did.
+deed if built bench_square: You had a bench put in the square.
+  so if seen bench_two: Albin and Marit sat on it, at first with a book between them.
+deed if built bench_hives: You had a bench put by the hives.
+  so: Elsa sits there with her coat unbuttoned.
+deed if built awning_crate: You had an awning put up over Marit's crate.
+  so if seen marit_dry: She stayed for a whole day, and nothing had to be pegged up.
+deed if built awning_cafe: You had an awning put up at the café.
+  so: People finish their coffee now, whatever the sky is doing.
+deed if fact flown: You held the string for Lumi's kite.
+  so: It's over the roofs, with Ilmari's hat a little way behind.
+deed if fact read_one: You read a letter that was not to you.
+  so if fact told_truth: You told Noora so yourself.
+deed if fact tin_shut: You found the letters, and put the lid back on.
+  so if seen noora_after_nook: Noora noticed.
+deed if fact noora_signed or fact noora_nameless: You mended a cup that somebody had kept in pieces.
+  so: It stands on the shelf by the coffee, where she can see it.
+deed if fact both: You had Elsa and Noora at one table.
+  so: They talked about soup.

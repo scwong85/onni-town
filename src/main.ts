@@ -559,7 +559,7 @@ async function boot() {
     return f >= 0.55 ? 'busy' : 'town';
   };
   const onEvent = (e: WorldEvent, state: ViewState) => {
-    if (e.type === 'goldenHour') { chime(); hud.showGoldenBanner(); music.setGolden(true); window.setTimeout(() => tips.show('golden'), 4800); }
+    if (e.type === 'goldenHour') { chime(); hud.showGoldenBanner(!storyMode); music.setGolden(true); if (!storyMode) window.setTimeout(() => tips.show('golden'), 4800); }
     else if (e.type === 'stamp' && e.playerId === session.localId) {
       hud.flyPick(e.stampId);
       // Taken a subclass in the middle of a day: what changed, once (the day waits: menuOpen).

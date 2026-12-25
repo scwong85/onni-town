@@ -254,9 +254,17 @@ A story with a `life.json` beside its texts (`story/town/`) is one you live as y
 | `have fish 2`, `had fish`, `room odd_boot`, `built jetty`, `guest elsa`, `dish fish_soup`, `posted rose` | conditions: in the bag, ever found, in your room, stands, comes tonight, is on the table, was delivered |
 | `give honey`, `take fish 2`, `dish fish_soup`, `guest elsa`, `build jetty` | changes: into the bag, out of it, a recipe learned, is coming to supper, stands from tomorrow |
 
-Under a `day`: `route elsa: 0 home knitting, 0.3 garden with the bees` (where somebody is, by the part of the day), `absent: kai`, and `mail rose: florist_box to saga` for each parcel of the day.
+Under a `day`: `route elsa: 0 home knitting, 0.3 garden with the bees` (where somebody is, by the part of the day), `absent: kai`, and `mail rose: florist_box to saga` for each parcel of the day. `weather: rain` is rain to look at and listen to; nobody slips. `evening: Go down to the wall` is what the bed's button says on a day whose evening is somewhere else.
 
-`tries` in `life.json` is what there is to do, in the order it is suggested: `done` and `after` are `cast`, `lost`, `show`, `make`, `place`, `put`, `invite`, `supper`, `friend` or `fact:<id>`; `at` is where. A thing with `aside` is not the player's own (the mail): it is offered last.
+At the top level, `scenery seat: 0 0.5 37 2.6 0.5 0.7 if built bench_square` puts a thing in town (x y z, then width, height, depth) from the first morning its condition holds; the kinds are in `BLOCKS` in `tools/story.py` and drawn in `src/render/stageprops.ts`. A day's own `block` can have an `if` too.
+
+An ending with `card: door; table; cat if fact cat` ends on a picture postcard with those things on it (`CARD` in `tools/story.py`, drawn in `src/ui/postcard.ts`).
+
+Whoever speaks in a supper scene has a seat; the first to speak gets the chair in front, a third person the crate behind.
+
+`*word*` in any line is said with weight (italics).
+
+`tries` in `life.json` is what there is to do, in the order it is suggested: `done` and `after` are `cast`, `lost`, `show`, `make`, `place`, `put`, `invite`, `supper`, `friend`, or `fact:`, `had:`, `dish:`, `build:` (the start of its name) or `big:` with an id; `at` is where; `days` is when it is on the list. Put only what is new on a day. A thing with `aside` is not the player's own (the mail): it is offered last.
 
 `python3 tools/story.py` knows every thing by name and says so when one is misspelt; the checker plays the days with bots that fish, make, cook, show and invite, and fails if a scene, an answer or an ending can't be reached.
 

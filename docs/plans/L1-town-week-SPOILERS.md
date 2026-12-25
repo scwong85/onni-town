@@ -26,14 +26,14 @@ Checked against the five stories and today's chats: Noora, Lumi, Saga, Marit and
 | **Thu** | rain | A parcel to Noora under a surname nobody here uses | Marit (ferry). The second Blue Door letter |
 | **Fri** | clear | Lumi's log: every light in town, by the minute | At lamplight someone opens the slot, seen from the roof or Lumi's window |
 | **Sat** | wind, clearing | Elsa asks you to post one last letter: "then I'll stop" | Marit's last day. Both halves can be known |
-| **Sun** | clear, golden | The slot comes down at noon | The choice, the terrace, the postcard |
+| **Sun** | clear, golden | The slot comes down in the evening, before the lamps are lit (built so: a day to decide in) | The choice, the terrace, the postcard |
 
 ## The choice (Sunday)
 You hold Elsa's last letter.
-1. **Put it in the slot,** as always. Noora finds it before noon. It is left to them, and they get there slowly.
+1. **Put it in the slot,** as always. She answers, in the slot, that evening. It is left to them, and they get there slowly.
 2. **Give it to Noora by hand.** You show that you know. She is hurt, then relieved, and crosses the square herself.
 3. **Give it back to Elsa** and tell her somebody has read them all. She has to walk over.
-4. **Say nothing and set one table for two** (only with the bench or the cup). The warmest one, and it needs what you made.
+4. **Say nothing and set one table for two** (only with a bench, the cup, or a supper for both; and only if you know both halves). The warmest one, and it needs what you made.
 
 If you never found out: the slot comes down and the letter goes back to its sender. The postcard shows two lit windows. No scolding.
 

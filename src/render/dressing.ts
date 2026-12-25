@@ -221,6 +221,16 @@ export function createDressing(scene: THREE.Scene, kit: Kit, assets: Assets) {
   flakes.frustumCulled = false;
   scene.add(flakes);
 
+  // Rain: thin slanting lines around the camera focus, and rings where they land.
+  const DROPS = 900, dropLen = 0.75;
+  const dropGeo = new THREE.BufferGeometry(), dropPos = new Float32Array(DROPS * 6);
+  dropGeo.setAttribute('position', new THREE.BufferAttribute(dropPos, 3));
+  const drops = new THREE.LineSegments(dropGeo, new THREE.LineBasicMaterial({ color: '#d5e4ee', transparent: true, opacity: 0.5, depthWrite: false }));
+  drops.visible = false;
+  drops.frustumCulled = false;
+  scene.add(drops);
+  const dropSeed = Array.from({ length: DROPS }, () => [(Math.random() - 0.5) * 44, Math.random() * 20, (Math.random() - 0.5) * 44, 15 + Math.random() * 5] as const);
+
   // Gale: pale streaks blowing downwind.
   const STREAKS = 90;
   const streakGeo = new THREE.BufferGeometry();
@@ -275,6 +285,8 @@ export function createDressing(scene: THREE.Scene, kit: Kit, assets: Assets) {
         g.before.visible = !done; g.after.visible = done;
       }
       flakes.visible = plan?.weather === 'snow';
+      drops.visible = Boolean(plan?.story?.rain);
+      if (drops.visible) sky.setFogScale(0.5);
       const kites = plan?.event === 'kites';
       for (const o of kiteDay) (o as THREE.Object3D).visible = kites;
       for (const k of kiteObjs) k.g.visible = k.line.visible = kites;
@@ -466,6 +478,15 @@ export function createDressing(scene: THREE.Scene, kit: Kit, assets: Assets) {
         }
         flakeGeo.attributes.position!.needsUpdate = true;
         flakes.position.set(focus.x, focus.y - 4, focus.z);
+      }
+      if (drops.visible) {
+        dropSeed.forEach((s, i) => {
+          const y = (((s[1] - time * s[3]) % 20) + 20) % 20, k = i * 6, x = s[0] - y * 0.12;
+          dropPos[k] = x; dropPos[k + 1] = y; dropPos[k + 2] = s[2];
+          dropPos[k + 3] = x - 0.12 * dropLen; dropPos[k + 4] = y + dropLen; dropPos[k + 5] = s[2];
+        });
+        dropGeo.attributes.position!.needsUpdate = true;
+        drops.position.set(focus.x, Math.max(0, focus.y - 6), focus.z);
       }
       if (streaks.visible) {
         const len = Math.hypot(wind.x, wind.z) || 1;

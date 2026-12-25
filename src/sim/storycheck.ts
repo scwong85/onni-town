@@ -3,7 +3,7 @@ import { affords, canInvite, cook, dayFinds, dishes, EVENING, give, haul, make, 
 import { level } from './level';
 import { mulberry32 } from './rng';
 import {
-  advance, animalsOf, askedLetter, askedShow, askShow, mailOf, mailScene, offers, sceneById, sceneOpen, showChoices, sitDown, supperScene, askLetter, bodyOf, canCallIt, hereOn, choose, closing, dayOf, holds, learnSkill, letterById, letterChoices, letterDue, newRun, newStory,
+  advance, animalsOf, askedLetter, askedShow, askShow, mailOf, mailScene, offers, sceneById, sceneOpen, showChoices, showScene, sitDown, supperScene, askLetter, bodyOf, canCallIt, hereOn, choose, closing, dayOf, holds, learnSkill, letterById, letterChoices, letterDue, newRun, newStory,
   hasTask, nextMorning, openScene, sceneAt, sceneWith, SHAPES, skillBlock, skillTree, taskOver,
   type Body, type Cond, type Effect, type LetterChoice, type StoryContent, type StoryEnv, type StoryRun, type StoryState,
 } from './story';
@@ -133,6 +133,8 @@ export interface BotOptions {
   /** Made choices: big choice id (`letter:<id>` for a letter) to option; the rest is by chance. */
   forced?: Record<string, string>;
   seen?: Coverage;
+  /** Called with the story as it is each morning. */
+  morning?: (s: StoryState) => void;
 }
 
 /** More of anything than this in one day means it never ends. */
@@ -146,6 +148,7 @@ export function playBot(c: StoryContent, seed: number, o: BotOptions = {}): Play
   const fresh = <T>(xs: readonly T[], met: (x: T) => boolean): T => { const news = xs.filter((x) => !met(x)); return pick(news.length && rng() < 0.7 ? news : xs); };
   const tree = skillTree(c.courier);
   const liking = rng() < 0.7 ? pick(['', ...new Set(tree.map((x) => x.branch))]) : '';
+  const lazy = Boolean(c.life) && rng() < 0.12;
   const problems: string[] = [], days: string[] = [];
   let s = newStory(c, seed);
 
@@ -154,7 +157,8 @@ export function playBot(c: StoryContent, seed: number, o: BotOptions = {}): Play
       if (k > BUSY) throw new Error(`${c.id}: ${run.talk.body} on ${s.day} never ends (seed ${seed})`);
       const letter = askedLetter(run);
       if (askedShow(run)) {
-        const all = showChoices(c, run, env), i = all.length > 1 && rng() < 0.3 ? Math.floor(rng() * all.length) : Math.max(0, all.findIndex((id) => id !== null));
+        const all = showChoices(c, run, env), who = askedShow(run)!, news = all.findIndex((id) => id !== null && !seen.scenes.has(showScene(c, run, env, who, id)?.id ?? ''));
+        const i = news >= 0 && rng() < 0.7 ? news : all.length > 1 && rng() < 0.3 ? Math.floor(rng() * all.length) : Math.max(0, all.findIndex((id) => id !== null));
         choose(c, run, env, i);
         continue;
       }
@@ -186,8 +190,9 @@ export function playBot(c: StoryContent, seed: number, o: BotOptions = {}): Play
     const plan = c.life!, l = run.state.life!, day = dayOf(c, run.state), here = hereOn(c, day), daySeed = hashSeed(run.state.seed, run.state.n);
     const start = (id: string) => { seen.scenes.add(id); openScene(c, run, env, id); talk(run, env); };
     let mail = mailOf(c, run.state), finds = dayFinds(plan, daySeed, level.spots), idle = 0;
-    const busy = rng(); // some do little, some do everything
-    for (let k = 0; !run.dayOver; k++) {
+    // Some do little, some do everything, and some stay in bed until the last day.
+    const busy = lazy && day.id !== c.days[c.days.length - 1]!.id ? 0 : rng();
+    for (let k = 0; !run.dayOver && (busy || env.fraction); k++) {
       if (k > BUSY) throw new Error(`${c.id}: ${day.id} never ends (seed ${seed})`);
       const todo: { id: string; go: () => void }[] = [], life = (go: () => void) => todo.push({ id: 'life', go });
       for (const who of here) {
@@ -224,6 +229,7 @@ export function playBot(c: StoryContent, seed: number, o: BotOptions = {}): Play
     if (days.length > c.days.length) throw new Error(`${c.id}: the days go round in circles (seed ${seed})`);
     const day = dayOf(c, s), shape = SHAPES[day.shape], people = hereOn(c, day);
     days.push(day.id);
+    o.morning?.(s);
     seen.days.add(day.id);
     // Half of them keep to one branch, so that somebody gets to the top of each.
     for (let open; (open = tree.filter((x) => skillBlock(tree, s, x.id) === null)).length && rng() < 0.9;) {

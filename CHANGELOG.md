@@ -1,5 +1,17 @@
 # Changelog
 
+## 2026-12-25 — Town life: the whole week
+
+Monday and Tuesday were two days to try; now there are seven, with an ending.
+
+- **Wednesday to Sunday.** New weather (fog and rain), a new face in town, and a last evening. The week ends in one of several ways, by what you chose and what you found out. A week that stopped after Tuesday goes on from there with everything in it.
+- **Suppers go further.** More people can be asked, some a second time. They notice what is in your room and what is on the table. More dishes, each learned from somebody. On one evening there can be two guests.
+- **More to find, mend and give**, and four more things to build for the town. They stand there the next morning.
+- **The list only has what is new that day**, and gets shorter through the week.
+- **A picture postcard at the end**, with what you built, mended and won over on it.
+- Cut scenes at the end of a day are seen where they happen, no longer from the bed. Words said with weight are in italics. "Tips double" no longer comes up at golden hour in a story, where nobody tips.
+- For developers: `scenery`, `block … if`, `weather: rain`, `evening`, endings with a `card`, `tries` with `days`, a `kite` for the stage; `ui/postcard.ts`. The checker's bots now also sleep through a week. No save or protocol change. What happens in the week is only in `story/town/` and the SPOILERS file.
+
 ## 2026-12-25 — Town life: you can see what there is to do
 
 After the first play test ("I don't know which activity I can do"):

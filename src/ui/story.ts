@@ -1,3 +1,4 @@
+import { postcard } from './postcard';
 import type { HostSession } from '../net/host';
 import type { DayPlan } from '../sim/dayplan';
 import type { PetKind } from '../sim/content';
@@ -5,7 +6,7 @@ import { getNpcDef, getParcelDef, getPetDef } from '../sim/content';
 import { Button } from '../sim/input';
 import { courierTheme } from '../sim/round';
 import {
-  curious, triesNow, withItem, askedLetter, askedShow, showChoices, kitOf, bodyOf, deedsNow, matters, notesOf, trailBefore, trailNow, weighs, type TrailStep, castOf, dayOf, endingText, fitSlot, goalNow, questionNow, forgetSkill, learnSkill, letterById, letterChoices, letterDue, letterReady, newStory, planStoryDay, pointsLeft, sceneWith, sceneOpen,
+  curious, triesNow, withItem, askedLetter, askedShow, showChoices, kitOf, bodyOf, deedsNow, matters, notesOf, trailBefore, trailNow, weighs, type TrailStep, castOf, dayOf, endingCard, endingText, fitSlot, goalNow, questionNow, forgetSkill, learnSkill, letterById, letterChoices, letterDue, letterReady, newStory, planStoryDay, pointsLeft, sceneWith, sceneOpen,
   SHAPES, levelOf, rankOf, XP, skillTree, storyDayLength,
   type Cond, type LetterChoice, type Line, type StoryContent, type StoryState,
 } from '../sim/story';
@@ -98,7 +99,7 @@ export function openStory(o: StoryOptions): StoryMode {
 
   const name = (id: string) => (id ? getNpcDef(id).name : '');
   const me = life ? o.you.name : theme.name; // the story is about them, whoever is playing
-  const words = (s: string) => esc(s.replace(/\{name\}/g, me));
+  const words = (s: string) => esc(s.replace(/\{name\}/g, me)).replace(/\*([^*]+)\*/g, '<em>$1</em>'); // *so* is said with weight
 
   /** The steps to the answer that are found, and what was done and came of it, one key for each line. */
   const foundIn = (s: StoryState): TrailStep[] => [...trailBefore(c, s).flatMap((q) => q.steps), ...trailNow(c, s)].filter((x) => x.told);
@@ -179,7 +180,7 @@ export function openStory(o: StoryOptions): StoryMode {
   };
   const ending = () => {
     const e = c.endings.find((x) => x.id === state.ended)!;
-    const root = show('story-ending', `<p class="muted st-kind">${esc(c.title)}</p><h2>${esc(e.title)}</h2>${endingText(e, state).map((x) => `<p class="st-goal">${words(x)}</p>`).join('')}
+    const root = show('story-ending', `<p class="muted st-kind">${esc(c.title)}</p><h2>${esc(e.title)}</h2>${e.card ? postcard(new Set(endingCard(e, state))) : ''}${endingText(e, state).map((x) => `<p class="st-goal">${words(x)}</p>`).join('')}
       ${part('What you did, and what came of it', deedHtml(deedsNow(c, state)), 'st-deeds')}
       ${e.more ? '<p class="muted st-kind">Your story is kept. It goes on from here when the next part is ready.</p>' : ''}
       <div class="sticky-foot st-foot"><button class="btn secondary" id="st-replay">Play it again</button><button class="btn" id="st-title" data-back data-pad-start>Back to title</button></div>`);
@@ -443,8 +444,8 @@ export function openStory(o: StoryOptions): StoryMode {
       const on_ = Boolean(play) && !card && !house && host.world.state.day.phase === 'playing';
       if ((button.style.display !== 'none') !== on_) button.style.display = on_ ? 'flex' : 'none';
       // Any conversation, the thank-you after a delivery too (play test: the label below lay over it).
-      // Town life: in bed, what is said is seen from there, not from the street.
-      document.body.classList.toggle('tw-abed', Boolean(life && play?.run.dayOver && on_));
+      // Town life: in bed, what is said is seen from there, not from the street. A cut scene is seen where it is.
+      document.body.classList.toggle('tw-abed', Boolean(life && play?.run.dayOver && on_ && !host.world.state.plan.story?.stage?.film));
       const talking = on_ && Boolean(play?.run.talk || host.world.state.players[0]?.scene);
       document.body.classList.toggle('story-talk', talking);
       const run = on_ ? play?.run : undefined, stage = on_ ? host.world.state.plan.story?.stage : undefined, t = run?.talk;

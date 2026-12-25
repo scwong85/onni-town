@@ -1020,15 +1020,17 @@ More couriers bring more mail: about one more parcel waits at a time for each. T
 
 ## Town life
 
-A test: two days for now. *Town life* on the title screen. You are yourself, you live over the post office, and nobody counts stars, coins or Stamps.
+A test: one week, with an ending. *Town life* on the title screen. You are yourself, you live over the post office, and nobody counts stars, coins or Stamps.
 
-- **What there is to do** is on the left, three things at a time, with the way there; the notebook has them all. **…** over somebody: they have something new to say. **?**: they are curious about something in your bag.
+- **What there is to do** is on the left, three things at a time, with the way there; the notebook has them all. Only what is new that day is on it, so it gets shorter. **…** over somebody: they have something new to say. **?**: they are curious about something in your bag.
 - **The mail**: Halla hands over the day's few parcels. The rest of the day is yours. What you don't deliver waits until tomorrow.
 - **The water**: stand still at the canal and press the Mail Hook's button to throw it in. When the float goes under and **Now! Pull!** shows, press again. Something glints where something lies.
 - **Your bag**: Tab (controller: D-pad ▼, touch: the book) shows what you have found and noticed. Talk to somebody when you have something of theirs, or something for them, and you can open your bag to them. To show is not to give: you are asked before anything changes hands. *Only a chat* closes it.
 - **The stray**: don't walk up to it. Stand still nearby and let it come; it likes fish.
-- **Home**: the door left of the post office. **Room**: put things on the shelves, the walls and the floor. **Bench**: make and mend. **Table**: cook, and write an invitation; give it to somebody, have something on the table by evening, and open the door to them.
+- **Home**: the door left of the post office. **Room**: put things on the shelves, the walls and the floor. **Bench**: make and mend. **Table**: cook, and write an invitation; give it to somebody, have something on the table by evening, and open the door to them. Most people can be asked again another day. They notice what you have put up, and what you cooked.
 - **Evening**: the sun goes down and waits for you. The day ends when you go to bed. Each morning is saved; leaving in the middle of a day starts that day again.
+- **Building for the town**: some people need something that isn't in anybody's room. Bring what it takes to the one who builds, and it stands the next morning.
+- **The end of the week** depends on what you did and what you know by then. *Play it again* starts a new week.
 
 ## Story mode
 

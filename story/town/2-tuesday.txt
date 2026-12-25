@@ -6,6 +6,7 @@ day tue town: Tuesday
   goal if seen slot_empty: Nothing you have to do. Have a look round. Your own bed ends the day.
   weather: gale
   start: counter
+  absent: albin
   block slot: 6.5 2.5 -55 5.6 2.5 0.4
   mail specs: glasses_case to aino
   mail jars: honey_jars to elsa
@@ -47,9 +48,11 @@ scene slot_empty at spot 6.5 0 -53.6 mark
 # ---- The stray
 scene cat_near at call
   if: have fish or seen mon_dusk
-  > You stand still. The cat looks at your boots, at your knees, and at the place in the air where you might have a fish.
+  again: daily
+  [if fact cat] > The cat has seen you before. It finishes what it was thinking, and gets up as if it had been going your way in any case.
+  [if not fact cat] > You stand still. The cat looks at your boots, at your knees, and at the place in the air where you might have a fish.
   [if have fish] > You do have a fish. This is the best thing that anybody has said to it all week.
-  > It gets up, stretches one leg at a time, and walks into your shin on purpose.
+  [if not fact cat] > It gets up, stretches one leg at a time, and walks into your shin on purpose.
   ! fact cat
   * Stroke it.
     > It lets you do that three times. The fourth would have been too many, and it tells you so.

@@ -151,3 +151,7 @@ body.town-life.story-talk #tip { display:none !important; }
 #tw-catch .ray { position:absolute; left:50%; top:54px; width:300px; height:300px; margin:-150px; border-radius:50%; background:radial-gradient(rgba(30,42,66,.75), rgba(30,42,66,0) 70%); } #tw-catch.rare .ray { background:radial-gradient(rgba(255,214,110,.95), rgba(255,190,80,.25) 45%, rgba(255,190,80,0) 70%); }
 @keyframes twCatch { from { transform:translate(-50%, 40%) scale(.3); opacity:0; } }
 .reduce-motion #tw-catch.on { animation:none; } @media (max-height:520px) { #tw-catch .big { font-size:64px; } #tw-catch b { font-size:20px; } #tw-catch span { font-size:13px; } }
+
+/* The picture postcard at the end of a week in town. */
+.st-card { width: min(420px, 88%); margin: 6px auto 14px; padding: 9px; background: #fffaf0; border-radius: 6px; box-shadow: 0 6px 18px rgb(58 46 42 / 0.28); transform: rotate(-1.4deg); }
+.st-card svg { display: block; width: 100%; height: auto; max-height: 42vh; border-radius: 2px; }
