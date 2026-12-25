@@ -99,7 +99,7 @@ scene arrival at dawn
 
 | Cue | What it does |
 |---|---|
-| `@ film` | a film begins. It ends with the scene, or at `@ live`. A film may ask something: it waits for the answer |
+| `@ film` | a film begins. It ends with the scene, or at `@ live`. A film that leads straight into another (`! then x`, where `x` starts with `@ film`) keeps its light and its people as they stand; the camera and a black screen start afresh. A film may ask something: it waits for the answer |
 | `@ shot … look … [over s]`, `@ close who`, `@ two who whom` | the camera. Until the first one it stays where it was |
 | `@ put who stand` · `@ go who stand [stand…]` · `@ run …` · `@ throw box stand` | being, walking, running and flying somewhere |
 | `@ face who whom` · `@ do who act` · `@ gone who` | turn to · `idle sweep knit read chat eat work look doze` · leave the picture |

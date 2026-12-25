@@ -50,6 +50,28 @@ export function talkShot(me: Vec3, them: Vec3, yawNow: number, clear: (from: Vec
   }
   return { yaw: sides[0]!, pitch: TALK_SHOT.higher[1]!, at, distance };
 }
+/** In a film, whoever stands nearer to the lens than this is left out of the picture. */
+export const LENS = 1.25;
+/**
+ * A film close on somebody's face: from the front, a little to one side; the other side, further round, then nearer, if a wall (`clear`) or
+ * somebody else's head (`others`, standing on their feet at these places) is in the way.
+ */
+export function closeShot(p: Vec3 & { yaw: number }, others: readonly Vec3[], clear: (from: Vec3, to: Vec3) => boolean): { from: Vec3; look: Vec3 } {
+  const look = { x: p.x, y: p.y + 1.12, z: p.z }, at = { ...look, y: look.y - 0.12 };
+  let first: Vec3 | null = null;
+  for (const far of [2.5, 2, 1.7]) for (const turn of [0.5, -0.5, 1, -1, 0]) {
+    const dx = Math.sin(p.yaw + turn), dz = Math.cos(p.yaw + turn), from = { x: p.x + dx * far, y: look.y + 0.22, z: p.z + dz * far };
+    if (!clear(from, look)) continue;
+    first ??= from;
+    const hides = others.some((o) => {
+      if (Math.abs(o.y - p.y) > 1 || Math.hypot(o.x - from.x, o.z - from.z) < LENS) return false;
+      const along = (o.x - p.x) * dx + (o.z - p.z) * dz, off = Math.abs((o.x - p.x) * dz - (o.z - p.z) * dx);
+      return along > 0.2 && along < far && off < 0.6;
+    });
+    if (!hides) return { from, look: at };
+  }
+  return { from: first ?? { x: p.x + Math.sin(p.yaw) * 2.5, y: look.y + 0.22, z: p.z + Math.cos(p.yaw) * 2.5 }, look: at };
+}
 export const eyeOf = (s: Shot): Vec3 => ({
   x: s.at.x + Math.sin(s.yaw) * Math.cos(s.pitch) * s.distance, y: s.at.y + Math.sin(s.pitch) * s.distance, z: s.at.z + Math.cos(s.yaw) * Math.cos(s.pitch) * s.distance,
 });

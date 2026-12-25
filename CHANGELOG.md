@@ -7,7 +7,9 @@
 - **Every day has one run or task of its own to win.** A test plays each run without skills and has 2 to 6.5 seconds left.
 - Endings depend on what you chose. Ronja's story is the best one to start with; the others happen in the same weeks.
 - New places for a story: every district, by day, in snow and at night. New things in films: a rowing boat, a stove, a barn and more.
-- For writers: `use:`, `blurb:`, and `run … like …` with `pace:` (courses in `story/courses.json`), in `docs/story-writing.md`.
+- Close-ups in films look past other people's heads, not only past walls.
+- When one film led straight into another, the evening light jumped back to day and people turned away. They now stay as they were.
+- For writers: `use:`, `hair:`, `blurb:`, and `run … like …` with `pace:` (courses in `story/courses.json`), in `docs/story-writing.md`.
 - The checker plays every combination where it can and samples the rest. No save or protocol change.
 
 ## 2026-12-24 — Story mode: days 9 and 10, the end of part 2, and a button on the title

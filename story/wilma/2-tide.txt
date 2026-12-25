@@ -99,12 +99,12 @@ scene cliff_log at call
   @ close you
   you (thinking): That winter, Aarne. The old gate, by the river. Did you see anything?
   @ sound paper
-  @ close aarne
+  @ shot -105.8 1.9 -66.8 look -106.2 1.4 -71
   @ feel aarne thinking
   aarne (thinking): Second of January. 2310. Snow, wind north-east. "Lights at the old gate. Small. In a row."
   @ close you
   you (doubt): How many?
-  @ close aarne
+  @ shot -105.8 1.9 -66.8 look -106.2 1.4 -71
   aarne (calm): Nine.
   > He turned the page. He held it so that the wind wouldn't get at it.
   aarne (sad): 0100, nine lights. 0200, nine lights. 0300, eight. 0310, nine. Somebody lit it again. 0620, none.
@@ -113,7 +113,7 @@ scene cliff_log at call
   > I stopped talking to Pippa. I couldn't think what to tell her.
   ! fact nine_lights
   ! xp 40 Eight. Nine. Somebody lit it again
-  @ close aarne
+  @ shot -105.8 1.9 -66.8 look -106.2 1.4 -71
   aarne (doubt): I signalled. "WHO ARE YOU." They'd not have known the code. I'm coming to Fog Point now. Torsti looks the other way, up the coast. He may have seen who it was.
 
 scene cliff_vesa with vesa
@@ -130,12 +130,12 @@ scene cliff_dusk at dusk
   day: cliff
   @ film
   @ light 0.9
-  @ put boat boat_out
-  @ put you you_deck
+  @ put boat boat_sea
+  @ put you you_sea
   @ put aarne np_sea
-  @ shot 70 4 -302 look 48 0.6 -318
+  @ shot 64.6 2.6 -309.6 look 60.6 0.9 -314
   > We went round the point as it got dark. Aarne steered, and he said the lights out loud, one at a time, as if he was calling them in.
-  @ close you
+  @ shot 62.2 1.8 -311.4 look 60.9 1.5 -314.2
   @ feel you thinking
   > Nine lights in a row. That's how you walk children in the snow. You give them one each, and you tell them that it's their job to keep it lit.
 

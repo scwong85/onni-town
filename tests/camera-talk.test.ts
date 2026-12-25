@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { eyeOf, FollowCamera, TALK_SHOT, talkShot } from '../src/render/camera';
+import { closeShot, LENS, eyeOf, FollowCamera, TALK_SHOT, talkShot } from '../src/render/camera';
 
 const me = { x: 0, y: 1, z: 0 }, them = { x: 0, y: 1, z: -2.8 };
 const open = () => true;
@@ -40,5 +40,29 @@ describe('the conversation shot', () => {
     cam.setShot(null);
     run(240);
     expect(cam.camera.position.distanceTo(was)).toBeLessThan(0.05);
+  });
+});
+
+describe('a film close on a face', () => {
+  const face = { x: 0, y: 0, z: 0, yaw: 0 }, anywhere = () => true;
+  const hidden = (from: { x: number; z: number }, o: { x: number; z: number }) => {
+    const far = Math.hypot(from.x, from.z), along = (o.x * from.x + o.z * from.z) / far, off = Math.abs(o.x * from.z - o.z * from.x) / far;
+    return Math.hypot(o.x - from.x, o.z - from.z) >= LENS && along > 0 && along < far && off < 0.5;
+  };
+  it('stands 2.5 m off, to one side of the face', () => {
+    const s = closeShot(face, [], anywhere);
+    expect(Math.hypot(s.from.x, s.from.z)).toBeCloseTo(2.5);
+    expect(s.from.x).toBeGreaterThan(0);
+  });
+  it('looks past whoever stands in front, however near', () => {
+    for (let gap = 0.8; gap <= 2.6; gap += 0.2) for (let a = -1; a <= 1; a += 0.25) {
+      const o = { x: Math.sin(a) * gap, y: 0, z: Math.cos(a) * gap };
+      expect(hidden(closeShot(face, [o], anywhere).from, o), `${gap} m, ${a}`).toBe(false);
+    }
+  });
+  it('does not mind somebody on a roof above, and takes what the walls leave', () => {
+    expect(closeShot(face, [{ x: 0.6, y: 4, z: 1 }], anywhere)).toEqual(closeShot(face, [], anywhere));
+    expect(closeShot(face, [], (from) => from.x < 0).from.x).toBeLessThan(0);
+    expect(closeShot(face, [], () => false).from).toMatchObject({ x: 0, z: 2.5 });
   });
 });

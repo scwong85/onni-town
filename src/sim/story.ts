@@ -460,10 +460,18 @@ function finish(c: StoryContent, run: StoryRun, env: StoryEnv, said: boolean): v
   if (said) { run.talk!.last = true; return; }
   close(c, run, env);
 }
+/** Is the first thing in this scene, before anybody speaks, the start of a film? */
+function opensWithFilm(c: StoryContent, id: string): boolean {
+  for (const q of sceneById(c, id)?.body[0]?.steps ?? []) {
+    if ('cue' in q) { if (q.cue.c === 'film') return true; } else if (!('do' in q)) return false;
+  }
+  return false;
+}
 function close(c: StoryContent, run: StoryRun, env: StoryEnv): void {
   run.talk = null;
+  // A film that leads straight into the next one stays on the stage: the same light, and everybody as they stood.
+  run.cues.push({ c: run.film && run.next && opensWithFilm(c, run.next) ? 'cut' : 'live' });
   delete run.film;
-  run.cues.push({ c: 'live' });
   if (run.next) { const id = run.next; delete run.next; openScene(c, run, env, id); return; }
   const next = run.queue.shift();
   if (next !== undefined && run.state.letters[next]?.at === 'bag') askLetter(run, next);

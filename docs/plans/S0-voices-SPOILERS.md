@@ -62,3 +62,17 @@ Most pages could only be read as search extracts (the network here blocks the si
 
 ## 5. Watch out for
 The same small joke under several names. Found and mended in the first version: "fiddles with something that was already fine" (Halla, Aatos, Bram and Aarne all did it; it is Halla's), "hang on" (Juho's), "nobody ever asks" (said by six people; now it belongs to Mr Pip alone, in one line on day 5).
+
+## 6. The other couriers' people
+
+How Kai, Wilma, Bruno and Siri sound in their own stories is at the head of each story in `S3-four-couriers-SPOILERS.md`. The people who come in with them:
+
+| Who | Sounds like |
+|---|---|
+| Marjatta (Kai) | shouts coaching tips in the middle of everything, and is quiet when it matters |
+| Halme (Kai, Bruno) | "sort of", "um"; stops before the end of a sentence |
+| Aili (Wilma) | cheerful, teases, talks to the dog first |
+| Gerda (Bruno) | sharp, exact, knows every object she owned |
+| Ada (Siri) | says what is true, in one word if she can |
+| Noa (Siri) | dry, short, calls people goats when she is fond of them |
+| Pim (Siri) | all in one breath, with CAPITALS |

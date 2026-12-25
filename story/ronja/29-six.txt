@@ -49,7 +49,7 @@ scene six_dawn at dawn
   @ face aatos you
   @ face lindqvist urn
   @ face halla urn
-  @ shot 18.4 2.6 -3.6 look 11.6 1 -10.4
+  @ shot 20 4.6 0.4 look 11 1 -10
   > The box had stood there since eight. Halla on one side, and Lindqvist on the other. He'd got his own suit back. It had shrunk a bit.
   @ close aatos
   aatos (calm): Two minutes, have you? That's from fourteen to sixteen. Don't run it.
