@@ -91,7 +91,7 @@ Make **three different moves** between picking the mail up and handing it over. 
 
 **Subclasses belong to rounds.** Each courier has two. When your book holds three Stamps of one style, the game offers to convert you. You can also do it later in the evening shop. Three Stamps give the bonus and its cost, five the capstone, seven the mastery. The other style's Stamps then go to sleep. With two of each and no conversion you get the **hybrid** set instead. Drop below three and you are a generalist again.
 
-**In free play** you are yourself. Your rank opens the shared moves: glide and Mail Hook at rank 2, sled at rank 3, double jump and wall kick at rank 4, gale dash at rank 5. You can **hire** the five couriers in the evening: 120 coins for the first, 90 more for each one after. A hired courier brings their whole kit and their own move. You do not get their trade-off, with one exception: Bruno's 3 m throws come along. There are no subclasses in free play.
+**In free play** you are yourself. Your rank opens the shared moves: glide and Mail Hook at rank 2, sled at rank 3, double jump and wall kick at rank 4, gale dash at rank 5. You can **hire** the five couriers in the evening: 120 coins for the first, 90 more for each one after. A hired courier brings their whole kit and their own move. You do not get their trade-off. There are no subclasses in free play.
 
 **In a story** you play that courier with their kit and trade-off, and grow a skill tree (section 9). There are no Stamps and no subclasses. One animal at a time walks along, if the story has given you one.
 
@@ -272,7 +272,7 @@ Each courier has two branches of their own and shares the third, **People**.
 
 | Branch | Skill | Needs | What it does |
 |---|---|---|---|
-| The field | Long slide (2) | Base legs | Meant to improve the glide. *Today it changes nothing: Kai has no glide in his story.* |
+| The field | Long slide (2) | Base legs | He can glide, and sinks a third slower; then a third faster too |
 | The field | Home run (2 points) | Gale dash 2, Second jump 2 | Jump higher; a wall kick gives the dash back |
 | The arm | Fastball (2) | – | Throw a quarter further, twice |
 | The arm | Catcher's mitt (2) | – | Catch from further away; fragile mail you throw takes no damage when it lands |
@@ -286,15 +286,15 @@ Each courier has two branches of their own and shares the third, **People**.
 
 | Branch | Skill | Needs | What it does |
 |---|---|---|---|
-| The fell | Big shawl (2) | Fell legs | Meant to improve the glide. *Today it changes nothing: Wilma has no glide in her story.* |
+| The fell | Big shawl (2) | Fell legs | She can glide, and sinks a third slower; then a third faster too |
 | The fell | Ridge way (2 points) | Gale dash 2, Second jump 2 | Jump higher; a wall kick gives the dash back |
 | The pack | Good dog (2) | – | Animals run a third faster, twice |
-| The pack | Room at heel | – | Room for one more. *Today only one animal at a time walks along in a story.* |
+| The pack | At your heel | – | What an animal does at her heel, it does half as well again |
 | The pack | Saddlebags | Good dog | An animal carries one more |
-| The pack | Long leash | Room at heel | An animal catches a thrown parcel from half again as far |
+| The pack | Long leash | At your heel | An animal catches a thrown parcel from half again as far |
 | The pack | Two-finger whistle | Saddlebags | Animals come back sooner from an errand |
 | The pack | Sheepdog (2 points) | Two-finger whistle, Good dog 2 | An animal's own deliveries count as links of your chain. Closes The flock |
-| The pack | The flock (2 points) | Long leash, Two-finger whistle | Mail on an animal's back is never late. Closes Sheepdog |
+| The pack | The flock (2 points) | Long leash, Two-finger whistle | Mail on an animal's back is never late, and she walks straight through a crowd. Closes Sheepdog |
 
 ### Bruno
 
@@ -303,13 +303,13 @@ Each courier has two branches of their own and shares the third, **People**.
 | The back | Grip (2) | – | A third less damage; then half again less |
 | The back | One more on top (2) | – | One more on the stack each time |
 | The back | Steady | Grip | The stack sways half as much |
-| The back | Dumb waiter | One more on top | Walk past the recipient of the top parcel and it is handed over |
+| The back | Dumb waiter | One more on top | Walk past the recipient of any parcel in the stack and it is handed over |
 | The back | Over the top | Steady | Heave reaches 6 m |
 | The back | Skyscraper (2 points) | Over the top, One more on top 2 | Six more on the stack. Closes Low centre |
 | The back | Low centre (2 points) | Steady, Dumb waiter | Landings sway the stack half as much, and the first break of a day doesn't count. Closes Skyscraper |
 | The boots | Shoulder | Big steps | Walk straight through crowds; barge and roll build up faster |
 | The boots | Big coat (2) | Shoulder | Glide; then sink more slowly |
-| The boots | No brakes (2 points) | Gale dash, Shoulder | Meant to let nothing slow him. *Today it changes nothing: it only adds to the Bulldozer's Ram, which a story doesn't have.* |
+| The boots | No brakes (2 points) | Gale dash, Shoulder | Up to speed in half the time, and at full charge snow and rain can't make him slip |
 
 ### Siri
 
@@ -323,6 +323,6 @@ Each courier has two branches of their own and shares the third, **People**.
 | The air | Dive (2 points) | Updraft, Kite string 2 | Hold Sled in the air to dive. A drop-off from a dive tips half as much again. Closes Never land |
 | The air | Never land (2 points) | Warm air, One more jump 2 | The chain stands still while she is in the air. Closes Dive |
 | The roofs | Second dash (2) | Quick feet | Two dashes before she lands; then a quarter further |
-| The roofs | Hurdler | Quick feet | Meant to let low things not slow her. *Today it changes nothing: it needs the Sprinter's momentum, which a story doesn't have.* |
+| The roofs | Hurdler | Quick feet | Momentum: running on without a stop makes her up to a fifth faster, and a bump doesn't slow her |
 | The roofs | Tailspin | Second dash | A wall kick gives the dash back |
-| The roofs | The long one (2 points) | Tailspin, Quick feet 2 | Jump a tenth higher. *The longer leap needs momentum too, so it does not come today.* |
+| The roofs | The long one (2 points) | Tailspin, Quick feet 2 | Jump a tenth higher; after three seconds of running on, a jump goes half as far again |

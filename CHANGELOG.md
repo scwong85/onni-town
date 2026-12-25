@@ -1,15 +1,21 @@
 # Changelog
 
+## 2026-12-25 — Story skills that did nothing
+
+- **Seven story skills now do what they say.** Kai's Long slide and Wilma's Big shawl bring the glide they improve. Bruno's No brakes gets him up to speed in half the time and stops him slipping. Siri's Hurdler and The long one bring the momentum they need. Wilma's Room at heel is now *At your heel* (what an animal does there, it does half as well again), and The flock lets her walk through crowds. Points already spent count.
+- **Bruno's Dumb waiter** hands over any parcel in the stack, as it said. Seven other skills now say what they really do.
+- **Free play:** hiring Bruno no longer shortens your throws to 3 m.
+- `tests/story-skills.test.ts`: every rank of every skill changes something, and has what it needs to work.
+
 ## 2026-12-25 — Documentation brought up to date
 
-Docs only: nothing in the game changes. Every claim was checked against the code.
+Every claim was checked against the code. What that check found in the game is fixed below.
 
 - **New: `docs/COURIERS.md`**, a guide to the five couriers. For each one: signature, trade-off, kit, own move, both subclasses with what the button does, the hybrid set, and how to play them well. Buttons are given for keyboard, controller and phone. It also has the shared moves with their numbers, the *fine line* rule, what differs between the modes, and every story skill, without spoilers. `README.md` and `docs/HELP.md` link to it.
 - **`docs/HELP.md`**: the three modes up front, a controls table with a phone column, real co-op verbs, how story mode's days and skills work, ranks and hired couriers in free play. Out-of-date numbers are fixed (save version, mail per player, legendary odds, Bruno's roll).
 - **`README.md`**: three ways to play, all eight challenges, save 30 and protocol 39, what CI runs. **`docs/DESIGN.md`**: what comes next is M42.
 - **`docs/story-writing.md`**: every example is now made up, so it spoils nothing. New: `town:`, `gate`, `opengate`, and which skill effects need something else to work.
 - `CREDITS.md`, `docs/music.md` and the Status lines of seven plans.
-- Found on the way, not changed: six story skills do nothing, or less than they say, today. They are marked in the story skill tables.
 
 ## 2026-12-25 — Story mode: all six parts, for all five couriers
 
