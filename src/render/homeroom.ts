@@ -4,6 +4,7 @@ import type { PetKind } from '../sim/content';
 import type { Kit } from './kit';
 import { PetView, type PetCoat } from './pets';
 import type { PetMood } from './petstage';
+import type { Character } from './character';
 
 /**
  * M27 step 3b: the Home screen's room, a small cottage interior in the town's toon style. Crafted furniture stands
@@ -33,6 +34,9 @@ export interface HomeRoom {
   turn(rate: number): void;
   /** For tests: the models standing, the pets and what they are doing. */
   info(): { pieces: Record<string, string>; pets: { kind: string; idle: string; x: number; z: number }[]; spots: boolean; screen: Record<string, { x: number; y: number }> };
+  /** Town life: who sits at the table with you (`null`: nobody), and what is on it. */
+  /** Who sits down with you: one guest, or two. */
+  table(guests: readonly string[], laid: boolean): void;
   dispose(): void;
 }
 
@@ -41,7 +45,7 @@ const ROOM = { w: 6, d: 5, h: 2.9 } as const;
 const WINDOW = { x: 0.15, y0: 1.15, y1: 2.15, w: 1.3 } as const;
 const DOOR = { z: 1.15, w: 1.0, h: 2.1 } as const;
 
-export function createHomeRoom(canvas: HTMLCanvasElement, kit: Kit, slots: readonly RoomSlot[], pets: readonly RoomPet[]): HomeRoom {
+export function createHomeRoom(canvas: HTMLCanvasElement, kit: Kit, slots: readonly RoomSlot[], pets: readonly RoomPet[], figure?: (id: string) => Character): HomeRoom {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false });
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
@@ -154,6 +158,69 @@ export function createHomeRoom(canvas: HTMLCanvasElement, kit: Kit, slots: reado
   mesh(shell, new THREE.CylinderGeometry(0.008, 0.008, 0.5, 6), '#3a2e2a', -0.7, ROOM.h - 0.25, 0.3, 0);
   mesh(shell, new THREE.SphereGeometry(0.22, 18, 12, 0, Math.PI * 2, 0, Math.PI / 2), '#e8a05a', -0.7, ROOM.h - 0.55, 0.3).material = kit.variant('#e8a05a', THREE.DoubleSide);
   mesh(shell, new THREE.SphereGeometry(0.07, 12, 8), '#fff4d6', -0.7, ROOM.h - 0.58, 0.3, 0, keep(new THREE.MeshBasicMaterial({ color: '#fff4d6' })));
+
+  // ---- Town life: you live here, so there is a bed, a stove and a table with two stools.
+  const TABLE = { x: 1.25, z: -0.75 } as const;
+  const sitters = new Map<string, Character>();
+  let atTable: readonly string[] = [];
+  const laidOut = new THREE.Group(), extra = new THREE.Group(); // `extra`: a crate to sit on, for a third
+  if (figure) {
+    const at = (parent: THREE.Object3D, geo: THREE.BufferGeometry, hex: string, x: number, y: number, z: number, outline = 1) => mesh(parent, geo, hex, x, y, z, outline);
+    const bed = new THREE.Group();
+    bed.position.set(2.35, 0, 1.3);
+    shell.add(bed);
+    at(bed, rbox(1.06, 0.26, 2.0, 0.04), '#a77e58', 0, 0.2, 0);
+    at(bed, rbox(1.06, 0.62, 0.1, 0.04), '#8a5f3c', 0, 0.42, -1.0);
+    at(bed, rbox(0.98, 0.2, 1.9, 0.08), '#fff6e4', 0, 0.4, 0);
+    at(bed, rbox(1.04, 0.16, 1.3, 0.07), '#5f8f9a', 0, 0.48, 0.32);
+    at(bed, rbox(1.05, 0.17, 0.22, 0.07), '#f2e3c8', 0, 0.485, -0.3, 0.6);
+    at(bed, rbox(0.62, 0.16, 0.34, 0.08), '#ffffff', 0, 0.55, -0.68, 0.6);
+    const stove = new THREE.Group();
+    stove.position.set(-2.3, 0, -2.05);
+    shell.add(stove);
+    at(stove, rbox(0.9, 0.78, 0.64, 0.05), '#4a5270', 0, 0.45, 0);
+    at(stove, rbox(0.98, 0.07, 0.72, 0.02), '#343a52', 0, 0.87, 0);
+    at(stove, rbox(0.46, 0.34, 0.04, 0.03), '#2d3246', -0.12, 0.46, 0.33, 0.6);
+    const ember = new THREE.Mesh(new THREE.PlaneGeometry(0.34, 0.14), keep(new THREE.MeshBasicMaterial({ color: '#ff9a3c' })));
+    ember.position.set(-0.12, 0.44, 0.356);
+    stove.add(ember);
+    at(stove, new THREE.CylinderGeometry(0.09, 0.09, 2.0, 14), '#343a52', 0.24, 1.9, -0.12, 0.6);
+    at(stove, new THREE.CylinderGeometry(0.2, 0.17, 0.24, 20), '#d9603b', -0.18, 1.03, 0.05);
+    at(stove, new THREE.CylinderGeometry(0.215, 0.215, 0.03, 20), '#e8b84a', -0.18, 1.16, 0.05, 0.5);
+    at(stove, new THREE.SphereGeometry(0.03, 8, 6), '#343a52', -0.18, 1.2, 0.05, 0);
+    const table = new THREE.Group();
+    table.position.set(TABLE.x, 0, TABLE.z);
+    shell.add(table);
+    at(table, new THREE.CylinderGeometry(0.56, 0.56, 0.07, 32), '#c39a62', 0, 0.62, 0);
+    at(table, new THREE.CylinderGeometry(0.08, 0.1, 0.58, 14), '#8a5f3c', 0, 0.31, 0);
+    at(table, new THREE.CylinderGeometry(0.28, 0.32, 0.06, 20), '#8a5f3c', 0, 0.03, 0, 0.6);
+    for (const sx of [-1, 1]) {
+      at(table, new THREE.CylinderGeometry(0.23, 0.23, 0.07, 20), '#d9786a', sx * 0.86, 0.36, 0);
+      for (const [lx, lz] of [[-0.12, -0.12], [0.12, -0.12], [0, 0.15]] as const) at(table, new THREE.CylinderGeometry(0.025, 0.03, 0.34, 8), '#8a5f3c', sx * 0.86 + lx, 0.17, lz, 0);
+    }
+    at(extra, rbox(0.46, 0.38, 0.4, 0.03), '#c39a62', 0.05, 0.19, -0.84);
+    at(extra, new THREE.CylinderGeometry(0.11, 0.08, 0.07, 20), '#7fb0d8', 0.05, 0.69, -0.32, 0.6);
+    extra.visible = false;
+    table.add(extra);
+    laidOut.visible = false;
+    table.add(laidOut);
+    for (const sx of [-1, 1]) {
+      at(laidOut, new THREE.CylinderGeometry(0.15, 0.09, 0.07, 20), '#fff6e4', sx * 0.3, 0.69, 0.05, 0.6);
+      at(laidOut, new THREE.CylinderGeometry(0.12, 0.12, 0.02, 20), '#e8a05a', sx * 0.3, 0.72, 0.05, 0);
+    }
+    at(laidOut, new THREE.CylinderGeometry(0.035, 0.04, 0.16, 10), '#fff6e4', 0, 0.74, -0.2, 0.5);
+    const flame = new THREE.Mesh(new THREE.SphereGeometry(0.03, 8, 8).scale(1, 1.7, 1), keep(new THREE.MeshBasicMaterial({ color: '#ffcf4a' })));
+    flame.position.set(0, 0.87, -0.2);
+    laidOut.add(flame);
+  }
+  /** They sit across from each other: legs under the table, so sitting is a matter of height. */
+  const seat = (id: string, dt: number) => {
+    const c = sitters.get(id);
+    if (!c) return;
+    if (id !== 'you' && id !== atTable[0]) { c.placeActivity({ x: TABLE.x + 0.05, y: 0.06, z: TABLE.z - 0.84 }, 0, 'idle', dt, 5); return; }
+    const side = id === 'you' ? -1 : 1;
+    c.placeActivity({ x: TABLE.x + side * 0.84, y: 0.06, z: TABLE.z }, -side * (Math.PI / 2 - 0.35), 'idle', dt, side + 3);
+  };
 
   // ---- The spots: a soft ring on the floor, a rounded frame on a wall or shelf; brighter on the one being filled.
   const spotMat = keep(new THREE.MeshBasicMaterial({ color: '#ffe9a8', transparent: true, opacity: 0.6, depthWrite: false }));
@@ -305,6 +372,87 @@ export function createHomeRoom(canvas: HTMLCanvasElement, kit: Kit, slots: reado
         });
         break;
       }
+      // Town life: things found, mended and made.
+      case 'reel': {
+        for (const sx of [-1, 1]) add(new THREE.CylinderGeometry(0.15, 0.15, 0.03, 24).rotateZ(Math.PI / 2), '#b88a54', sx * 0.09, 0.16, 0);
+        add(new THREE.CylinderGeometry(0.11, 0.11, 0.15, 20).rotateZ(Math.PI / 2), '#f2e3c8', 0, 0.16, 0, 0.5);
+        for (const [sx, hex] of [[-1, '#8a6239'], [1, '#e0605a']] as const) add(new THREE.CylinderGeometry(0.025, 0.03, 0.14, 10).rotateZ(Math.PI / 2), hex, sx * 0.17, 0.2, 0, 0.6);
+        break;
+      }
+      case 'bell': {
+        add(new THREE.CylinderGeometry(0.17, 0.18, 0.04, 24), '#a77e58', 0, 0.02, 0);
+        add(new THREE.SphereGeometry(0.15, 24, 14, 0, Math.PI * 2, 0, Math.PI / 2), '#8fd8cc', 0, 0.05, 0, 0.8, keep(new THREE.MeshBasicMaterial({ color: '#a8ece0', transparent: true, opacity: 0.6 })));
+        add(new THREE.SphereGeometry(0.028, 10, 8), '#a77e58', 0, 0.22, 0, 0.6);
+        break;
+      }
+      case 'jar': {
+        add(new THREE.CylinderGeometry(0.08, 0.075, 0.2, 18), '#bfe6ee', 0, 0.1, 0, 0.8, keep(new THREE.MeshBasicMaterial({ color: '#c8eef4', transparent: true, opacity: 0.6 })));
+        for (const [x, y, z, hex] of [[-0.07, 0.36, 0.02, '#ffd166'], [0.08, 0.34, 0.03, '#f28fb0'], [0, 0.42, -0.02, '#ffffff'], [0.03, 0.33, 0.07, '#ffd166']] as const) {
+          add(new THREE.CylinderGeometry(0.008, 0.008, y - 0.08, 6), '#5f9a52', x * 0.6, y / 2 + 0.02, z * 0.6, 0);
+          add(new THREE.IcosahedronGeometry(0.05, 1), hex, x, y, z, 0.6);
+        }
+        break;
+      }
+      case 'peas': {
+        add(new THREE.CylinderGeometry(0.08, 0.06, 0.18, 18), '#e8d8b8', 0, 0.09, 0);
+        for (let i = 0; i < 7; i++) {
+          const a = i * 0.9, x = Math.cos(a) * 0.1, z = Math.sin(a) * 0.06, y = 0.32 + (i % 3) * 0.06;
+          add(new THREE.CylinderGeometry(0.006, 0.006, y - 0.12, 6), '#5f9a52', x * 0.6, y / 2 + 0.06, z * 0.6, 0);
+          add(new THREE.IcosahedronGeometry(0.045, 1), ['#f28fb0', '#b58fe0', '#ffd6e6'][i % 3]!, x, y, z, 0.6);
+        }
+        break;
+      }
+      case 'flyjar': {
+        add(new THREE.CylinderGeometry(0.1, 0.1, 0.24, 18), '#bfe6ee', 0, 0.12, 0, 0.8, keep(new THREE.MeshBasicMaterial({ color: '#c8eef4', transparent: true, opacity: 0.45, depthWrite: false })));
+        add(new THREE.CylinderGeometry(0.105, 0.105, 0.04, 18), '#b98f5e', 0, 0.26, 0, 0.7);
+        const glow = new THREE.PointLight(0xffe27a, 1, 2.2, 1.8);
+        glow.position.set(0, 0.14, 0.08);
+        o.add(glow);
+        const lights = [0, 1, 2, 3].map((i) => { const m = keep(new THREE.MeshBasicMaterial({ color: '#ffee8a' })), at = [Math.sin(i * 1.9) * 0.05, 0.07 + i * 0.04, Math.cos(i * 1.9) * 0.05] as const; add(new THREE.SphereGeometry(0.018, 8, 6), '#ffee8a', at[0], at[1], at[2], 0, m); return m; });
+        const dark = new THREE.Color('#4a4a34'), lit = new THREE.Color('#ffee8a');
+        anim.push((t) => { let sum = 0; lights.forEach((m, i) => { const k = Math.max(0, Math.sin(t * 1.4 + i * 1.57)); sum += k; m.color.lerpColors(dark, lit, k); }); glow.intensity = 0.4 + sum * 0.5; });
+        break;
+      }
+      case 'sunflower': {
+        add(new THREE.CylinderGeometry(0.2, 0.15, 0.28, 18), '#c2703f', 0, 0.14, 0);
+        add(new THREE.CylinderGeometry(0.022, 0.026, 1.15, 8), '#5f9a52', 0, 0.8, 0, 0.6);
+        for (const [x, y] of [[-0.12, 0.6], [0.13, 0.85]] as const) add(new THREE.IcosahedronGeometry(0.1, 1), '#6fb05c', x, y, 0, 0.6).scale.set(1.3, 0.45, 0.8);
+        for (let i = 0; i < 12; i++) { const a = (i / 12) * Math.PI * 2, m = add(new THREE.IcosahedronGeometry(0.075, 1), '#ffc93c', Math.cos(a) * 0.18, 1.4 + Math.sin(a) * 0.18, 0.06, 0.6); m.scale.set(1.3, 0.8, 0.4); m.rotation.z = a; }
+        add(new THREE.CylinderGeometry(0.14, 0.14, 0.07, 18).rotateX(Math.PI / 2), '#6b4226', 0, 1.4, 0.09, 0.7);
+        break;
+      }
+      case 'gold_tooth': {
+        add(rbox(0.3, 0.06, 0.2, 0.03), '#7a4a6a', 0, 0.03, 0);
+        const tooth = add(rbox(0.12, 0.12, 0.1, 0.04), '#f2c14e', 0, 0.15, 0);
+        for (const sx of [-1, 1]) mesh(tooth, new THREE.ConeGeometry(0.03, 0.08, 10).rotateX(Math.PI), '#f2c14e', sx * 0.032, -0.08, 0, 0.6);
+        break;
+      }
+      case 'sandwich_tin': {
+        add(rbox(0.34, 0.15, 0.24, 0.03), '#5a8ac0', 0, 0.08, 0);
+        add(rbox(0.36, 0.05, 0.26, 0.02), '#7aa8d8', 0, 0.17, 0, 0.6);
+        add(rbox(0.1, 0.03, 0.02, 0.01), '#e8e2d4', 0, 0.14, 0.13, 0);
+        break;
+      }
+      case 'odd_boot': {
+        add(new THREE.CylinderGeometry(0.075, 0.08, 0.24, 16), '#5f7a4a', -0.05, 0.18, 0);
+        add(rbox(0.26, 0.11, 0.14, 0.05), '#5f7a4a', 0.03, 0.07, 0);
+        add(new THREE.TorusGeometry(0.076, 0.018, 8, 20).rotateX(Math.PI / 2), '#8aa86a', -0.05, 0.3, 0, 0);
+        break;
+      }
+      case 'blue_key': {
+        add(new THREE.CylinderGeometry(0.012, 0.012, 0.07, 6).rotateX(Math.PI / 2), '#6b5a4a', 0, 0.2, 0.05, 0);
+        for (const sx of [-1, 1]) add(rbox(0.015, 0.24, 0.01, 0.004), '#7fb0d8', sx * 0.03, 0.08, 0.07, 0).rotation.z = sx * 0.24;
+        add(new THREE.TorusGeometry(0.055, 0.016, 8, 20), '#e2b44a', 0, -0.06, 0.07, 0.6);
+        add(rbox(0.024, 0.2, 0.024, 0.006), '#e2b44a', 0, -0.2, 0.07, 0.6);
+        for (const y of [-0.24, -0.29]) add(rbox(0.07, 0.022, 0.02, 0.005), '#e2b44a', 0.04, y, 0.07, 0);
+        break;
+      }
+      case 'bookmark': {
+        add(rbox(0.16, 0.44, 0.012, 0.004), '#d9506a', 0, 0, 0.05, 0.6);
+        add(rbox(0.11, 0.02, 0.014, 0.003), '#fff6e4', 0, 0.08, 0.052, 0); add(rbox(0.11, 0.02, 0.014, 0.003), '#fff6e4', 0, 0.02, 0.052, 0);
+        add(new THREE.CylinderGeometry(0.012, 0.03, 0.12, 8), '#ffd166', 0, -0.28, 0.05, 0.5);
+        break;
+      }
       case 'books': {
         const hexes = ['#c2603f', '#5a8ac0', '#e8b84a', '#6aa060', '#a86ab0', '#d9786a'];
         let x = -0.3;
@@ -315,6 +463,51 @@ export function createHomeRoom(canvas: HTMLCanvasElement, kit: Kit, slots: reado
           x += w + 0.008;
         });
         add(rbox(0.04, 0.2, 0.14, 0.01), '#8a6a4a', x + 0.12, 0.1, 0, 0.6); // a bookend
+        break;
+      }
+      case 'cup': {
+        const blue = '#5f9fd0', gold = '#f2c14e';
+        add(new THREE.CylinderGeometry(0.17, 0.12, 0.03, 24), '#fff6e4', 0, 0.02, 0, 0.6);
+        add(new THREE.CylinderGeometry(0.12, 0.08, 0.15, 24), blue, 0, 0.11, 0);
+        add(new THREE.CylinderGeometry(0.105, 0.105, 0.01, 24), '#fff6e4', 0, 0.186, 0, 0);
+        add(new THREE.TorusGeometry(0.05, 0.016, 8, 20), '#8fd8cc', -0.13, 0.12, 0, 0.6);
+        for (const [x, r] of [[-0.03, 0.5], [0.02, -0.35], [0.05, 0.45]] as const) add(rbox(0.012, 0.08, 0.01, 0.003), gold, x, 0.1 + x, 0.105, 0).rotation.z = r;
+        break;
+      }
+      case 'kite': {
+        const k = add(new THREE.CylinderGeometry(0.27, 0.27, 0.012, 4).rotateX(Math.PI / 2), '#e0605a', 0, 0.04, 0.06);
+        k.scale.y = 1.25;
+        add(rbox(0.012, 0.66, 0.012, 0.003), '#8a6239', 0, 0.04, 0.075, 0); add(rbox(0.52, 0.012, 0.012, 0.003), '#8a6239', 0, 0.08, 0.075, 0);
+        add(rbox(0.16, 0.14, 0.014, 0.004), '#ffd166', 0.09, -0.06, 0.07, 0);
+        for (let i = 0; i < 3; i++) add(rbox(0.09, 0.03, 0.012, 0.004), i % 2 ? '#ffd166' : '#5f9fd0', Math.sin(i * 2) * 0.05, -0.36 - i * 0.07, 0.06, 0).rotation.z = i % 2 ? 0.4 : -0.4;
+        break;
+      }
+      case 'sign': {
+        add(rbox(0.7, 0.36, 0.025, 0.02), '#5f9fd0', 0, 0, 0.04);
+        add(rbox(0.62, 0.28, 0.01, 0.01), '#fff6e4', 0, 0, 0.056, 0);
+        for (const [y, w] of [[0.06, 0.44], [-0.05, 0.3]] as const) add(rbox(w, 0.05, 0.008, 0.003), '#3f6f98', 0, y, 0.063, 0);
+        break;
+      }
+      case 'watch': {
+        add(new THREE.CylinderGeometry(0.13, 0.13, 0.035, 28).rotateX(Math.PI / 2), '#d9a441', 0, 0.15, 0);
+        add(new THREE.CylinderGeometry(0.108, 0.108, 0.01, 28).rotateX(Math.PI / 2), '#fff6e4', 0, 0.15, 0.018, 0);
+        add(rbox(0.012, 0.075, 0.006, 0.002), '#3a2e2a', 0, 0.185, 0.026, 0); add(rbox(0.055, 0.012, 0.006, 0.002), '#3a2e2a', 0.025, 0.15, 0.026, 0);
+        add(new THREE.TorusGeometry(0.03, 0.009, 8, 16), '#d9a441', 0, 0.31, 0, 0.5);
+        break;
+      }
+      case 'harmonica': {
+        add(rbox(0.34, 0.09, 0.09, 0.02), '#c9ced4', 0, 0.06, 0); add(rbox(0.35, 0.03, 0.095, 0.004), '#a83a2c', 0, 0.06, 0, 0);
+        for (let i = 0; i < 7; i++) add(rbox(0.022, 0.018, 0.004, 0.001), '#2a2630', -0.12 + i * 0.04, 0.06, 0.049, 0);
+        break;
+      }
+      case 'cake_figure': {
+        add(new THREE.CylinderGeometry(0.13, 0.14, 0.04, 22), '#fff6e4', 0, 0.02, 0);
+        for (const [x, hex] of [[-0.05, '#ffffff'], [0.05, '#3a3f56']] as const) { add(new THREE.ConeGeometry(x < 0 ? 0.06 : 0.04, 0.17, 14), hex, x, 0.125, 0, 0.6); add(new THREE.SphereGeometry(0.032, 12, 10), '#f0c8a8', x, 0.225, 0, 0.5); }
+        break;
+      }
+      case 'scarf': {
+        add(rbox(0.11, 0.56, 0.03, 0.02), '#d9786a', -0.05, -0.04, 0.07); add(rbox(0.11, 0.4, 0.03, 0.02), '#d9786a', 0.07, 0.04, 0.08);
+        for (const [x, y] of [[-0.05, 0.08], [-0.05, -0.12], [0.07, 0.06], [0.07, -0.08]] as const) add(rbox(0.112, 0.045, 0.034, 0.01), '#ffe3a3', x, y, x > 0 ? 0.081 : 0.071, 0);
         break;
       }
       default:
@@ -369,7 +562,8 @@ export function createHomeRoom(canvas: HTMLCanvasElement, kit: Kit, slots: reado
 
   // ---- The camera: a three-quarter view from the front right, turned a little by a drag or the right stick.
   const cam = new THREE.PerspectiveCamera(38, 1, 0.1, 40);
-  const look = new THREE.Vector3(-0.1, 0.95, -0.35);
+  const look = new THREE.Vector3(-0.1, 0.95, -0.35), wide = look.clone(), close = new THREE.Vector3(TABLE.x, 1.0, TABLE.z);
+  let near = 0;
   let yaw = 0, yawGoal = 0, turnRate = 0, insetPx = 0;
   const YAW = { base: 0.42, span: 0.4 } as const;
   const frameCam = () => {
@@ -377,8 +571,9 @@ export function createHomeRoom(canvas: HTMLCanvasElement, kit: Kit, slots: reado
     // Far enough back to fit the room's width on a narrow screen as well as a wide one.
     const w = canvas.clientWidth || 640, h = canvas.clientHeight || 400;
     const free = Math.max(0.6, (w - insetPx) / h); // the aspect of the part the panels leave
-    const dist = 7.4 + Math.max(0, 1.5 - free) * 3.4;
-    cam.position.set(look.x + Math.sin(a) * dist, look.y + 2.9 + Math.max(0, 1.5 - free) * 1.0, look.z + Math.cos(a) * dist);
+    const dist = 7.4 + Math.max(0, 1.5 - free) * 3.4 - near * 3.9;
+    look.lerpVectors(wide, close, near);
+    cam.position.set(look.x + Math.sin(a) * dist, look.y + 2.9 - near * 1.9 + Math.max(0, 1.5 - free) * 1.0, look.z + Math.cos(a) * dist);
     cam.lookAt(look);
     if (insetPx > 0) cam.setViewOffset(w, h, insetPx / 2, 0, w, h); else cam.clearViewOffset();
     cam.updateProjectionMatrix();
@@ -436,7 +631,10 @@ export function createHomeRoom(canvas: HTMLCanvasElement, kit: Kit, slots: reado
     size();
     yawGoal = Math.max(-YAW.span, Math.min(YAW.span, yawGoal + turnRate * dt));
     yaw += (yawGoal - yaw) * Math.min(1, dt * 6);
+    near += ((atTable.length ? 1 : 0) - near) * Math.min(1, dt * 3);
+    if (near < 0.002) near = 0;
     frameCam();
+    if (atTable.length) for (const id of [...atTable, 'you']) seat(id, dt);
     // Spots: shown while arranging, pulsing; the one being filled brighter.
     const pulse = 0.45 + Math.sin(time * 3.2) * 0.2;
     spotMat.opacity = pulse;
@@ -519,6 +717,18 @@ export function createHomeRoom(canvas: HTMLCanvasElement, kit: Kit, slots: reado
           return [id, { x: ((tmp.x + 1) / 2) * canvas.clientWidth, y: ((1 - tmp.y) / 2) * canvas.clientHeight }];
         })),
       };
+    },
+    table(guests, laid) {
+      laidOut.visible = laid;
+      if (guests.join() === atTable.join() || !figure) return;
+      extra.visible = guests.length > 1;
+      for (const c of sitters.values()) c.group.visible = false;
+      atTable = [...guests];
+      for (const id of guests.length ? [...guests, 'you'] : []) {
+        let c = sitters.get(id);
+        if (!c) { c = figure(id); sitters.set(id, c); scene.add(c.group); }
+        c.group.visible = true;
+      }
     },
     dispose() {
       dead = true;

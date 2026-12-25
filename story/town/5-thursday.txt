@@ -1,0 +1,514 @@
+# ---- Thursday: rain. Twelve cups, six years late. ----
+day thu town: Thursday
+  recap: Rain. It started in the night, on tiptoe, and now it has got its boots on.
+  goal: Halla has the day's mail. All of it is under an umbrella.
+  goal if have thick_letter: There's a letter for the Blue Door, on a Thursday. Bring it round with the rest.
+  goal if fact blue_wall: Nothing you have to do. Have a look round. Your own bed ends the day.
+  weather: rain
+  start: counter
+  block wetslot: 6.5 2.5 -55 5.6 2.5 0.4
+  mail cups: teacup_set to noora
+  mail lamps: lamp_glass to lumi
+  mail tea: tea_tin to bram
+  mail rope: rope_coil to eino
+  route halla: 0 home holding an umbrella over the mail
+  route saga: 0 home arranging flowers, 0.42 flowerbeds holding an umbrella over a Gerald, 0.6 home arranging flowers
+  route elsa: 0 home tending her hives, 0.4 flowerbeds looking for a gap in the rain, 0.52 home jarring honey
+  route noora: 0 home making coffee, 0.45 cafe_terrace looking at the wall, 0.6 home making coffee, 0.76 cafe_terrace laying a table
+  route lumi: 0 home tinkering, 0.3 clock_square_e counting drops, 0.5 home tinkering
+  route aino: 0 home baking
+  route bram: 0 canal_steps fishing, 0.62 home not cooking
+  route marit: 0 crate holding an umbrella over her books, 0.7 fountain_chat_b reading
+  route albin: 0 home watching gulls through binoculars, 0.65 fountain_lunch_a feeding the sparrows a five-course dinner
+
+scene thu_dawn at dawn
+  day: thu
+  > Halla has an umbrella up indoors. There is no hole in the roof. She has checked, and it is up all the same.
+  halla: Good morning. There are four parcels and a letter, and I am not happy with two of them.
+  * What's wrong with them?
+    halla: This one was posted six years ago.
+  * Shall I take them back?
+    halla: You cannot take back six years. I have looked for the form.
+  > It's a wooden box, stamped on every side. MISSORTED. NOT KNOWN. TRY ISLAND. NOT ISLAND.
+  halla: "Lindqvist, Canal Row 3." It has been behind a radiator. There is nobody here of that name, and no number three. The café is the nearest door, so it goes to the café.
+  halla: And then this. The Blue Door.
+  * But it's Thursday.
+    halla: It *is* Thursday. In six years it has never been Thursday. And it is thick.
+  * That's number three hundred and twelve, then.
+    halla: You count too. Good. I have been alone with that.
+  ! give thick_letter
+  ! fact weekly
+  halla: I have said nothing. I have only said what day it is.
+
+# ---- The slot, and what the rain has done to the wall
+scene slot_thick at spot 6.5 0 -53.6 letter
+  day: thu, fri, sat
+  if: have thick_letter
+  > You stop before you get to the wall, because it isn't white.
+  > It has been rained on all night, sideways. The whitewash has gone thin as milk, and under it, in patches, somebody has painted the world's bluest door.
+  ! fact blue_wall
+  ! fact slot
+  * Put your hand on it.
+    > It's wet, and rough, and there: an edge. A hinge, under the plaster. They didn't even take it out. They painted over it.
+  * Stand back and look.
+    > From a few steps away you can see all of it. Two panels above, two below, and the slot where a slot should be, in the middle.
+  > You put the letter in. It's so thick that you have to help it.
+  ! take thick_letter
+
+# ---- Noora, and twelve cups
+scene noora_cups_mail with noora at mail cups
+  noora: That's not mine.
+  * Halla says that it goes to the nearest door.
+    noora: Halla would.
+  > She's reading the label. It takes her a long time. It's four words.
+  noora (shocked): Where's it *been*?
+  * Behind a radiator. For six years.
+  * Do you know them? Lindqvist?
+    > "No," says Noora, to the box.
+  > She gets the lid up with a bread knife. Straw. Twelve blue cups, and a bill, folded once. "For the evenings. E. Lindqvist."
+  ! fact oldname
+  noora: She ordered twelve. You don't order twelve cups if you…
+  * If you what?
+    noora: If you're off. If you're leaving. You'd order none, wouldn't you.
+    ! fact rumour
+  * She?
+    noora: It says "E." It's a guess. I'm a good guesser.
+    noora: Twelve, though. For the *evenings*. Nobody buys twelve cups for evenings they're not going to be there for.
+    ! fact rumour
+  > She counts them out onto the counter with the handles to the right. Then she turns the last one round, to the left.
+  noora: You've got other mail. Go on. It's raining.
+
+scene noora_thu with noora
+  day: thu
+  if: seen noora_cups_mail
+  time: afternoon, evening
+  priority: 1
+  > The rain has stopped for breath. Noora is standing on her terrace with a tray and no cups on it, looking at the wall.
+  noora: It's come through.
+  * It's a beautiful blue.
+    noora: It took four coats. I should think. Blue does.
+  * Did you know that it was there?
+    noora: I run a café. I know where my walls are.
+  noora: They'll plaster it Sunday. Dry it out and plaster it. Best thing.
+  * Is it?
+    > She thinks about this for as long as the rain lets her.
+    noora: Ask me something with coffee in it.
+
+scene noora_cup with noora at show mended_cup
+  > You put it down on the counter. Blue, with gold in the cracks. She looks at the handle, and at which side it's on.
+  * It's for you.
+    > She doesn't pick it up yet.
+  * I only wanted you to see it.
+    noora: I've seen it. It's… Mind it. It's hot. I mean, it could be.
+    ! again
+    -> end
+  noora: Was it you?
+  * Yes. I found the pieces by the wall.
+    noora: They were wrapped up. People think that means rubbish. It doesn't, it means *later*.
+    ! fact noora_signed
+  * Was what me?
+    noora: Right. Nobody, then. It's always nobody, round here. Nobody's very busy.
+    ! fact noora_nameless
+  ! take mended_cup
+  > She puts it on the shelf by the coffee. Not with the others: beside them, where she can see it.
+  noora: That was somebody's. She took two sugars and held it in the wrong hand. She sat by that wall every day and did her honey accounts, and I'd do my homework at the other end.
+  ! fact daughter
+  * Your homework?
+    noora: Fractions. She was good at them.
+  * What happened?
+    noora: Somebody dropped it. It was loud that day.
+  noora: That's one true thing. You get one. Don't make it weird.
+  ! trust noora +2
+
+# ---- Noora can be asked now
+scene noora_invite2 with noora at show invite
+  day: thu, fri, sat
+  if: not seen noora_supper
+  noora: You asked me before. Or you were going to, you had the look.
+  [if fact noora_said_no] noora: I said no.
+  * I'm asking again.
+    noora: What are you making?
+    you: I don't know yet.
+    noora: That's honest. All right. I'm not staying. I'll sit down, but I'm not *staying*.
+    ! guest noora
+  * You can still say no.
+    noora: I know I can. I'm thinking about it.
+    ! again
+
+# ---- Behind the wall
+scene back_nook at spot 6.5 0 -57.1 mark
+  day: thu, fri, sat, sun
+  > It's as wide as two coats. A chair. A lantern on a nail. Under the slot, a shelf with a tea towel on it, folded in three.
+  > On the ground there's a red biscuit tin. The lid isn't shut properly. It couldn't be.
+  ! fact nook
+  > Letters, standing on edge like cards in a drawer. "The Blue Door, Canal Row." All of them. They've been slit with a knife, very neatly, every one.
+  > Whoever it is hasn't only taken them in. The folds have gone soft as cloth. They've been read, and then read again.
+  * Read one.
+    ! fact read_one
+    > You take one from the middle. One page, both sides, somebody who presses hard.
+    > "…I should have come to your door. It was forty steps. I went to the square instead, because I was angry, and I wanted to be angry in front of people."
+    > "I had only heard it said that you were leaving with the money. Nobody had asked you, and I did not either. Then you did leave, and I had made it true."
+    > "It is raining. The bees are well. I am sorry. I will write on Monday."
+    ! fact loan
+    > There's a thumbprint in the corner. It's golden, and it still sticks a little.
+  * Put the lid back on.
+    ! fact tin_shut
+    > It doesn't want to go. You press down gently, the way you'd close a suitcase for somebody.
+  > When you stand up you see the door post. There are pencil marks on it, one above the other, with a letter beside each. "N., 4 years." "N., 5." "N., 6."
+  > They go up past your shoulder. "N., 17" is the last. There's a good deal of door post left.
+  ! fact marks
+
+scene noora_after_nook with noora
+  day: thu, fri, sat
+  if: fact nook
+  priority: 3
+  noora: Somebody's been in my… Somebody's been round the back.
+  * How can you tell?
+    noora: They wiped their feet.
+  * It was me.
+    ! trust noora +1
+    noora: I know it was. You're the only one with a key. I thought that was in the canal for good. I threw it far enough.
+    ! fact daughter
+  > She's drying a cup that is dry.
+  noora: Did you read any?
+  * [if fact read_one] One. I'm sorry.
+    ! fact told_truth
+    noora: Which one? No. Don't. They're all the same one, really. She just gets better at it.
+    ! fact taker
+  * [if fact read_one] No.
+    noora: Right.
+    > She has put a letter down on the counter, from the middle of the tin. It's in the wrong way round.
+    noora: You put it back upside down. It's all right. I'd have read one too.
+    ! fact taker
+  * [if not fact read_one] No. I shut the lid.
+    noora: It doesn't shut. I've sat on it.
+    > And then she laughs, once. It surprises both of you.
+    ! trust noora +1
+    ! fact taker
+  noora: I read them standing up. If you sit down it's as if you're staying. Six years, and I don't know how you start.
+  * How you start what?
+    noora: "Dear" what? She doesn't sign them. She thinks nobody knows. What do you *write* to that?
+  * Do you want me to say anything to anybody?
+    noora: No. God. No. You're the post. You just carry it.
+
+# ---- Marit in the rain
+scene marit_thu with marit
+  day: thu
+  priority: 1
+  marit: "It was a dark and stormy night." It's half past eight in the morning, and it's *still* true.
+  > She has an umbrella over the crate and none over herself.
+  * You're soaked.
+    marit: I'm waterproof. I've been remaindered twice. Poems aren't. They go blotchy, like people at weddings.
+  * How many have you lost?
+    marit: Two novels and a cookery book. I'll be sorry about the soups.
+  marit: I shut at noon, days like this. Always have. I've never once seen what this square looks like in the evening. "Stay, thou art so fair", and then it rains on you.
+  ! fact awning_idea
+
+scene marit_glove with marit at show glove
+  > Marit looks at it. She takes one just like it out of her pocket, and holds up both of them.
+  marit: There you are. I've been going about like half a sentence. Where was it?
+  * Here. Somebody found it on the boat, and kept it dry.
+    ! take glove
+    ! trust marit +1
+    marit: I lost it in *May*! And it's been folded. Who folds a glove?
+  * Somebody's been looking after it. I'll hang on to it for now.
+    marit: Will you? Then I'll keep this one, and we'll be a mystery.
+    ! again
+    -> end
+  marit: I knitted those out of a book. Page sixty-one. Go on, who was it?
+  * He faces the other way when he eats.
+    marit: The tall one with the binoculars! He stands the *whole crossing*. I thought he couldn't stand me.
+  * I said that I wouldn't say.
+    marit: You haven't said. You've looked at the fountain, though.
+  marit: Ha. "Reader, I…" No. I'll think of something. There's a book in here about swifts, if it isn't soup.
+
+scene bench_two with marit
+  day: thu, sat
+  if: built bench_square, seen marit_glove
+  priority: 2
+  > There's a new bench in the square. Marit is at one end of it, Albin is at the other, and between them there's a book, sitting up very straight like a chaperone.
+  @ film
+  @ put marit square_bench
+  @ put albin fountain_lunch_b
+  @ shot 1 2.1 40.5 look 1.6 0.9 34
+  albin (shy): I believe that this is yours. The book. That is, it *was* yours. I bought it from you, in April. You wouldn't remember.
+  marit (sly): "Swifts and Their Ways." You asked if I had anything with less plot.
+  albin (warm): You said, "They never land. That's the plot."
+  @ close marit
+  @ wait 1
+  marit (happy): I did say that. That's quite good.
+  @ shot 1 2.1 40.5 look 1.6 0.9 34
+  > After a while somebody moves the book.
+
+scene marit_scarf with marit at show scarf
+  marit: "She wore it till it wore her." I like it. I've a neck of my own already, thank you.
+
+scene marit_cup with marit at show broken_cup
+  marit: First edition. Loose pages. But it's all there, isn't it? I'd put "slightly foxed" and ask double.
+
+scene marit_envelope with marit at show spoiled_envelope
+  marit: Oh, that's a good one. That's somebody on the edge of a "sorry". They always blot on the name.
+
+scene marit_sign with marit at show tin_sign
+  marit: "In the evenings too." I'd have come! I'd have missed every boat there is.
+
+scene marit_invite with marit at show invite
+  day: thu, sat
+  if: not seen marit_supper
+  marit: "You are cordially." Nobody's cordially anything any more! The boat goes at six.
+  * Then miss it.
+    marit: Do you know that nobody has ever simply *said* that? All right. "To hell with Greece, bring candles." I'll be there.
+    ! guest marit
+  * Another time, then.
+    marit: The saddest two words in the shop. Ask me again before six.
+    ! again
+
+# ---- Eino: an awning; and rope
+scene eino_rope with eino at mail rope
+  eino: Rope.
+  * What's it for?
+    eino: You'd be surprised.
+    > You wait. It seems that this is all there is.
+  * Nice and dry, for a day like this.
+    eino: It's rope.
+  [if built jetty] eino: Jetty held.
+  [if not built jetty] eino: Bridge is still long.
+
+scene eino_awning with eino
+  day: thu, fri, sat
+  if: fact awning_idea, not built awning_crate, not built awning_cafe, not fact awning_where
+  priority: 1
+  eino: She's wet.
+  * Marit? She's got nothing over her.
+    eino: Awning. Two bits, two wool. I've canvas.
+  * Who's got a roof in this town that isn't theirs?
+    eino: Nobody. Two bits, two wool, I'll make one.
+  > He has canvas under his arm already. It's striped.
+  * [if have driftwood 2, have wool 2] Here. Put it over Marit's crate.
+    ! take driftwood 2
+    ! take wool 2
+    ! build awning_crate
+    ! fact awning_where
+    ! trust eino +1
+    eino: Stripes?
+    you: Stripes.
+    eino: Good.
+  * [if have driftwood 2, have wool 2] Here. Put it up at the café.
+    ! take driftwood 2
+    ! take wool 2
+    ! build awning_cafe
+    ! fact awning_where
+    ! trust eino +1
+    eino: Used to be one.
+    > He nods at two old bolts in the café wall, at just the right height.
+  * I'll have to see what I've got.
+    eino: It'll go on raining. No hurry.
+    ! again
+    -> end
+  eino: Strong. You could stand on it. Don't.
+  > He thinks about it.
+  eino: You could, though.
+
+scene eino_sign with eino at show tin_sign
+  > Eino wipes the sign with his sleeve, and goes on after it's clean.
+  eino: Painted that.
+  * When?
+    eino: The Tuesday. They went the Thursday.
+    ! fact rumour
+  * So they weren't leaving?
+    eino: Ordered *cups*.
+    ! fact rumour
+  > He holds it out at the length of his arms, to see if it's straight.
+  * Did you tell anybody?
+    eino: Nobody asked.
+    > It's the only time that you've seen him look as if he'd like to have more words.
+  * It was a good sign.
+    eino: It was.
+
+scene sign_found at spot 12.4 0 -62.6 mark
+  day: thu, fri, sat, sun
+  > Behind the café, between two bins, the rain is playing a tune on something. It's a tin sign, face down, with the string still in the holes.
+  > "CANAL ROW 3. OPEN IN THE EVENINGS TOO."
+  ! give tin_sign
+  ! fact sign
+  * Wipe it clean.
+    > The paint's like new. There isn't a mark where a nail has been. It was never hung.
+  * Look for where it came from.
+    > There are two hooks over the back door, a little rusty. They're just as far apart as the holes.
+
+scene noora_sign with noora at show tin_sign
+  > Noora turns it over, to the side with nothing on it, and lays it down very quietly.
+  noora: Dad was going to put it up on the Friday.
+  ! fact daughter
+  ! fact rumour
+  * Your dad.
+    noora: I said "that". That was going up on the Friday. It's loud in here.
+    > It isn't.
+  * Would you like it?
+    noora: Where would I put it? We shut at six.
+
+# ---- Lumi, Bram, Aino, Saga, Elsa, Ilmari
+scene lumi_glass with lumi at mail lamps
+  lumi: My lamp glasses! Six. I've put my lamp log in the bath because the roof's coming in, and it's the only dry bath.
+  * Is the log all right?
+    lumi: It's *better*. It's got a towel.
+  * What does it say about last night?
+    lumi: Everybody out by ten, on account of fog. Except the one that moves. It went out of the side of the café, and it stood behind the wall for eleven minutes.
+    ! fact lights
+  lumi: Friday's going to be good. Friday it's clear, and there's no moon. You can see *everything* that's on, from my window. I'll show you if you come when the lamps do.
+
+scene lumi_thu with lumi
+  day: thu
+  if: seen lumi_glass
+  time: midday, afternoon, evening
+  lumi: Do you know how to make toast? I'll tell you. You put the bread in and you count to two hundred and fifty. Out loud. If you're interrupted you start again.
+  * That sounds as if it would burn.
+    lumi: One side burns. That's how you know which side.
+  * What if nobody interrupts you?
+    lumi: Then you're lonely, and you've got toast.
+  ! dish toast
+
+scene bram_tea with bram at mail tea
+  bram: Jasmine! All the way from China. I know that leaf. I've *met* that leaf.
+  * Do you ever drink it with anybody?
+    bram: I drink it with whoever's about. It's generally me. We've a good deal in common.
+  * Are you fishing in this?
+    bram: They think they're safe, you see. They think it's all water today. That's when you have 'em.
+
+scene bram_invite with bram at show invite
+  day: thu, fri, sat
+  if: not seen bram_supper
+  bram: *Supper!* The last time I'd an invitation in writing it had a crown on it.
+  * Tonight. When the lamps come on.
+    bram: I'll bring my own spoon. I'll bring my *good* spoon. It's been round the Horn.
+    ! guest bram
+  * I haven't settled on the day yet.
+    bram: Any day. I'm free from now until the end.
+    ! again
+
+scene aino_thu with aino
+  day: thu
+  if: not seen aino_soup
+  priority: 1
+  aino: Look at it! You could float a loaf. Do you know what this weather wants? Mrs Lindqvist's apple soup. Oh, that soup. People came over the *bridge* for it.
+  * Lindqvist? From number three?
+    aino: Did I say Lindqvist? I did. Well, it's on the box now, isn't it, the whole town's read the box.
+  * How do you make it?
+    aino: She'd never say! I got half of it out of her, over the wall.
+  ! fact soup_idea
+  aino: Apples, honey, and an onion, whole, that you take out again before anybody sees. Then there was something else.
+  aino: She'd only laugh. Somebody must have it, she used to have people sitting in there all day.
+  ! fact soup_half
+
+scene aino_soup with aino
+  day: thu, fri, sat
+  if: seen aino_thu, dish apple_soup
+  aino: I can *smell* that from here. That's hers. That's… I'll have to sit down. I've not got anywhere to sit down, I'm made of flour.
+  * It took two of you.
+    aino: It would. She always said that a soup's not finished till somebody's asked for it twice.
+  * Do you want to try it?
+    aino: After you've had your supper, love. It's for whoever's coming.
+
+scene aino_thu_late with aino
+  day: fri, sat
+  if: not fact soup_idea
+  aino: I've been thinking about soup all night. There was an apple soup that they did at the café, at the *old* one. People came over the bridge for it.
+  ! fact soup_idea
+  * How did it go?
+    aino: Apples, honey, an onion that you take out again. And something she'd never tell me. She'd only laugh.
+    ! fact soup_half
+  * Who else would know?
+    aino: Whoever sat in there the longest. I know what went *in*, apples and honey and an onion that you take out. I never knew the rest.
+    ! fact soup_half
+
+scene elsa_soup with elsa
+  day: thu, fri, sat
+  if: fact soup_half, not dish apple_soup
+  priority: 2
+  > You tell her: apples, honey, an onion that you take out again. Elsa has stopped with the lid of a hive in her hands.
+  elsa: And the crust of yesterday's bread. Burnt. To give it a floor.
+  * How do you know that?
+    elsa: I had it every day for eleven years. One notices what one is given.
+  * That's the part that nobody knew.
+    elsa: She told me because I had guessed. She said, "Elsa, you have the tongue of a customs man."
+  elsa: You will want my apples, then. They are the right ones. They were always the right ones, I used to carry them over myself. Take four.
+  ! give apple 4
+  ! dish apple_soup
+  elsa: I have not carried any over for a while.
+
+scene saga_thu with saga
+  day: thu
+  if: not seen saga_bell
+  saga: You're wet, I'm wet, and she's got her chin on her chest. Look at her. It's not the water, it's the *hitting*.
+  * She needs something over her.
+    saga: Something with light in it. I put a jam jar on her, and she looked like something in a museum.
+  * Has she got a name?
+    saga: "Drip". I've crossed it out. I was *angry*.
+
+scene saga_named with saga
+  day: thu, fri, sat
+  if: seen saga_bell
+  priority: 1
+  saga: Announcement! Stand there. No, there, she wants to see your face.
+  > The rose is wide open. It's the reddest thing in the whole wet town.
+  saga: I've crossed out thirty-one names. And then I thought, whoever sent her didn't put a name on, and whoever's looked after her did it anyway. So she isn't mine to name. You do it.
+  * "Postage".
+    saga: *Lady Postage*. Because she came a long way, and somebody's paid for her. Oh, she likes it. She's gone pink.
+  * "Somebody".
+    saga: "Somebody". So when people ask who sent her, I can say it to their faces. That's the best one. That's the *worst* one. I love it.
+  * She isn't called anything. She's just come to stay.
+    saga: "Just Come to Stay". That's a proper rose name, that is. That goes on a label with a Latin bit.
+  ! trust saga +1
+
+scene elsa_thu with elsa
+  day: thu, fri
+  time: midday, afternoon
+  if: seen slot_thick
+  priority: 1
+  elsa: You have been over the bridge already. Your boots say so.
+  * There was a letter for the Blue Door. On a Thursday.
+    elsa: Was there? Perhaps somebody had been listening to a notice.
+  * The rain's got through the whitewash. It's blue.
+    > For a moment she puts her hand on the nearest hive, as if one of you were unsteady.
+    elsa: Is it? Still? They did say that it was good paint.
+  elsa: I should think that one tries to say everything at once, when there are only so many days. It makes a letter fat, and it does not make it better.
+
+scene ilmari_thu with ilmari
+  day: thu
+  ilmari: It is raining at forty-two drops a second on this hat. My granddaughter has measured it. I am the hat.
+  * How long will it go on?
+    ilmari: Until twenty to five. I say that with great confidence, as nobody will remember it.
+  * Is she doing her light log tonight?
+    ilmari: Every night. I put my own lamp out at ten and light it again at five past, so that she has something to rule a line under.
+
+scene halla_thu with halla
+  day: thu
+  time: midday, afternoon, evening
+  halla: I have written an apology for the box. It is in three parts. I do not know where to send it.
+  * To Lindqvist?
+    halla: They moved to the mainland. In the night, on the fish boat. They left the counter wiped. I found that… I noted it down.
+  * To the café, then.
+    > Halla looks at you. It's the look she uses for weighing things.
+    halla: I have thought of the café. I have known everybody's handwriting in this town since they could hold a pencil. I say nothing. I say it every day.
+
+scene albin_thu with albin
+  day: thu
+  if: seen albin_glove, seen marit_glove
+  priority: 2
+  albin: You found her. I saw her *put them on*. Both hands. I've had to sit down on the kerb.
+  * She'd like to know who folds a glove.
+    albin: Oh dear. Was it the folding?
+  * She thinks that you can't stand her.
+    albin: But I do nothing else! I've stood for her from here to the mainland since *April*!
+  * Go and say good morning.
+    albin: What does one say after that?
+    you: Nothing. Then she says something.
+    albin: How well it's arranged.
+
+scene thu_dusk at dusk
+  day: thu
+  > It stops raining at twenty to five, or at least somebody will always say so.
+  > Later there's a light behind the wall, low down. Tonight it stays much longer. It's a thick letter.
+  [if have thick_letter] > But the letter is still in your bag. The light goes out quite soon.
+  [if fact awning_where] > From the other side of the canal comes hammering. It goes on well after dark. It's in no hurry at all.
+  ! fact lantern

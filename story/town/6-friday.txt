@@ -1,0 +1,273 @@
+# ---- Friday: clear, no moon. Every light in town. ----
+day fri town: Friday
+  recap: Everything has been washed, and hung out, and is dripping. Tonight will be clear.
+  goal: Halla has the day's mail. This evening, when the lamps come on, is a good time to be over the bridge.
+  goal if fact taker: Nothing you have to do. Have a look round. Your own bed ends the day.
+  weather: clear
+  start: counter
+  absent: marit
+  block wetslot: 6.5 2.5 -55 5.6 2.5 0.4
+  mail candles: paper_lanterns to aino
+  mail seaglass: sea_glass_jar to saga
+  mail cocoa: cocoa_tin to lumi
+  route halla: 0 home sorting the mail, 0.45 fountain_lunch_b having lunch with Aino, 0.55 home sorting the mail
+  route saga: 0 home arranging flowers, 0.42 flowerbeds talking to the flowerbeds, 0.6 home arranging flowers
+  route elsa: 0 home tending her hives, 0.34 flowerbeds counting bees, 0.52 home jarring honey
+  route noora: 0 home making coffee, 0.3 cafe_terrace wiping the tables, 0.45 home making coffee, 0.72 cafe_terrace laying a table, 0.8 home washing up
+  route lumi: 0 home tinkering, 0.3 clock_square_e looking up, 0.5 home getting her log ready
+  route aino: 0 home baking, 0.45 fountain_lunch_a having lunch with Halla, 0.55 home baking
+  route bram: 0 home sweeping the same leaf back and forth, 0.14 canal_steps fishing, 0.62 bench_w dozing, 0.73 home not cooking
+  route albin: 0 home watching gulls through binoculars, 0.3 west_lawn watching the swifts, 0.6 home writing in his bird log
+  night lumi: clock_square_e counting what is left
+  night albin: west_lawn listening for an owl
+  night aino: home baking tomorrow
+
+scene fri_dawn at dawn
+  day: fri
+  halla: Good morning. Three parcels. The weather is clear and everybody has been told.
+  halla: I must also tell you that there is to be a test tonight. Lumi has been to see me. She has a permit. She wrote it herself, and I stamped it, because it was very well ruled.
+  * A test of what?
+    halla: Of lights. Everybody is to put theirs on, and then out, at the time that they generally do. She wishes to compare.
+  * Isn't that what they'd do in any case?
+    halla: I said that to her. She said, "Yes, but now they will *know*."
+  > She looks at the calendar. There's a pencil ring round Sunday. It has been gone over several times.
+  halla: Two days. I have written to the seven people again. They have replied that the wall is damp.
+
+# ---- The watch: from Lumi's window, or from the back lane
+scene lumi_watch with lumi
+  day: fri
+  time: evening
+  priority: 4
+  if: not fact watched
+  lumi: You came! Come up. Mind the string. That's my chair, that's Grandfather's, and that's a box, so that's you.
+  > From the window you can see all of it: the canal, the square, the hives, and straight down behind the wall.
+  lumi: Bakery, out. Two minutes early. Bram, on, off, on. He's waving it. Post office, second floor: dark. That's you, you're here.
+  * What's that one, low down?
+    lumi: That's the one that moves. *Shh.*
+  * Who's still up at the café?
+    lumi: Nobody, it's out. That isn't the café. *Shh.*
+  ! fact lights
+  ! then fri_watch
+
+scene lane_watch at spot 11.6 0 -65.4 mark
+  day: fri
+  time: evening
+  if: not fact watched
+  > The lane behind the café. There's a good dark corner here, between a pine tree and a bin that has seen worse.
+  > You stand still. It's what you do for cats.
+  ! then fri_watch
+
+scene fri_watch at call
+  @ film
+  @ light 0.95
+  @ put noora nook_in
+  @ put lantern nook_in
+  @ shot 5.2 4.6 -62.6 look 8 0.6 -58
+  @ wait 1.4
+  > There's a hatch in the side of the café, where the wall hides it. Somebody comes out of it with a lantern, and doesn't look round.
+  @ go noora nook
+  @ go lantern nook
+  @ wait noora
+  @ close noora
+  > It's Noora.
+  @ wait 1.2
+  @ shot 9.4 3.4 -59.6 look 6.4 0.8 -57
+  @ do noora read
+  > She doesn't sit down. There's a chair, and she stands next to it, and holds the page up to the light.
+  @ wait 1.4
+  @ close noora
+  @ feel noora warm
+  > Half way down she laughs, without making any noise. She reads that bit again.
+  @ feel noora sad
+  @ wait 1.6
+  > Then she folds it in the old folds, and puts it in the tin with the others, at the end.
+  @ shot 8.6 4.2 -61.8 look 6.6 0.8 -57.2
+  > She says something to the wall. From here you can't hear it. It's short. It looks like "Monday, then".
+  ! fact watched
+  ! fact taker
+  [if fact oldname or fact marks] > Lindqvist. N., four years. N., seventeen. She has been standing in her own front hall.
+  [if fact oldname or fact marks] ! fact daughter
+
+scene lumi_after with lumi
+  day: fri, sat
+  if: fact watched
+  priority: 2
+  lumi: I didn't know that it was *her*. I only had it down as "the one that moves". It's data, I'm not supposed to have wanted anything from it.
+  * Are you going to write it down?
+    lumi: I've written "11 minutes". That's true. I can leave out things that are true, can't I? If I know I've left them out?
+  * Did you see what she was reading?
+    lumi: A letter, one page, both sides. Eight grams. I'm not going to say the rest of it. I'm going to count to something.
+  lumi: The bench lamp and that lantern have never been on at the same time. Not once in a hundred and five. One of them always goes home just before. Isn't that *stupid*?
+
+# ---- Noora
+scene noora_fri with noora
+  day: fri
+  time: morning, midday, afternoon
+  if: not fact taker
+  noora: Lumi wants my lights out at the "usual time". What's usual?
+  * When do you put them out?
+    noora: When I've finished. It's not a *show*.
+  * You're up late, I think.
+    noora: You're not supposed to think. You're supposed to have a croissant.
+
+scene noora_known with noora
+  day: fri, sat
+  if: fact watched, not seen noora_after_nook
+  priority: 3
+  > Noora looks at you, and puts down what she's holding.
+  noora: You've got a face on. You had it on when you came in. What have you seen?
+  * You, last night. With the lantern.
+    > She takes that quite well. She folds a cloth into eight.
+    noora: Right.
+  * Nothing. The wall, from the back.
+    noora: From the back. You don't get a good face like that from a wall.
+  noora: They're mine. I mean they're to me. To us. There's nobody else left of us here, so I read them.
+  ! fact daughter
+  noora: I was going to say something the first week. "Hello, it's Noora, I've got your letters." Then it was the second week. You can't start on the second week.
+  * Does anyone else know?
+    noora: Eino never says. Aino says it all the time and hasn't noticed. Don't you, either.
+  * She'd want to know.
+    noora: *She'd* want. I'm the one who was seventeen. Give me till Sunday. No, don't. I don't know. We're shut.
+
+# ---- Saga, Aino, Elsa, Halla, Ilmari, Bram, Albin, Eino
+scene saga_glass with saga at mail seaglass
+  saga: Sea glass! A whole jar, and *no name on it again*. It's a plague. Everybody in this town's in love with me, and nobody's got a pen.
+  * Perhaps they're shy.
+    saga: I've been shy. It lasted from two till quarter past.
+  * What will you do with it?
+    saga: You have some. You know what to do with it, you've got the hands. I'd only name them.
+  ! give sea_glass 2
+
+scene saga_fri with saga
+  day: fri
+  time: midday, afternoon, evening
+  if: seen saga_glass
+  saga: Can I tell you a thing? It's not a funny one.
+  * Go on.
+    saga: The summer I came, there was a girl at that café. Bigger than me. She gave me a bun and didn't ask.
+    saga: I'd been crying behind the bins, and she just put it down next to me, like you would for a cat.
+    saga: Then one morning they'd gone, and the whole square talked about the weather. I was fourteen. I thought it was *me*.
+  * If you like.
+    saga: There was a girl at that café, the first summer. She put a bun down next to me when I was crying. Like you would for a cat. Next day it was all boarded up, and nobody'd say why.
+  saga: Noora does that. Puts things down next to you. I said so to her once, and she dropped a tray.
+
+scene aino_lanterns with aino at mail candles
+  aino: The paper lanterns! They're for Sunday. If they're going to knock a hole in a wall, we might as well have something hanging up.
+  * What are you planning?
+    aino: Buns, mostly. And a line right across the square, with flags. We had one every summer. It went round the time that… well, it went.
+  * Can I help?
+    aino: You can! It wants a line across the square, first of all. There's always been one.
+  ! fact line_idea
+  aino: Two tufts of wool to plait, and three flowers for the gaps. My flags have been in a drawer with mice, so there are gaps.
+
+scene aino_line with aino
+  day: fri, sat
+  if: fact line_idea, have wool 2, have flower 3, not built line_square
+  priority: 3
+  aino: Is that wool? Is that *flowers*? Is that for my line?
+  * It's all for your line.
+    ! take wool 2
+    ! take flower 3
+    ! build line_square
+    ! trust aino +1
+    aino: Eino can climb, I can shout. It'll be up by the morning.
+  * Not this lot, sorry.
+    aino: No, no. You hang on to it. I'll iron a flag.
+    ! again
+
+scene aino_line_late with aino
+  day: sat
+  if: not fact line_idea
+  aino: It's tomorrow, isn't it, the wall. I thought we'd have flags. A line right across, like we used to. Two tufts of wool and three flowers would do it.
+  ! fact line_idea
+  * I'll see what I can find.
+    aino: And I'll see what the mice have left.
+  * Flags, for a wall?
+    aino: Love, I'd put up flags for a *drain*. It's not about the wall.
+
+scene lumi_cocoa with lumi at mail cocoa
+  lumi: Cocoa, for tonight. It's for staying up. I've got a plan, a clean page and a permit.
+  * What do you need me for?
+    lumi: For seeing it. If only I see it, it's a hobby.
+  * When does it start?
+    lumi: When the lamps come on. You'll know, there'll be lamps on.
+  lumi: You can see behind *everything* from my window. I've got it all except why.
+
+scene elsa_fri with elsa
+  day: fri
+  if: seen elsa_thu or seen elsa_wed
+  time: morning, midday, afternoon
+  elsa: Lumi has been to tell me that I put my light out at eleven minutes past ten, as a rule. I had no idea that I was a rule.
+  * Do you mind?
+    elsa: Not at all. It is a comfort. I thought that nobody had noticed, and somebody has ruled a line.
+  * What do you do until then?
+    elsa: I sit with a page. Some evenings one of us says something.
+  [if built bench_hives] elsa: Have you tried my bench? It is so low that I sit down before I have decided to. I believe that Eino did it on purpose.
+
+scene bram_fri with bram
+  day: fri
+  bram: She wants my lamp out at nine. I'm never in bed at nine! I sit up till all hours, with the charts.
+  * She says a quarter to eight.
+    bram: That's *mainland* time.
+  * What charts?
+    bram: Well. A chart. It's of the harbour. I like to see that it's all still there.
+
+scene albin_fri with albin
+  day: fri
+  priority: 1
+  if: seen albin_map or seen albin_first
+  albin: They've come! Look up. No, higher. No, that's the clock. *There.*
+  > Eleven swifts go over the roofs, screaming like children let out of school.
+  * They look happy.
+    albin: One isn't supposed to say so. It isn't in the literature. But yes. Every year I think that they won't, and every year I'm quite wrong.
+  * Where do they nest?
+    albin: Same hole, same wall, all their lives. If somebody's filled it in, they'll fly at the place for days. I've seen it. It's a hard thing to watch.
+    > He looks at the wall beside the café a little longer than at the others.
+  [if built bench_square] albin: And I had my egg on a *bench*. Facing outwards. Somebody waved. I've put it in the log.
+
+scene albin_invite with albin at show invite
+  day: wed, thu, fri, sat
+  if: not seen albin_supper
+  albin: To supper? With… at a table? I ought to tell you that I've got rather used to a hedge.
+  * There isn't a hedge. There's a window.
+    albin: Then I should be delighted. I shall bring an egg, in case.
+    ! guest albin
+  * Think it over.
+    albin: Thank you. I shall walk about a little.
+    ! again
+
+scene ilmari_fri with ilmari
+  day: fri
+  if: seen lumi_mended or fact kite
+  ilmari: She has told the wind to come on Saturday, after breakfast. I said that one can't *tell* the wind. She showed me the letter.
+  * She wrote to the wind?
+    ilmari: By way of the lighthouse. Very civil. It had a reply slip.
+  * What do you think will happen?
+    ilmari: I've put my hat ready. One ought to look as if one had believed it all along.
+
+scene halla_fri with halla
+  day: fri
+  time: midday, afternoon, evening
+  halla: Since Monday you have climbed the third stair twenty-six times. I thought that you would like to know that you live here.
+  * I do like to know it.
+    halla: Then I shall write it down.
+  * Doesn't it keep you awake?
+    halla: It was quiet for a year before you. *That* kept me awake.
+
+scene eino_fri with eino
+  day: fri
+  if: fact notice
+  eino: They want me to do the wall.
+  * On Sunday?
+    eino: Slot out. Plaster off. Dry it. Plaster on.
+  * Do you want to?
+    eino: No.
+    > He looks at his hammer. It's the same one that he hung the door with.
+    eino: Plaster off, I'll do.
+
+scene fri_dusk at dusk
+  day: fri
+  > One after another they go out, all over town, each at its proper minute. You can almost hear Lumi's pencil.
+  [if fact watched] > Behind the wall it stays on a little longer. You're the only one who isn't counting.
+  [if not fact watched] > Behind the wall one light comes on that nobody has a permit for. It stays for eleven minutes, and goes back the way it came.
+  [if seen elsa_lamp] > And over the hives a green one, at eleven minutes past ten.

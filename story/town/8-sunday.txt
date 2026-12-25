@@ -1,0 +1,490 @@
+# ---- Sunday: clear, golden. Before the lamps are lit. ----
+day sun town: Sunday
+  recap: Sunday. No mail. This evening, before the lamps are lit, they open the wall.
+  goal: No mail today. You have one letter, and until the lamps come on to think about it.
+  goal if fact last_done: It's done. Have a look round, for the last time this week. When you want it to be evening, go home.
+  evening: Go down to the wall
+  weather: clear
+  start: counter
+  block wetslot: 6.5 2.5 -55 5.6 2.5 0.4
+  route halla: 0 home sitting down
+  route saga: 0 home arranging flowers, 0.42 flowerbeds talking to the flowerbeds, 0.6 home arranging flowers
+  route elsa: 0 home tending her hives, 0.45 flowerbeds counting bees, 0.6 home jarring honey
+  route noora: 0 home making coffee, 0.3 cafe_terrace wiping the tables, 0.45 home making coffee, 0.7 cafe_terrace looking at the wall
+  route lumi: 0 home tinkering, 0.3 clock_square_e looking up
+  route aino: 0 home baking
+  route bram: 0 canal_steps fishing, 0.62 bench_w dozing
+  route marit: 0 crate reading
+  route albin: 0 home watching gulls through binoculars, 0.3 west_lawn watching the swifts, 0.55 home writing in his bird log
+  route eino: 0 home sharpening a chisel
+
+flag last_done
+
+scene sun_dawn at dawn
+  day: sun
+  halla: There is no post on Sunday. I come down all the same. One gets used to the counter.
+  [if not have last_letter] > There's an envelope in the middle of it. She's turned it so that the writing faces you. "The Blue Door, Canal Row."
+  [if not have last_letter] halla: This was on the step at six this morning. It is not a Monday. It is not even a day. I do not know who left it, and it smells of clover.
+  [if not have last_letter] ! give last_letter
+  halla: Eino begins before the lamps. After that there is no slot, and it is "return to sender".
+  * [if fact sender] I know who the sender is.
+    halla: So do I. I have known since the second one. I weighed it, and I looked at the writing, and I looked at the ground.
+  * [if not fact sender] And if nobody knows the sender?
+    halla: Then it lies in a drawer here, and I walk past it.
+  * What would you do?
+    halla: I would follow the rule. That is why I am asking the other one of us.
+  halla: You have been quite a good post. I have written it down. I wrote "quite" first, and then I had to add to it.
+
+# ---- The last letter: four ways, or none
+scene last_slot at spot 6.5 0 -53.6 letter
+  day: sun
+  if: have last_letter
+  > The slot has been polished. On the day that it's coming down, somebody has got up and polished it.
+  * [big last=slot] Put the letter in.
+    ! take last_letter
+    ! fact last_done
+    > You hear it land. It doesn't fall far, and it lands on something soft.
+    > You wait a moment. On the other side somebody breathes in. Then there are quick light steps, and a hatch.
+  * Not yet.
+    > There's time. The shadows still come from the bakery side.
+    ! again
+
+scene last_noora with noora at show last_letter
+  day: sun
+  > You hold it out over the counter. She looks at the envelope, and then at you, and she doesn't say that the slot's outside.
+  * [if fact taker or fact daughter] [big last=noora] This is for you. By hand.
+    ! take last_letter
+    ! fact last_done
+    noora (shocked): Don't. Not… You can't just *give* it to a person.
+    you: It's got your address on it.
+    > She takes it. She holds it in both hands, and for once she sits down.
+    @ feel noora crying
+    noora: It's one line.
+    > She reads it again, although it's one line.
+    noora: "I should like to have asked you how you were."
+    noora (brave): Right. Well. I'm not going over there *now*. I've got flour on me.
+    > She hasn't.
+  * [if not fact taker, not fact daughter] Do you know who takes these?
+    noora: I sell coffee. I see cups.
+    > But she says it very slowly, and she says it to the letter.
+    ! again
+  * It can wait a bit longer.
+    noora: Everything can. I'm an expert.
+    ! again
+
+scene last_elsa with elsa at show last_letter
+  day: sun
+  > Elsa sees what you have in your hand.
+  elsa: You have not been able to deliver it. That is quite all right.
+  * [if fact taker] [big last=elsa] There's somebody there. She's read them all. You could go over.
+    ! take last_letter
+    ! fact last_done
+    elsa (shocked): *She*.
+    > She takes the letter back. She folds it, and folds it again, until it's no bigger than a stamp.
+    elsa: How far is it, would you say?
+    you: Forty steps.
+    elsa: I shall need my gloves. No. I had gloves on last time.
+    > She takes them off, one finger at a time, and lays them on a hive.
+  * [if not fact taker] Somebody takes them in. I don't know who.
+    elsa: No. Nor do I. I have found that one can be sorry to a somebody. It only takes longer.
+    ! again
+  * I'll go on, then. There's still time.
+    elsa: Thank you, petal. Mind the step. There are two.
+    ! again
+
+scene last_table at spot 9.2 0 -49.6 herb
+  day: sun
+  if: have last_letter, fact taker, fact sender, seen noora_cup or built bench_square or built bench_hives or fact both
+  > The little table by the wall. There's one cup on it, as there is every day, with the handle to the left.
+  * [big last=table] Lay it for two.
+    ! take last_letter
+    ! fact last_done
+    > You fetch a second chair from the terrace, and a second cup from the shelf by the coffee. Nobody stops you.
+    [if seen noora_cup] > It's the blue one with the gold in it. She watches you take it, and goes on drying the same spoon.
+    > You put the letter up against the sugar. Then you go and tell two people, separately, that somebody's keeping a table for them.
+    > You don't say who. It's true both times.
+  * Leave it as it is.
+    > One cup. It isn't in anybody's way.
+    ! again
+
+# ---- Sunday talk
+scene noora_sun with noora
+  day: sun
+  if: not fact last_done
+  noora: Shut on Sundays. The door's open because it sticks.
+  * How are you?
+    > It seems to be a harder question than most.
+    noora: I'm all right. I polished something.
+  * They start before the lamps.
+    noora: I know when they start. I've swept in front of it. You don't want people tripping.
+
+scene noora_sun_after with noora
+  day: sun
+  if: fact last_done
+  noora: Are you going to stand there all day?
+  * [if chose last noora] Did I do wrong?
+    noora: Yes. Thanks. No, I mean it. That's the first post I've had with my own hands in it. Go away, I'm looking for a clean apron.
+  * [if chose last slot] Did it come?
+    noora: Did what come?
+    > There's a corner of an envelope sticking out of her apron pocket. She sees you see it. She leaves it there.
+  * [if not chose last noora, not chose last slot] There's a second chair at your table.
+    noora: I've got eyes. I'm not moving it. It's in the way there, that's where a chair goes.
+  * I'm just looking at the wall.
+    noora: So's everyone. It's never been so popular.
+
+scene elsa_sun with elsa
+  day: sun
+  if: not fact last_done
+  elsa: What a golden sort of day. One would think that nothing had ever been said on it.
+  * Will you come and watch them open the wall?
+    elsa: I thought that I might stand somewhere near the pine. One sees quite well from there, and is not seen.
+  * The bees are busy.
+    elsa: They do not know that it is Sunday. I have never had the heart to tell them.
+
+scene elsa_sun_after with elsa
+  day: sun
+  if: fact last_done
+  elsa: I have put on my other coat. This is my third other coat.
+  * It suits you.
+    elsa: It is what I wore before. Before, I was a person who sat in cafés.
+  * [if chose last elsa] You haven't gone over yet.
+    elsa: I have gone as far as the gate four times. It is a very good gate. This evening, petal. When there are people, and I cannot turn round.
+
+scene halla_sun with halla
+  day: sun
+  if: fact last_done
+  halla: It is not in the drawer. I have looked. So you have done something with it.
+  * Do you want to know what?
+    halla: Is there a form?
+    you: No.
+    halla: Then no. Yes. *No.* I shall see it for myself, like other people.
+  * It's been delivered.
+    halla: Three hundred and thirteen of three hundred and thirteen. I should like to sit down. I *am* sitting down.
+
+scene marit_sun with marit
+  day: sun
+  marit: I missed it. The boat. I stood on the quay and I watched it go, and I waved, like an *idiot*. I've never been the one who waves.
+  * On purpose?
+    marit: "It was the best of—" You know, I can't think of one. It was just nice.
+  * [if seen bench_two] Was Albin there?
+    marit: With a book, upside down. I said, "You've been here since five." He said, "Since April." Now what do you do with *that*?
+  * There's another one on Thursday.
+    marit: There's always another one on Thursday. I'd never noticed that that was the good bit.
+
+scene albin_sun with albin
+  day: sun
+  albin: I ought to be packing. I have packed. I've had to unpack again, I wanted a clean shirt.
+  * You're staying, then.
+    albin: For the opening of the wall. And then, one thinks, for some lunch. I've stopped planning in a straight line.
+  * What about the swifts?
+    [if fact flown] albin: They've taken up with a kite. I've put it in the log as "red, resident, very well mended".
+    [if not fact flown] albin: They've been flying at that wall all morning. I do believe that they know something.
+
+scene lumi_sun with lumi
+  day: sun
+  if: not fact flown
+  lumi: I've ruled a new page. It hasn't got anything on it. I'm going to see what turns up, and *then* I'll do the headings.
+  * That isn't like you.
+    lumi: I know. It's an experiment. I've given it till supper.
+
+scene aino_sun with aino
+  day: sun
+  aino: Two hundred buns! I know there's forty of us. You can't have a hole in a wall and run out of buns.
+  * Do you know what's behind it?
+    aino: I've known since the day that she walked in and asked for a job at her own… I'll burn something in a minute. I've said nothing. I've been so *good*.
+  * Can I carry any?
+    aino: You can carry one. Inside you. Go on.
+
+scene saga_sun with saga
+  day: sun
+  if: fact sender
+  saga: She's changed her coat three times. She's put on the one with the *collar*. She's asked me if she looks like a person who shouts.
+  * What did you say?
+    saga: I said, Grandmother, you look like a person who'd apologise to a chair. She said, "Yes. But that is no use to the people."
+  * Will you walk over with her?
+    saga: I'll walk *behind* her. In case she turns round.
+
+scene saga_sun2 with saga
+  day: sun
+  if: not fact sender
+  saga: Take flowers. Everybody take flowers. It's a wall, I know it's a wall, I'm not letting it come down with nobody dressed.
+  * Which ones?
+    saga: The Geralds! They've been waiting all week to be asked.
+
+scene bram_sun with bram
+  day: sun
+  bram: I'll tell you a true one. I'd a table at that café. Third from the left. I'd tell 'em all about Cape Town, and she'd say, "Go on, Bram." She knew that I'd never been.
+  * You've never been to Cape Town?
+    bram: I was a cook on the Tuesday ferry. Thirty-one years. Don't tell Aino. She likes the penguin.
+  * What did you do that day in the square?
+    bram: I'd a great deal to say, and I said it to my soup. That's a true one too. I've only got the two.
+
+scene ilmari_sun with ilmari
+  day: sun
+  ilmari: The lamps come on at nineteen minutes past eight. I've been asked if they might be a little late tonight.
+  * Who asked?
+    ilmari: Eino. He said "Late?" I said that a clock is a public trust. And then I said, "How late?"
+  * And how late will they be?
+    ilmari: As late as it takes. I've oiled it.
+
+scene eino_sun with eino
+  day: sun
+  > There's a chisel on the stone, and a tin of paint beside it, with the lid already loose.
+  eino: They said plaster off, slot out, plaster on.
+  * And what are you going to do?
+    eino: First bit.
+  * That's blue paint.
+    eino: Is it?
+
+# ---- The evening
+scene sun_wall at dusk
+  day: sun
+  priority: 9
+  @ film
+  @ light 0.66
+  @ put you w_you
+  @ put eino w_eino
+  @ put halla w_halla
+  @ put saga w_saga
+  @ put lumi w_lumi
+  @ do lumi look
+  @ put ilmari w_ilmari
+  @ put aino w_aino
+  @ put bram w_bram
+  @ put marit w_marit
+  @ put albin w_albin
+  @ put noora t_noora
+  @ put elsa w_far
+  @ shot 1.5 3.4 -42.5 look 6.8 1.2 -54
+  @ wait 1.6
+  > Everybody has come to look at a wall. Nobody has said that they would, so they're all a little surprised at each other.
+  @ shot 9.6 1.7 -50 look 6.8 1.3 -54.6
+  eino: Stand back.
+  @ do eino work
+  @ sound catch
+  @ wait 0.9
+  @ sound catch
+  > The plaster comes away in one piece, like the skin off warm milk.
+  @ put bluedoor blue
+  @ shot 6 1.6 -47.6 look 6.5 1.25 -54.6
+  @ wait 2
+  @ close halla
+  @ feel halla crying
+  halla: Number three.
+  @ shot 9.6 1.5 -47.6 look 10.6 1.1 -50.8
+  @ feel noora shy
+  @ wait 1.2
+  @ shot 9.6 1.7 -50 look 6.8 1.3 -54.6
+  > Eino picks up the tin that says PLASTER. He looks at it. He puts it down again, and he makes the only speech of his life.
+  @ face eino you
+  @ shot 7.2 1.35 -50.3 look 7.9 1.2 -53.2
+  eino: It's a door. You don't plaster a door. Somebody lives there.
+  @ sound catch
+  @ close bram
+  bram (happy): Go on, Eino!
+  eino: No. That's it.
+
+scene sun_noora at dusk
+  day: sun
+  if: chose last noora
+  priority: 7
+  @ film
+  @ light 0.72
+  @ put bluedoor blue
+  @ put eino e_aside
+  @ put noora t_noora
+  @ put elsa w_far
+  @ put you w_you
+  @ put saga w_saga
+  @ put halla w_halla
+  @ shot 7.6 1.8 -46 look 10 1 -50.8
+  > Noora takes off her apron. She puts it down on the table, and she walks straight across, past everybody, to the corner by the pine.
+  @ go noora corner
+  @ wait 1.4
+  @ shot 4 2.2 -43.5 look 0 1 -47.5
+  @ wait noora
+  @ face elsa noora
+  @ two noora elsa
+  noora (brave): I'm all right. You asked how I was.
+  @ two elsa noora
+  @ feel elsa shocked
+  @ wait 1.4
+  elsa (crying): You were seventeen. You had flour on your nose.
+  @ two noora elsa
+  noora (crying): I'm twenty-three. I've read them all. You press too hard. I can read you from the *back*.
+  @ two elsa noora
+  elsa: I wished to be sure that it went through.
+  @ shot 4 2.2 -43.5 look 0 1 -47.5
+  noora (warm): It went through. Come on. You take two sugars. It's getting cold.
+
+scene sun_elsa at dusk
+  day: sun
+  if: chose last elsa
+  priority: 7
+  @ film
+  @ light 0.72
+  @ put bluedoor blue
+  @ put eino e_aside
+  @ put noora t_noora
+  @ put elsa w_far
+  @ put you w_you
+  @ put saga w_saga
+  @ put halla w_halla
+  @ shot 3 2.4 -41.8 look 5 0.9 -50
+  > Somebody is coming from the corner by the pine. She hasn't got her gloves on. People move out of the way without having decided to.
+  @ go elsa t_elsa
+  @ wait 1.2
+  > You find that you're counting. So is Halla, and so is Lumi. It's forty.
+  @ wait elsa
+  @ face noora elsa
+  @ shot 9.4 1.5 -46.2 look 9.3 0.8 -51.2
+  elsa (brave): I have a loud voice, once every six years. I should like to use it again.
+  elsa: In this square I said a thing about your mother that was not true. I had not asked her. I am sorry. I wanted to say it as loudly as the other thing.
+  @ close noora
+  @ feel noora crying
+  @ wait 1.6
+  noora: That wasn't loud.
+  @ close elsa
+  elsa (crying): Was it not? I did my best.
+  @ two noora elsa
+  noora (warm): It was all right. I heard it. Sit down, you're blocking the door.
+
+scene sun_table at dusk
+  day: sun
+  if: chose last table
+  priority: 7
+  @ film
+  @ light 0.72
+  @ put bluedoor blue
+  @ put eino e_aside
+  @ put noora cafe_door
+  @ put elsa w_far
+  @ put you w_you
+  @ put saga w_saga
+  @ put halla w_halla
+  @ shot 9.4 1.5 -46.2 look 9.3 0.8 -51.2
+  > The little table has been laid for two. There's a letter against the sugar. Nobody's sitting there, and everybody is being very careful not to look.
+  @ go elsa t_elsa
+  @ go noora t_noora
+  @ wait elsa
+  > They come from two sides. They both think that the other one is only passing.
+  @ two noora elsa
+  noora (shy): Somebody said there was a table.
+  @ shot 9.4 1.5 -46.2 look 9.3 0.8 -51.2
+  elsa (shy): Somebody said it to me, too. I expect that there has been a mistake.
+  @ close noora
+  @ wait 1.2
+  > Noora looks at the cup. The handle's on the left. She has put it there herself every evening for a year.
+  noora: No. That's yours. It's always been yours. I just never said.
+  @ close elsa
+  @ feel elsa crying
+  @ wait 1.6
+  @ shot 9.4 1.5 -46.2 look 9.3 0.8 -51.2
+  elsa: Two sugars?
+  noora (warm): Two sugars.
+  > Neither of them opens the letter. It stands there against the sugar the whole evening. There's no hurry about it now.
+
+scene sun_slot at dusk
+  day: sun
+  if: chose last slot
+  priority: 7
+  @ film
+  @ light 0.72
+  @ put bluedoor blue
+  @ put eino e_aside
+  @ put noora t_noora
+  @ put elsa w_far
+  @ put you w_you
+  @ put saga w_saga
+  @ put halla w_halla
+  @ shot 9.8 1.7 -46.6 look 8.4 1.1 -52.6
+  > Noora goes up to the door. She takes a letter out of her apron. It isn't Elsa's. It's a new one. The envelope has a coffee ring on it.
+  @ go noora door_front
+  @ wait noora
+  @ shot 8.4 1.5 -50.4 look 6.6 1.1 -53.8
+  > She doesn't give it to anybody. She puts it in the slot, from the outside, and she stands there and doesn't know what to do with her hands.
+  @ feel noora shy
+  @ wait 1.2
+  @ shot 6.2 1.7 -47 look 6.5 1.2 -54.6
+  halla: That goes to the post.
+  > Halla opens the flap. She reads the envelope. She puts on her cap to do it. "To whoever writes on Mondays."
+  @ close halla
+  @ feel halla warm
+  halla: This is addressed. This is *properly* addressed. I shall deliver it myself.
+  @ put halla by_elsa
+  @ shot 0.4 1.8 -42.2 look -2.4 1.1 -45.6
+  @ face elsa halla
+  @ feel elsa crying
+  @ wait 1.6
+  > Elsa doesn't open it straight away. She turns it over, to see if there's a name on the back. There is.
+
+scene sun_none at dusk
+  day: sun
+  if: have last_letter
+  priority: 7
+  @ film
+  @ light 0.72
+  @ put bluedoor blue
+  @ put eino e_aside
+  @ put noora t_noora
+  @ put elsa w_far
+  @ put you w_you
+  @ put halla w_halla
+  @ shot 6 1.6 -47.6 look 6.5 1.25 -54.6
+  > The letter is still in your bag. You've carried it past everybody, all day long.
+  @ two you halla
+  halla: Then it goes back. That is the rule. I shall take it to her myself.
+  ! take last_letter
+  * Do you know who?
+    halla: I do. I ought to have gone and asked her how she was, six years ago. So I have something of my own to deliver.
+  * I'm sorry.
+    halla: You have carried it for a week. We others had it for six years, and we did not even pick it up.
+  @ shot 9.8 1.7 -46.6 look 8.4 1.1 -52.6
+  > Noora is standing at the little table. She looks at the blue door for a long time. Then she goes and tries the handle, as you would with your own.
+
+scene sun_party at dusk
+  day: sun
+  priority: 3
+  @ film
+  @ light 0.94
+  @ put bluedoor blue
+  @ put noora t_noora
+  [if chose last noora or chose last elsa or chose last table] @ put elsa t_elsa
+  [if not chose last noora, not chose last elsa, not chose last table] @ put elsa w_far
+  @ put you w_you
+  @ put halla w_halla
+  @ put aino w_aino
+  @ put bram w_bram
+  @ put lumi w_lumi
+  @ do lumi look
+  @ put ilmari w_ilmari
+  @ put saga w_saga
+  @ put marit w_marit
+  @ put albin w_albin
+  @ put eino e_aside
+  @ shot 1.2 2.8 -40.6 look 8 1 -51.6
+  @ wait 1.4
+  > The lamps come on eleven minutes late. Nobody mentions it. Lumi writes it down, and then she rubs it out.
+  @ do bram chat
+  @ do aino eat
+  @ shot 11.4 1.4 -51.6 look 12.9 1.1 -48.9
+  @ do lumi look
+  @ face lumi blue
+  @ face ilmari blue
+  @ feel lumi happy
+  lumi (happy): There's a new one! There's a *new light*! Over the door! I haven't got a line for it!
+  ilmari (warm): Then you'll have to rule one.
+  [if seen noora_supper or dish apple_soup or chose last table or chose last noora] @ shot 10.8 1.6 -47.4 look 9.4 0.9 -51.4
+  [if dish apple_soup, chose last table or chose last noora or chose last elsa] > There's soup. It's apple. Nobody asks where it came from, and everybody asks for it twice.
+  [if fact knows_name] > Rent walks along the whole of the wall, sits down in front of the blue door, and waits to be let in. He's due.
+  @ go noora by_you
+  @ wait noora
+  @ two noora you
+  noora: You're still here. You could've gone home.
+  * I live here.
+    @ feel noora warm
+    noora: Yeah. It's a small town. You'll get used to it.
+  * I wanted to see how it went.
+    noora: It didn't go. That's sort of the point.
+  > She puts something down next to you, on the wall, without looking. It's a cup of coffee.
+  noora (warm): Don't make it weird.

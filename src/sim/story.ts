@@ -8,7 +8,9 @@ import { districtAt, districtStart, level as baseLevel } from './level';
 import { haunts, routineDefs, type Haunt } from './routines';
 import { hashSeed, MAX_RANK } from './stamps';
 import type { LetterPlace, LetterState, StoryState } from './storyslot';
-import { learnSkill, moreTime, rankOf, skillBlock, skillTree, XP } from './storyskills';
+import { newLife, type Life } from './storyslot';
+import { dayFinds, fitLife, give, has, INVITE, inRoom, newToday, nightLife, openUp, showable, take, thingOf, type LifePlan, type Opening, type Try } from './town';
+import { learnSkill, moreTime, rankOf, skillBlock, skillKit, skillTree, XP } from './storyskills';
 
 export * from './storyskills';
 export type { LetterPlace, LetterState, StoryState };
@@ -30,6 +32,10 @@ export type Cond =
   | { k: 'mail'; min: number }
   /** How a climb, storm or hand-over went: today's, or another day's. */
   | { k: 'task'; is: 'passed' | 'failed'; day?: string }
+  /** Town life (sim/town.ts): in the bag; ever had; in the room; standing in town; invited tonight; on the stove; a piece of the written mail handed over. */
+  /** How the hour's work that a scene follows went (1 to 3). */
+  | { k: 'work'; min: number }
+  | { k: 'have'; id: string; min?: number } | { k: 'had' | 'room' | 'built' | 'guest' | 'dish' | 'posted'; id: string }
   | { k: 'not'; c: Cond } | { k: 'all' | 'any'; of: Cond[] };
 
 export type Effect =
@@ -46,7 +52,11 @@ export type Effect =
   | { k: 'evening' }
   /** Another scene follows at once; this scene may be opened again; seconds to do something in, or `scene` plays. */
   | { k: 'then'; id: string } | { k: 'again' } | { k: 'timer'; s: number; id: string; text: string } | { k: 'timerOff' }
-  | { k: 'endDay' } | { k: 'endStory' };
+  | { k: 'endDay' } | { k: 'endStory' }
+  /** Town life: something changes hands, a dish is learned, somebody will come to supper, something is paid for and stands in the morning. */
+  | { k: 'give' | 'take'; id: string; n?: number } | { k: 'dish' | 'guest' | 'build'; id: string }
+  /** An hour's work begins when this conversation is over (sim/townwork.ts). */
+  | { k: 'work'; id: string };
 
 /** `beat`: nothing said, the picture has the floor for so long; or a title. */
 /** `hides`: they aren't telling everything, and a courier with a good ear notices. */
@@ -59,7 +69,8 @@ export interface Node { steps: Step[]; ask?: Reply[]; next: number }
 export type Body = Node[];
 
 /** `call`: only another scene or a timer opens it. */
-export type SceneAt = 'talk' | 'dawn' | 'dusk' | 'spot' | 'call';
+/** Town life: `show`: something from the bag is held out to them; `mail`: the moment a piece of the written mail is theirs; `supper`: at your table. */
+export type SceneAt = 'talk' | 'dawn' | 'dusk' | 'spot' | 'call' | 'show' | 'mail' | 'supper';
 export type SpotLook = 'letterbox' | 'flower' | 'shell' | 'feather' | 'herb' | 'mark' | 'beacon' | 'letter';
 export interface Scene extends StoryTalk {
   at: SceneAt;
@@ -68,10 +79,14 @@ export interface Scene extends StoryTalk {
   if?: Cond;
   /** Once a day instead of once in the story. */
   repeat?: boolean;
+  /** Only on a walk after dark; without it, never then. */
+  night?: true;
   spot?: [number, number, number];
   /** Reached in the air, by jumping and gliding to it (the deck of a boat, say). */
   air?: true;
   look?: SpotLook;
+  /** What is shown (a thing's id, or `any`), or which piece of mail. */
+  item?: string;
   body: Body;
   /** Where it was written, for the checker's messages. */
   src: string;
@@ -90,7 +105,7 @@ export interface StoryLetter {
   on: Partial<Record<LetterChoice, Body>>;
   src: string;
 }
-export type ShapeId = 'round' | 'climb' | 'storm' | 'handover' | 'question' | 'quiet' | 'follow';
+export type ShapeId = 'round' | 'climb' | 'storm' | 'handover' | 'question' | 'quiet' | 'follow' | 'town';
 export interface StoryDay {
   id: string; shape: ShapeId; title: string;
   goal?: string;
@@ -100,19 +115,27 @@ export interface StoryDay {
   recap?: string;
   /** The day is somewhere else: a district played under another name, with only the story's people in it and no way out. */
   away?: { district: string; name: string };
-  weather?: Weather; start?: string; task?: string;
+  weather?: Weather; /** Rain, on a day in town. */ rain?: boolean; start?: string; task?: string;
   /** Left out of the story unless this holds when its turn comes. */
   if?: Cond;
   /** You may call it a day once this holds. Without it: once there is nothing left to do. */
   until?: Cond;
   /** Things to run and jump over, only on this day. */
-  blocks?: StoryBlock[];
+  blocks?: (StoryBlock & { if?: Cond })[];
   /** Who stands where all day (npc id to haunt); everyone else in the story is at home. */
   places?: Record<string, string>;
+  /** Town life: who goes where, and when (fraction of the day); who is not in town yet; and the day's own mail. */
+  routes?: Record<string, { at: number; haunt: string; doing?: string }[]>;
+  absent?: string[];
+  /** Who is still up after dark, and where. */
+  night?: Record<string, { haunt: string; doing: string }>;
+  /** What going to bed is called on a day that has its evening somewhere else. */
+  evening?: string;
+  mail?: { id: string; def: string; to: string }[];
   src: string;
 }
 /** `more`: the end of a part, not of the story. Once there are later days, a slot that ended here goes on with them. */
-export interface Ending { id: string; title: string; text: (string | { if: Cond; text: string })[]; if?: Cond; more?: boolean; src: string }
+export interface Ending { id: string; title: string; text: (string | { if: Cond; text: string })[]; if?: Cond; more?: boolean; /** What is on the picture postcard at the end (src/ui/postcard.ts). */ card?: { show: string; if?: Cond }[]; src: string }
 /** Someone or somewhere of the story's own, not in the town's files: see `openBook`. */
 export type StoryPerson = Pick<NpcDef, 'id' | 'name' | 'title' | 'look'>;
 /** `trail`: the way to its answer, in order: a smaller question, and what the courier knows once `if` holds (without one the answer is in a part still to come). */
@@ -130,6 +153,8 @@ export interface StoryContent {
   sides: Record<string, string>;
   people?: StoryPerson[];
   stands?: Record<string, Haunt>;
+  /** What stands in the town on every day it holds, as things are in the morning. */
+  scenery?: (StoryBlock & { if?: Cond })[];
   days: StoryDay[]; scenes: Scene[]; letters: StoryLetter[]; endings: Ending[];
   /** The one thing the player wants to know, one for each part: always in view while `if` holds, with the days left until day number `by`. */
   questions?: Question[];
@@ -137,6 +162,8 @@ export interface StoryContent {
   runs?: { id: string; course: string; day: string; late: string; if: string; secs: number[] }[];
   /** What the courier did that mattered, and what came of it. */
   deeds?: { text: string; if: Cond; so: { text: string; if?: Cond }[] }[];
+  /** Life in the town between the conversations: a bag, a home, a canal. Only a story of `town` days has it. */
+  life?: LifePlan;
 }
 
 // ---- Kinds of day ----------------------------------------------------------------------------------
@@ -150,6 +177,8 @@ export interface Shape {
   task?: TaskKind;
   /** False: planned, not playable yet. The checker refuses a story that uses it. */
   built: boolean;
+  /** Town life: the sun goes down and waits there. Only your own bed ends the day, and any number of such days may follow each other. */
+  bed?: true;
 }
 /** To add a kind of day: give it an entry here, and what it needs in `planStoryDay`. */
 export const SHAPES: Record<ShapeId, Shape> = {
@@ -160,9 +189,10 @@ export const SHAPES: Record<ShapeId, Shape> = {
   question: { name: 'A question', clock: false, mail: false, built: true },
   quiet: { name: 'A quiet day', clock: false, mail: false, built: true },
   follow: { name: 'Following someone', clock: false, mail: false, built: false },
+  town: { name: 'A day in town', clock: true, mail: false, built: true, bed: true },
 };
 /** Seconds in a story day with a clock, and how slowly the sun crosses one without. */
-export const STORY_DAY = { clock: 300, calm: 3600 } as const;
+export const STORY_DAY = { clock: 300, calm: 3600, town: 840 } as const;
 
 // ---- A story being played ----------------------------------------------------------------------------
 
@@ -171,6 +201,9 @@ export interface StoryEnv {
   weather: string; fraction: number;
   /** Parcels handed over today. */
   mail?: number;
+  /** Town life: out after dark; and how the work went that has just been done. */
+  night?: boolean;
+  work?: number;
 }
 export interface Talking {
   /** `scene:<id>`, `letter:<id>:<choice>`, or `ask:<id>` for the choice itself. */
@@ -208,13 +241,21 @@ export interface StoryRun {
   gained: { n: number; why: string }[];
   /** Ticks left to do something in, and the scene that plays when they run out. */
   timer?: { left: number; total: number; id: string; text: string };
+  /** Town life: at home (the town waits); what is being held out to somebody; supper is over. */
+  indoors?: boolean;
+  /** ...at the pots by the door, or at work for somebody; and out again after dark. */
+  busy?: 'garden' | 'work';
+  work?: string;
+  night?: boolean;
+  showing?: string;
+  supped?: boolean;
 }
 
 const CALM: StoryEnv = { weather: 'clear', fraction: 0 };
 
 export const newStory = (c: StoryContent, seed: number): StoryState => ({
   story: c.id, seed, n: 1, day: c.days[0]!.id, past: [], facts: {}, trust: {}, sides: {}, clocks: {}, letters: {}, seen: {}, choices: {}, tasks: {},
-  xp: 0, points: 0, taught: [], skills: {}, ...(c.animal ? { animal: c.animal } : {}),
+  xp: 0, points: 0, taught: [], skills: {}, ...(c.animal ? { animal: c.animal } : {}), ...(c.life ? { life: newLife() } : {}),
 });
 export const newRun = (state: StoryState): StoryRun => ({ state: structuredCloneOf(state), talk: null, queue: [], asked: [], cues: [], gained: [], dawned: false, dayOver: false, storyOver: false });
 const structuredCloneOf = <T>(x: T): T => JSON.parse(JSON.stringify(x)) as T;
@@ -245,6 +286,7 @@ export function fitSlot(c: StoryContent, s: StoryState): StoryState | null {
     more = false;
     for (const [id, n] of Object.entries(s.skills)) if (rankOf(out, id) < n && skillBlock(tree, out, id) === null) { out.skills = learnSkill(tree, out, id).skills; more = true; }
   }
+  if (c.life) out.life = fitLife(c.life, out.life ?? newLife(), c.days.flatMap((d) => d.mail ?? []).map((m) => m.id)); else delete out.life;
   if (on) { out.day = on.id; out.n += 1; delete out.ended; }
   if (out.animal && !animalsOf(c).includes(out.animal)) { if (c.animal) out.animal = c.animal; else delete out.animal; }
   return out;
@@ -272,6 +314,13 @@ export function holds(c: Cond | undefined, s: StoryState, env: StoryEnv): boolea
     case 'chose': return s.choices[c.id] === c.is;
     case 'mail': return (env.mail ?? 0) >= c.min;
     case 'task': return s.tasks[c.day ?? s.day] === c.is;
+    case 'work': return (env.work ?? 0) >= c.min;
+    case 'have': return Boolean(s.life && has(s.life, c.id, c.min ?? 1));
+    case 'had': return Boolean(s.life?.had.includes(c.id));
+    case 'room': return Boolean(s.life && inRoom(s.life, c.id));
+    case 'built': return Boolean(s.life?.built.includes(c.id));
+    case 'posted': return Boolean(s.life?.posted.includes(c.id));
+    case 'guest': case 'dish': return s.life?.[c.k] === c.id;
     case 'not': return !holds(c.c, s, env);
     case 'all': return c.of.every((x) => holds(x, s, env));
     case 'any': return c.of.some((x) => holds(x, s, env));
@@ -318,11 +367,28 @@ function apply(c: StoryContent, run: StoryRun, e: Effect, from: string): void {
     }
     case 'evening': run.late = true; break;
     case 'then': run.next = e.id; break;
-    case 'again': { const [kind, id] = run.talk?.body.split(':') ?? []; if (kind === 'scene' && id) delete s.seen[id]; break; }
+    case 'again': {
+      const [kind, id] = run.talk?.body.split(':') ?? [];
+      if (kind === 'scene' && id) delete s.seen[id];
+      if (s.life && run.showing) s.life.shown = s.life.shown.filter((x) => x !== `${sceneById(c, id!)?.npc}:${run.showing}`);
+      break;
+    }
     case 'timer': { const n = Math.round(e.s * moreTime(skillTree(c.courier), s) * TICK_RATE); run.timer = { left: n, total: n, id: e.id, text: e.text }; break; }
     case 'timerOff': delete run.timer; break;
+    case 'work': run.work = e.id; break;
     case 'endDay': run.dayOver = true; break;
     case 'endStory': run.dayOver = run.storyOver = true; break;
+    default: if (s.life) applyLife(s.life, e);
+  }
+}
+
+function applyLife(l: Life, e: Extract<Effect, { k: 'give' | 'take' | 'dish' | 'guest' | 'build' }>): void {
+  switch (e.k) {
+    case 'give': give(l, e.id, e.n); break;
+    case 'take': take(l, e.id, e.n); break;
+    case 'dish': if (!l.dishes.includes(e.id)) l.dishes.push(e.id); break;
+    case 'guest': l.guest = e.id; delete l.bag[INVITE]; break;
+    case 'build': if (!l.built.includes(e.id) && !l.laid.includes(e.id)) l.laid.push(e.id); break;
   }
 }
 
@@ -362,8 +428,9 @@ const speakerOf = (c: StoryContent, ref: string): string => {
 /** Can this scene play now (its day, its story conditions, not seen yet)? Time and weather are pickTalk's part. */
 export function sceneOpen(c: StoryContent, run: StoryRun, scene: Scene, env: StoryEnv): boolean {
   const s = run.state, last = s.seen[scene.id];
-  if (last !== undefined && !(scene.repeat && last < s.n)) return false;
+  if (scene.item !== 'any' && last !== undefined && !(scene.repeat && last < s.n)) return false;
   if (scene.days && !scene.days.includes(s.day)) return false;
+  if ((scene.at === 'talk' || scene.at === 'spot') && Boolean(scene.night) !== Boolean(env.night)) return false;
   return holds(scene.if, s, env);
 }
 
@@ -409,11 +476,103 @@ export function askLetter(run: StoryRun, id: string): void {
   if (!run.asked.includes(id)) run.asked.push(id);
   run.talk = { body: `ask:${id}`, node: 0, step: 0, line: null, last: false };
 }
+// ---- Showing somebody something, and supper (town life)
+
+/** What they would say to this thing: words of their own for it, or what they say to anything. */
+export const showScene = (c: StoryContent, run: StoryRun, env: StoryEnv, npc: string, item: string): Scene | undefined => {
+  const mine = (scenesOf(c).at.get('show') ?? []).filter((x) => x.npc === npc && sceneOpen(c, run, x, env));
+  return mine.find((x) => x.item === item) ?? (item === INVITE || thingOf(c.life!, item)?.aside || scenesOf(c).at.get('show')!.some((x) => x.npc === npc && x.item === item) ? undefined : mine.find((x) => x.item === 'any'));
+};
+/** Everything in the bag this person has something to say to. */
+export const offers = (c: StoryContent, run: StoryRun, env: StoryEnv, npc: string): string[] =>
+  (c.life && run.state.life && !run.dayOver ? showable(c.life, run.state.life, npc).filter((id) => showScene(c, run, env, npc, id)) : []);
+/** Hold the bag open to somebody. */
+export function askShow(run: StoryRun, npc: string): void { run.talk = { body: `show:${npc}:0`, node: 0, step: 0, line: null, last: false }; }
+/** Who is looking into the bag, while the choice is open. */
+export const askedShow = (run: StoryRun): string | null => (run.talk?.body.startsWith('show:') ? run.talk.body.split(':')[1]! : null);
+/** The things on offer now, three at a time (`null`: something else). */
+export function showChoices(c: StoryContent, run: StoryRun, env: StoryEnv): (string | null)[] {
+  const [, npc, page] = run.talk!.body.split(':') as [string, string, string], all = offers(c, run, env, npc);
+  return all.length <= 3 ? all : [...all.slice(Number(page) * 2, Number(page) * 2 + 2), null];
+}
+/** Put it away again. */
+export function hideBag(c: StoryContent, run: StoryRun, env: StoryEnv): void { if (askedShow(run)) close(c, run, env); }
+function show(c: StoryContent, run: StoryRun, env: StoryEnv, i: number): boolean {
+  const npc = askedShow(run)!, list = showChoices(c, run, env), id = list[i];
+  if (id === undefined) return false;
+  if (id === null) { const n = Number(run.talk!.body.split(':')[2]) + 1; run.talk = { ...run.talk!, body: `show:${npc}:${n * 2 >= offers(c, run, env, npc).length ? 0 : n}` }; return true; }
+  const x = showScene(c, run, env, npc, id)!;
+  run.state.life!.shown.push(`${npc}:${id}`);
+  run.showing = id;
+  openScene(c, run, env, x.id);
+  return true;
+}
+/** What they say the moment a piece of the day's mail is theirs (once it has been handed over). */
+export const mailScene = (c: StoryContent, run: StoryRun, env: StoryEnv, npc: string): Scene | undefined =>
+  (scenesOf(c).at.get('mail') ?? []).find((x) => x.npc === npc && run.state.life?.posted.includes(x.item!) && sceneOpen(c, run, x, env));
+/** Everybody at the table: the guest, and whoever else speaks there. */
+export const atTable = (c: StoryContent, run: StoryRun): string[] => {
+  const x = run.talk && sceneById(c, run.talk.body.replace(/^scene:/, ''));
+  return x?.at === 'supper' ? [...new Set([...x.body.flatMap((n) => n.steps.flatMap((q) => ('text' in q && 'who' in q ? [q.who] : []))), x.npc])].filter((id) => id && id !== 'you') : [];
+};
+export const supperScene = (c: StoryContent, run: StoryRun, env: StoryEnv): Scene | undefined =>
+  (run.supped ? undefined : (scenesOf(c).at.get('supper') ?? []).find((x) => x.npc === run.state.life?.guest && sceneOpen(c, run, x, env)));
+/** The guest sits down. False: nobody is coming, or nothing is cooked. */
+export function sitDown(c: StoryContent, run: StoryRun, env: StoryEnv): boolean {
+  const x = run.state.life?.dish ? supperScene(c, run, env) : undefined;
+  if (!x) return false;
+  openScene(c, run, env, x.id);
+  run.supped = true;
+  return true;
+}
+
 /** What can be done with a letter, in the order the reply buttons show it. An opened one can't be opened again. */
 export const letterChoices = (s: StoryState, id: string): LetterChoice[] => ['deliver', 'return', ...(s.letters[id]?.opened || s.letters[id]?.peeked ? [] : ['open'] as const), 'hold'];
 
 /** More steps than this without a word said is a loop in the text. */
 const LOOP = 500;
+
+/** `{item}`, wherever it stands, is the thing being shown: with a capital where a sentence begins. */
+export const withItem = (c: StoryContent, run: StoryRun, text: string): string => {
+  if (!text.includes('{item}')) return text;
+  const name = ((run.showing && c.life && thingOf(c.life, run.showing)?.name) || 'this').toLowerCase();
+  return text.replace(/\{item\}/g, (_, at: number) => (/(^|[.!?…]\s+)$/.test(text.slice(0, at)) ? name[0]!.toUpperCase() + name.slice(1) : name));
+};
+/** Is there something in the bag that this person, and not just anybody, would like to see? */
+export const curious = (c: StoryContent, run: StoryRun, env: StoryEnv, npc: string): boolean =>
+  offers(c, run, env, npc).some((id) => id !== INVITE && !thingOf(c.life!, id)?.aside && showScene(c, run, env, npc, id)!.item === id);
+
+/** What there is to do in town: the things to try that have come up, and which of them are done. */
+export function triesNow(c: StoryContent, s: StoryState): (Try & { did: boolean })[] {
+  const p = c.life, l = s.life;
+  if (!p?.tries || !l) return [];
+  const been = (at: Scene['at'], item?: string) => (scenesOf(c).at.get(at) ?? []).some((x) => x.id in s.seen && (!item || x.item === item));
+  const kind = (id: string) => thingOf(p, id);
+  const is = (what: string): boolean => {
+    if (what.startsWith('fact:')) return what.slice(5) in s.facts;
+    if (what.startsWith('dish:')) return l.dishes.includes(what.slice(5));
+    if (what.startsWith('build:')) return [...l.built, ...l.laid].some((id) => id.startsWith(what.slice(6)));
+    if (what.startsWith('had:')) return l.had.includes(what.slice(4));
+    if (what.startsWith('big:')) return what.slice(4) in s.choices;
+    switch (what) {
+      case 'wrote': return Boolean(l.post) || l.answers.length > 0;
+      case 'plant': return l.garden.some(Boolean) || (p.garden?.plants ?? []).some((x) => Object.keys(x.gives).some((id) => l.had.includes(id) && kind(id)?.kind !== 'seed'));
+      case 'night': return l.nights > 0;
+      case 'worked': return Object.keys(l.worked).length > 0;
+      case 'cast': return l.casts > 0;
+      case 'lost': return Object.keys(l.bag).some((id) => ['lost', 'gift'].includes(kind(id)?.kind ?? '') && !kind(id)!.aside);
+      case 'show': return l.shown.some((x) => { const t = kind(x.split(':')[1]!); return Boolean(t && !t.aside); });
+      case 'make': return l.had.some((id) => Boolean(kind(id)?.from));
+      case 'place': return l.had.some((id) => Boolean(kind(id)?.place));
+      case 'put': return Object.keys(l.room).length > 0;
+      case 'supper': return been('supper');
+      case 'invite': return Boolean(l.guest) || been('supper') || been('show', INVITE);
+      case 'friend': return Boolean(s.animal);
+      default: throw new Error(`town life: no such thing to try: ${what}`);
+    }
+  };
+  return p.tries.filter((t) => !t.days || t.days.includes(s.day)).map((t) => ({ ...t, did: is(t.done) })).filter((t) => t.did || !t.after || is(t.after));
+}
 
 /** Take steps up to the next line, then look past it: is a reply wanted, or is that the end? */
 function pump(c: StoryContent, run: StoryRun, env: StoryEnv): void {
@@ -438,7 +597,7 @@ function pump(c: StoryContent, run: StoryRun, env: StoryEnv): void {
         if (q.c === 'live') delete run.film;
         continue;
       }
-      t.line = { who: step.who, text: step.text, ...(step.hides ? { hides: true } : {}) };
+      t.line = { who: step.who, text: withItem(c, run, step.text), ...(step.hides ? { hides: true } : {}) };
       if (step.mood) t.moods = { ...t.moods, [step.who]: step.mood };
       if (step.hides && rankOf(run.state, 'fool')) gain(run, XP.seenThrough, 'Seeing through people');
       t.step++;
@@ -469,6 +628,7 @@ function opensWithFilm(c: StoryContent, id: string): boolean {
 }
 function close(c: StoryContent, run: StoryRun, env: StoryEnv): void {
   run.talk = null;
+  delete run.showing;
   // A film that leads straight into the next one stays on the stage: the same light, and everybody as they stood.
   run.cues.push({ c: run.film && run.next && opensWithFilm(c, run.next) ? 'cut' : 'live' });
   delete run.film;
@@ -480,7 +640,7 @@ function close(c: StoryContent, run: StoryRun, env: StoryEnv): void {
 /** On to the next line (never past a question). */
 export function advance(c: StoryContent, run: StoryRun, env: StoryEnv): void {
   const t = run.talk;
-  if (!t || t.replies || askedLetter(run)) return;
+  if (!t || t.replies || askedLetter(run) || askedShow(run)) return;
   if (t.last) { close(c, run, env); return; }
   delete t.you;
   pump(c, run, env);
@@ -490,6 +650,7 @@ export function advance(c: StoryContent, run: StoryRun, env: StoryEnv): void {
 export function choose(c: StoryContent, run: StoryRun, env: StoryEnv, i: number): boolean {
   const t = run.talk;
   if (!t) return false;
+  if (askedShow(run)) return show(c, run, env, i);
   const id = askedLetter(run);
   if (id) {
     const what = letterChoices(run.state, id)[i];
@@ -501,7 +662,7 @@ export function choose(c: StoryContent, run: StoryRun, env: StoryEnv, i: number)
   if (at === undefined) return false;
   const r = bodyOf(c, t.body)[t.node]!.ask![at]!;
   delete t.replies;
-  t.you = r.text; t.node = r.to; t.step = 0; t.line = null;
+  t.you = withItem(c, run, r.text); t.node = r.to; t.step = 0; t.line = null;
   pump(c, run, env);
   return true;
 }
@@ -593,6 +754,9 @@ export function matters(c: StoryContent, s: StoryState, x: Scene): boolean {
 /** An ending as it reads for this courier. */
 export const endingText = (e: Ending, s: StoryState): string[] => e.text.flatMap((x) => (typeof x === 'string' ? [x] : holds(x.if, s, CALM) ? [x.text] : []));
 
+/** What is on its postcard. */
+export const endingCard = (e: Ending, s: StoryState): string[] => (e.card ?? []).filter((x) => holds(x.if, s, CALM)).map((x) => x.show);
+
 /** Who a letter seems to be for while nobody knows (`ready`), or while they are not here: never in town. */
 export const NOBODY = 'story_nobody';
 const personNeeds = (id: string) => `story:${id}`;
@@ -612,7 +776,7 @@ export function openBook(c: StoryContent): void {
 }
 /** Who of the story is about on a day: on a day away only who is placed there, else everyone but its own people, who need a place too. */
 export const hereOn = (c: StoryContent, day: StoryDay): string[] =>
-  castOf(c).filter((id) => (day.away || c.people?.some((p) => p.id === id) ? id in (day.places ?? {}) : true));
+  castOf(c).filter((id) => !day.absent?.includes(id) && (day.away || c.people?.some((p) => p.id === id) ? id in (day.places ?? {}) : true));
 
 /** Something is still waiting today: someone with a scene, a spot, or a letter not yet asked about. */
 export const thingsLeft = (c: StoryContent, run: StoryRun, env: StoryEnv): boolean =>
@@ -620,8 +784,8 @@ export const thingsLeft = (c: StoryContent, run: StoryRun, env: StoryEnv): boole
 
 /** May the courier call it a day? */
 export function canCallIt(c: StoryContent, run: StoryRun, env: StoryEnv, taskOpen = false): boolean {
-  if (run.talk || run.timer || run.dayOver || !run.dawned) return false;
   const day = dayOf(c, run.state);
+  if (run.talk || run.timer || run.dayOver || !run.dawned || SHAPES[day.shape].bed) return false;
   if (day.until && holds(day.until, run.state, env)) return true;
   return !taskOpen && !thingsLeft(c, run, env);
 }
@@ -638,20 +802,40 @@ export function closing(c: StoryContent, run: StoryRun, env: StoryEnv): boolean 
 /** The next day that can come: not of the same kind as this one. */
 function dayAfter(c: StoryContent, s: StoryState): StoryDay | undefined {
   const at = c.days.findIndex((d) => d.id === s.day);
-  return c.days.slice(at + 1).find((d) => d.shape !== c.days[at]!.shape && holds(d.if, s, CALM));
+  return c.days.slice(at + 1).find((d) => (d.shape !== c.days[at]!.shape || SHAPES[d.shape].bed) && holds(d.if, s, CALM));
 }
+/** The written mail for a day: what was left over first. */
+export const mailOf = (c: StoryContent, s: StoryState): { id: string; def: string; to: string; late: boolean }[] => {
+  const all = c.days.flatMap((d) => d.mail ?? []);
+  return [...(s.life?.late ?? []).flatMap((id) => all.filter((m) => m.id === id).map((m) => ({ ...m, late: true }))), ...(dayOf(c, s).mail ?? []).map((m) => ({ ...m, late: false }))]
+    .filter((m) => !s.life?.posted.includes(m.id));
+};
 /** The day after this one, or the ending: what is saved overnight. No two days in a row are of one kind. */
 export function nextMorning(c: StoryContent, run: StoryRun): StoryState {
   const s = structuredCloneOf(run.state);
   s.xp += XP.day;
+  if (s.life) { nightLife(s.life, mailOf(c, s).map((m) => m.id), c.life, s.n + 1, dayOf(c, s).rain); delete s.animal; }
   const next = run.storyOver ? undefined : dayAfter(c, s);
   s.past.push(s.day);
   if (next) { s.day = next.id; s.n += 1; } else s.ended = (c.endings.find((e) => holds(e.if, s, CALM)) ?? c.endings[c.endings.length - 1]!).id;
   return s;
 }
 
+/** Town life: what is new to do today; and the day begins with it (nothing happens when it has). */
+export const openings = (c: StoryContent, s: StoryState): Opening[] => (c.life && s.life ? newToday(c.life, s.life, s.day, c.days.map((d) => d.id)) : []);
+export const beginDay = (c: StoryContent, s: StoryState): StoryState => { if (c.life && s.life) openUp(c.life, s.life, s.day, c.days.map((d) => d.id)); return s; };
+/** Whom you could write to: people you have met, on any day but the last (nobody would bring the answer). */
+export const penFriends = (c: StoryContent, s: StoryState): string[] =>
+  (s.day === c.days[c.days.length - 1]!.id ? [] : Object.keys(c.life?.post?.people ?? {}).filter((id) => c.scenes.some((x) => x.npc === id && x.id in s.seen)));
+
 /** Does the day have a climb, storm or hand-over of the game's own? `task: none`: its way up is made of the day's blocks. */
 export const hasTask = (d: StoryDay): boolean => Boolean(SHAPES[d.shape].task) && d.task !== 'none';
+
+/** Where the day's written mail waits: at Halla's counter. */
+const POST_OFFICE: [number, number, number] = [12.5, 0, -10.6];
+
+/** What the courier of a story can do: their skills, or (as yourself, in a town) what the story says. */
+export const kitOf = (c: StoryContent, s: StoryState): ReturnType<typeof skillKit> => (c.life ? { stamps: [], skills: [], talents: c.life.kit } : skillKit(skillTree(c.courier), s));
 
 /** The town for a story day: an ordinary planned day, with the clock, the mail and the townsfolk the kind of day asks for. */
 export function planStoryDay(c: StoryContent, s: StoryState): DayPlan {
@@ -667,12 +851,23 @@ export function planStoryDay(c: StoryContent, s: StoryState): DayPlan {
   const keeper = taskDefs.find((t) => t.id === task)?.keeper;
   const schedule = day.away ? {} : { ...plan.schedule };
   for (const id of here) if (id !== keeper) schedule[id] = [{ at: 0, haunt: day.places?.[id] ?? 'home', doing: day.places?.[id] ? 'taking a moment' : routineDefs[id]?.find((r) => r.haunt === 'home')?.doing ?? 'at work' }];
+  const life = shape.bed && s.life ? c.life : undefined;
+  if (life) {
+    // An ordinary day for everybody, but for those the story sends somewhere.
+    for (const id of here) if (!day.places?.[id]) schedule[id] = plan.schedule?.[id] ?? schedule[id]!;
+    for (const [id, stops] of Object.entries(day.routes ?? {})) schedule[id] = stops.map((q) => ({ at: q.at, haunt: q.haunt, doing: q.doing ?? routineDefs[id]?.find((r) => r.haunt === q.haunt)?.doing ?? 'taking a moment' }));
+  }
+  const blocks = [...(c.scenery ?? []), ...(day.blocks ?? [])].filter((b) => holds(b.if, s, CALM)).map(({ if: _, ...b }) => b);
   const at = day.start !== undefined ? c.stands?.[day.start] : undefined, district = at ? districtAt(at.pos[0], at.pos[2]) : day.start;
   return {
-    ...plan, drafts: false, schedule, story: { clock: shape.clock, ...(day.away ? { place: day.away.name } : {}), ...(day.blocks ? { blocks: day.blocks } : {}) },
+    ...plan, drafts: false, schedule, story: { clock: shape.clock, ...(day.away ? { place: day.away.name } : {}), ...(blocks.length ? { blocks } : {}), ...(day.rain ? { rain: true } : {}) },
     ...(shape.mail ? {} : { parcels: plan.parcels.filter((p) => p.task), stream: [], mailTarget: 0 }),
+    ...(life ? {
+      parcels: mailOf(c, s).map((m) => ({ defId: m.def, recipientId: m.to, spawn: POST_OFFICE, senderId: 'halla_post', post: m.id })), giftGivers: [],
+      open: ['harbour', 'oldtown'], shortcuts: life.builds.filter((b) => b.shortcut && s.life!.built.includes(b.id)).map((b) => b.shortcut!), finds: dayFinds(life, hashSeed(s.seed, 0xf1d5, s.n), baseLevel.spots),
+    } : {}),
     ...(day.away ? { open: [day.away.district] } : {}),
     ...(district ? { start: { district, pos: at ? [at.pos[0], at.pos[1] + 1, at.pos[2]] : districtStart(district, baseLevel.busStops) } } : {}),
   };
 }
-export const storyDayLength = (c: StoryContent, s: StoryState): number => (SHAPES[dayOf(c, s).shape].clock ? STORY_DAY.clock : STORY_DAY.calm);
+export const storyDayLength = (c: StoryContent, s: StoryState): number => (SHAPES[dayOf(c, s).shape].bed ? STORY_DAY.town : SHAPES[dayOf(c, s).shape].clock ? STORY_DAY.clock : STORY_DAY.calm);

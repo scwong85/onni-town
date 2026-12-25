@@ -5,7 +5,7 @@
  * Skipping costs nothing and nothing here ever decays.
  */
 import { keepFocus, leave } from './feel';
-import { getPetDef, type PetKind } from '../sim/content';
+import { getPetDef, type Look, type PetKind } from '../sim/content';
 import {
   bagCount, beginEvening, bondHas, bondOf, bondProgress, canPay, care, CARE, caredTonight, careWish, clear, fetchTonight, give, MAX_BOND, MAX_LEVEL, nextUnlock, cook, craft, FURNITURE, getFurniture, getMaterial, HOME, KITCHEN, MATERIALS, piecesPlaced, place, pointsFor, SLOTS, spare,
   type Action, type HomeState,
@@ -26,6 +26,7 @@ export interface HomeRoomUi {
   setPlaced(placed: Readonly<Record<string, string | undefined>>): void;
   setSpots(show: boolean, picking: string | null): void;
   onPick(f: (slot: string) => void): void;
+  table(guests: readonly string[], laid: boolean): void;
   react(pet: number, mood: 'feed' | 'brush' | 'play'): void;
   greet(pet: number): void;
   petScreen(pet: number): { x: number; y: number } | null;
@@ -34,9 +35,14 @@ export interface HomeRoomUi {
   info(): unknown;
   dispose(): void;
 }
-type RoomFactory = (canvas: HTMLCanvasElement, slots: typeof SLOTS, pets: { kind: PetKind; courier: string; slot: number }[]) => HomeRoomUi;
+type RoomFactory = (canvas: HTMLCanvasElement, slots: typeof SLOTS, pets: { kind: PetKind; courier: string; slot: number }[], lived?: { you: Look; courier: string }) => HomeRoomUi;
 let homeRoomFactory: RoomFactory | null = null;
 export function setHomeRoom(f: RoomFactory | null): void { homeRoomFactory = f; }
+/** Town life: the same room with your bed, stove and table in it (null: this machine can't draw it). */
+export function livedInRoom(...a: Parameters<RoomFactory>): HomeRoomUi | null {
+  try { openRoom = homeRoomFactory?.(...a) ?? null; } catch (err) { console.warn('home room', err); openRoom = null; }
+  return openRoom;
+}
 let openRoom: HomeRoomUi | null = null;
 /** For tests: what the open Home screen's room shows, or null. */
 export function homeRoomInfo(): unknown { return openRoom?.info() ?? null; }

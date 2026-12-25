@@ -1,0 +1,335 @@
+# ---- Saturday: a good wind. One last letter. ----
+day sat town: Saturday
+  recap: The wind is back, but it has brought its manners. Market day. The boat goes at six.
+  goal: Halla has the day's mail. There's a wind, and it was ordered.
+  goal if not fact sender: Nothing you have to do. Elsa is out early, with her coat on.
+  goal if fact sender: Nothing you have to do. It's the last evening before the wall. Your own bed ends the day.
+  weather: gale
+  start: counter
+  block wetslot: 6.5 2.5 -55 5.6 2.5 0.4
+  mail herbs: herb_bundle to elsa
+  mail nails: nail_barrel to eino
+  mail loaves: rye_loaves to marit
+  route halla: 0 home sorting the mail, 0.45 fountain_lunch_b having lunch with Aino, 0.55 home sorting the mail
+  route saga: 0 home arranging flowers, 0.42 flowerbeds talking to the flowerbeds, 0.6 home arranging flowers
+  route elsa: 0 lamp_bench writing on her knee, 0.35 home tending her hives, 0.5 fountain_chat_a sitting down for a moment, 0.62 home jarring honey
+  route noora: 0 home making coffee, 0.3 cafe_terrace catching napkins, 0.45 home making coffee, 0.74 cafe_terrace laying a table
+  route lumi: 0 home looking for her other boot, 0.4 clock_square_e measuring the wind with a sock, 0.62 home tinkering
+  route aino: 0 home baking, 0.45 fountain_lunch_a having lunch with Halla, 0.55 home baking
+  route bram: 0 home holding on to his hat, 0.14 canal_steps fishing, 0.62 bench_w dozing, 0.73 home not cooking
+  route marit: 0 crate selling books, 0.7 fountain_chat_b reading
+  route albin: 0 home watching gulls through binoculars, 0.3 west_lawn watching the swifts, 0.5 home writing in his bird log
+  night bram: canal_steps looking at the water
+  night halla: flowerbeds sitting in her post cap
+  night albin: west_lawn listening for an owl
+  night aino: home baking tomorrow
+  night ilmari: home winding the clock
+  night saga: home talking to the roses
+
+scene sat_dawn at dawn
+  day: sat
+  halla: Good morning. There is a wind. I have had a note to say that it would be on time.
+  halla: Three parcels. The boat is at six. The wall is tomorrow. I have put the pencils away.
+  * Have you given up?
+    halla: No. I have changed to ink.
+  * What will you do with a letter for the Blue Door, after tomorrow?
+    > She has to look for something under the counter for a while.
+    halla: "Return to sender." That is the rule for a door that is not there. For which one needs a sender.
+  halla: Three hundred and twelve. I should have liked it to come out at a round number.
+
+# ---- Elsa's last letter
+scene elsa_last with elsa
+  day: sat
+  priority: 5
+  if: not have last_letter
+  > She's holding an envelope by its edges, the way you carry something that is still wet. "The Blue Door, Canal Row."
+  elsa: Good morning, petal. I have a small thing for the post. I know that it is not Monday.
+  ! give last_letter
+  ! fact sender
+  * It's you who writes them.
+    elsa: It is. I have been so careful. You need not look so kind about it. I am quite used to me.
+  * It smells of honey.
+    elsa: They all do, I am afraid. I have been so careful, and one cannot be careful with honey.
+  elsa: This one is the last. I find that I am nearly relieved. One cannot very well post to a wall.
+  * What did you do?
+    elsa: I lent some people money for a café. And then I heard, at the pump, that they were leaving with it.
+    elsa: It is forty steps from my gate to their door. I did not go. I went and asked for it in the square, on market day, in a loud voice.
+    elsa: In the morning it was on my step in a jam jar, all of it, to the last coin. And they were gone. I have still got the jar.
+    ! fact loan
+  * You don't have to tell me.
+    elsa: No. That is why it is so easy. I asked some people for my money in front of the whole square, and it was a story that I had only *heard*. They paid me and went, in one night.
+    ! fact loan
+  * Has nobody ever answered?
+    elsa: No. But somebody takes them in. I have thought a good deal about that somebody.
+    elsa: I once said a thing in public, petal, that I ought to have asked at a door. So I ask at the door now.
+    ! fact loan
+  > The envelope is so light that the wind would like a look at it.
+  * [if fact rumour] They'd ordered twelve cups. They weren't leaving.
+    > She sits down. It takes a while before she says anything, and then she says it to her gloves.
+    elsa: Twelve. Were they blue?
+    elsa: I believe I have known it since the jam jar. One does not count out coins that neatly if one is a thief.
+  * [if fact taker] They've been read. All of them, more than once.
+    elsa: Do not tell me who. Not on a market day.
+    > She's quiet for so long that a bee sits down on her sleeve.
+    elsa: Are they warm enough, whoever it is?
+    ! fact elsa_hopes
+  * I'll take it over.
+    elsa: You need not be quick. It has only to be there before they light the lamps tomorrow. After that there will be nowhere for it to be.
+  ! trust elsa +1
+
+scene elsa_sat with elsa
+  day: sat
+  if: seen elsa_last
+  time: midday, afternoon, evening
+  elsa: I have told the bees. They took it as they take most things. Then they went out to work.
+  * What will you do on Monday evenings now?
+    elsa: I shall sit. I am told that people do. There is a whole street lamp that I have never merely sat under.
+  * Is it a short letter?
+    elsa: It is one line. It took me six years to find out how long it should be.
+
+scene elsa_herbs with elsa at mail herbs
+  elsa: From the cliffs. For the bees' chests. They sing better with thyme.
+  * Do bees have chests?
+    elsa: They have everything we have, petal, only nearer together.
+  ! give honey
+
+# ---- Noora
+scene noora_sat with noora
+  day: sat
+  time: morning, midday, afternoon
+  priority: 1
+  noora: It's market day. I don't go across on market day.
+  * Why not?
+    noora: People talk loud. I sell more coffee from over here. Look, there's one now.
+  * [if fact daughter] It was a market day, wasn't it?
+    > She pours a coffee that nobody has ordered, and drinks it herself.
+    noora: Mum had flour on her hands. She stood there with her hands out like that so it wouldn't get on anyone. That's what I remember. Not what was said.
+  noora: Forty steps, from here to that gate over there. I counted, when I was six. It's more now. No. It's fewer. I've got longer legs.
+
+scene noora_name with noora
+  day: thu, fri, sat, sun
+  if: animal cat, fact daughter
+  priority: 2
+  > The cat walks past you, behind the counter, and up onto a stool, and sits there like a customer.
+  noora: Hello, Rent.
+  * Rent?
+    noora: He turned up on the first of every month. Mum said that he was due. He was only small. He waited here, you know. The whole time. He's got a better temper than me.
+  * He's yours!
+    noora: He's nobody's. He's called Rent, that's all. He turned up on the first of every month. When I came back he was sitting under the slot as if I'd gone to get milk.
+  ! fact knows_name
+
+# ---- The two of them at one table
+scene noora_both with noora
+  day: sat
+  if: guest elsa, not fact both
+  priority: 5
+  noora: You've got a guest tonight. You've got onions on you.
+  * Elsa's coming. There's a crate to sit on, for a third.
+    > Noora puts the lid on the sugar. She takes it off again.
+    noora: Does she know that you're asking me?
+    you: No.
+    noora: Good. If she knew she'd bring something. All right. Somebody can sit on the crate.
+    ! fact both
+  * Yes. It's nobody that you know.
+    noora: I know everyone. I know how they take it.
+    ! again
+
+scene elsa_both with elsa
+  day: sat
+  if: guest noora, seen elsa_last, not fact both
+  priority: 5
+  elsa: You have company tonight, I hear. I hear it from the onions.
+  * Noora's coming. There's room for one more, on a crate.
+    elsa: The young woman from the café. I have been meaning to go in there for a year. I get as far as the bridge.
+    elsa: Yes. I should like to. I shall bring my own cushion. Do not tell her that I am any trouble.
+    ! guest elsa
+    ! fact both
+  * It's just a small supper.
+    elsa: Those are the good ones. I shall look out for your window.
+    ! again
+
+# ---- The kite
+scene lumi_sat with lumi
+  day: sat
+  time: morning, midday
+  if: not fact kite_ready
+  lumi: Eight metres a second! It *came*! I told it Saturday, and it came!
+  [if had kite_patched] lumi: Where's the kite? You've got the kite. Have you got it on a wall? Is it being a *noun*?
+  [if had kite_torn, not had kite_patched] lumi: Is it mended? It wants wool, two lots. I can hold the wind till about supper.
+  [if not had kite_torn] lumi: I've got everything except a kite you can't see through. And somebody.
+  * It's perfect kite weather.
+    lumi: It's *hopeless* kite weather if you haven't got a kite. It just goes past.
+  * I'm on my way.
+    lumi: I'll hold on to it. The wind, I mean. I'm holding it now.
+
+scene lumi_fly with lumi
+  day: sat
+  if: fact kite_ready
+  priority: 5
+  lumi: Eight metres a second, after breakfast! I *told* it! Have you got your hands with you?
+  * Both of them.
+    lumi: Then you're four! You're number four on the list! Come *on*!
+  * Give me a moment.
+    lumi: The wind's only booked till supper!
+    ! again
+    -> end
+  ! then kite_flight
+
+scene kite_flight at call
+  @ film
+  @ gone vesa
+  @ put lumi kite_lumi
+  @ put ilmari kite_hat
+  @ put you kite_hold
+  @ put kite kite_low
+  @ shot 7.4 1.5 -90.6 look 6.8 1.2 -84
+  lumi (thinking): One, reel. Two, wind. Three, kite. Four. When I say. Not when I *think* it. When I say.
+  @ wait 0.8
+  @ feel lumi happy
+  lumi (happy): *Now!*
+  @ do lumi look
+  @ do you look
+  @ sound paper
+  @ put kite kite_mid
+  @ go kite kite_sky
+  @ shot 6.4 1.3 -79.6 look 7.6 4.6 -90 over 2
+  @ wait 1.6
+  > It goes up like something that has been waiting for nine days. The string sings in your hand, and then it sings in your elbow.
+  @ wait 1
+  @ shot 6.7 1.25 -86.6 look 5.6 1.15 -84.4
+  lumi (happy): It's higher than the clock. It's higher than the *clock*! It can see the back of the clock!
+  @ shot 8.4 1.15 -83.8 look 9.8 1.2 -86.2
+  ilmari (brave): I should like to say that I never for one moment—
+  @ sound paper
+  > His hat leaves. It goes up past the clock, over the café, over the canal. It looks as if it knows the way.
+  @ close ilmari
+  @ wait 1
+  ilmari (happy): Nine metres a second.
+  @ shot 6.7 1.25 -86.6 look 5.6 1.15 -84.4
+  lumi (warm): I didn't think there'd be a four. I put it on the list so that it'd look like a proper list.
+  ! fact flown
+  ! trust lumi +1
+
+scene lumi_flown with lumi
+  day: sat, sun
+  if: fact flown
+  lumi: I've tied it to the chimney. It can stay up as long as it wants. I'm not going to write down when it comes in.
+  * Really?
+    lumi: I've written down that I'm not going to.
+  * Any news of the hat?
+    lumi: Bram saw it over the harbour. He says that it was steering.
+
+# ---- Marit
+scene marit_loaves with marit at mail loaves
+  marit: Six rye loaves. "Give us this day our daily bread, and something for the boat."
+  * You're leaving today?
+    marit: At six. I always do. I've never seen a Sunday here. I'm told it's like a Saturday, with the sound off.
+  * You could stay and see.
+    marit: "Tomorrow, and tomorrow, and tomorrow." It's a bit much, isn't it, three? One might do.
+
+scene marit_dry with marit
+  day: sat
+  if: built awning_crate
+  priority: 3
+  > There's a striped awning over the crate. Marit is standing underneath it with her arms folded, looking up, as if at a ceiling with angels on.
+  marit: I came round the corner and thought I was somebody else. There's a *roof* on me.
+  * Eino built it.
+    marit: He told me. He said "Yes". I've had to sit down in it. I've sold nine books, and I was only sitting.
+  * Now you needn't shut at noon.
+    marit: No. I'm going to stay until they light things. I might miss a boat. People do. It's in all the good ones.
+  marit: Here, this is yours to know. I had these off a clearance on the mainland, the usual, love letters and gas bills.
+  marit: And this. It's got a café's stamp on it, look. "Blue Door, Canal Row."
+  > It's a bill for paint. "One sign, enamel, OPEN IN THE EVENINGS TOO. Paid in advance." It's dated two days before they went.
+  ! fact rumour
+  * They weren't leaving.
+    marit: Nobody pays in advance for a sign if they're off. I've read a lot of detectives. Wet ones.
+  * Can I keep it?
+    marit: It's yours. "All the world's a stage", but somebody has to keep the receipts.
+  ! trust marit +1
+
+scene marit_sat with marit
+  day: sat
+  if: not built awning_crate
+  marit: Two books, sold before eight. One was to a man who wanted it for a door. "To thine own self be true", I said, and he said, "Has it got a flat side?"
+  * Did it?
+    marit: It was poetry. It's nothing *but* flat sides.
+  * Will you be here tomorrow?
+    marit: I'm never here tomorrow. Boat's at six. Ask me something sensible, like what happens at the end.
+
+# ---- The others
+scene eino_nails with eino at mail nails
+  eino: Nails.
+  * Are they for the wall?
+    eino: For after.
+  * After what?
+    > He shrugs. But he's standing on a paint tin while he does it, and there's a drip down the side. It's blue.
+
+scene saga_sat with saga
+  day: sat
+  if: fact sender
+  saga: She's asked for the good envelopes *back out of the drawer* and then she's put them in the *stove*. All of them. A hundred. I had to open a window.
+  * She's finished with them.
+    saga: That's what she said. "I have finished with those." Like jam. Is it good or is it bad? I can't tell. I can always tell.
+  * It isn't mine to say.
+    saga: No. God, you're a good postman. It's *awful*.
+
+scene saga_sat2 with saga
+  day: sat
+  if: not fact sender
+  saga: Market day! Do you want a bucket? I've got buckets. I've got everything except change and patience.
+  * How's business?
+    saga: Three weddings, one apology. It's always lilies for an apology. I tell them, love, bring a *sandwich*.
+  * How's your grandmother?
+    saga: Up at five and out. With a coat on, in June, on market day. She doesn't *do* market days.
+
+scene aino_sat with aino
+  day: sat
+  if: built line_square
+  priority: 1
+  aino: Have you *seen* it? Right across! Eino went up at five in the morning, and I shouted till six.
+  * It looks as if it had always been there.
+    aino: It *had* always been there. That's what I'd forgotten.
+  * The mice did well.
+    aino: They've left the best bits. That's a gap, that is, where the daisies are. I like the gaps.
+
+scene bram_sat with bram
+  day: sat
+  bram: Hold on to your hat. I had a hat go in a wind like this off Cape Town. Next time that I saw it, it was on a penguin.
+  * How did you know it was yours?
+    bram: My name was in it.
+  * I don't believe you.
+    bram: Nor did the penguin.
+
+scene ilmari_sat with ilmari
+  day: sat
+  if: fact flown
+  ilmari: This is the spare. It has waited thirty years to be needed. For a whole minute I'd nothing on my head, and I could feel the *weather*.
+  * Will you miss the other one?
+    ilmari: I believe that it was a very heavy one.
+
+scene albin_sat with albin
+  day: sat
+  albin: The lady with the books is leaving at six.
+  * Have you talked to her?
+    [if not seen bench_two] albin: I've got as far as her shadow. I said good morning to it. It was most cordial.
+    [if seen bench_two] albin: Four hours. I had no idea that there was so much of it, talking. One runs out of birds, and then there's still more.
+  * There's still time.
+    albin: Swifts mate for life, you know, and see each other for perhaps twelve weeks a year. The rest is all travelling and trust.
+  albin: I thought that I might happen to be on the quay. With a book. Holding it the right way up.
+
+scene halla_sat with halla
+  day: sat
+  time: midday, afternoon, evening
+  halla: Six years ago today I closed this counter at noon, since it was market day, and I went out to buy a lettuce.
+  * What did you see?
+    halla: I saw everybody look at the ground. I also looked at the ground. It is a well-kept square. I have never been able to eat lettuce.
+  * You don't have to say.
+    halla: No. That is what we all said.
+
+scene sat_dusk at dusk
+  day: sat
+  [if fact both] > Two pairs of feet go down your stairs, one slow, one keeping to the same time. Neither of them steps on the third.
+  [if have last_letter] > The letter is on your table. It weighs next to nothing. It's one line.
+  [if not have last_letter] > On the bench by the fountain somebody is sitting under the lamp, with nothing on her knee.
+  > At six o'clock the boat hoots. A good while later it hoots again, a bit hurt, and goes.
+  [if fact flown] > Something red is still up there over the roofs. Nobody has written down when it came in.

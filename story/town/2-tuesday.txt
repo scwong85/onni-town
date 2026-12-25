@@ -1,0 +1,314 @@
+# ---- Tuesday: wind. Marit's crate. ----
+day tue town: Tuesday
+  recap: It has blown all night. Something on the roof has been trying to get in, or possibly out.
+  goal: Halla has the day's mail. There's a boat in, too.
+  goal if fact posted_blue, not seen slot_empty: You put a letter in that wall yesterday. You could see if it's still there.
+  goal if seen slot_empty: Nothing you have to do. Have a look round. Your own bed ends the day.
+  weather: gale
+  start: counter
+  absent: albin
+  block slot: 6.5 2.5 -55 5.6 2.5 0.4
+  mail specs: glasses_case to aino
+  mail jars: honey_jars to elsa
+  mail tackle: tackle_box to bram
+  mail book: reserved_book to marit
+  route halla: 0 home sorting the mail, 0.45 fountain_lunch_b having lunch with Aino, 0.55 home sorting the mail
+  route saga: 0 home standing between a rose and the wind, 0.55 flowerbeds counting Geralds, 0.7 home standing between a rose and the wind
+  route elsa: 0 home tying down the hives, 0.4 fountain_chat_a sitting down for a moment, 0.52 home tending her hives, 0.74 lamp_bench writing on her knee
+  route noora: 0 home making coffee, 0.3 cafe_terrace catching napkins, 0.45 home making coffee, 0.74 cafe_terrace laying a table
+  route lumi: 0 clock_square_e measuring the wind with a sock, 0.4 home tinkering, 0.55 clock_square_e looking up, 0.72 home tinkering
+  route aino: 0 home baking, 0.45 fountain_lunch_a having lunch with Halla, 0.55 home baking
+  route bram: 0 home holding on to his hat, 0.14 canal_steps fishing, 0.62 home not cooking
+  route marit: 0 crate pegging up pages, 0.6 bench_w reading, 0.7 crate packing up her books
+
+scene tue_dawn at dawn
+  day: tue
+  halla: Good morning. You came down on the third stair. I heard.
+  halla: Four things today. One is for Marit, who is not from here. She comes on the ferry when there is a sea, because nobody else will and she gets the whole bench.
+  * What does she do here?
+    halla: She sells books that she has read. She will tell you how they end if you are not quick.
+  * I saw a light last night. By the wall.
+    > Halla lines up four parcels that were already in a line.
+    halla: I go to bed at nine. What I do not see I do not have to write down.
+  [if fact elsa_signed or fact elsa_nameless] halla: There was a green light in the window by the hives until one o'clock. Lumi came in to tell me. Lumi was *very* pleased.
+  halla: Hold on to your hat. If you have not got a hat, hold on to the letters.
+
+scene slot_empty at spot 6.5 0 -53.6 mark
+  day: tue
+  if: fact posted_blue
+  > The brass is cold. You lift the flap and look in.
+  > There is a shelf inside, with a folded tea towel on it, so that things land softly. There's nothing on the tea towel.
+  ! fact gone
+  * Say hello through the slot.
+    > "Hello," you say to a wall. The wind says something back, but it isn't about that.
+  * Feel for the back of it.
+    > Your fingers find wood, and then an edge, and then a hinge. It opens from the other side.
+  > The tea towel is clean. Somebody washes it.
+
+# ---- The stray
+scene cat_near at call
+  if: have fish or seen mon_dusk
+  again: daily
+  [if fact cat] > The cat has seen you before. It finishes what it was thinking, and gets up as if it had been going your way in any case.
+  [if not fact cat] > You stand still. The cat looks at your boots, at your knees, and at the place in the air where you might have a fish.
+  [if have fish] > You do have a fish. This is the best thing that anybody has said to it all week.
+  [if not fact cat] > It gets up, stretches one leg at a time, and walks into your shin on purpose.
+  ! fact cat
+  * Stroke it.
+    > It lets you do that three times. The fourth would have been too many, and it tells you so.
+    ! animal cat
+  * Say good morning and leave it at that.
+    > It thinks well of this. When you walk on, there are more feet than yours.
+    ! animal cat
+  [if have fish] ! take fish
+
+# ---- Marit
+scene marit_book with marit at mail book
+  > Between the lamp post and the crate there's a line with pages on it, held up by clothes pegs. Page 212 is trying to leave.
+  marit: Catch her! "It was the best of times, it was the worst of weather."
+  * That's not how it goes.
+    marit: It is today.
+  * What happened to them?
+    marit: The boat happened. Half a chapter over the side and the rest as soft as cake. I can sell a wet poem. Nobody wants a wet detective.
+  ! fact pages
+  marit: And here's my reserved book, come home. "Not wanted after all." That's what they wrote. It would do for all of us, wouldn't it? Marit. I have a crate and an opinion.
+  ! trust marit +1
+
+scene marit_first with marit
+  day: tue
+  if: not seen marit_book
+  marit: "Call me Ishmael." No, call me Marit. He's somewhere down at the bottom, getting damp.
+  * Are the books all right?
+    marit: They were on the boat's wet side. All the sides were the wet side.
+  * What are the pegs for?
+    marit: Chapter nine.
+
+scene marit_letters with marit
+  day: tue
+  if: seen marit_book or seen marit_first
+  time: midday, afternoon, evening
+  priority: 1
+  marit: If you ever come across old letters in your line of work, I buy them. Not to be wicked. People like to read a thing that somebody meant.
+  * What do you pay?
+    marit: Love letters, almost nothing. There's a flood of them. "Wish you were here", less than the stamp.
+    marit: But a good "I'm sorry", now… I've had two of those in twenty years. Nobody sells one. They're either kept or never sent.
+    ! fact price
+  * They're not mine to sell.
+    marit: That's the right answer. "Neither a borrower nor a postman be."
+    marit: It's only that I never see the good ones, the ones that say sorry. Two in twenty years. People keep those.
+    ! fact price
+  marit: I go when the boat goes. In this wind that means "supper" or "Friday".
+
+scene marit_mark with marit at show bookmark
+  marit: Oh, that's *you*, is it? I've been on page 340 since the spring because of you. I couldn't remember if I had or not.
+  * "This is as far as I got."
+    marit: I've had it since I was nine. It's always been true.
+  * Where did you leave it?
+    marit: In a sentence. It must have got out.
+  > She has page 340 open already.
+  * Have it back.
+    > She puts it in, and shuts the book on it quickly, before it can change its mind.
+  * I'm using it, actually.
+    marit: "Property is theft." Said by a man with a very nice house. Go on, then.
+    ! again
+    -> end
+  ! take bookmark
+  ! trust marit +1
+
+scene marit_blue with marit at show blue_letter
+  marit: Is it for sale?
+  * No!
+    marit: Good. I'd have thought less of us both.
+
+scene marit_key with marit at show blue_key
+  marit: "A key without a door is only a small hammer." Somebody said that. It may have been me, in 1998.
+
+scene marit_any with marit at show any
+  marit: {item}! I've a book about those. The {item} did it. I'm sorry. I always do that.
+  * Now I don't need to read it.
+    marit: You do. You don't know why it did it.
+  * How do you sell anything?
+    marit: Slowly.
+
+# ---- Bookmark, on the ground by the fountain
+scene bookmark_found at spot 2.6 0 20.4 feather
+  day: tue
+  > It isn't a leaf, though it was dancing with some. It's a bookmark, with a very small coffee ring on one corner.
+  ! give bookmark
+
+# ---- Saga
+scene saga_petals with saga
+  day: tue
+  if: not seen saga_bell
+  priority: 1
+  > There are three petals on the step. Saga is standing in the doorway with her arms out, like a door.
+  saga: Don't let the wind see her. It's had three petals already, and it's coming back for the hat.
+  ! fact petals
+  * Can't you take her inside?
+    saga: She goes yellow inside. I tried it for an hour. She leaned on the window like a prisoner.
+  * What does she need?
+    saga: Light, with no weather in it. If you find a shop that sells that, get me two.
+  saga: I've crossed out "Gale". It felt rude.
+  ! fact names
+
+scene saga_after with saga
+  day: tue
+  if: seen saga_bell
+  priority: 1
+  saga: She's opened! Half. She's opened *half*, she's teasing me, I'm so proud.
+  > Under the glass bell the rose is a dark, serious red. Outside it a whole hat goes by.
+  * Has she got a name yet?
+    saga: Nearly. It's on the tip of my trowel. You'll be told. There'll be an announcement.
+  * I told you she'd let you know.
+    saga: You did not, and yes, you did. Take a Gerald. Take two, they're cheap.
+    ! give flower 2
+
+# ---- Elsa
+scene elsa_jars with elsa at mail jars
+  elsa: The jars. And not one of them broken, on a day like this. You carry things as if they were somebody's.
+  * They are somebody's.
+    elsa: Quite so.
+  * It's a very windy day for bees.
+    elsa: They are indoors, playing cards. I have told them about you.
+  ! give honey
+  ! trust elsa +1
+  elsa: This one is for you, and this time I mean the jar as well.
+
+scene elsa_wind with elsa
+  day: tue
+  if: seen elsa_first or seen elsa_jars
+  time: midday, afternoon
+  elsa: My granddaughter is holding up the wind with her arms. I can see her from here. She gets it from me. We are a family that would sooner stand in a door than ask for one.
+  * Is she all right?
+    elsa: She has a rose. It is a very good thing to be worried about. It leaves no room for the others.
+  * What do you worry about?
+    elsa: Whether the post has been. There. Now I need not.
+
+scene elsa_first_tue with elsa
+  day: tue
+  if: not seen elsa_first, not seen elsa_jars
+  time: morning
+  elsa: You are the new post. I meant to say good morning to you yesterday, and then it was evening. Good morning, for both days.
+  * Good morning, twice.
+    elsa: There. Now we are level.
+
+scene elsa_bench_tue with elsa
+  day: tue
+  time: evening
+  if: not seen elsa_lamp, not seen elsa_bench
+  > Under the street lamp by the fountain Elsa is writing, with one boot on the paper to keep it there.
+  ! fact bench
+  elsa: Do not mind me. The light at home is no good, and this one is free.
+  * In this wind?
+    elsa: It does make me brief.
+  * Can I hold a corner?
+    > You hold a corner. She doesn't write while you do. She says it is very well held.
+
+scene elsa_lamp_after with elsa
+  day: tue
+  if: seen elsa_lamp
+  priority: 1
+  elsa: I wrote at my own table last night. I had forgotten that it has a drawer.
+  * What's in the drawer?
+    elsa: Envelopes, mostly. One buys them by the hundred. It seemed a great many at the time.
+
+# ---- Noora
+scene noora_napkins with noora
+  day: tue
+  time: morning, midday, afternoon
+  noora: Forty napkins out there this morning. I've got eleven. If you see a white bird, it's mine.
+  * Do you want a hand?
+    noora: I want a lid for the sky.
+  * There's a cat outside your wall.
+    > She goes on folding. She folds the same napkin twice.
+    noora: It's not my wall. It likes the skin off the milk. Not that I'd know.
+
+scene noora_cups_tue with noora
+  day: tue
+  time: evening
+  priority: 1
+  if: not seen noora_cups
+  > In a wind that has taken the chairs, Noora is putting out cups. Two for the two customers, and a third at the little table by the wall, with a spoon in it to hold it down.
+  ! fact cups
+  * Who's that one for?
+    noora: Nobody. Nobody takes two sugars.
+  * It'll blow away.
+    noora: It hasn't yet.
+
+# ---- Lumi
+scene lumi_wind with lumi
+  day: tue
+  time: morning, midday
+  lumi: Eleven metres a second! The sock's gone completely flat! Sideways flat, I mean, that's the good kind.
+  [if not fact kite] > She points straight up, at the minute hand of the town clock. There's a red kite on it, by the tail.
+  [if not fact kite] lumi: That's my kite. The reel fell in the canal behind the café. So it's going round and round without me.
+  ! fact kite
+  * Is that good kite weather?
+    lumi: It's *perfect* kite weather. I've got everything except the kite, the reel and somebody. That's one out of four, if you count weather.
+  * What's the most you've ever measured?
+    lumi: Twenty-six. The sock left.
+
+scene lumi_ready with lumi
+  day: tue
+  if: seen lumi_mended, seen lumi_wind
+  priority: 1
+  lumi: I've done the list. One, reel: yes. Two, wind: yes. Three, kite: Grandfather says tomorrow, at noon, because both hands are up then and he can reach. Four.
+  * What's four?
+    lumi: Four is you. If you've got hands tomorrow. You've had them every day so far.
+  * Tomorrow, then.
+    lumi: I didn't even ask yet! I had a whole sentence.
+  ! trust lumi +1
+
+# ---- Aino and Bram
+scene aino_specs with aino at mail specs
+  aino: My glasses! Put them there. No, give them here. Oh, *there* you are. You're much younger than I thought.
+  * Have you been baking without them?
+    aino: Only since Friday. Why, has somebody said something?
+  * What did you think I looked like?
+    aino: Tall. But that might have been the coat stand.
+  > She reads the jar beside her, and then the jar beside that, and puts one of them quietly into the bin.
+  aino: Tell Eino I'm sorry about his birthday cake. Tell him it was *supposed* to be sea salt.
+
+scene aino_tue with aino
+  day: tue
+  if: seen aino_specs
+  time: midday, afternoon
+  aino: Has anybody been up those stairs of yours to eat yet? A table doesn't count as a table till two people have leaned on it.
+  * Who should I ask?
+    aino: Somebody who'll say they're too busy. They're the hungry ones. Here, more flour. In case it goes well.
+  * I'd only have bread and butter.
+    aino: Bread and butter is a *very* good supper, if you put it on a plate. Take some flour anyway.
+  ! give flour
+
+scene bram_tackle with bram at mail tackle
+  bram: My tackle box! There's a lure in here that caught a shark in '71. Let me show you. Put your hand… no, better not.
+  * A shark? Here?
+    bram: It was passing through.
+  * What do you catch with it now?
+    bram: My sleeve.
+  [if not seen bram_tooth] > He laughs with his hand over his mouth.
+  bram: Wind's in the west. They bite like dogs in a west wind. If yours pulls and you're looking at the clouds, she's gone. Look at the *water*.
+
+# ---- Eino's jetty stands
+scene eino_done with eino
+  day: tue
+  if: built jetty
+  priority: 2
+  > There's a jetty. Three of the boards are paler than the others.
+  eino: Stands.
+  * It's a good jetty.
+    eino: It's wood.
+    > He walks to the end of it, and back, and to the end again.
+  * Now I can go straight over.
+    eino: That's what it's for.
+  eino: Fish. You take it. It's extra.
+  ! give fish 2
+
+scene tue_dusk at dusk
+  day: tue
+  [if fact elsa_signed or fact elsa_nameless] > Across the town, over the hives, there's a small green window. It's still lit when you lie down.
+  [if not fact elsa_signed, not fact elsa_nameless] > The street lamp by the fountain stays on all night. Somebody is still sitting under it when you lie down.
+  [if seen saga_bell] > By the flower shop something round catches the moon, and holds on to it.
+  [if had blue_key] > You hang the key up. The ribbon is a colour that you've seen today, but you can't think where.
+  > The third stair creaks. You're the only one in the house.
+  [if fact cat] > Then something small and rather heavy lies down on your feet.

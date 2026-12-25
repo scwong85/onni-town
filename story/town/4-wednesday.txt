@@ -1,0 +1,481 @@
+# ---- Wednesday: fog. A new face, and an envelope that was thrown away. ----
+day wed town: Wednesday
+  recap: The wind has gone out and left the door open. You can see the post office step, and after that you have to believe it.
+  goal: Halla has the day's mail. There's a rope tied to the counter.
+  goal if seen wed_dawn, not fact albin: Nothing you have to do. Somebody is standing by the fountain.
+  goal if fact albin: Nothing you have to do. Have a look round. Your own bed ends the day.
+  weather: fog
+  start: counter
+  absent: marit
+  block slot: 6.5 2.5 -55 5.6 2.5 0.4
+  mail eggs: egg_carton to aino
+  mail glass: barometer to ilmari
+  mail map: weather_map to albin
+  mail nameless: flowers to elsa
+  route halla: 0 home sorting the mail, 0.45 fountain_lunch_b having lunch with Aino, 0.55 home sorting the mail
+  route saga: 0 home arranging flowers, 0.42 flowerbeds talking to the flowerbeds, 0.6 home arranging flowers
+  route elsa: 0 home tending her hives, 0.4 fountain_chat_a sitting down for a moment, 0.52 home jarring honey
+  route noora: 0 home making coffee, 0.3 cafe_terrace wiping the tables, 0.45 home making coffee, 0.74 cafe_terrace laying a table
+  route lumi: 0 home tinkering, 0.3 clock_square_e looking up, 0.6 home tinkering
+  route aino: 0 home baking, 0.45 fountain_lunch_a having lunch with Halla, 0.55 home baking
+  route bram: 0 home sweeping the same leaf back and forth, 0.14 canal_steps fishing, 0.62 bench_w dozing, 0.73 home not cooking
+  route albin: 0 home watching gulls through binoculars
+
+scene wed_dawn at dawn
+  day: wed
+  halla: Good morning. There is a rope.
+  > There is. It's tied to the counter and goes out of the door into nothing at all.
+  halla: I have tied it from door to door, so that nobody gets lost. I began at five. At ten to seven I met a counter. It was this one.
+  * So it goes round in a circle?
+    halla: It is a very thorough circle.
+  * Did you find anybody?
+    halla: Aino. She thought I was the flour.
+  halla: There is also a notice. I am to read it aloud, since nobody can see the board.
+  halla: "On Sunday the wall beside the café will be opened, dried and closed. The brass slot is to be removed before the lamps are lit."
+  ! fact notice
+  * What about the letters?
+    halla: That is not in the notice. I wrote underneath it, in pencil. I have had no reply.
+  * Who decided that?
+    halla: Seven people and a damp patch.
+  halla: Four things today. Hold on to the rope. If you come to a counter, start again.
+
+# ---- Halla
+scene halla_wed with halla
+  day: wed
+  if: seen wed_dawn
+  time: midday, afternoon, evening
+  halla: Somebody has taken in washing on my rope. I have counted four socks and a goose.
+  * A goose?
+    halla: It was not pegged. It was sitting.
+  * What was that wall before it was a wall?
+    > She squares a pile of forms. There is only one form in it.
+    halla: Number three. I have the book of streets here. It goes one, five, seven.
+    halla: I do not cross things out. When something is gone I leave a line, in case.
+
+scene halla_key with halla at show blue_key
+  halla: House key, brass. Two were made for number three, Canal Row, and signed for. None were handed in.
+  * Is there a number three?
+    halla: There is a line where it goes.
+  * Should I hand it in now?
+    halla: To whom? The form says "to the occupier". Eino did the locks on that street. Ask him. He will tell you in under four words.
+
+scene halla_envelope with halla at show spoiled_envelope
+  halla: Unused. No stamp. That is stationery, not mail.
+  * Do you know the writing?
+    halla: I know all the writing. I do not say whose. That is most of my job.
+
+# ---- Albin
+scene albin_map with albin at mail map
+  albin: One moment, if you please. Don't turn round. There is a *Larus canus* on the fountain, and I believe that it has just seen a friend.
+  > He is speaking to a parcel, a planter and you. He isn't certain which of you is the post.
+  * I'm on the left. I've got a map for you.
+    albin: Ah! Of the weather. How good of you. I see that we are here, inside this grey part.
+  * It's a planter, that one.
+    albin: I had begun to suspect it. It has very little to say about wading birds.
+  albin: Albin. I'm here for the week, for the swifts. You are the post: quick on the ground, comes back to the same step. A wagtail, if I may.
+  ! fact albin
+  ! trust albin +1
+  * What are the others?
+    albin: The postmaster is a heron. The florist is all the finches. I haven't yet placed the young lady at the café. She nests by herself, and very low down.
+  * I've been called worse.
+    albin: Oh, it's a great compliment. I've known wagtails who were on time for eleven years.
+
+scene albin_first with albin
+  day: wed, thu, fri, sat
+  if: not seen albin_map
+  albin: Good day. Forgive me if I go on looking up. There's nothing there to see, but one doesn't like to be rude.
+  ! fact albin
+  * You're not from here.
+    albin: No, I came on the boat. I am here for the swifts. Albin. You carry things and come back: a wagtail.
+  * What are you looking for?
+    albin: Swifts. They're a little late. So am I, as a rule.
+
+scene albin_lunch with albin
+  day: wed, thu, fri
+  if: seen albin_map or seen albin_first
+  time: midday, afternoon
+  priority: 1
+  > He has a boiled egg, a folded napkin, and his back to everybody.
+  albin: You find me at table. I always face the hedge. It's what one does, with one plate. People needn't feel that they have to wave.
+  * There's room beside you.
+    albin: On the kerb? You're very kind. Not many people sit on kerbs. It's a matter of knees.
+  * Isn't there a bench?
+    albin: There are three, and each of them is somebody's. One can always tell. The middle is worn.
+  ! fact bench_idea
+  > In his log, under today's date, is a page headed "People". It says: "1 (one). Kind. Left at a run."
+
+scene albin_glove with albin
+  day: wed, thu
+  if: seen albin_lunch, not had glove
+  priority: 1
+  albin: You go to every door. May I ask you something that is not about birds?
+  > He takes one green glove out of his breast pocket. It has been folded like a letter.
+  albin: It was on the seat across from mine, on the boat. In May. A lady with red hair and a crate. She gets the whole bench, so I stand. We have never been introduced.
+  ! fact glove_albin
+  * I'll find her for you.
+    albin: Would you? You might say that you found it. That would be simplest.
+    ! give glove
+  * You could give it to her yourself.
+    albin: I've had it since May. One can't very well begin with "since May". Please. You would do it so much more quickly.
+    ! give glove
+
+scene albin_ring with albin at show bird_ring
+  > He holds it up to the light with both hands.
+  albin: Seven-one-four. *Seven-one-four!* I ringed him myself, off the lighthouse, eleven summers ago.
+  * What was he?
+    albin: A swift. Forty grams and no manners. They sleep in the air, you know. He'll have crossed the desert twenty times and lost this in a canal.
+  * Is that bad news?
+    albin: Not at all. It only means that he didn't care for jewellery.
+  > It lies in the middle of his palm. It weighs about as much as a full stop.
+  * You should have it.
+    ! take bird_ring
+    ! trust albin +2
+    albin: I shall write to him. I mean, in the log. One gets into the way of it.
+  * I'd like to keep it a while.
+    albin: But of course. He lent it to both of us.
+    ! again
+    -> end
+
+scene albin_scarf with albin at show scarf
+  albin: What excellent plumage. That's for display, I take it, not for the cold.
+
+scene albin_cup with albin at show broken_cup
+  albin: You've found a shell! No. A cup. But somebody has sat on it all the same, haven't they? It's been kept warm.
+
+scene albin_any with albin at show any
+  albin: {item}. May I? I should put it in the log as "resident, not shy".
+  * Does it sing?
+    albin: Not to us. One should never take that personally.
+  * It's a {item}, Albin.
+    albin: Quite so. I always write down what a thing is not, first. It narrows the field.
+
+# ---- Eino: the key, and a bench
+scene eino_key with eino at show blue_key
+  eino: Side door.
+  * Which side door?
+    eino: Three. Round the back.
+    ! fact back_door
+  * There's no number three.
+    > Eino looks across the water at the bare wall, and then at you. It's a patient look.
+    eino: Round the *back*.
+    ! fact back_door
+  eino: Hung it myself. Good door.
+
+scene eino_bench with eino
+  day: wed, thu, fri, sat
+  if: fact bench_idea, not built bench_square, not built bench_hives, not fact bench_where
+  priority: 1
+  eino: Kerb's no good for him.
+  * You've seen Albin too.
+    eino: Bench. Three bits.
+  * Could you build a bench?
+    eino: Could you find wood?
+  [if have driftwood 3] > He's looking at the driftwood sticking out of your bag.
+  = where
+  * [if have driftwood 3] Here. Put it in the square, by the fountain.
+    ! take driftwood 3
+    ! build bench_square
+    ! fact bench_where
+    ! trust eino +1
+    eino: For two.
+    > It isn't a question. He's already measuring you for it.
+  * [if have driftwood 3] Here. Put it by the hives, for Elsa.
+    ! take driftwood 3
+    ! build bench_hives
+    ! fact bench_where
+    ! trust eino +1
+    eino: She'll say she's not tired.
+    you: Is she?
+    eino: Low bench, then.
+  * I'll come back with the wood.
+    eino: Hm.
+    ! again
+    -> end
+  eino: Tomorrow.
+
+scene eino_fog with eino
+  day: wed
+  eino: Fog.
+  * Can you fish in this?
+    eino: Fish can't see me.
+  * Yes.
+    eino: Yes.
+
+scene eino_harmonica with eino at show harmonica
+  > Eino takes it, shakes a small fish out of it, and plays four notes. They're so sad that a window opens.
+  eino: Mine.
+  * I didn't know that you played.
+    eino: Don't.
+  * Take it, it's yours.
+    ! take harmonica
+    ! trust eino +2
+    > He puts it into the pocket over his heart, and buttons it.
+    eino: Dropped it. When they… when it got quiet.
+  * May I hang on to it?
+    eino: One note's good. The rest's water.
+    ! again
+
+# ---- The bench under the lamp: what was thrown away
+scene envelope_found at spot -5.4 0 29.6 letter
+  day: wed, thu, fri
+  > There's a paper bin by the bench under the lamp, and beside it one that missed.
+  > It's an envelope. "The Blue D", and then a blot the size of a bee. It smells of honey.
+  ! give spoiled_envelope
+  ! fact honeyed
+  * Fold it up and take it with you.
+    > The paper is thick and old-fashioned. Somebody buys these by the hundred.
+  * Look round.
+    > There's nobody. There's nothing at all beyond the lamp, in fact. The bench is still a little warm.
+
+scene saga_envelope with saga at show spoiled_envelope
+  saga: That's Grandmother's paper. She writes shopping lists on it as if they were treaties.
+  > Then she reads what's on it. She stops talking. It's quite something, when Saga stops talking.
+  * Didn't you know?
+    saga: I knew there was *something*. She goes out on Sunday nights "to look at the lamp". We've got lamps.
+    ! fact sender
+  * It might be anybody's.
+    saga: It might. You're nice. It isn't, though.
+    ! fact sender
+  saga: Don't tell her I know. And I won't tell her you do. God, we're all so *polite* in this family.
+
+scene elsa_envelope with elsa at show spoiled_envelope
+  > Elsa puts on her glasses, reads it, and takes them off again.
+  elsa: What a careless person. A good envelope, too.
+  * It smells of honey.
+    elsa: So does half the town, petal. I see to that.
+  * Shall I throw it away?
+    elsa: I think so. It has said as much as it is going to. Thank you for not asking me anything else.
+
+scene lumi_envelope with lumi at show spoiled_envelope
+  lumi: Same envelope! Same pressing-hard! That's a five-gram blot, that is. That's somebody who stopped to think with the pen down.
+  * When was it thrown away?
+    lumi: Sunday or Monday, it's gone soft. The lamp bench has a person on it Sunday nights, eight till ten past ten. I don't write down who. It's a *lamp* log.
+
+scene aino_envelope with aino at show spoiled_envelope
+  aino: Ooh, that's clover, that is. That's never my honey, I use the cheap one. There's only one person in town who can afford to get *that* on her sleeve.
+  * Who?
+    aino: The one who makes it, love. Oh. Should I have said that?
+
+# ---- The wall: round the back
+scene back_look at spot 8.35 0 -61.7 mark
+  day: wed, thu, fri, sat
+  if: not have blue_key
+  > Behind the wall there's a lane with bins in it, another wall, and in that a narrow door. It has gone grey, with blue down in the grain.
+  ! fact back_door
+  * Try the handle.
+    > Locked. The keyhole is orange with rust. Nobody has gone in this way for years.
+  * Knock.
+    > You're getting to be known, among the walls here.
+  [if had blue_key] > You have a key that would like this door. You haven't got it with you.
+
+scene back_try at spot 8.35 0 -61.7 mark
+  day: wed, thu, fri, sat
+  if: have blue_key, not fact door_stiff
+  > A narrow door, gone grey, with blue down in the grain. It's the same blue as the ribbon.
+  > The key goes in as if it had never been away. It turns a quarter of the way, and no further.
+  ! fact back_door
+  ! fact door_stiff
+  * Push.
+    > The door is all right about being pushed. It just doesn't open.
+  * Look through the keyhole.
+    > Something red, low down. The leg of a chair. A lantern on a nail.
+  > Your fingers are orange with rust. It wants oil.
+
+scene ilmari_oil with ilmari
+  day: wed, thu, fri, sat
+  if: fact door_stiff, not had clock_oil
+  priority: 2
+  ilmari: Your fingers are orange. That is a mortise lock, about six years, facing north. Am I right?
+  * How do you do that?
+    ilmari: One can't look at the time all day. One looks at hands.
+  * Have you got any oil?
+    ilmari: My dear friend, I have *eleven sorts*. This one. A drop, and then you leave it until the morning.
+  ilmari: That is what everybody gets wrong. They oil a thing and they stand there. It has to be left alone with it.
+  ! give clock_oil
+
+scene back_oil at spot 8.35 0 -61.7 mark
+  day: wed, thu, fri, sat
+  if: fact door_stiff, have clock_oil, have blue_key
+  > One drop. And then one.
+  ! take clock_oil
+  ! build side_door
+  > The lock makes a small sound, like somebody turning over in bed. You leave it alone with that until the morning.
+
+# ---- Noora
+scene noora_fog with noora
+  day: wed
+  time: morning, midday, afternoon
+  noora: Two customers. I think. One of them may be a coat.
+  * Did you hear about the wall?
+    > She wipes the same place on the counter, twice.
+    noora: I heard. It's a wall. It'll still be one on Monday.
+  * I'll have a coffee, please.
+    noora: You'll have it from the left. I can't see the right.
+  * [if fact cat] There's a cat that comes with me now.
+    noora: It'll be the first of the month, then. He always turns up on the… It. It turns up.
+  noora: Mind the step. There's two. It was one, when I was… There's two.
+
+scene noora_envelope with noora at show spoiled_envelope
+  > She reads the three words. Then she looks at the blot, for longer than you would at a blot.
+  noora: That's Sunday's.
+  * How do you know?
+    noora: Damp. I know damp. I've got a café on a canal.
+  * What do you mean, Sunday's?
+    noora: I mean bin day's Monday. Don't bring me rubbish.
+  > She has smoothed it flat with the side of her hand before she gives it back.
+
+# ---- Lumi, and the kite
+scene lumi_fog with lumi
+  day: wed
+  priority: 1
+  if: not seen lumi_mended
+  lumi: Forty-one metres. That's how far you can see. I sent Grandfather out in a red hat and shouted when he stopped.
+  * Where is he now?
+    lumi: Forty-two metres.
+  * What about your kite?
+    lumi: He got it down with a broom. It's got a hole in it. And there's no reel, so it's a hole with a kite round it.
+    ! fact kite
+  lumi: The reel's in the canal, behind the café, if anybody's asking. Nobody's asking. I'm only saying it near you.
+
+scene lumi_torn with lumi
+  day: wed, thu, fri
+  if: seen lumi_mended, not had kite_torn
+  priority: 2
+  lumi: One, reel: yes. Two, kite: *sort* of. The minute hand went through it. Eight times.
+  > There's a hole in it, the exact shape of twenty past eight.
+  * I'll mend it.
+    lumi: Would you? It wants wool, two lots. Not grey. If it's grey, it's a cloud, and nobody waves at a cloud.
+  * Can it still fly?
+    lumi: It'd let the sky through. It wants wool, two lots of it. I'd do it, but my sewing's mainly blood.
+  ! give kite_torn
+  ! fact kite
+  lumi: There's no wind today anyway. I went out to look for it and I couldn't see where it wasn't.
+
+scene lumi_patched with lumi at show kite_patched
+  > Lumi puts her whole arm where the hole was, and it doesn't go through.
+  lumi: You did it *yellow*.
+  * Here. It's ready when you are.
+    ! take kite_patched
+    ! fact kite_ready
+    ! trust lumi +2
+    lumi: Then it's only wind now. I've got the wind down for Saturday. Eight metres a second, after breakfast. I've told it.
+  * I want to look at it on my wall for a bit.
+    lumi: All right. But it's a *verb*, a kite. On a wall it's only a noun.
+    ! again
+
+# ---- Ilmari, Aino, Bram, Saga, Elsa
+scene ilmari_glass with ilmari at mail glass
+  ilmari: My barometer. Thank you. Let us see… "Change". It says "Change". It has said so since it was bought.
+  * Then it's broken?
+    ilmari: I prefer to think that it takes the long view.
+  * It's foggy. Shouldn't it say that?
+    ilmari: One feels that it would be rude to insist.
+
+scene ilmari_watch with ilmari at show watch
+  > Ilmari doesn't touch it. He takes his hat off.
+  ilmari: Four seconds to twelve. I dropped it from the bridge at New Year, the year that my wife… I was going to wind it at midnight. One was a little out of step, that night.
+  * Can it be mended?
+    ilmari: In an afternoon. I've had it in mind to be asked that.
+  * You should have it back.
+    ! take watch
+    ! trust ilmari +2
+    ilmari: Do you know, I have added four seconds to every clock in this town, for nine years. I never knew why it wouldn't come out even.
+  * I'd like to keep it a little.
+    ilmari: By all means. It isn't going anywhere. That is, so to speak, the trouble.
+    ! again
+
+scene aino_eggs with aino at mail eggs
+  aino: Eggs! Twelve. Wait, eleven and a bit. No, that one's *looking* at me.
+  * Is that a chick?
+    aino: That's Thursday's breakfast, gone up in the world. Hello, you. You'd better sit by the oven.
+  * I was very careful.
+    aino: You were, love. It's been careful too, by the look of it. It's done all that in the dark.
+
+scene aino_wed with aino
+  day: wed
+  time: midday, afternoon, evening
+  aino: I've sold a loaf to somebody this morning and I've no idea who. A hand came in.
+  * Did it pay?
+    aino: It paid, it said thank you, and it took the big one. I'd know that hand. She always did have cold fingers, since she was that high…
+  * Since who was that high?
+    aino: Nobody. A customer. I say things in fog. It feels as if it doesn't count.
+
+scene bram_fog with bram
+  day: wed
+  bram: You'll have heard about the fog of '64. So thick that I painted the boat, and when it lifted I'd painted the air next to it.
+  * What happened to the paint?
+    bram: Hung there till Thursday. Gulls were landing on it.
+  * That's not true.
+    bram: You weren't *there*. Nor could anybody else have seen it. That's what I like about fog.
+
+scene bram_figure with bram at show cake_figure
+  bram: That's Aino's cake! Eino's wedding. I'd the honour of carrying it over the bridge.
+  * And?
+    bram: And I carried *most* of it over the bridge.
+
+scene aino_figure with aino at show cake_figure
+  aino: Oh, it's *them*! They went in the canal in front of everybody. Bram said a gull had pushed him.
+  * Did they still get married?
+    aino: They did. We put two buns on top instead. I'd iced faces on. They've been happy as anything.
+  * They belong on a cake. Here.
+    ! take cake_figure
+    ! trust aino +2
+    aino: I'll put them in the window. She can go barefoot, it's June in there.
+  * I like them on my shelf.
+    aino: You keep them, then. Everybody should have a couple in the house who get on.
+    ! again
+
+scene saga_wed with saga
+  day: wed
+  saga: I've been watering a coat stand.
+  * On purpose?
+    saga: For about ten minutes. It's never looked better.
+  * How is she, your rose?
+    [if seen saga_bell] saga: Under glass, dry, and quite unbearable about it. She thinks that the fog is *for* her.
+    [if not seen saga_bell] saga: Four petals left. I've stopped counting out loud, in case she hears. She'd want a roof. A little one, that lets the light in.
+    [if not seen saga_bell] ! fact petals
+  saga: Want something to eat out of flowers? I do pancakes. Two flowers, some flour, don't use the blue ones. All right, use *one* blue one.
+  ! dish pancakes
+
+scene elsa_flowers with elsa at mail nameless
+  elsa: Flowers? For me? There will be a mistake. I am generally the other end of flowers.
+  > There's no card. She looks for one three times, and then under the paper, and then in your face.
+  * There wasn't a name on them.
+    elsa: No. Well. That is a thing that I have no right at all to mind.
+  * Somebody must like you.
+    elsa: Must they? It is not a law. That is what makes it so…
+    > She doesn't say what it makes it.
+  elsa: Six white, one blue. I used to be given those with my coffee. How odd. I shall put them in the good jug.
+  ! trust elsa +1
+
+scene elsa_wed with elsa
+  day: wed
+  time: midday, afternoon, evening
+  elsa: The bees will not go out in this. I have been reading to them. They did not care for the news.
+  * What do they like?
+    elsa: Recipes. I read them my honey cake. Two spoons of honey, and then one more, for whoever is not there. You may have it too.
+    ! dish honey_cake
+  * Do you know what that wall used to be?
+    > She looks into the fog, in exactly the direction of the wall. It can't be seen from here. It can't be seen from anywhere.
+    elsa: I know what it used to be. I expect everybody does. It is a very quiet thing to have in common.
+  elsa: Here. Honey. You will need it, whatever you make.
+  ! give honey 2
+
+# ---- The slot in the fog
+scene cup_found at spot 5.2 0 -53.4 shell
+  day: wed, thu, fri, sat
+  > Under the slot, where the cat sleeps, somebody has put a folded napkin with something in it.
+  > It's a cup. It's blue, it has no handle, and it's in four pieces. Nobody threw it away: they've been wrapped one by one.
+  ! give broken_cup
+  * Take it with you.
+    > The napkin is from the café.
+  * Put it back.
+    > You do. The cat pushes it out again, with one paw, looking at you.
+    > You take it with you.
+
+scene wed_dusk at dusk
+  day: wed
+  > There's nothing at all in your window but window. You leave the lamp on, in case anybody is using it.
+  [if fact door_stiff] > The key has left a stripe of rust on your hand. It doesn't come off with soap.
+  > Late on you hear somebody in the lane, over the water, trying to walk quietly. In fog that's very loud.
+  [if had spoiled_envelope] > Your whole bag smells of honey.

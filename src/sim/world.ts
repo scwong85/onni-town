@@ -140,7 +140,7 @@ export type WorldEvent =
   /** The evening at home: a route find picked up, or a thank-you gift from a recipient. */
   /** M38: an animal won over. */
   | { tick: number; type: 'befriend'; playerId: number; kind: PetKind }
-  | { tick: number; type: 'gather'; playerId: number; kind: string; why: 'find' | 'gift'; from?: string }
+  | { tick: number; type: 'gather'; playerId: number; kind: string; why: 'find' | 'gift' | 'cast' | 'made'; from?: string }
   /** M18: a pet sent off with a parcel (Wilma); a stack scattered (Bruno); a challenge parcel delivered (done: as asked). */
   | { tick: number; type: 'petSend'; playerId: number; parcelUid: number; slot: number }
   | { tick: number; type: 'scatter'; playerId: number; count: number }
@@ -766,7 +766,10 @@ export function update(world: World, inputs: readonly (InputFrame | undefined)[]
       const at = q && q.holder2 === null && !q.cart && s.plan.parcels[q.uid] ? now.posOf(q.recipientId) : undefined;
       if (q && at) mods.hookGive = { id: q.recipientId, x: at.x, y: at.y + 1, z: at.z, reach: mods.hook.reach };
     }
-    updatePlayer(p, locked ? emptyInput(s.tick) : stock ? { ...raw, moveX: 0, moveZ: 0, buttons: raw.buttons & ~Button.JUMP } : ramming ? ahead : raw, dt, world.bodies[i]!, mods);
+    // Town life: standing at the water, the Hook goes in, whatever else it could catch.
+    const hookTap = !locked && isDown(raw, Button.HOOK) && !p.hookHeldPrev && Boolean(world.story?.casts?.(world, p));
+    updatePlayer(p, locked ? emptyInput(s.tick) : hookTap ? { ...raw, buttons: raw.buttons & ~Button.HOOK } : stock ? { ...raw, moveX: 0, moveZ: 0, buttons: raw.buttons & ~Button.JUMP } : ramming ? ahead : raw, dt, world.bodies[i]!, mods);
+    if (hookTap) p.hookHeldPrev = true;
     if (p.did?.includes('leapfrog')) s.events.push({ tick: s.tick, type: 'leapfrog', playerId: p.id, slot: s.pets.find((q) => q.owner === p.id && q.frog)?.slot ?? 0 });
     if (stock) { p.vel.x = 0; p.vel.z = 0; }
     if (ramming) {
@@ -896,7 +899,7 @@ export function update(world: World, inputs: readonly (InputFrame | undefined)[]
       ...courierOpts(s, p),
     });
     const hadScene = p.scene !== null;
-    if (playing && world.story?.step(world, p, { next: interact, drop, picked, callIt })) { /* a story scene has the courier */ }
+    if (playing && world.story?.step(world, p, { next: interact, drop, picked, callIt, hook: hookTap })) { /* a story scene has the courier */ }
     else if (p.scene?.talk) {
       if (drop) p.scene = null;
       else if (interact && !choosing) {
@@ -2725,7 +2728,7 @@ function deliver(world: World, p: PlayerState, parcel: ParcelState, npcId: strin
   s.deliveries.push(record);
   s.events.push({ tick: s.tick, type: 'delivered', playerId: p.id, record });
   // The evening at home: a happy recipient sometimes gives something back (only on days that plan finds).
-  if (s.plan.finds) {
+  if (s.plan.finds && !s.plan.story) {
     const gift = giftFor(s.plan.seed, parcel.uid, stars, Boolean(s.plan.giftGivers?.includes(npcId)), s.plan.fetch);
     if (gift) { s.bag.push({ playerId: p.id, kind: gift, why: 'gift' }); s.events.push({ tick: s.tick, type: 'gather', playerId: p.id, kind: gift, why: 'gift', from: npcId }); }
   }
@@ -2747,13 +2750,14 @@ function deliver(world: World, p: PlayerState, parcel: ParcelState, npcId: strin
   const finished = questParcelDelivered(world, parcel);
   // From afar (M18) there is no one to talk to: the courier keeps going, and the stamp and coins still show.
   if (finished >= 0) p.scene = thanksScene(s, p, npcId, finished);
+  else if (world.story?.delivered?.(world, p, parcel.uid)) { /* the story has words of its own for it */ }
   else if (!remote) p.scene = { npcId, stars, line: 0, lineCount: Math.max(1, reactionLines(getNpcDef(npcId), stars).length) };
   if (s.plan.drafts && s.deliveries.length % 3 === 0) openDraftRound(world);
 }
 
 // ---- Chats (M11) -------------------------------------------------------------------------------
 
-function startTalk(world: World, p: PlayerState, npcId: string, now: TownNow): void {
+export function startTalk(world: World, p: PlayerState, npcId: string, now: TownNow): void {
   const s = world.state;
   if (world.story?.meet(world, p, npcId)) return;
   const count = p.talkCount[npcId] ?? 0;

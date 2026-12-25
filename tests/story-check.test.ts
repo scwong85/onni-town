@@ -24,7 +24,7 @@ describe('every story', () => {
     }
   }, 60_000);
 
-  it.each(stories.map((s) => [s.id, s] as const))('%s: its courier has skills to learn', (_, s) => { expect(skillTree(s.courier).length).toBeGreaterThan(0); });
+  it.each(stories.filter((s) => !s.life).map((s) => [s.id, s] as const))('%s: its courier has skills to learn', (_, s) => { expect(skillTree(s.courier).length).toBeGreaterThan(0); });
 });
 
 describe('the checker finds', () => {

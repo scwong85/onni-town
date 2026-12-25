@@ -17,6 +17,7 @@ import { THROW } from '../sim/flight';
 import { createDressing } from './dressing';
 import { createFinds } from './finds';
 import { createHooks } from './hooks';
+import { createTownLife } from './townlife';
 import { dayFraction, isGoldenHour } from '../sim/day';
 import { TICK_RATE } from '../sim/constants';
 import { CAPSULE_CENTER_Y } from '../sim/physics';
@@ -217,6 +218,7 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
   const dressing = createDressing(scene, kit, opts.assets);
   const finds = createFinds(scene);
   const hooks = createHooks(scene);
+  const townLife = createTownLife(scene, kit);
 
   // Every courier's pet (M13), with legs, head and tail that move (render/pets.ts).
   const petViews = new Map<number, PetView>();
@@ -541,12 +543,12 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
       });
     },
     /** M27: the Home screen's room on the canvas given, with the courier's pets in their usual coats and collar. */
-    homeRoom(canvas: HTMLCanvasElement, slots: readonly RoomSlot[], pets: readonly { kind: PetKind; courier: string; slot: number }[]) {
+    homeRoom(canvas: HTMLCanvasElement, slots: readonly RoomSlot[], pets: readonly { kind: PetKind; courier: string; slot: number }[], lived?: { you: Look; courier: string }) {
       return createHomeRoom(canvas, kit, slots, pets.map((p) => {
         const variants = getPetDef(p.kind).variants ?? [];
         const coat = variants.length ? variants[hashStr(`${p.courier}|0|${p.slot}|${p.kind}`) % variants.length]!.colors : {};
         return { kind: p.kind, coat, collar: courierDefs.find((d) => d.id === p.courier)?.color };
-      }));
+      }), lived ? (id) => new Character(kit, opts.assets, id === 'you' ? lookOutfit(0, lived.you, lived.courier) : npcOutfit(id)) : undefined);
     },
     /** M21: every parcel as a strip of eight turning views (data URLs by parcel id) for the Album, rendered on first use. */
     parcelShots(): Record<string, string> {
@@ -703,8 +705,11 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
           const talk = !stage?.film && p.scene && (p.scene.story || (p.scene.talk && talkAt(p.scene.talk.convo)?.choices?.length)) ? p.scene : null;
           const other = talk ? npcs.find((n) => n.def.id === talk.npcId) : undefined, them = other?.pose?.walking ? other.hold ?? other.last ?? other.pose : other?.pose; // (they step back to their spot to talk)
           const near = them && other!.character.group.visible && Math.hypot(them.x - pos.x, them.z - pos.z) < 5; // someone else may be speaking from afar
+          // Town life: with the Hook in the water, the camera comes round to the open side, out of the houses.
+          const cast_ = near || stage?.film ? undefined : state.plan?.story?.line;
           if (near) c.group.rotation.y = Math.atan2(them.x - pos.x, them.z - pos.z);
-          if (!near || reduceMotion) { if (talkWith) { talkWith = ''; follow.setShot(null); } }
+          if (cast_ && !reduceMotion) { if (talkWith !== 'line') { talkWith = 'line'; follow.setShot(talkShot(pos, { x: cast_.x, y: cast_.y + 0.4, z: cast_.z }, follow.yawTarget, inView)); } }
+          else if (!near || reduceMotion) { if (talkWith) { talkWith = ''; follow.setShot(null); } }
           else if (talkWith !== talk!.npcId) { talkWith = talk!.npcId; follow.setShot(talkShot(pos, { x: them.x, y: them.y + CAPSULE_CENTER_Y, z: them.z }, follow.yawTarget, inView)); }
           // A film has the camera: a new shot is a cut, or a glide from the one before.
           if (!filming) { if (follow.filming) follow.setFilm(null); filmShot = -1; turned = false; } else {
@@ -770,7 +775,8 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
       // In a film the picture is somewhere else: shadows and detail go along with it.
       if (filming) { const c = follow.camera, d = c.getWorldDirection(tmpStage); focus.set(c.position.x + d.x * 7, 0.9, c.position.z + d.z * 7); }
       const restored = state.plan?.restored ?? [];
-      const glow = sky.update(forcedTod ?? stage?.light ?? (state.plan?.story?.late ? STORY_EVENING : dayFraction(state.tick, state.day.dayLength)), focus, follow.camera, dt);
+      sky.setDeepNight(Boolean(state.plan?.story?.night) && !stage);
+      const glow = sky.update(forcedTod ?? stage?.light ?? (state.plan?.story?.night ? 1 : state.plan?.story?.late ? STORY_EVENING : dayFraction(state.tick, state.day.dayLength)), focus, follow.camera, dt);
       kit.setGlow(glow);
       kit.occ.uCam.value.copy(follow.camera.position);
       kit.occ.uPlayer.value.set(focus.x, focus.y + 0.3, focus.z);
@@ -791,6 +797,7 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
       dressing.setBroken(state.broken ?? []);
       finds.update(state.plan?.finds, state.found, time);
       hooks.update(state.players, positions, me, time, follow.camera);
+      townLife.update(state.plan, positions[me] ?? state.players[me]?.pos, follow.camera, Math.max(0, Math.min(1, (dayFraction(state.tick, state.day.dayLength) - 0.62) / 0.15)), dt, time);
       // M23c Road Works: a striped speed strip where a Ram broke something.
       {
         const live = new Set<string>();
@@ -902,7 +909,7 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
       }
       for (const n of npcs) {
         const def = getNpcDef(n.def.id);
-        n.character.group.visible = isAvailable(def, restored) && (!state.plan?.story?.place || Boolean(schedule?.[n.def.id] || stage?.actors[n.def.id])) && !stage?.gone.includes(n.def.id);
+        n.character.group.visible = isAvailable(def, restored) && (!(state.plan?.story?.place || state.plan?.story?.night) || Boolean(schedule?.[n.def.id] || stage?.actors[n.def.id])) && !stage?.gone.includes(n.def.id);
         const acting = stage?.actors[n.def.id];
         if (!n.character.group.visible) continue;
         const pose = n.pose!;
@@ -976,7 +983,7 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
         const mark = questMarks.get(def.id);
         // M29 step 5: words near (and only the few that matter most), a small icon far (render/labelpick.ts).
         if (carrying.has(def.id)) labels.ask(def.id, top, `${stopOf.has(def.id) ? `${stopOf.get(def.id)} · ` : '✉ '}${def.name}`, doing ? `deliver here · ${doing}` : 'deliver here', 'to', tagBob, { d, rank: LABEL_RANK.to, icon: stopOf.has(def.id) ? `✉ ${stopOf.get(def.id)}` : '✉', near: 30 });
-        else if (mark && d < (mark === '?' ? 70 : 40)) labels.ask(def.id, top, `${mark} ${def.name}`, mark === '?' ? 'bring it back here' : mark === '…' ? 'just a chat' : questStory.has(def.id) ? 'has something to ask you' : state.plan?.story ? 'wants a word' : 'has a favour to ask', 'quest', tagBob, { d, rank: LABEL_RANK.quest, icon: mark });
+        else if (mark && d < (mark === '?' ? 70 : 40)) labels.ask(def.id, top, `${mark} ${def.name}`, state.plan?.story?.door ? (mark === '?' ? 'curious about your bag' : 'has something to say') : mark === '?' ? 'bring it back here' : mark === '…' ? 'just a chat' : questStory.has(def.id) ? 'has something to ask you' : state.plan?.story ? 'wants a word' : 'has a favour to ask', 'quest', tagBob, { d, rank: LABEL_RANK.quest, icon: mark });
         else if (chatLine.has(def.id) && d < 22) labels.ask(def.id, top, chatLine.get(def.id)!, def.name, 'speech', 0, { d, rank: LABEL_RANK.speech, icon: '💬', near: 12 });
         else if (listening.has(def.id) && d < 22) continue; // their friend has the floor (tags would overlap)
         else if (k > 0 && d < 45) {

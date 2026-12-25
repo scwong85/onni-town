@@ -1,0 +1,307 @@
+# ---- Suppers: whoever you asked, at your table. One talk each, that they have nowhere else. ----
+# Saturday's two come before anybody's own.
+scene both_first with elsa at supper
+  day: sat
+  if: fact both
+  > Two of them come up the stairs. They met at the door. Each of them has been holding it open for the other for quite a long time.
+  > Elsa puts her cushion on the crate, and won't hear of the chair. So Noora has to have it. There's a great deal of room in the room.
+  noora: Evening.
+  elsa: Good evening. I do not believe that we have ever really…
+  noora: No.
+  [if dish apple_soup] > You put the soup on the table, and take the lid off.
+  [if dish apple_soup] > It's very quiet. Outside a boat bumps against a post, twice.
+  [if dish apple_soup] elsa: Somebody has burnt the crust. On purpose.
+  [if dish apple_soup] noora: It's to give it a floor.
+  [if dish apple_soup] > They look at each other. Then they both look at the soup, very hard.
+  [if dish honey_cake] elsa: Two spoons, and one more. You did put in the third one. I can tell.
+  [if dish honey_cake] noora: Who's the third one for?
+  [if dish honey_cake] elsa: For whoever is not there.
+  [if dish honey_cake] > Noora has a second piece. She has it as if somebody had dared her to.
+  [if not dish apple_soup, not dish honey_cake] noora: It's hot. That's good. Hot's good.
+  [if not dish apple_soup, not dish honey_cake] elsa: Hot is very good. I always say so.
+  * Say something about the weather.
+    > You say something about the weather. They're both so grateful that they agree with it at the same time.
+  * Don't say anything.
+    > You don't. It's harder than the soup was. You can hear three spoons, and then two, and then one.
+  > You put the pot of tea down. Noora reaches for the sugar without looking. She puts two in Elsa's cup, and turns the handle to the left.
+  > Nobody has told her to. She sees what her hand has done, and takes it away.
+  elsa: How did you know that?
+  noora: You've… You look like two sugars.
+  elsa: Do I? I used to. It is a long time since anybody guessed.
+  ! fact twos
+  * More tea?
+    elsa: Please. I am in no hurry at all.
+    noora: Yeah. Go on.
+  * It's getting late.
+    noora: It's not that late.
+    elsa: It is quite early, for a Saturday.
+  > When they go, Elsa takes the rail, and Noora goes in front, one step at a time.
+  > "There's one that creaks," she says. "I know, petal," says Elsa. "I have known it since I was a girl."
+  ! trust elsa +1
+  ! trust noora +1
+
+scene saga_supper with saga at supper
+  > Saga has brought flowers, and a jar to put them in, and an extra jar.
+  saga: So this is it. It's got a *slope*. I love it. If you drop a pea in here you'll meet it again by the door.
+  [if dish fish_soup] saga: Is that Eino's soup? You've been let in on the soup? It took me nineteen years and I had to cry.
+  [if dish cardamom_buns] saga: Cardamom buns. Aino's. You can tell from the step where nothing happens. You did wait, didn't you? You waited.
+  [if dish bread] saga: Bread and butter! On a *plate*! Do you know how long it is since anyone just gave me bread and butter?
+  * Do you always give things names?
+    saga: Always. I had a doll called Table. Things with names don't get thrown out, have you noticed? You can't throw out a Gerald.
+  * Is your grandmother well?
+    saga: She's well. She's always well. She's so well that you can't get anything else out of her.
+  saga: I came here when I was fourteen, with one bag. Grandmother gave me a bed and a flowerbed on the same day. She said one of them was for crying in and she'd let me choose.
+  * Which one did you choose?
+    saga: Why d'you think they're so well watered?
+  * Why did you stay?
+    saga: I'd named everything by then.
+  > She has another piece. She looks at the window over the canal for a while.
+  saga: It got quiet here once, you know. One summer. Everybody was very polite. I hate polite. I started singing at people.
+  saga: Anyway! Your pea's come back.
+  ! trust saga +1
+
+scene elsa_supper with elsa at supper
+  > You hear her on the stairs a good while before she knocks. She steps over the third one without looking.
+  elsa: I know this house. Your stair has been like that since I was a girl. We used to post apples up it.
+  [if dish fish_soup] elsa: Eino's soup. And you have not stirred it. Bram will be so disappointed.
+  [if dish cardamom_buns] elsa: That is my honey. How nice. I so seldom meet it again.
+  [if dish bread] elsa: Bread and butter. That is what one gives to people one means to see again. For the others there is cake.
+  * Is it warm enough for you?
+    elsa: It is quite warm. You must not mind my coat. It comes to supper with me.
+  * What did you post up the stairs?
+    elsa: Apples, and once a hedgehog. The postmaster of that day had no sense of humour. He had a hedgehog, though, after that.
+  elsa: May I ask you something? You are the post, so you will know. When you put a letter in at a door. Do you ever hear, afterwards, what became of it?
+  * No. I only bring them.
+    elsa: No. I thought not. It must be a peaceful sort of job.
+  * Sometimes. When someone writes back.
+    elsa: Ah. When someone writes back.
+  > She turns her cup so that the handle is to the left, and then to the right again.
+  elsa: I said something in a loud voice once. I have not got a loud voice, so people remember it. Is there any more in the pot?
+  * There is.
+    > There is. She holds the cup with both hands until it's gone.
+  * I could make some more.
+    elsa: Then I should have to stay until it was ready. Yes. Do.
+  elsa: This was a very good supper. It went on for exactly as long as it was.
+  ! trust elsa +1
+
+scene lumi_supper with lumi at supper
+  > Lumi has brought a spoon, "in case", and a sock, for the wind.
+  lumi: Eleven stairs. One's got a voice. I like that one. Which is your chair? I'll have the other one, then I'm not in your numbers.
+  [if dish fish_soup] lumi: Two fish. I can tell. I had one eye and you had one, so that's two we know of.
+  [if dish cardamom_buns] lumi: These have got twenty-seven folds. Aino's have twenty-four. Yours have got *more bun*.
+  [if dish bread] lumi: Bread and butter's my best. It's the same every time. Not much is.
+  * What does your grandfather have for supper?
+    lumi: Toast. Every day at six minutes past seven. If it's five past he waits.
+  * Why do you write the lights down?
+    lumi: So that somebody knows. If a lamp's on at three at night and nobody's written it down, it's just somebody sitting there.
+  lumi: I had a line for the wall once. By the café. It didn't have any lamps, so I crossed it out. Then I had to un-cross it.
+  * When was that?
+    lumi: I can't say, it's data. It isn't finished. You can't say data when it isn't finished, people get hold of it.
+  * Is that the light that moves?
+    lumi: You *listened*. Nobody listens to the lights. Yes. It's never the same minute. I've got a hundred and four, and there isn't any pattern except Monday.
+  lumi: Can I see out of your window? Just for the log. I won't touch the glass. I'll touch it a bit.
+  ! fact lights
+  ! trust lumi +1
+
+# ---- The second time they come
+scene saga_supper2 with saga at supper
+  if: seen saga_supper
+  > Saga sits down in the other chair, "to see how the other half lives". She looks round the room.
+  [if room flower_jar] saga: You've got flowers in a *jar*! In the window! You're one of us, you're lost.
+  [if room glass_bell] saga: You made another one. Who's it for? You don't know yet. I *love* that you don't know yet.
+  [if room rag_rug] saga: Who made the rug? It's nearly round. That's the best shape there is. Round's just showing off.
+  [if room tin_sign] saga: Oh, I know that sign. Where did you… Oh. That never went up, did it?
+  [if room sandwich_tin] saga: That's Halla's tin. That's *Halla's tin*. You've got it on a *shelf*. You're braver than you look.
+  [if dish pancakes] saga: My pancakes! Did you use a blue one? You did. My tongue's gone quiet. It's lovely.
+  [if dish apple_soup] saga: What's this? It tastes like being fourteen. In a good way. I didn't know there *was* a good way.
+  * How is the rose?
+    saga: She asks after you. No, she doesn't, she asks after herself, but with your name in it.
+  * Tell me something that isn't funny.
+    saga: All right. I've got a drawer with a letter in it from my mum. It's from before. I haven't opened it. It's called Susan.
+    saga: See? I tried, and it came out funny. It's still a drawer, though.
+  saga: Grandmother says that you've got to answer a letter in a week or it goes bad, like milk. I think you can have longer. Don't you?
+  * As long as you like.
+    saga: That's what I think. Susan's only seven.
+  * You could just say that you got it.
+    saga: "Got it. S." That's… God. That's three words. I could do *three words*.
+  ! trust saga +1
+
+scene elsa_supper2 with elsa at supper
+  if: seen elsa_supper, not fact both
+  > She steps over the third stair without looking. This time she has brought her own cushion.
+  [if room mended_cup] elsa: You have mended a cup. With honey? My honey? I should never have thought of it. One only ever thinks of putting it *in*.
+  [if room blue_key] > She sees the key on the wall. She looks at the ribbon, and then for a while at nothing but her plate.
+  [if room tin_sign] elsa: "In the evenings too." I had not known that. I had really not known.
+  [if room tin_sign] ! fact rumour
+  [if room reading_lamp] elsa: And a lamp for yourself. I am glad. I should not like to think that you had only the one.
+  [if room cat_bed] elsa: That bed is for the ginger gentleman. He has one with me as well. And at the bakery. He keeps it very quiet.
+  [if dish honey_cake] elsa: That is my cake. And there is the third spoon. You did it properly.
+  [if dish apple_soup] > She takes one spoonful, puts the spoon down, and shuts her eyes.
+  [if dish apple_soup] elsa: I had this every day for eleven years, at the small table by the wall. I did my accounts there. There was a child who did fractions at the other end.
+  [if dish apple_soup] ! fact loan
+  * What was she like, the child?
+    elsa: Quick. Cross. She could not bear to be helped, so I used to make mistakes in my accounts, and she would put them right.
+  * You don't talk about yourself much.
+    elsa: There was a café, and I was happy in it, and I spoiled it. You see? It is not a long story. I have only told it at length.
+  elsa: I have often wondered whether one may be forgiven by a door. It never slams, you know. I have taken that as a kindness.
+  * Maybe there's somebody behind it.
+    elsa: Then they are very patient. Or very cross. I should be glad of either.
+  * It was an honest mistake.
+    elsa: No, petal. It was a mistake. I have had to take the honest part out again every Monday.
+  ! trust elsa +1
+
+scene lumi_supper2 with lumi at supper
+  if: seen lumi_supper
+  lumi: Eleven stairs. Still. I've brought a list of things to say, in case we stop.
+  [if room wind_chime] lumi: That's F, and that's nearly F. If you opened the window a third you'd get a tune. It'd be a boring one.
+  [if room kite_patched] lumi: It's up on your *wall*. It looks as if it's being very good about it.
+  [if room watch] lumi: That's Grandfather's watch. He thinks I don't know about it. It's when Grandmother. I was in the next room, I had a sock on my hand.
+  [if room odd_boot] lumi: Whose is the boot? Have you asked everybody with one foot?
+  [if dish toast] lumi: You did it! You counted! Black on one side. You weren't interrupted, were you? You should've said, I'd have come and interrupted.
+  [if dish apple_soup] lumi: This isn't soup, it's pudding that somebody's been sad in. I like it. Can I have the burnt bit?
+  * What's first on the list?
+    lumi: "Ask how they are." How are you?
+    you: I'm well, thank you.
+    lumi: Good. That's that one done. Two is "Why do people say they're well?"
+  * Let's stop, and see what happens.
+    > You stop. It goes on for nineteen seconds.
+    lumi: Nothing happened! We just sat there! It was all *right*!
+  lumi: I used to write down when Mum's ferry came. Every day. Then I wrote down when it came without her.
+  lumi: It's the same ferry. It's the same *time*. I thought there'd be something different about the numbers.
+  * And was there?
+    lumi: No. So now I do lights. There's somebody in all of them.
+  * I'm the third light on the post office side.
+    lumi: You are. You're a very regular one. I look at you last.
+  ! trust lumi +1
+
+# ---- New at the table
+scene noora_supper with noora at supper
+  if: not fact both
+  > She knocks once. When you open the door she's half way down the stairs again.
+  noora: You took ages. I'm not staying.
+  [if room blue_key] > The key's hanging on your wall. She hangs her coat up on the same nail, over it, so that it can't be seen.
+  [if room mended_cup] noora: That handle's on the wrong… No. It's on the right side. I mean the left. It's right.
+  [if room tin_sign] > She turns the sign to the wall. A bit later she gets up and turns it back.
+  [if room flower_jar] noora: You've got a jar with flowers in. In a *café* you'd get sixpence extra for that.
+  [if dish apple_soup] > You take the lid off. She doesn't sit down. She stands there, with her hand on the back of the chair.
+  [if dish apple_soup] noora (shocked): Who gave you that?
+  [if dish apple_soup] you: Two people. They had half each.
+  [if dish apple_soup] > She eats it standing up. All of it. Then she sits down.
+  [if dish apple_soup] noora: Mum used to burn the crust and shout "It's *meant*!" Every day. Every single day, to a full café. I used to want to *die*.
+  [if dish apple_soup] ! fact daughter
+  [if dish fish_soup] noora: That's Eino's. He used to leave it on our step in a bucket. *A* step. On people's steps.
+  [if dish bread] noora: Bread and butter. Good. I can't stand it when people go to trouble.
+  [if not dish apple_soup, not dish fish_soup, not dish bread] noora: It's good. Don't say who taught you. I'll know. I know how everyone cooks.
+  * Why did you come here?
+    noora: To this town? It had a café with nobody in it.
+    noora: It was all still there. The spoons were in the right drawer. I mean, in the drawer where you'd look.
+  * Do you like it here?
+    noora: I like it before anyone's up. It's all just standing there, not saying anything. Not like *people* not saying anything. That's different. That's got a smell.
+  > She's looking out of your window. You can see straight across to the bare wall.
+  [if fact taker or fact daughter] noora: You know, don't you? You've been putting your cup down quietly all evening.
+  [if fact taker or fact daughter] noora: I'm not cross with her. I was. I was cross for about two hundred letters. Then she wrote that her bees had a cold, and I laughed, and after that it wouldn't start again.
+  [if fact taker or fact daughter] ! fact taker
+  [if not fact taker, not fact daughter] noora: Do you ever get a letter and not know what to say? And then it's a day, and then it's a year. And they *keep coming*.
+  [if not fact taker, not fact daughter] ! fact noora_asked
+  * What would you want to say?
+    noora: "Stop saying sorry." No. "Don't stop." I don't know. It's a rubbish letter, whichever way you do it.
+  * Say it with coffee.
+    noora: What do you think the third cup *is*?
+    > She hears that after she's said it. She drinks up very quickly.
+  noora: Right. I wasn't staying. That was… It was hot. Thanks for not doing candles.
+  ! trust noora +1
+
+scene marit_supper with marit at supper
+  > Marit has brought a book as a present, and is already sorry that she's parting with it.
+  marit: "The kitchen is the heart of the home, and the stairs are its knees." I've just made that up. On the stairs.
+  [if room bookmark] marit: *There* it is. On a wall. "This is as far as I got." It looks like a philosophy.
+  [if room tin_sign] marit: "In the evenings too." I've got a bill somewhere that goes with that. I'll look it out.
+  [if dish apple_soup] marit: What *is* this? I'd leave my husband for this. I'd have to get one first.
+  [if dish fish_soup] marit: Fish soup! "Call me Ishmael, and pass the salt."
+  [if dish honey_cake] marit: I'd read a whole book about this cake. Even if it didn't end well.
+  * Why don't you have a shop?
+    marit: I did. It had a door and a bell and everything. I sat in it for nine years waiting for the bell. With a boat you're always just about to arrive.
+  * How does the book end?
+    marit: He goes home. They always go home, and then it says "The End", as if that was the end. I'd like to read the next page, for once. Where somebody asks him if he's eaten.
+  marit: I've a rule. I never stay for the evening. In the evening they light the windows, and then you can see in, and it's *all* books that you can't buy.
+  * This is one that you're inside of.
+    marit: So it is. Look at that. It's a bit draughty. It's marvellous.
+  * You could stay on, some time.
+    marit: "I would prefer not to." That's not true. It's the opposite. I'd have to look up who said the opposite.
+  ! trust marit +1
+
+scene albin_supper with albin at supper
+  > Albin has put on a tie with a small bird on it. He looks for the hedge, and finds a window, and turns his chair until he's facing you.
+  albin: Is this right? I'm somewhat out of practice at the front.
+  [if room bird_ring] albin: You've put his ring up. He'd have hated that. It looks very well.
+  [if room wind_chime] albin: Shells! A nightingale couldn't have done it. She'd have got the notes *right*.
+  [if room cat_bed] albin: You keep a cat. I see. Well, we needn't let it come between us.
+  [if room scarf] albin: What a very fine scarf. In plumage we call that "a second opinion".
+  [if dish fish_soup] albin: Fish. As a gull would say, if a gull could ever wait that long: how delicious.
+  [if dish pancakes] albin: I've eaten a daisy. I feel that I've crossed a line, and that there's a good view from here.
+  * What's the page in your log about people?
+    albin: Ah. You saw. I began it for my wife. She said, "Albin, you can tell two hundred warblers apart, and you called the vicar 'Susan'." So I made a page.
+    albin: She'd have filled it. I've got as far as nine. You're number seven. "Wagtail. Comes back."
+  * Tell me about swifts.
+    albin: They do everything in the air. They eat and sleep and quarrel. They come down only for the one thing: to go home. My wife used to say that they'd got it the right way round.
+  albin: I set two plates for a year after. Then I set one, and sat facing the hedge, so as not to see that there was one. It's quite logical, if you do it slowly.
+  * You're facing the right way now.
+    albin: Yes. It's rather bright. I'd forgotten that they *look back*.
+  * Have another helping.
+    albin: Thank you. I will. One says "I will" so seldom.
+  ! trust albin +1
+
+scene bram_supper with bram at supper
+  > Bram has brought his good spoon. It has a dent in it, and the dent has a story.
+  bram: That's where I stopped a bullet.
+  [if room gold_tooth] > Then he sees what's on your shelf. He puts his hand over his mouth, and has his soup from the other side.
+  [if room gold_tooth] bram: Fine tooth, that. Belonged to a… some old fool, I expect.
+  [if room harmonica] bram: That's Eino's mouth organ! He'd play that at the café, Saturdays. Four notes. There wasn't a dry eye. We begged him to learn a fifth.
+  [if dish fish_soup] bram: Did you stir it? You didn't *stir* it? Ah, well. He's got to you, too.
+  [if dish cardamom_buns] bram: Aino's buns. She's never given *me* that recipe. I've asked. I've asked every day for nineteen years. It's a good reason to go in.
+  [if dish apple_soup] bram: I know this. I know this one. That's… Third table from the left. Go on, Bram, she'd say.
+  * What was the biggest thing that you ever caught?
+    bram: Cold. Off Iceland. No. No, I'll tell you. A little girl, once. She'd gone in off the café steps after a cat. I'd a boat hook. I got her by the braces.
+    bram: She was *furious*. She said she'd nearly had him.
+  * Is any of it true, Bram?
+    bram: The bits that I tell badly. You listen for those.
+  bram: I'll tell you what's the matter with a good story. You can't stop in the middle and say, "I was frightened, and I did nothing." It ruins the shape.
+  * When was that?
+    bram: Oh, some market day. Pass me that crust, now I've got something to chew with. Or I will have.
+  * More?
+    bram: Always. I'm the size of a man who says "always".
+  ! trust bram +1
+
+# ---- Asked again
+scene saga_invite2 with saga at show invite
+  day: wed, thu, fri, sat
+  if: seen saga_supper, not seen saga_supper2
+  saga: *Again?* On purpose? You know what I'm like now!
+  * That's why.
+    saga: Oh, that's not fair. Yes. I'm bringing a dessert that I haven't thought of yet.
+    ! guest saga
+  * Some other night.
+    saga: Any of them. I've got a whole row of nights.
+    ! again
+
+scene elsa_invite2 with elsa at show invite
+  day: wed, thu, fri, sat
+  if: seen elsa_supper, not seen elsa_supper2
+  elsa: Twice. That is how it begins, you know. By the third time one has a chair.
+  * You can have the one that you had.
+    elsa: Then I shall bring a cushion, and leave it there. If I may.
+    ! guest elsa
+  * I only wanted you to know that you're welcome.
+    elsa: I shall put that in my drawer. There is more room in there than there was.
+    ! again
+
+scene lumi_invite2 with lumi at show invite
+  day: wed, thu, fri, sat
+  if: seen lumi_supper, not seen lumi_supper2
+  lumi: That's twice! Twice is nearly a pattern. You need three for a pattern.
+  * Then come tonight, and we'll see.
+    lumi: I'll bring a list.
+    ! guest lumi
+  * I'll tell you when.
+    lumi: Tell me the *minute*.
+    ! again

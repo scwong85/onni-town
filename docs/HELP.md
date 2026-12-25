@@ -24,7 +24,7 @@ This guide has three parts. **Part 1** is for players: what the game is and how 
 12. [The town, townsfolk and quests](#12-the-town-townsfolk-and-quests)
 13. [Records: album, badges, commissions, trophies](#13-records-album-badges-commissions-trophies)
 14. [Controls](#14-controls)
-15. [Co-op and online play](#15-co-op-and-online-play), [Story mode](#story-mode) and [Free play](#free-play)
+15. [Co-op and online play](#15-co-op-and-online-play), [Town life](#town-life), [Story mode](#story-mode) and [Free play](#free-play)
 16. [Saves, options and URL switches](#16-saves-options-and-url-switches)
 17. [Developer guide](#17-developer-guide)
 18. [Cookbook: adding content](#18-cookbook-adding-content)
@@ -1018,6 +1018,26 @@ Up to four couriers share a town over WebRTC peer-to-peer (Trystero). The host r
 More couriers bring more mail: about one more parcel waits at a time for each. The day waits for a dialogue or a menu only when everybody is in one. Stories and rounds are for one courier.
 
 
+## Town life
+
+A test: one week, with an ending. *Town life* on the title screen. You are yourself, you live over the post office, and nobody counts stars, coins or Stamps.
+
+- **What there is to do** is on the left, three things at a time, with the way there; the notebook has them all. Only what is new that day is on it, so it gets shorter. **…** over somebody: they have something new to say. **?**: they are curious about something in your bag.
+- **The mail**: Halla hands over the day's few parcels. The rest of the day is yours. What you don't deliver waits until tomorrow.
+- **The water**: stand still at the canal and press the Mail Hook's button to throw it in. When the float goes under and **Now! Pull!** shows, press again. Something glints where something lies.
+- **Your bag**: Tab (controller: D-pad ▼, touch: the book) shows what you have found and noticed. Talk to somebody when you have something of theirs, or something for them, and you can open your bag to them. To show is not to give: you are asked before anything changes hands. *Only a chat* closes it.
+- **The stray**: don't walk up to it. Stand still nearby and let it come; it likes fish.
+- **Home**: the door left of the post office. **Room**: put things on the shelves, the walls and the floor. **Bench**: make and mend. **Table**: cook, and write an invitation; give it to somebody, have something on the table by evening, and open the door to them. Most people can be asked again another day. They notice what you have put up, and what you cooked.
+- **Evening**: the sun goes down and waits for you. The day ends when you go to bed. Each morning is saved; leaving in the middle of a day starts that day again.
+- **Something new each day**: the morning card says what, and it stays for the rest of the week.
+  - *Your own letters* (from Tuesday): at home, **Desk**. One a day, to somebody you have met; the answer comes in the morning. Try to find out which paper they like, and what to put in the envelope.
+  - *A bottle in the canal* (from Wednesday): near your own door. Hook it, answer it, and look again tomorrow.
+  - *A garden* (from Thursday): the four pots by your door. Plant, water once a day, pick. A dry pot waits; nothing dies.
+  - *The night* (from Friday): at home in the evening, **Out into the night**. Fireflies: press Interact while one glows; too early, and it goes dark for a while. The clock stands still.
+  - *An hour's work* (from Saturday): ask Aino, Saga or Elsa in the daytime. Dough: push when it stands highest. Bouquets: read what each flower says. Bees: lift, and hold still while they hum. Once a day each; the better it went, the more you bring home.
+- **Building for the town**: some people need something that isn't in anybody's room. Bring what it takes to the one who builds, and it stands the next morning.
+- **The end of the week** depends on what you did and what you know by then. *Play it again* starts a new week.
+
 ## Story mode
 
 **Story** on the title screen asks whose story: Ronja's is thirty days in six parts, and Kai, Wilma, Bruno and Siri have one of their own each, twelve days in six parts. Any of them can be first, but Ronja's is the best to begin with: the others happen in the same weeks and speak of things from it. A story is for one courier, one day at a time, and each is saved by itself, so several can be under way. Each day begins with a recap and ends on *Call it a day*; the story is saved between days, so leaving in the middle of one starts that day again. The title button then says whose story and which day you go on with. How a story ends depends on what you chose. A story touches nothing in rounds or free play.
@@ -1047,7 +1067,7 @@ The title's *Free play* button opens it (or `?mode=endless` in the URL). Free pl
 
 ## 16. Saves, options and URL switches
 
-- Progress is saved in the browser (`localStorage`) with a **version number** (30 now); older saves are migrated automatically (`src/save/migrate.ts`).
+- Progress is saved in the browser (`localStorage`) with a **version number** (32 now); older saves are migrated automatically (`src/save/migrate.ts`).
 - **Quit to title**: during a round, Settings → Game has *Quit to title* (tap twice). The run is kept from its last dawn or shop visit.
 - **How to play**: the quick-start card on first launch, and the full guide, from the title screen or Settings → Game. It shows your own key bindings. The words are in `src/data/tutorial.json`; its viewer and the one-time tips are in `src/ui/tutorial.ts`. It is remembered in the browser (`onni.tutorial`, `onni.tips`), not in the save, and is off in the e2e build unless the URL has `?tutorial=1`.
 - **Settings**: controls, camera, see-through, volumes, music (including *Custom music*), art style, reduce motion.

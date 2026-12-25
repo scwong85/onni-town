@@ -1,5 +1,66 @@
 # Changelog
 
+## 2026-12-25 — Town life: five more things to do
+
+The play test said "I only look forward because I want to know what else I can do". Now each day from Tuesday to Saturday brings a new kind of thing to do, and it stays. The morning card says what is new and how it works. A week that is already under way gets everything that has opened so far.
+
+- **Tuesday: letters of your own.** At the desk at home: to whom, about what, on which paper, and something in the envelope if you like. The answer is there in the morning. Everybody likes one paper and one small thing best.
+- **Wednesday: a bottle in the canal**, with a letter in it. Answer it, and there is another a day later.
+- **Thursday: a garden.** Four pots by your door, five seeds, water once a day (rain does it for you). New dishes and gifts come out of it.
+- **Friday: the night.** Go home in the evening, and out again. The town is dark and nearly everybody is in bed. A few are not. Catch a firefly while it glows.
+- **Saturday: an hour's work** for the baker, the florist or the beekeeper: three small games, by key, touch or controller. Nobody fails.
+- More to put in your room, and on the postcard at the end. Nothing of this is needed for the ending.
+- Also: a tip no longer lies over your room.
+- For developers: `opens`, `garden`, `night`, `work` in `life.json`, `letters.json`, `night` under a day, `time: night`, `! work`, `if: work 3`; rules in `sim/town.ts` and `sim/townwork.ts`, screens in `ui/townwork.ts`. **Save v32** (a life has pots, letters, nights and work). No protocol change.
+
+## 2026-12-25 — Town life: the whole week
+
+Monday and Tuesday were two days to try; now there are seven, with an ending.
+
+- **Wednesday to Sunday.** New weather (fog and rain), a new face in town, and a last evening. The week ends in one of several ways, by what you chose and what you found out. A week that stopped after Tuesday goes on from there with everything in it.
+- **Suppers go further.** More people can be asked, some a second time. They notice what is in your room and what is on the table. More dishes, each learned from somebody. On one evening there can be two guests.
+- **More to find, mend and give**, and four more things to build for the town. They stand there the next morning.
+- **The list only has what is new that day**, and gets shorter through the week.
+- **A picture postcard at the end**, with what you built, mended and won over on it.
+- Cut scenes at the end of a day are seen where they happen, no longer from the bed. Words said with weight are in italics. "Tips double" no longer comes up at golden hour in a story, where nobody tips.
+- For developers: `scenery`, `block … if`, `weather: rain`, `evening`, endings with a `card`, `tries` with `days`, a `kite` for the stage; `ui/postcard.ts`. The checker's bots now also sleep through a week. No save or protocol change. What happens in the week is only in `story/town/` and the SPOILERS file.
+
+## 2026-12-25 — Town life: you can see what there is to do
+
+After the first play test ("I don't know which activity I can do"):
+
+- **Things to do here**, a short list on the left with the way there: three at a time, ticked off as you do them. The one you are near says how. All of them are in the notebook.
+- **A mark over people**: **…** has something new to say, **?** is curious about something in your bag.
+- **The place for the day's letter is lit up**, and the water says that you can fish there, also when somebody stands beside you.
+- **What you fish up is held up in the middle of the picture.**
+- **To show is not to give.** Nothing leaves your bag unless you say so, and afterwards the game says where it went. Kept things can be shown again; the mail comes last on the list.
+- **The stray no longer disappears.** It runs down the street and sits there. Beside it you are told what it wants, and a fish can win it over on the first day.
+- Fixed: `{item}` in your own replies now reads as the thing's name. A tip no longer lies over a conversation.
+- For developers: `tries` in `life.json` (`triesNow` in `sim/story.ts`), `aside` on a thing that is not yours. No save or protocol change.
+
+## 2026-12-25 — Town life, a test: Monday and Tuesday
+
+- **A new mode, *Town life* on the title screen** (`?story=town`). You are yourself, you live in the room over the post office, and there are no Stamps, coins, stars or levels. A few parcels a day; the rest of the day is yours. Rounds, free play and the five stories are untouched.
+- **Fish the canal with the Mail Hook**: throw it in, wait for the tug, pull. The camera comes round so you can see the water. Something glints where something lies.
+- **Things to find, mend, make, give back, give away or keep.** Open your bag to people: they have something to say about what is theirs, or was meant for them.
+- **A home**: put things up on shelves, walls and floor; a bench; a stove; an invitation to write, and supper at your table with whoever comes.
+- **The sun waits at dusk.** The day ends when you go to bed. Mail left over waits until tomorrow.
+- Nobody has a mark over their head. Two days for now: they are there to be tried before the rest of the week is written.
+- "Receive the A box of cogs" now reads "Receive the box of cogs", everywhere in the game.
+- For developers: save version 31 (a life in a story slot; nothing changes for older saves). `sim/town.ts` (rules), `ui/town.ts` (the room), `render/townlife.ts` (door, line, glints, stray), `story/town/life.json`; the writing format is in `docs/story-writing.md`. New tests: `tests/town-life.test.ts`, and one in the browser suite.
+
+## 2026-12-25 — Plan: a test week of town life
+
+- `docs/plans/L1-town-week.md`, for review: a separate mode for testing, seven days, two districts, six people, things to make and four things to build. What happens in it is in `L1-town-week-SPOILERS.md`. Second version the same day, after the owner asked for more small-town life: hook-fishing, lost things to return or keep, mending, suppers by invitation, a room of your own and a stray. Nothing is built.
+
+## 2026-12-25 — Research: small-town life
+
+- `docs/plans/R-town-life.md`, for review: free play as a life in town with the mail as your job, what the engine already has for it, what it lacks, and a test week. Nothing is built.
+
+## 2026-12-25 — Research: playing without steering, or in turns
+
+- `docs/plans/R-passive-and-turn-based.md`, for review: what other games do, a check on 32 of our days (going to the nearest stop was the best plan on one of them), and four ways to do it. Nothing is built.
+
 ## 2026-12-25 — The lighthouse's light, and round stars
 
 - **A mended lighthouse throws a long, soft beam** with a glow round its lamp, as in the trailer: faint by day, full at night. Fog Point's light has the same one. It was a short solid cone.
