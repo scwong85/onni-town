@@ -780,14 +780,14 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
       dressing.setPlan(state.plan, fogSky);
       dressing.setTide(state.plan?.story?.tide ?? 0, time);
       streamer.setFogLight(restored.includes('fog_light'));
-      streamer.update(dt, focus);
+      streamer.update(dt, focus, sky.night);
       const wantFog = streamer.inside(focus.x, focus.z) === 'fogpoint' ? (restored.includes('fog_light') ? 0.8 : 0.6) : 1;
       const storyFog = state.plan?.story && !state.plan.story.late && state.plan.weather === 'fog' ? STORY_FOG : 1; // it lifts towards evening
       // M41: an owl along sees further in fog.
       const owl = state.pets?.some((q) => q.owner === localId && getPetDef(q.kind).sees) ? OWL_FOG : 1;
       regionFog += (Math.min(1 / baseFog, wantFog * owl) * storyFog - regionFog) * Math.min(1, dt * 0.8);
       sky.setFogScale(baseFog * regionFog);
-      dressing.update(dt, time, focus);
+      dressing.update(dt, time, focus, sky.night);
       dressing.setBroken(state.broken ?? []);
       finds.update(state.plan?.finds, state.found, time);
       hooks.update(state.players, positions, me, time, follow.camera);

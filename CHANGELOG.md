@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-25 — The lighthouse's light, and round stars
+
+- **A mended lighthouse throws a long, soft beam** with a glow round its lamp, as in the trailer: faint by day, full at night. Fog Point's light has the same one. It was a short solid cone.
+- **Stars are round dots**, not little squares.
+- For developers: `src/render/beam.ts`, shared by both lights. Looks only: no save, protocol or sim change.
+
 ## 2026-12-25 — A trailer
 
 - Two cuts, 76 and 17 seconds, made after `docs/plans/T1-trailer.md`. The videos are kept outside the repository. No game code changed.
