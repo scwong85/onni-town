@@ -1,0 +1,23 @@
+[
+ {
+  "id": "ronja",
+  "title": "The Long Round",
+  "courier": "ronja",
+  "days": 30,
+  "blurb": "Forty years ago a town stopped its post. Why?"
+ },
+ {
+  "id": "kai",
+  "title": "The Long Throw",
+  "courier": "kai",
+  "days": 12,
+  "blurb": "One bad throw, two years ago. What did it hit?"
+ },
+ {
+  "id": "wilma",
+  "title": "The Far Side of the River",
+  "courier": "wilma",
+  "days": 12,
+  "blurb": "Half a letter, torn down the middle. Who has the other half?"
+ }
+]

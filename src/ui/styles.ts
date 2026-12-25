@@ -241,6 +241,8 @@ b.own-name { color:var(--courier,var(--hot)); } #prompt b.own { color:var(--cour
 .screen .courier-card.on { background:var(--cs); box-shadow:0 3px 10px rgba(51,65,92,.16), inset 0 0 0 3px var(--c); transform:translateY(-2px); }
 .screen .courier-info { background:var(--cs); border-left:5px solid var(--c); border-radius:10px; padding:4px 12px; font-size:13px; } .screen .courier-info p { margin:6px 0; }
 /* UX PR 2: courier select. UX: full screen, see the courier-select block at the end. */
+.story-list { max-width:640px; } .story-card { display:flex; align-items:center; gap:12px; width:100%; margin:6px 0; padding:8px 12px; text-align:left; white-space:normal; background:var(--cs); color:var(--ink); border-left:6px solid var(--c); }
+.story-pic { flex:none; width:52px; height:52px; display:grid; place-items:center; font-size:30px; } .story-pic img { width:52px; height:52px; object-fit:contain; } .story-words { display:grid; gap:1px; font-weight:500; line-height:1.25; }
 .nr-head { display:flex; align-items:center; gap:10px; } .nr-head h2 { flex:1; margin:0; text-align:center; } .nr-head .nr-opt { max-width:40%; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .nr-drawer { display:flex; flex-wrap:wrap; gap:4px 8px; align-items:center; background:var(--paper); border-radius:10px; padding:6px 12px; box-shadow:inset 0 0 0 1px rgba(51,65,92,.15); }
 .nr-drawer h4 { width:100%; margin:4px 0 0; } .nr-drawer p { width:100%; margin:0 0 4px; } .nr-drawer[hidden] { display:none; }

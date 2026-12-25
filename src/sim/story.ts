@@ -133,6 +133,8 @@ export interface StoryContent {
   days: StoryDay[]; scenes: Scene[]; letters: StoryLetter[]; endings: Ending[];
   /** The one thing the player wants to know, one for each part: always in view while `if` holds, with the days left until day number `by`. */
   questions?: Question[];
+  /** Runs over a course that has been tried (story/courses.json): what the tests need to play them. */
+  runs?: { id: string; course: string; day: string; late: string; if: string; secs: number[] }[];
   /** What the courier did that mattered, and what came of it. */
   deeds?: { text: string; if: Cond; so: { text: string; if?: Cond }[] }[];
 }

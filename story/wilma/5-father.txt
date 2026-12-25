@@ -1,0 +1,352 @@
+# ---- Part 5, Onni. Day 9, Monday: hold the line. Day 10, Tuesday: number eight. ----
+flag no_answer
+flag phone_rings
+flag phone_caught
+flag phone_cut
+flag eighth
+flag father_told
+flag father_goes
+flag father_near
+flag father_ran
+flag letters_seen
+
+stand aili_w 14.8 0 -8.8 -120: the post office
+stand aili_you_w 12.8 0 -8.6 80: the post office
+stand vesa_w9 -5.4 0 -78.6 60: the school yard
+stand you_w9 2.4 0 -86 -20: the clock tower
+stand father_w 10 0 -8.6 80: the post office
+stand father_you_w 12.4 0 -8.4 -90: the post office
+stand road_father_w -30 0 -108 20: the coast road
+stand road_you_w -29.4 0 -105.6 -170: the coast road
+stand road_van_w -37.4 0 -112 90: the coast road
+stand jar_w 11.4 0.05 -9.6 0: the post office
+
+day phone_day round: Monday: he's on the telephone
+  recap: Wei is the ninth child. He was five, and too hot to walk on, and Lan has kept him ever since. He is your father's little brother. You sent a telegram home. Father went out to the barn, and he hasn't said a word about it. Your sister Aili has got on the first train.
+  start: aili_you_w
+  place halla: halla_home
+  place hilda: hilda_desk11
+  place aili: aili_w
+  place vesa: vesa_w9
+  place ilmari: tower_foot22
+  place liisa: liisa_home
+  place kaisu: kaisu_w
+  goal: Aili has come. She's outside the post office.
+  goal if fact no_answer: Rasmus has set up the new telephone line in the clock tower. Ask Ilmari if anybody has rung.
+  goal if fact phone_rings, not fact phone_caught, not fact phone_cut: FATHER'S ON THE TELEPHONE at the post office! He won't wait!
+  goal if fact phone_caught or fact phone_cut: Do your round: three parcels. Then finish the day.
+  until: fact phone_caught or fact phone_cut, mail 3
+
+scene round_dawn at dawn
+  day: phone_day
+  @ film
+  @ put you aili_you_w
+  @ put aili aili_w
+  @ put lantern jar_w
+  @ face you aili
+  @ face aili you
+  @ shot 17 2.4 -4.4 look 13 1 -9.6
+  [if chose wei tell] > There was a crate from over the pass. Ten lanterns. There was one for each of us, and one with corgis on. He'd put "sorry about the paint" on every one of them.
+  [if chose wei wait] > There was a crate from over the pass. One lantern, with a ram's horn on. "For your father," it said. "And I think that he's called Tauno. I've remembered that."
+  @ two you aili
+  aili (happy): There's my SISTER! You've got thin! Not you, Wilma. Pippa.
+  @ close you
+  you (warm): Pippa, it's Aili. Mind your ears.
+
+scene phone_aili with aili
+  day: phone_day
+  if: not fact no_answer
+  @ film
+  @ put aili aili_w
+  @ put you aili_you_w
+  @ face aili you
+  @ face you aili
+  @ two you aili
+  you (thinking): What did he say?
+  @ close aili
+  aili (thinking): He told the dog that it looked like rain. Then he told her that the wall wants mending. That's our longest talk since Christmas, and I was only standing near it.
+  aili (worried): He's not eating, Wilma. He gets up in the night, and he stands in the yard, and he looks at the pass. I asked him what was up there. He said "weather".
+  ! fact no_answer
+  @ close you
+  you (doubt): Did you know that there was a ninth?
+  @ close aili
+  @ feel aili sad
+  aili (sad): There's a peg. In the hall, right at the end, low down. You and I used to fight about who was allowed to have it. And he'd say to the dog, "That one's taken."
+  @ close you
+  @ feel you sad
+  > I'd forgotten that. I'd hung a bridle on it once. He'd taken it down without a word, and then he'd stood there and polished it.
+  ! xp 20 That one's taken
+
+scene phone_ilmari with ilmari
+  day: phone_day
+  if: fact no_answer, not fact phone_rings
+  priority: 2
+  @ film
+  @ put ilmari tower_foot22
+  @ put you you_w9
+  @ face ilmari you
+  @ face you ilmari
+  @ two you ilmari
+  ilmari (shy): There's a bell for the telephone up here now. So that one can hear it in the street. I do try not to mind. It's got no idea what the time is.
+  @ sound bell
+  @ close ilmari
+  @ feel ilmari shocked
+  ilmari (doubt): Yes? ...He says that it's a call from the far side of the river. He says that there's nobody there. There's only some breathing, and a hen.
+  @ close you
+  @ feel you shocked
+  you (shocked): That's FATHER! He's never rung anybody in his LIFE!
+  @ close ilmari
+  ilmari (worried): They can only hold it at the counter. And he's got a coin in his hand, he says. Just the one.
+  ! fact phone_rings
+  ! run phone
+
+run phone like five
+  day: phone_day
+  if: fact phone_rings
+  late: phone_late
+  go: FATHER'S ON THE LINE! Down the street, over the crates, to the canal!
+  leg: OVER THE BOATS! To the post office, before his coin runs out!
+  then: phone_done
+
+scene phone_done at call
+  day: phone_day
+  ! fact phone_caught
+  ! then phone_after
+
+scene phone_late at call
+  day: phone_day
+  ! fact phone_cut
+  ! then phone_after
+
+scene phone_after at call
+  day: phone_day
+  @ film
+  @ put halla halla_desk11
+  @ put you you_desk11
+  @ put aili aili_w
+  @ face halla you
+  @ face you halla
+  @ shot 9 2.4 -5 look 13.4 1 -10.4
+  [if fact phone_cut] > It had just gone "click". Halla was holding it a bit away from her, as if it was a fish. And then it rang again. He'd found another coin.
+  [if fact phone_caught] > Halla was holding the telephone out over the counter. I got hold of the end of it with my whole arm.
+  @ close you
+  you (worried): Father?
+  > I could hear the kitchen clock. I could hear a hen, and it was the brown one. I could hear him turning his cap round.
+  > "Tell the dog," he said, "that it's stopped raining."
+  @ sound catch
+  > And then he hung up.
+  @ close halla
+  halla (calm): That was one minute and four seconds. It was very quiet. I have never heard anybody be so quiet at such a price.
+  ! xp 20 Tell the dog
+  @ close you
+  @ feel you thinking
+  > I'd got a pen in my hand. Aili had put it there.
+  * [big write=come] "Come."
+    > It's the shortest letter that I've ever written. I put a stamp on it that was bigger than it was.
+  * [big write=him] "He's alive. He makes lanterns."
+    > I put the lantern paper in with it, the bit with the sheep on. Then I thought about it, and I put in some of Pippa's hair.
+
+scene phone_vesa with vesa
+  day: phone_day
+  vesa (thinking): I had a child who never answered. A whole year. And then one day she said, OTTO, down, she said, "I was waiting till you'd finished."
+
+scene phone_liisa with liisa
+  day: phone_day
+  liisa (worried): Is he like her? Your father? Would he want a cheese? What does one give to somebody, for a thing like that?
+  * Nothing. Just be at the gate.
+    liisa (thinking): When?
+    you (calm): I'll come and tell you. I'll come myself.
+  * He likes a mild one.
+    liisa (sad): A mild one. Yes. I could do that, couldn't I?
+    ! trust liisa +1
+
+scene phone_dusk at dusk
+  day: phone_day
+  @ film
+  @ light 0.92
+  @ put you hut_you
+  @ put aili hut_w
+  @ face you aili
+  @ face aili you
+  @ shot 76 5 2 look 68 2.6 -6
+  @ close aili
+  aili (thinking): You do it as well, you know.
+  @ close you
+  you (doubt): What do I do?
+  @ close aili
+  @ feel aili sly
+  aili (sly): Talk to the dog.
+
+# ---- Day 10 ----
+
+day father_day handover: Tuesday: number eight
+  task: none
+  recap: Father rang. It took him one minute and four seconds to say that it had stopped raining. You've written to him. The first train from the far side comes in at eight, and there's a jar of old letters on the counter that Lan has sent down with Halme.
+  start: father_you_w
+  place halla: halla_desk11
+  place hilda: hilda_desk11
+  place aili: aili_w
+  place father: father_w
+  place pip: pip_front
+  place bram: boat_bram8
+  place lindqvist: nowhere
+  goal: Father's here. He's standing outside the post office, looking at a fence.
+  goal if fact father_goes, not fact father_near, not fact father_ran: FATHER'S GOING HOME! Over the canal, up past the school, to the coast road!
+  goal if fact father_told: Finish the day.
+  until: fact father_told
+
+scene father_there at dawn
+  day: father_day
+  @ film
+  @ put father father_w
+  @ put aili aili_w
+  @ put you father_you_w
+  @ face father you
+  @ face aili father
+  @ face you father
+  @ shot 17 2.4 -4.4 look 11 1 -9
+  > He'd got his good boots on. He was standing with his back to us. He was looking at Halla's fence.
+  @ close father
+  father (stern): That post's rotten, girl.
+  @ close you
+  > He didn't mean me. Pippa had run up to him, and she was sitting on his foot.
+  [if chose write come] > "I've only come about the fence," he told her. And there isn't a fence in Onni that he's ever seen before.
+  [if chose write him] > There was a corner of my letter sticking out of his cap. He'd folded it and unfolded it so many times that it had come apart.
+
+scene father_talk with father
+  day: father_day
+  if: not fact father_goes
+  @ film
+  @ put father father_w
+  @ put aili aili_w
+  @ put you father_you_w
+  @ put halla halla_desk11
+  @ put table jar_w
+  @ face father you
+  @ face you father
+  @ two you father
+  you (worried): Father. It's about the ninth.
+  @ close father
+  @ feel father stern
+  father (stern): Tell her there were eight.
+  @ close you
+  you (sad): There's a peg in the hall.
+  @ close father
+  father (tired): Tell her it's a coat peg.
+  @ close aili
+  @ feel aili angry
+  aili (angry): Tell her YOURSELF, she's got EARS! They're under her hat!
+  @ close you
+  @ feel you thinking
+  > I'd stopped talking to Pippa a week ago. I hadn't noticed. She had.
+  > I took the lid off the jar. SUGAR. There were thirty-one letters in it. I read him the top one.
+  @ sound paper
+  you (sad): "He's well. He's got a tooth. He keeps asking for the one who told him about the dog."
+  ! fact letters_seen
+  @ close father
+  @ feel father shocked
+  > I've seen him pull a bull out of a ditch. I've never seen him have to hold on to a fence.
+  father (worried): I've left the... There's a gate wants shutting. At home.
+  @ sound van
+  > And he walked off. He didn't walk fast. He's never run in his life. He just didn't stop.
+  @ close aili
+  @ feel aili shocked
+  aili (shocked): The milk lorry! It goes from the coast road, and it goes at NINE! If he gets on that, we'll never hear another word!
+  ! fact father_goes
+  ! run lorry
+
+run lorry like aatos
+  day: father_day
+  if: fact father_goes
+  late: lorry_late
+  pace: 1.1
+  go: STOP HIM! Down to the canal, and over the boats!
+  leg: UP THE STREET! Past the school!
+  leg: THE COAST ROAD! He's got his hand up for the lorry!
+  then: lorry_done
+
+scene lorry_done at call
+  day: father_day
+  ! fact father_near
+  ! then father_road
+
+scene lorry_late at call
+  day: father_day
+  ! fact father_ran
+  ! then father_road
+
+scene father_road at call
+  day: father_day
+  @ film
+  @ put van road_van_w
+  @ put father road_father_w
+  @ put you road_you_w
+  @ face father you
+  @ face you father
+  @ shot -25.4 2.4 -102.4 look -29.8 1 -107
+  [if fact father_near] > He'd got one boot on the step. Pippa took hold of the other one. She's not supposed to do that with people.
+  [if fact father_ran] > The lorry had gone. He was still there. He'd let it go past, and he was standing with his hand up, as if he'd forgotten how to take it down.
+  @ two you father
+  > He looked down at the dog. He opened his mouth. And then he looked at me.
+  @ close father
+  @ feel father sad
+  father (sad): I was number eight.
+  @ close you
+  @ feel you shocked
+  > I think it's the first thing that he's ever said to me.
+  ! fact eighth
+  @ close father
+  father (sad): We'd got hold of each other two and two. I had him. He was so small that I had to walk bent. I told him about a dog that I was going to have. I said that he could name it.
+  father (tired): All the way up. I never let go. Not on the steps. Not for my own nose.
+  @ close you
+  you (sad): And then?
+  @ close father
+  @ feel father crying
+  father (crying): He was asleep. It was the seventh morning. Mother said, "Come along. Quietly." And he'd still got hold of my hand.
+  father (crying): So I undid his fingers. One at a time. And I didn't wake him, and I didn't tell him.
+  ! fact father_told
+  ! xp 60 One at a time
+  @ close you
+  @ feel you crying
+  > He held up his hand and looked at it. It's a big hand, now.
+  father (sad): He'll have woken up. That's what I've never... He'll have woken up, and looked for it.
+  @ close you
+  * He put a sheep on the last lantern. So that you could find the way.
+    @ close father
+    > He didn't say anything. He put his cap on, and he took it off again.
+  * He called you. All night. "Veli."
+    @ close father
+    > He didn't say anything. I don't think that he could. Pippa leaned on him.
+  @ close father
+  @ feel father thinking
+  father (doubt): Would he want to... D'you think that he'd...
+  @ close you
+  @ feel you warm
+  you (warm): Shall we ask him?
+
+scene father_pip with pip
+  day: father_day
+  pip (thinking): Is that your father, dear? He's told my doormat good morning. I thought that it was very civil.
+
+scene father_dusk at dusk
+  day: father_day
+  @ film
+  @ light 0.92
+  @ put you gate_you
+  @ put gate gate_w
+  @ put father gate_np
+  @ face you father
+  @ face father you
+  @ shot 88 3 -2 look 94.6 1 5
+  > He wanted to see it. It isn't a big gate, he said. He'd remembered it as much bigger. He put his eye to the hole.
+  @ close father
+  father (thinking): You can see our chimney.
+  > He was talking to me. I looked round, to make sure.
+  father (brave): I'll go home and fetch them. All seven. And the ewes. We'll come down on Saturday, by the old road. To the river side. Same as last time.
+  @ close you
+  you (doubt): And who's going to open it?
+  @ close father
+  @ feel father calm
+  father (calm): That's not for us to say. We're the ones outside.
+  @ title Who opens the gate?
+  @ wait 1.6

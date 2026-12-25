@@ -114,6 +114,22 @@ export function makeStageProp(kit: Kit, id: StageProp): THREE.Group {
     part(box(0.08, 0.16, 0.06).rotateX(-0.5), '#f2ece0', 0, 0.94, -0.46);
     part(new THREE.CylinderGeometry(0.04, 0.08, 0.12, 12), '#d9a441', 0, 0.84, 0.64);
     part(box(0.26, 0.015, 0.16), '#ffffff', 0.12, 1.09, 0.98);
+  } else if (id === 'gate' || id === 'opengate') {
+    // The old gate by the river: two stone posts, iron bars, a lock with a big keyhole, and a birch that has grown up through it.
+    for (const x of [-2.4, 2.4]) { part(box(0.7, 3, 0.7), '#8d877e', x, 1.5, 0); part(box(0.9, 0.22, 0.9), '#a59e92', x, 3.1, 0); }
+    for (const s of [-1, 1]) {
+      const wing = new THREE.Group();
+      wing.position.set(s * 2.05, 0, 0);
+      if (id === 'opengate') wing.rotation.y = s * 1.25;
+      g.add(wing);
+      const bar = (w: number, h: number, d: number, x: number, y: number, hex = '#4c5a63') => wing.add(part(box(w, h, d), hex, x, y, 0));
+      for (const y of [0.35, 1.45, 2.35]) bar(1.98, 0.12, 0.1, -s * 1.02, y);
+      for (let k = 0; k < 7; k++) bar(0.07, 2.35, 0.07, -s * (0.12 + k * 0.3), 1.35);
+      if (s > 0) { bar(0.34, 0.42, 0.16, -1.86, 1.42, '#37424a'); bar(0.07, 0.14, 0.18, -1.86, 1.4, '#14121a'); }
+    }
+    part(new THREE.CylinderGeometry(0.07, 0.11, 3.6, 10), '#eee8dc', -1.5, 1.8, 0.24);
+    for (const [y, r] of [[0.7, 0.3], [1.3, 1.9], [2.1, 0.9], [2.7, 2.6]] as const) part(box(0.12, 0.05, 0.2), '#3a3030', -1.5, y, 0.26, r);
+    for (const [x, y, z, r] of [[-1.5, 3.7, 0.24, 0.7], [-1.95, 3.3, 0.4, 0.46], [-1.05, 3.4, 0.1, 0.5]] as const) part(new THREE.IcosahedronGeometry(r, 1), '#8fae5a', x, y, z);
   } else if (id === 'suitcase') {
     // An old brown suitcase with two straps, brass corners, and a label tied to the handle.
     part(box(0.96, 0.62, 0.3), '#8a5a34', 0, 0.31, 0);

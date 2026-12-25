@@ -179,7 +179,7 @@ scene goat_bram with bram
   @ put you boat_look8
   @ face you bram
   @ face bram you
-  @ shot 2.6 2 -25.6 look -3.4 0.9 -22
+  @ shot -9.4 1.9 -20.4 look -3.6 0.9 -21.8
   bram (happy): She sails at twelve! There and back by dark! But it's only ONE way, girl. She's a boat. She isn't three boats.
   @ close you
   @ feel you thinking
@@ -207,7 +207,7 @@ scene goat_dusk at dusk
   @ put you boat_look8
   @ face you bram
   @ face bram you
-  @ shot 2.6 2 -25.6 look -3.4 0.9 -22
+  @ shot -9.4 1.9 -20.4 look -3.6 0.9 -21.8
   [if chose visit fogpoint] > I sat in the smokehouse for four hours. I didn't make a speech. Greta talked, and I gutted herring, and I said yes when she was right.
   [if chose visit fogpoint] > When I left she put the envelope in my hand. It smelled of smoke. "It's for you lot," she said. "It isn't for THEM. Eat something."
   [if chose visit skerries] > We sat in the net loft, on the floor. I said what I'd done, and why. Sune had a cousin who disagreed.

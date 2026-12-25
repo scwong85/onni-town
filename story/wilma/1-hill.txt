@@ -1,0 +1,336 @@
+# ---- Part 1, the Hill. Day 1, Monday: the crook. Day 2, Tuesday: the other half. ----
+flag half
+flag half_read
+flag lambs_out
+flag lambs_ok
+flag lambs_down
+flag wool
+flag two_halves
+flag pippa_off
+flag pippa_quick
+flag pippa_slow
+flag gate_seen
+
+stand hut_w 66.4 1.8 -5 90: the farm hut on the Hill
+stand hut_you 67.8 1.8 -6.2 -60: the farm hut on the Hill
+stand hut_halme 70 1.8 -5.4 -100: the farm hut on the Hill
+stand crook_w 68.6 1.85 -4.4 40: the farm hut on the Hill
+stand liisa_out 72.4 1.8 -11 -120: the Hill
+stand liisa_you_w 71 1.8 -9.4 130: the Hill
+stand top_liisa_w 88 5.4 -54.4 60: the top of the Hill
+stand top_you_w 89.6 5.4 -53 -140: the top of the Hill
+stand kaisu_w 77 1.8 -9 -90: the Hill
+stand elsa_w 62 0 -3 100: the foot of the Hill
+stand liisa_gate_w 93.4 0 6.2 60: the old gate
+stand gate_w 96.8 0 5 -90: the old gate
+stand you_gate_w 95 0 6.6 -110: the old gate
+
+day crook round: Monday: a stick from home
+  recap: You're Wilma. You come from the farms on the far side of the river, and you live in a hut on the Hill, with a corgi called Pippa. Animals do what you ask them. People mostly want to talk about it first.
+  start: hut_you
+  place halme: hut_halme
+  place liisa: liisa_out
+  place kaisu: kaisu_w
+  place elsa: elsa_w
+  place halla: halla_home
+  place hilda: hilda_desk11
+  goal: Liisa is calling you. She's just outside, on the Hill.
+  goal if fact lambs_out, not fact lambs_ok, not fact lambs_down: THE LAMBS! Up the Hill, and get in front of them!
+  goal if fact lambs_ok or fact lambs_down: Do your round: three parcels. Then finish the day.
+  until: fact lambs_ok or fact lambs_down, mail 3
+
+scene crook_dawn at dawn
+  day: crook
+  @ film
+  @ put you hut_you
+  @ put halme hut_halme
+  @ put van fog_b0
+  @ face you halme
+  @ face halme you
+  @ shot 76 5 2 look 68 2.6 -6
+  > Pippa heard the van first. She always does. She said so four times.
+  @ two you halme
+  halme (shy): Morning. It's from your... it's long. I had to have the window sort of down.
+  @ close you
+  you (calm): It's a stick, Pippa. Sit. It's not for you.
+  @ sound paper
+  > It wasn't a stick. It was Grandmother's crook, with the ram's horn on the end. We weren't allowed to touch that when we were small. We weren't allowed to LOOK at it for long.
+  @ close halme
+  halme (doubt): There's a card.
+  @ close you
+  @ feel you warm
+  > "Father says it's yours. The horn's loose, I expect he'll say that was me. We've had a hundred and six lambs and one of them's an idiot. Aili."
+  > The horn WAS loose. I turned it, to see if it would hold. It came off in my hand.
+  @ feel you doubt
+  you (doubt): Pippa? There's something in there.
+  > There was a hank of wool. And round the wool there was paper. It had been folded so many times that it was soft, like an ear.
+  ! fact half
+  @ sound paper
+  @ close you
+  > It was half a letter. Somebody had torn it down the middle, from top to bottom, on purpose, and quite slowly.
+  > "WHOEVER SHOWS / IS TO BE LET / AT ANY HOUR OF / AND GIVEN SOU"
+  you (thinking): Soup. I'd say that's soup, Pippa. Wouldn't you?
+  ! fact half_read
+  @ title Who has the other half?
+  @ wait 1.6
+
+scene crook_liisa with liisa
+  day: crook
+  @ film
+  @ put liisa liisa_out
+  @ put you liisa_you_w
+  @ face liisa you
+  @ face you liisa
+  @ two you liisa
+  liisa (happy): There you are! Have you eaten? Whose is the stick? Is that a RAM? Isn't he a beauty, eh?
+  @ close you
+  you (warm): It was my grandmother's. Pippa's jealous.
+  @ close liisa
+  @ feel liisa thinking
+  > She put out her hand to pat the horn. And then she didn't pat it.
+  liisa (hides, calm): From over the river, was she? Your gran?
+  @ close you
+  you (calm): She had the farm before Father. She'd got sheep like other people have opinions.
+  @ sound bell
+  @ close liisa
+  @ feel liisa shocked
+  liisa (shocked): Who's left that GATE open? Was that you? Was that me? That's the LAMBS! They're off up the Hill!
+  @ shot 64 6 -2 look 82 5 -34
+  > Eleven lambs, going up like popcorn. There's a wall at the top, and there's a gap in the wall, and after that there's mostly air.
+  @ close you
+  you (calm): Pippa. Away to me.
+  > A dog can bring them back. But somebody has got to be standing in the gap.
+  ! fact lambs_out
+  ! run lambs
+
+run lambs like goat
+  day: crook
+  if: fact lambs_out
+  late: lambs_late
+  go: GET ABOVE THE LAMBS! Over the wall, up the Hill!
+  leg: UP AGAIN! Over the crates, to the next field!
+  leg: THE GAP IN THE WALL! Right at the top!
+  then: lambs_done
+
+scene lambs_done at call
+  day: crook
+  ! fact lambs_ok
+  ! then lambs_after
+
+scene lambs_late at call
+  day: crook
+  ! fact lambs_down
+  ! then lambs_after
+
+scene lambs_after at call
+  day: crook
+  @ film
+  @ put you top_you_w
+  @ put liisa top_liisa_w
+  @ face you liisa
+  @ face liisa you
+  @ shot 96 9 -46 look 89 6.2 -53.6
+  [if fact lambs_ok] > I stood in the gap, and I held the crook out sideways. Eleven lambs stopped, and they looked at me as if I'd moved the furniture.
+  [if fact lambs_down] > Ten of them stopped. The eleventh went through my legs and off the edge. There was a small noise. It had landed in Kaisu's hay, and it was eating it.
+  @ two you liisa
+  liisa (happy): You do that just like... Don't you, eh? You stick your elbow out.
+  @ close you
+  you (thinking): Like who, Liisa?
+  @ close liisa
+  @ feel liisa worried
+  liisa (hides, worried): Like anybody would. Is that the time? Have you EATEN?
+  > She'd never asked me that twice without waiting for the answer. She went down the Hill so fast that she forgot the lambs.
+  ! xp 20 Like who?
+
+scene crook_kaisu with kaisu
+  day: crook
+  kaisu (calm): Two plain, two purl. I'm not being rude, I'm counting. Is that wool in your hand?
+  * It was inside the crook. What do you make of it?
+    kaisu (thinking): Two plain. That's ours. That's Hill wool. It's got the grey in it. Now what was that doing on your side of the river? Two purl.
+    ! xp 20 Hill wool
+  * Pippa found it.
+    kaisu (sly): Pippa's got good taste. That's Hill wool. I'd know the grey anywhere.
+  ! fact wool
+
+scene crook_elsa with elsa
+  day: crook
+  elsa (warm): I tell the bees everything. I told them that you'd got a parcel. They'd like to know if it's honey.
+  * Did people from over the river come here, in the old days?
+    elsa (thinking): Every autumn, with the ewes. And then one year they stopped. I told the bees that, too. They didn't come out for a week.
+  * It's a stick, Elsa.
+    elsa (thinking): Then I'll tell them that it's private.
+
+scene crook_dusk at dusk
+  day: crook
+  @ film
+  @ light 0.92
+  @ put you hut_you
+  @ shot 76 5 2 look 68 2.6 -6
+  > It was a clear night. You'd have been able to count sheep on the far side of the river, if somebody had been there to put a light on them.
+  @ close you
+  you (thinking): "Whoever shows is to be let." That isn't a letter, is it, Pippa? That's a ticket.
+  @ sound paper
+  > I held it up to the lamp. There's a word on the back, in pencil, in Grandmother's writing. It's been crossed out so hard that it's gone through.
+  @ feel you sad
+  > I could read it with my thumb. It said "LIARS".
+
+# ---- Day 2 ----
+
+day liisa_day question: Tuesday: two halves
+  recap: In the handle of Grandmother's crook there was half a letter. "Whoever shows ... is to be let ... at any hour ... and given soup." It was wrapped round Hill wool. On the back she had written "LIARS". And Liisa saw the crook, and went as white as a goose.
+  start: you_desk11
+  place hilda: hilda_desk11
+  place halla: halla_desk11
+  place kaisu: kaisu_w
+  place liisa: liisa_gate_w
+  place rasmus: rasmus_door
+  place elsa: elsa_w
+  goal: Hilda knows every hand that ever wrote an envelope here. Show her the half.
+  goal if fact pippa_off, not fact pippa_quick, not fact pippa_slow: PIPPA'S GOT THE LETTER! Over the canal, after her!
+  goal if fact pippa_quick or fact pippa_slow: Liisa isn't at home. She's down at the old gate, east of the Hill.
+  goal if fact two_halves: Finish the day.
+  until: fact two_halves
+
+scene liisa_dawn at dawn
+  day: liisa_day
+  @ film
+  @ put you you_desk11
+  @ put halla halla_desk11
+  @ put hilda hilda_desk11
+  @ face you halla
+  @ face halla you
+  @ shot 9 2.4 -5 look 13.4 1 -10.4
+  @ close halla
+  halla (stern): There is a dog on the counter.
+  @ close you
+  you (calm): She's sitting, Halla. She's sitting very nicely.
+  @ close halla
+  halla (doubt): She is sitting on the stamps.
+
+scene liisa_hilda with hilda
+  day: liisa_day
+  if: not fact pippa_off
+  @ film
+  @ put hilda hilda_desk11
+  @ put you you_desk11
+  @ face hilda you
+  @ face you hilda
+  @ two you hilda
+  hilda (thinking): First: two pens. Look, the T is made by one person, and the "soup" by another. They wrote it TOGETHER. One line each.
+  @ close you
+  you (thinking): Who does the T, Hilda?
+  @ close hilda
+  hilda (calm): A grown woman, in a hurry. That'll be yours. Second: the other one is a child. Thirteen, fourteen. She presses hard and she's got jam on her thumb.
+  hilda (sly): Third: I've had that S on my desk every Christmas for forty years. It thanks me for the calendar. It always asks if I've...
+  > She held the paper out, so that I could see the S. She held it out a bit too low.
+  @ sound paper
+  @ close hilda
+  @ feel hilda shocked
+  hilda (shocked): YOUR DOG!
+  @ close you
+  you (calm): Pippa. Drop it. Pippa? ...She's never NOT dropped it.
+  ! fact pippa_off
+  ! run dog
+
+run dog like door
+  day: liisa_day
+  if: fact pippa_off
+  late: dog_late
+  go: PIPPA! Over the canal, she's on the far bank!
+  leg: UP THE STREET! To Hilda's front door!
+  then: dog_got
+
+scene dog_got at call
+  day: liisa_day
+  ! fact pippa_quick
+  ! then dog_after
+
+scene dog_late at call
+  day: liisa_day
+  ! fact pippa_slow
+  ! then dog_after
+
+scene dog_after at call
+  day: liisa_day
+  @ film
+  @ put you you_out21
+  @ put rasmus hilda_out21
+  @ face you rasmus
+  @ face rasmus you
+  @ shot -10 2.6 -44 look -18 0.8 -52
+  [if fact pippa_quick] > She was lying on the doormat, with the letter between her paws. She hadn't so much as bent it. She'd got her nose in the mat.
+  [if fact pippa_slow] > She'd given it to Rasmus. He was lying on the ground, so as to be polite, and he was reading it out loud to her.
+  @ close you
+  you (doubt): What is it, girl? What've you got?
+  > It's a brown mat with grey in it. There's a label on the back. "Made by Liisa, the Hill, for H. With thanks for the calendar."
+  @ close rasmus
+  rasmus (happy): Okay, so she's a DETECTIVE! She smelled it! It's the same sheep! Can she smell who took my telescope?
+  @ close you
+  @ feel you thinking
+  > It asks if you've eaten. Of course it does.
+  ! fact wool
+  you (warm): Good girl. That'll do.
+  ! xp 20 It's the same sheep
+
+scene liisa_kaisu with kaisu
+  day: liisa_day
+  kaisu (thinking): Liisa? She went down to the old gate at five. She does, when she can't sleep. I've knitted three of her nights. They come out rather tight.
+
+scene liisa_gate with liisa
+  day: liisa_day
+  if: fact pippa_quick or fact pippa_slow
+  priority: 3
+  @ film
+  @ put liisa liisa_gate_w
+  @ put you you_gate_w
+  @ put gate gate_w
+  @ face liisa you
+  @ face you liisa
+  @ shot 88 3 -2 look 94.6 1 6
+  > It's a big gate, and it's shut. It's been shut for so long that there's a birch tree growing through it. The river's behind it, and behind that there's home.
+  @ two you liisa
+  @ close you
+  > I didn't say anything. You don't, with a ewe that's got herself into a corner. I held out my half.
+  @ close liisa
+  @ feel liisa sad
+  liisa (sad): Can you hear the river? It's low, isn't it, for April?
+  > And she put her hand down the neck of her jersey, and she took out a little bag on a string. It was so old that it had gone black.
+  @ sound paper
+  @ close you
+  @ feel you shocked
+  > It fitted. All the way down. You could have shut your eyes and felt it.
+  > "WHOEVER SHOWS HALF OF THIS IS TO BE LET IN, AT ANY HOUR OF THE NIGHT, AND GIVEN SOUP AND A BED, FOR AS LONG AS IT'S WINTER."
+  ! fact two_halves
+  ! fact gate_seen
+  ! xp 40 It fitted
+  @ close liisa
+  @ feel liisa crying
+  liisa (crying): I was fourteen. She let me do every other line. Wasn't that nice of her?
+  @ close you
+  @ feel you thinking
+  you (doubt): And did she ever need it?
+  @ close liisa
+  @ feel liisa worried
+  > You could see her trying to find something to ask me. She couldn't find one.
+  * [big liisa=push] Liisa. Did she come?
+    @ close liisa
+    liisa (sad): Yes.
+    > And then she walked away from me, straight up the Hill, and she didn't look round. I've never heard her say a word like that before. There was no "eh" on it.
+  * [big liisa=wait] It'll keep. Come on. Have YOU eaten?
+    @ close liisa
+    liisa (sad): Nobody ever asks me that. Do you know that nobody ever asks me that?
+    > We had half a cheese on the way up. She didn't say anything. She held on to my sleeve.
+    ! trust liisa +2
+
+scene liisa_dusk at dusk
+  day: liisa_day
+  @ film
+  @ light 0.94
+  @ put you hut_you
+  @ shot 76 5 2 look 68 2.6 -6
+  > Pippa wouldn't settle. She lay with her nose towards the river.
+  @ close you
+  you (thinking): If somebody had shown her half at that gate, and they'd let her in, there'd be a story about it. Wouldn't there? We'd have had it at every single Christmas.
+  > All I ever got was: "Don't touch that crook."
+  @ title Did they ever come?
+  @ wait 1.6

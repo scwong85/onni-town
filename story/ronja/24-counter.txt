@@ -154,7 +154,7 @@ scene bram_asks with bram
   @ put you boat_look8
   @ face you bram
   @ face bram you
-  @ shot 2.6 2 -25.6 look -3.4 0.9 -22
+  @ shot -9.4 1.9 -20.4 look -3.6 0.9 -21.8
   > He'd been waiting for me. He'd cleaned the whole boat. There wasn't anything left to clean.
   @ close bram
   bram (doubt): I've got to stand there tomorrow. I'm going to say, there was nothing else that we could do.

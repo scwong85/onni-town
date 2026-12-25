@@ -28,7 +28,7 @@ import { icon } from './ui/icons';
 import { districtLabel } from './ui/places';
 import { homeRoomInfo, setHomeRoom, setPetStage, showHome } from './ui/home';
 import { courierTheme, dayOutcome, localTip, newRun, openShop, ROUND, roundPlanOptions, runPets, setStory, settleDay, takeDawnKeepsake, takeDawnPick, takeDawnSafety, type RunState } from './sim/round';
-import { TITLE_STORY, RoundBar, setCourierPortraits, setDresser, showBriefing, showDawnKeepsake, showDawnPick, showNewRun, showRoundEnd, showRoundResults, showRoundLog, showRoundShop, showTitle, showWardrobe, type Closable } from './ui/round';
+import { RoundBar, setCourierPortraits, setDresser, showBriefing, showDawnKeepsake, showDawnPick, showNewRun, showRoundEnd, showRoundResults, showRoundLog, showRoundShop, showTitle, showStories, showWardrobe, type Closable } from './ui/round';
 import { setStage } from './ui/wardrobe';
 import { isPetKind, type PetKind, type ShopId } from './sim/content';
 import { ShopPanel } from './ui/shop';
@@ -311,7 +311,7 @@ async function boot() {
   hud.onTip = (id, vars) => tips.show(id, vars);
   // F3: guided steps (first plays); off in tests unless `?tutorial=1`, and when the player turned them off.
   const guide = new Guide();
-  guide.enabled = (e2e ? params.get('guide') === '1' : true) && !Guide.isOff();
+  guide.enabled = (e2e ? params.get('guide') === '1' : true) && !Guide.isOff() && !storyMode; // a story says itself what to do
   // Walk-in shops (M13): buying changes the save (and, through the profile, what the host knows).
   const shop = new ShopPanel((s) => persist(s));
   // Quests (M14): the log (Tab / 📜), and the ! and ? over townsfolk.
@@ -730,7 +730,7 @@ async function boot() {
     try { setCourierPortraits(renderer.portraits()); } catch (err) { console.warn('courier portraits', err); }
     try { setDresser((c, l) => renderer.dressed(c, l)); } catch (err) { console.warn('try-on', err); }
     show(showTitle({
-      save, onNew: newRunScreen, onStory: () => { location.href = `${menuUrl()}?story=${TITLE_STORY}`; }, onFreePlay: () => { location.href = `${menuUrl()}?mode=endless`; }, onResetFree: () => { persist(resetFreePlay(save)); toTitle(); }, onSettings: settings.toggle, onHelp: () => { showTutorial(input.lastDevice); },
+      save, onNew: newRunScreen, onStory: storiesScreen, onFreePlay: () => { location.href = `${menuUrl()}?mode=endless`; }, onResetFree: () => { persist(resetFreePlay(save)); toTitle(); }, onSettings: settings.toggle, onHelp: () => { showTutorial(input.lastDevice); },
       onWardrobe: () => show(showWardrobe(save, persist, toTitle), 'title'),
       // M27: the house from the title: craft and arrange any time (no evening points needed).
       onHome: () => {
@@ -752,6 +752,9 @@ async function boot() {
       ...(run ? { onContinue: resumeRun } : {}),
     }), 'title');
     if (notice) { const { notice: _n, ...rest } = save; persist(rest); }
+  };
+  const storiesScreen = () => {
+    show(showStories(save, (id) => { location.href = `${menuUrl()}?story=${id}`; }, toTitle));
   };
   const newRunScreen = () => {
     try { setCourierPortraits(renderer.portraits()); } catch (err) { console.warn('courier portraits', err); }

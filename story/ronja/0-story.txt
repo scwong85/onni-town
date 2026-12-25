@@ -3,6 +3,7 @@
 
 story: The Long Round
 courier: ronja
+blurb: Forty years ago a town stopped its post. Why?
 
 cast halla = halla_post
 cast rasmus = rasmus_clerk

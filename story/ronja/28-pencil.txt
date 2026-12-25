@@ -63,7 +63,7 @@ scene pencil_halla with halla
   @ put van van_water28
   @ put lindqvist lind_roof28
   @ put urn urn_roof28
-  @ shot 32 3 -20 look 37.6 0.6 -29
+  @ shot 30 2.6 -23.4 look 37.6 0.6 -29
   > It was down by the canal. The road was ice, and then there wasn't any road. The van was in the water up to its windows, and he was standing on the roof.
   > He had his hat on. He was holding the box.
   @ close lindqvist

@@ -26,6 +26,7 @@ import {
   courierDefs, courierTheme, DAWN_KEEPSAKE_FROM, runPets, tradeable, turfOf, TURF, type DayCard, type DaySummary, type EventChoice, type FestivalDef, type RunOptions, type RunState, type ShopItem, dawnAt,
 } from '../sim/round';
 import { getEvent, getSnack, POCKETS } from '../sim/surprises';
+import storyList from '../data/stories.json';
 import { bookCount, bookPages, comboDefs, combosIn, convertible, copiesStack, getStampDef, isDormant, isKeepsake, isLocked, pageCost, stampDefs, styleCount, stylesOf, subclassBadge, subclassOf, SUBCLASS_RANKS, HYBRID_EACH, subclassRank, styleDefs, synergyDefs, type ComboDef, type StampDef } from '../sim/stamps';
 import { asc, ascRules, ASCENSION, MAX_ASCENSION, winPostStamps } from '../sim/ascension';
 import { getBadge } from '../sim/badges';
@@ -86,8 +87,26 @@ const districtName = districtLabel;
 
 // ---- Title -------------------------------------------------------------------------------------
 
-/** The story the title's button opens. */
-export const TITLE_STORY = 'ronja';
+/** The stories on the title's list (src/data/stories.json, written by tools/story.py), in the couriers' order. */
+export interface StoryCard { id: string; title: string; courier: string; days: number; blurb: string }
+export const storyCards = storyList as StoryCard[];
+
+/** Whose story? One card for each courier, each with its own saved place. */
+export function showStories(save: PlayerSave, onPick: (id: string) => void, onBack: () => void): Closable {
+  const card = (c: StoryCard) => {
+    const t = courierTheme(c.courier), tale = save.story[c.id];
+    const at = !tale ? `${c.days} days` : tale.ended ? `finished: ${tale.past.length} days` : `go on: day ${tale.n} of ${c.days}`;
+    const pic = portraits[c.courier];
+    return `<button class="btn small story-card" id="story-${c.id}" data-nav style="--c:${t.color};--cs:${t.soft}">
+      <span class="story-pic" aria-hidden="true">${pic ? `<img src="${pic}" alt="">` : t.icon}</span>
+      <span class="story-words"><b>${esc(t.name)}: ${esc(c.title)}</b><span>${esc(c.blurb)}</span><span class="muted">${at}${c.id === 'ronja' && !tale ? ' · play this one first' : ''}</span></span></button>`;
+  };
+  const root = el(`<div class="card story-list"><div class="nr-head"><button class="btn small" id="stories-back" data-back>◀ Back</button><h2>Whose story?</h2></div>
+    ${storyCards.map(card).join('')}</div>`, 'stories');
+  for (const c of storyCards) on(root, `#story-${c.id}`, () => onPick(c.id));
+  on(root, '#stories-back', () => { leave(root); onBack(); });
+  return { close: () => leave(root) };
+}
 
 export interface TitleOptions {
   save: PlayerSave;
@@ -95,7 +114,7 @@ export interface TitleOptions {
   onNew: () => void;
   /** Free play (the endless day with your own Stamp book): the page reloads into `?mode=endless`. */
   onFreePlay?: () => void;
-  /** Story mode: the page reloads into `?story=ronja`, at the morning the story is at. */
+  /** Story mode: the list of stories (`showStories`). */
   onStory?: () => void;
   /** Free play: wipe its progress (after a confirmation here); the title is shown again. */
   onResetFree?: () => void;
@@ -136,8 +155,8 @@ export function showTitle(o: TitleOptions): Closable {
   const r = s.run;
   // The best line of each courier played (M18).
   const best = courierDefs.some((c) => s.meta.couriers[c.id]);
-  const tale = s.story[TITLE_STORY];
-  const at = !tale ? "Ronja's ten days" : tale.ended ? `${tale.past.length} days played` : `go on: day ${tale.n}`;
+  const going = storyCards.filter((c) => s.story[c.id] && !s.story[c.id]!.ended);
+  const at = going.length === 1 ? `${courierTheme(going[0]!.courier).name}, day ${s.story[going[0]!.id]!.n}` : going.length ? `${going.length} under way` : `${storyCards.length} couriers`;
   const pic = o.courier ? portraits[o.courier] : undefined;
   const root = el(`<div class="card title-card"><div class="title-side">
     <div class="title-head">${LOGO}${pic ? `<img class="title-courier" src="${pic}" alt="">` : ''}</div>

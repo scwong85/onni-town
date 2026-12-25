@@ -1,0 +1,385 @@
+# ---- Part 2, Fog Point. Day 3, Thursday: the bus stop. Day 4, Friday: the log. ----
+flag last_day
+flag bus_hit
+flag fish_off
+flag fish_hot
+flag fish_cold
+flag sanna_done
+flag torsti_lamp
+flag log_wind
+flag log_wet
+flag ditch
+
+day stop handover: Thursday: the bus that doesn't come
+  elsewhere fogpoint: Fog Point
+  task: none
+  recap: Marjatta sent the ball. For two years it lay in the company's lost property, with a label on: "On floor, bus 9." The last inning is in three weeks. Before that you want to know what you hit. Bus 9 used to go to Fog Point.
+  start: fp_you
+  place timo: timo_you
+  place sanna: sanna_door
+  place greta: greta_door
+  place maja: maja_stall
+  place torsti: rock_torsti
+  goal: Find out about bus 9. The boy up the lane by the lighthouse, Timo, knows the times of everything.
+  goal if fact last_day: Timo's mother, Sanna, was waiting for that bus. She's at her front door.
+  goal if fact sanna_done: Greta at the smokehouse wants a parcel thrown.
+  goal if fact fish_off, not fact fish_hot, not fact fish_cold: THE FISH IS GETTING COLD! Along the shore to the lighthouse!
+  goal if fact torsti_lamp: Finish the day.
+  until: fact torsti_lamp
+
+scene stop_dawn at dawn
+  day: stop
+  @ film
+  @ put you fp_you
+  @ put boat boat_moor
+  @ shot 3 3.4 -300 look 8 1 -311
+  > Fog Point. Away game. Since last week they take letters again, so Halla sent me out with nineteen of them.
+  @ close you
+  you (happy): Nineteen doors, nineteen throws. I did it in eleven minutes. Somebody clapped. It was a seal.
+  @ feel you thinking
+  > And then I had all day left, and a ball in my bag.
+
+scene stop_timo with timo
+  day: stop
+  @ film
+  @ put timo timo_you
+  @ put you lane_you
+  @ face timo you
+  @ face you timo
+  @ two you timo
+  you (happy): I hear you know about buses.
+  @ close timo
+  timo (brave): I know about ALL of them and there's only one and it's the 9 and it's green and it's got forty-four seats and one of them's got a hole and it comes at ten to seven.
+  @ close you
+  you (doubt): It comes?
+  @ close timo
+  timo (calm): It doesn't come any more and I've got the sign and it's behind my bed and you can see it for a knee.
+  > I showed him my knee. I got it sliding into second base. He gave it a seven.
+  * When did it stop coming?
+    timo (thinking): On the ninth of August and it was a Saturday and I was seven and I was standing here with my swimming things.
+  * What happened to it?
+    timo (thinking): Nobody ever said and it was the ninth of August and it was a Saturday and I was seven and I'd got my swimming things.
+  @ close you
+  @ feel you worried
+  > The ninth of August was a Saturday. We were due to start at four. It would have been the last inning at about twenty to seven.
+  @ close timo
+  @ feel timo doubt
+  timo (doubt): Can you swim? I can't and you had to take the bus to it.
+  ! fact last_day
+  ! xp 20 The ninth of August
+
+scene stop_sanna with sanna
+  day: stop
+  if: fact last_day
+  priority: 3
+  @ film
+  @ put sanna sanna_near
+  @ put you timo_you
+  @ face sanna you
+  @ face you sanna
+  @ two you sanna
+  sanna (tired): I know. I know. He's told you about the bus. He tells everybody.
+  @ close you
+  you (thinking): Were you waiting for it?
+  @ close sanna
+  sanna (thinking): I was on my way to work. I had the night baking, over in Onni. I stood there till nine with my apron on.
+  @ close you
+  you (doubt): And the day after?
+  @ close sanna
+  sanna (calm): The day after I stood there too. And then I rang the baker, and she was ever so nice about it, and she'd found somebody else.
+  > She shut the window that was already shut. She opened it again, a crack.
+  sanna (tired): They said that it was some boy with a ball. I hope that he's all right. I've often thought that.
+  @ close you
+  @ feel you shocked
+  > Say something funny, Kai. Come on. You've always got one.
+  * [big sanna=yes] It was me. It was my ball.
+    @ close sanna
+    @ feel sanna shocked
+    > She looked at me for a long time. She looked at my hands. I put them in my pockets.
+    sanna (thinking): I know. ...No. I didn't know that.
+    sanna (tired): You're very young. I'd thought that you'd be bigger.
+    ! trust sanna +1
+  * [big sanna=no] I hope so too.
+    @ close sanna
+    > It was forty-four seats, and one had a hole, and one was hers. I counted the panes in her window. There were six.
+  ! fact sanna_done
+  ! xp 20 She'd got her apron on
+
+scene stop_maja with maja
+  day: stop
+  maja (sly): You'll be wanting to know something. They all do. One question, one herring. What have you got?
+  * I've got a good arm.
+    maja (calm): Forty, forty-one. I've got two of those. Come back when you've got a herring.
+  * Did you ever take the bus?
+    maja (thinking): Twice, eighty-six, eighty-seven. That one was free, because it's sad. I'm not doing it again.
+  * [if skill talk] You already know why I'm here.
+    maja (sly): I know that you've been past here three times, and you haven't thrown anything once.
+    ! xp 20 She counts everything
+
+scene stop_greta with greta
+  day: stop
+  if: fact sanna_done
+  priority: 3
+  @ film
+  @ put greta greta_door
+  @ put you greta_you
+  @ face greta you
+  @ face you greta
+  @ two you greta
+  greta (happy): Ha! You're the one who THROWS! Sit down! Don't sit down, there isn't time! Have you eaten? You're all elbows!
+  @ close you
+  you (shy): I'm fine, thanks.
+  @ close greta
+  greta (happy): Nobody's fine! Look here! Half past four, Torsti's fish, straight out of the smoke! He has it hot or he doesn't have it! The boy used to take it, and he's got a wobbly tooth!
+  @ sound paper
+  > She'd wrapped it in a page of the paper, and she'd put another one in my pocket before I'd noticed.
+  @ close you
+  you (brave): How long has it got?
+  @ close greta
+  greta (happy): Half a minute! RUN, you daft lamp post! And mind the tide!
+  ! fact fish_off
+  ! run fish
+
+run fish like shore
+  day: stop
+  if: fact fish_off
+  late: fish_late
+  go: HOT FISH! Along the road, over the boxes!
+  leg: TO THE SHORE! Up on the boxes there!
+  leg: OUT TO THE LIGHTHOUSE! Over the stones, the tide's coming!
+  then: fish_there
+
+scene fish_there at call
+  day: stop
+  ! fact fish_hot
+  ! then stop_torsti
+
+scene fish_late at call
+  day: stop
+  ! fact fish_cold
+  ! then stop_torsti
+
+scene stop_torsti at call
+  day: stop
+  @ film
+  @ put torsti rock_torsti
+  @ put you rock_you
+  @ face torsti you
+  @ face you torsti
+  @ shot -80 3 -366 look -88.4 1 -375
+  [if fact fish_hot] > I threw it the last ten metres. He caught it against his chest, with both arms, like a baby.
+  [if fact fish_cold] > It had gone cold at about the second stone. I gave it to him anyway. I didn't throw it.
+  @ two you torsti
+  torsti (happy): GOOD AFTERNOON! ...Good afternoon. That was too loud. Sit.
+  @ close you
+  > He ate it standing up. He looked at his lighthouse the whole time, as if it was going to say something.
+  @ close torsti
+  torsti (thinking): You've got a face like a man who's let something go out.
+  @ close you
+  you (sly): It's just how my face hangs.
+  @ close torsti
+  torsti (calm): I put that lamp out once. Forty years ago. I was told to. I had it in writing.
+  @ close you
+  you (doubt): Then it wasn't your fault.
+  @ close torsti
+  torsti (thinking): No. That's what I said as well. I said it every day. You don't have to say a thing every day if it's true.
+  > He gave me the paper back. He'd folded it very small.
+  @ close you
+  @ feel you thinking
+  you (thinking): What did you do about it? In the end?
+  @ close torsti
+  torsti (doubt): I painted. I've painted it forty times. It's got four fingers of paint on it. You'd never get the door off.
+  torsti (calm): And then one night I lit it. That took about a minute.
+  ! fact torsti_lamp
+  ! xp 30 Forty coats of paint
+
+scene greta_dusk at dusk
+  day: stop
+  @ film
+  @ light 0.88
+  @ put sanna sanna_near
+  @ put timo timo_box
+  @ put you timo_you
+  @ face sanna you
+  @ face you sanna
+  @ shot -58 2.6 -330 look -65 1 -336.4
+  > Timo had put the sign out for me. BUS 9. He'd stood it up against the fence, where you'd wait.
+  @ close sanna
+  [if chose sanna yes] sanna (calm): I've been thinking about whether I'm angry. I've still got the timetable. Would you like to see it?
+  [if chose sanna no] sanna (warm): Thank you for asking about the bus. Nobody ever does. They ask about the fish.
+  @ close timo
+  timo (thinking): If it does come then it comes at ten to seven and it's never been late and it's only been not here.
+  @ close you
+  @ feel you thinking
+  > So we stood there till ten to seven, the three of us. You never know.
+
+# ---- Day 4 ----
+
+day greta_bus quiet: Friday: what the lighthouse saw
+  elsewhere fogpoint: Fog Point
+  recap: Bus 9 stopped coming on the ninth of August, two years ago. That's the day of your final. Sanna lost her job over it, and Timo never learned to swim. But nobody here knows what happened to the bus itself. Torsti sees the whole road from up there, and he's got a new helper with a log.
+  start: greta_you
+  place greta: greta_door
+  place maja: maja_stall
+  place timo: lane_you
+  place torsti: rock_torsti
+  place aarne: rock_you10
+  goal: Ask Torsti if he saw the bus that evening. He's painting, at the foot of the lighthouse.
+  goal if fact log_wind, not seen log_got, not seen log_late: THE LOG IS BLOWING AWAY! Up the outside of the lighthouse!
+  goal if fact bus_hit, not fact ditch: Go and look at the ditch, on the road just past the smokehouse.
+  goal if fact ditch: Finish the day.
+  until: fact ditch
+
+stand ditch_you -38.6 0 -308.4 200: the road
+stand ditch_greta -36.6 0 -309 -100: the road
+
+scene bus_dawn at dawn
+  day: greta_bus
+  @ film
+  @ put greta greta_door
+  @ put you greta_you
+  @ face greta you
+  @ face you greta
+  @ shot -22 2.4 -316 look -28 1 -312.2
+  > I'd slept in the smokehouse. I'll be smelling of herring until about June.
+  @ two you greta
+  greta (happy): Up! Eat! That's for you and that's for you and THAT one's for the way!
+  @ close you
+  you (doubt): Greta? What happened to the bus?
+  @ close greta
+  @ feel greta calm
+  greta (calm): I had the kettle on. I heard it. I went out, and then I went in again, because I'd got forty fish in the smoke.
+  > It's the only time I've heard her talk quietly.
+  greta (sad): So I don't know, love. I should have gone and looked.
+
+scene bus_maja with maja
+  day: greta_bus
+  maja (calm): One herring.
+  > I had eleven. Greta had been at my pockets again.
+  you (thinking): Where did it stop?
+  maja (thinking): In the ditch, a hundred and four steps past the smokehouse. I've counted them. Ask the lighthouse what time it was. I sell where. I don't sell when.
+  maja (sly): You've paid with a warm one. That's worth a bit extra. There was a man who sat there.
+  ! xp 10 A hundred and four steps
+
+scene log_torsti with torsti
+  day: greta_bus
+  @ film
+  @ put torsti rock_torsti10
+  @ put aarne rock_aarne10
+  @ put you rock_you10
+  @ face torsti you
+  @ face aarne you
+  @ face you torsti
+  @ shot -80 2.8 -366 look -88 1 -374
+  > There were two of them today. Aarne has come out from Onni to help with the painting. They've got one brush.
+  @ two you torsti
+  you (thinking): The ninth of August, two years ago. Did you see a bus?
+  @ close torsti
+  torsti (thinking): I see everything. I don't remember it. That's what the book's for.
+  @ close aarne
+  aarne (calm): Log. Top floor. North window. Open.
+  @ close torsti
+  @ feel torsti worried
+  torsti (worried): OPEN? In this WIND?
+  @ sound paper
+  @ shot -82 9 -368 look -90 12 -379
+  > Something white came out of the top of the lighthouse. And then another one. They were pages.
+  @ close aarne
+  aarne (worried): June. That was June.
+  @ close you
+  you (brave): What comes after June?
+  > Never mind. I know what comes after June.
+  ! fact log_wind
+  ! run log
+
+run log like tower
+  day: greta_bus
+  if: fact log_wind
+  late: log_late
+  go: JULY'S GONE TOO! Up the planks, round the back of the lighthouse!
+  leg: AUGUST! Up to the top!
+  then: log_got
+
+scene log_got at call
+  day: greta_bus
+  @ sound catch
+  ! then log_read
+
+scene log_late at call
+  day: greta_bus
+  ! fact log_wet
+  ! then log_read
+
+scene log_read at call
+  day: greta_bus
+  @ film
+  @ put you top_you
+  @ put torsti top_torsti
+  @ put ledger top_lens
+  @ face you torsti
+  @ face torsti you
+  @ shot -84 13.6 -374 look -90 12 -379.4
+  [if not fact log_wet] > I landed on August with both knees. It's got my kneecaps on it now, for ever.
+  [if fact log_wet] > August had gone over the rail. It was sticking to the wet paint, one floor down, and it had to be peeled off like a plaster.
+  @ close torsti
+  torsti (calm): Read it. I haven't got my glasses. I've got them. I'd rather you did.
+  @ sound paper
+  @ close you
+  > "9 August. 1838: bus 9 on the coast road, on time. 1841: a ball."
+  @ feel you shocked
+  > "1841: front window broken. Bus in ditch. 1844: driver out. He walks round the bus. He finds the ball. He looks at the field."
+  > It's all in pencil. It's very neat. There's one more line.
+  @ feel you sad
+  > "2110: driver still sitting there. Nobody has come."
+  @ close torsti
+  torsti (thinking): I nearly went down to him myself. But it's a long way, and I'm out of practice.
+  @ close you
+  > I'd always thought that I lost a match.
+  ! fact bus_hit
+  ! xp 40 1841: a ball
+
+scene bus_ditch at spot -38.6 0 -308.4 mark
+  day: greta_bus
+  if: fact bus_hit
+  @ film
+  @ light 0.8
+  @ put you ditch_you
+  @ put greta ditch_greta
+  @ face you greta
+  @ face greta you
+  @ shot -44 2.4 -302 look -38 0.6 -308.6
+  > A hundred and four steps. There's nothing there. There's grass in it. But if you lie down and look along the ground, it's green in the wrong way. It glitters.
+  @ close you
+  you (doubt): He sat here for two and a half hours.
+  @ close greta
+  greta (sad): I took him a fish. Next day. He wasn't here. I ate it myself, and I didn't like it.
+  @ close you
+  you (thinking): What was he called?
+  @ close greta
+  greta (thinking): I don't know! I went on that bus for six years, and I called him "driver"! Ha. ...He'd got a cap.
+  ! fact ditch
+
+scene greta_bus_dusk at dusk
+  day: greta_bus
+  @ film
+  @ light 0.92
+  @ put you pier_you
+  @ put torsti pier_torsti_k
+  @ put boat boat_moor
+  @ face you torsti
+  @ face torsti you
+  @ shot 2 2.6 -302 look -9 1 -310
+  > He came all the way down to the pier to see me off. He'd put on his good coat, and he'd got paint on it already.
+  @ two you torsti
+  torsti (calm): That driver. He didn't go home, you know. He asked for a boat.
+  @ close you
+  you (doubt): To where?
+  @ close torsti
+  torsti (thinking): Out. To the Skerries. That's where you go if you've had enough of roads.
+  @ close you
+  @ feel you worried
+  > So he ran as well. I'd thought that I was the only one.
+  @ title Who was driving?
+  @ wait 1.6
+
+stand pier_torsti_k -8.6 0 -309 -90: the pier

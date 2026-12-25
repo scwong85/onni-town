@@ -21,7 +21,7 @@ TASK_SHAPES = ["climb", "storm", "handover"]
 TIMES = ["morning", "midday", "afternoon", "evening"]
 WEATHERS = ["clear", "fog", "snow", "gale"]
 LOOKS = ["letterbox", "flower", "shell", "feather", "herb", "mark", "beacon", "letter"]
-PROPS = ["van", "boat", "box", "gull", "envelope", "lantern", "wall", "hole", "mail", "flash", "lens", "sack", "table", "chair", "rowboat", "ledger", "urn", "plaque", "suitcase", "goat"]
+PROPS = ["van", "boat", "box", "gull", "envelope", "lantern", "wall", "hole", "mail", "flash", "lens", "sack", "table", "chair", "rowboat", "ledger", "urn", "plaque", "suitcase", "goat", "gate", "opengate"]
 BLOCKS = ["crate", "raft", "skiff", "pole", "plank", "stone", "tide"]
 SOUNDS = ["van", "horn", "bell", "catch", "paper", "heart", "gull", "splash"]
 ACTS = ["idle", "sweep", "knit", "read", "chat", "eat", "work", "look", "doze"]
@@ -49,10 +49,38 @@ class Line:
 
 
 class Story:
-    def __init__(self, sid, files, known):
+    def __init__(self, sid, files, known, shelf=None):
         self.known, self.errors, self.late = known, [], []
-        self.cast, self.defs = {}, {}
+        self.cast, self.defs, self.blurb = {}, {}, ""
+        # `use: ronja`: the people and places of another story (`shelf`: its files by id), and the things in the way on its days.
+        self.shelf, self.lent, self.runs = shelf or {}, set(), {}
         self.out = {"id": sid, "title": "", "courier": "", "facts": {}, "clocks": {}, "sides": {}, "days": [], "scenes": [], "letters": [], "endings": []}
+        blocks = self.split(sid, files)
+        self.known["blocks"], self.known["laid"] = {}, {}
+        for line, _ in list(blocks):
+            if m := re.fullmatch(r"use:\s*(.+)", line.text):
+                self.guard(lambda: self.borrow(line.at, m[1], blocks))
+        blocks = [b for b in blocks if not b[0].text.startswith("use:")]
+        blocks = [x for b in blocks for x in (self.course(*b) if re.match(r"run\s", b[0].text) else [b])]
+        # Names first, so that anything may be used before (or in another file than) the line that makes it.
+        for pass_ in (self.head, self.block):
+            for line, body in blocks:
+                self.guard(lambda: pass_(line, body))
+        for check in self.late:
+            self.guard(check)
+        if self.lent:
+            self.tidy()
+        first = blocks[0][0].at if blocks else f"{sid}"
+        for key in ("title", "courier"):
+            if not self.out[key]:
+                self.errors.append(f"{first}: the story has no `{'story' if key == 'title' else key}:` line")
+        if not self.out["days"]:
+            self.errors.append(f"{first}: the story has no days")
+        if not self.out["endings"]:
+            self.errors.append(f"{first}: the story has no endings")
+
+    def split(self, sid, files):
+        """The files as blocks: a line at the edge, and what is indented under it."""
         blocks = []
         for f in files:
             for n, raw in enumerate(f.read_text(encoding="utf-8").splitlines(), 1):
@@ -70,20 +98,68 @@ class Story:
                     blocks[-1][1].append(line)
                 else:
                     self.errors.append(f"{at}: this is indented, but nothing comes before it")
-        # Names first, so that anything may be used before (or in another file than) the line that makes it.
-        for pass_ in (self.head, self.block):
-            for line, body in blocks:
-                self.guard(lambda: pass_(line, body))
-        for check in self.late:
-            self.guard(check)
-        first = blocks[0][0].at if blocks else f"{sid}"
-        for key in ("title", "courier"):
-            if not self.out[key]:
-                self.errors.append(f"{first}: the story has no `{'story' if key == 'title' else key}:` line")
-        if not self.out["days"]:
-            self.errors.append(f"{first}: the story has no days")
-        if not self.out["endings"]:
-            self.errors.append(f"{first}: the story has no endings")
+        return blocks
+
+    def borrow(self, at, other, blocks):
+        if other not in self.shelf or other == self.out["id"]:
+            raise Mistake(at, f"there is no other story called `{other}`")
+        mine = {tuple(line.text.replace(":", " ").split()[:2]) for line, _ in blocks if re.match(r"(cast|person|stand)\s", line.text)}
+        mine |= {("person" if k == "cast" else "cast", n) for k, n in mine if k != "stand"}
+        lent = []
+        for line, body in self.split(other, self.shelf[other]):
+            if re.match(r"(cast|person|stand)\s", line.text) and tuple(line.text.replace(":", " ").split()[:2]) not in mine:
+                lent.append((line, body))
+                self.lent.add(line.text.replace(":", " ").split()[1])
+            if m := re.match(rf"day\s+({ID})\s", line.text):
+                self.known["blocks"][m[1]] = [(x.at, *y.groups()) for x in body if (y := re.fullmatch(r"block\s+([a-z]+):\s*(.+)", x.text))]
+        blocks[:0] = lent
+
+    def course(self, line, body):
+        """`run catch like map`: a course that is known to work (story/courses.json), as one scene for each stretch of it."""
+        m = re.fullmatch(rf"run\s+({ID})\s+like\s+({ID})", line.text)
+        try:
+            if not m:
+                raise Mistake(line.at, "write it like this: `run catch like map`, with `day:`, `if:`, `late:`, `go:`, `leg:` and `then:` under it")
+            name, like = m.groups()
+            c = self.known["courses"][self.one_of(line.at, "course (story/courses.json)", like, self.known["courses"])]
+            got, legs = {}, []
+            for x in body:
+                y = re.fullmatch(r"(day|if|late|go|leg|then|pace):\s*(.+)", x.text)
+                if not y:
+                    raise Mistake(x.at, "under a run come `day:`, `if:`, `late:`, `go:`, `leg:`, `then:` and `pace:`")
+                if y[1] == "leg":
+                    legs.append((x.at, y[2]))
+                else:
+                    got[y[1]] = y[2]
+            for key in ("day", "if", "late", "go", "then"):
+                if key not in got:
+                    raise Mistake(line.at, f"the run needs a `{key}:` line")
+            if len(legs) != len(c["legs"]) - 1:
+                raise Mistake(line.at, f"`{like}` has {len(c['legs'])} stretches: `go:` and {len(c['legs']) - 1} `leg:` lines")
+        except Mistake as e:
+            self.errors.append(str(e))
+            return []
+        secs = [round(x * float(got.get("pace", 1))) for x in c["secs"]]
+        self.runs[name] = {"s": secs[0], "id": got["late"], "text": got["go"]}
+        self.out.setdefault("runs", []).append({"id": name, "course": like, "day": got["day"], "late": got["late"], "if": got["if"], "secs": secs})
+        self.known["laid"].setdefault(got["day"], []).extend(b for b in self.known["blocks"].get(c["day"], []))
+        made = []
+        for k, leg in enumerate(c["legs"], 1):
+            at, text = legs[k - 1] if k <= len(legs) else (line.at, "")
+            where = " ".join(str(v) for v in leg["at"])
+            head = [f"day: {got['day']}", f"if: {got['if']}, not seen {got['late']}" + (f", seen {name}_{k - 1}" if k > 1 else ""), f"priority: {4 + k}"]
+            do = [f"! xp 10 {['Off you go', 'Keep going', 'Nearly there', 'Nearly there'][k - 1]}", f"! timer {secs[k]} {got['late']}: {text}"] if text else ["! timer off", "! xp 50 In time", f"! then {got['then']}"]
+            made.append((Line(line.at, 0, f"scene {name}_{k} at {'air' if leg.get('air') else 'spot'} {where} beacon"), [Line(at, 2, t) for t in head + do]))
+        return made
+
+    def tidy(self):
+        """Of what was lent, only what this story uses."""
+        used = json.dumps({k: v for k, v in self.out.items() if k not in ("people", "stands")})
+        ids = {self.cast[n] for n in self.lent if n in self.cast}
+        if "people" in self.out:
+            self.out["people"] = [p for p in self.out["people"] if p["id"] not in ids or f'"{p["id"]}"' in used]
+        if "stands" in self.out:
+            self.out["stands"] = {k: v for k, v in self.out["stands"].items() if k not in self.lent or f'"{k}"' in used}
 
     def guard(self, fn):
         try:
@@ -121,12 +197,14 @@ class Story:
 
     def head(self, line, body):
         t, at = line.text, line.at
-        if m := re.fullmatch(r"(story|courier|animal|town):\s*(.+)", t):
+        if m := re.fullmatch(r"(story|courier|animal|town|blurb):\s*(.+)", t):
             key, value = m.groups()
             if key == "story":
                 if self.out["title"]:
                     raise Mistake(at, "the story already has a title")
                 self.out["title"] = value
+            elif key == "blurb":
+                self.blurb = self.short(at, value)
             elif key == "courier":
                 self.out["courier"] = self.one_of(at, "courier", value, self.known["couriers"])
             elif key == "animal":
@@ -215,7 +293,7 @@ class Story:
             self.name(at, "scene", m[1])
         else:
             word = t.split()[0].rstrip(":")
-            hint = {"story": "`story: Title`", "courier": "`courier: ronja`", "animal": "`animal: corgi`", "town": "`town: lighthouse`", "cast": "`cast aino = aino_baker`", "person": "`person aatos: Aatos, the old postman`", "stand": "`stand gate -66 0 -308 180: the gate` (x, y, z, and the way they face in degrees)", "fact": "`fact id: What you know.`",
+            hint = {"story": "`story: Title`", "use": "`use: ronja`", "run": "`run catch like map`", "blurb": "`blurb: Why did the post stop?` (one line for the title's list)", "courier": "`courier: ronja`", "animal": "`animal: corgi`", "town": "`town: lighthouse`", "cast": "`cast aino = aino_baker`", "person": "`person aatos: Aatos, the old postman`", "stand": "`stand gate -66 0 -308 180: the gate` (x, y, z, and the way they face in degrees)", "fact": "`fact id: What you know.`",
                     "flag": "`flag id`", "question": "`question by friday noon if fact asked: Why did it stop?`", "trail": "`trail if fact a: What broke? = Nothing did.`", "deed": "`deed if chose who friend: You stood by her.`", "side": "`side id: Name`", "clock": "`clock id 4: Name`", "day": "`day id quiet: Title`", "letter": "`letter id: Name`", "ending": "`ending id: Title`",
                     "scene": "`scene id with aino`, `scene id at dawn`, `scene id at dusk`, `scene id at call`, `scene id at spot x y z shell` or `scene id at air x y z beacon`"}.get(word)
             raise Mistake(at, f"write it like this: {hint}" if hint else f"I don't know what `{t[:40]}` is" + (" (should it be indented?)" if re.match(rf"({ID}:|[>*!=@\[]|->)", t) else ""))
@@ -297,6 +375,9 @@ class Story:
             return {"k": "then", "id": self.need(at, "scene", m[1])}
         if t == "again":
             return {"k": "again"}
+        if m := re.fullmatch(rf"run\s+({ID})", t):
+            run = self.runs[self.one_of(at, "run", m[1], self.runs)]
+            return {"k": "timer", "s": run["s"], "id": self.need(at, "scene", run["id"]), "text": run["text"]}
         if t == "timer off":
             return {"k": "timerOff"}
         if m := re.fullmatch(rf"timer\s+(\d+)\s+({ID}):\s*(.+)", t):
@@ -497,7 +578,7 @@ class Story:
             got, rest = self.props(body, ["look", "coat", "size"])
             if rest or "look" not in got:
                 raise Mistake(rest[0].at if rest else at, "a person has `look:` (whose looks from npcs.json they borrow) and, if you like, `coat:` a colour and `size:` how tall (0.6 to 1.2)")
-            look = dict(self.known["looks"][self.one_of(got["look"][0][0], "townsperson", got["look"][0][2], self.known["npcs"])])
+            look = dict(self.known["looks"][self.one_of(got["look"][0][0], "townsperson", got["look"][0][2], self.known["looks"])])
             if "coat" in got:
                 if not re.fullmatch(r"[0-9a-f]{6}", got["coat"][0][2]):
                     raise Mistake(got["coat"][0][0], "a colour is six letters and digits, like 8a3f36")
@@ -510,7 +591,7 @@ class Story:
         elif m := re.fullmatch(rf"day\s+({ID})\s+({ID}):\s*(.+)", t):
             if m[2] not in SHAPES:
                 return
-            got, rest = self.props(body, ["goal", "recap", "weather", "start", "task", "if", "until", "place", "elsewhere", "block"])
+            got, rest = self.props(body, ["goal", "recap", "weather", "start", "task", "if", "until", "place", "elsewhere", "block", "blocks"])
             if rest:
                 raise Mistake(rest[0].at, f"a day has no `{rest[0].text[:30]}`: it has goal, recap, weather, start, task, if, until, place, block and elsewhere")
             day = {"id": m[1], "shape": m[2], "title": m[3], "src": at}
@@ -538,6 +619,11 @@ class Story:
                     day[key] = self.cond(got[key][0][0], got[key][0][2])
             for pat, alias, haunt in got.get("place", []):
                 day.setdefault("places", {})[self.person(pat, alias or "")] = self.one_of(pat, "place to stand (routines.json)", haunt, self.known["haunts"] + list(self.out.get("stands", {})))
+            if "blocks" in got:
+                pat, _, other = got["blocks"][0]
+                got.setdefault("block", [])[:0] = self.known["blocks"][self.one_of(pat, "day of the story that is used", other, self.known["blocks"])]
+            for x in self.known["laid"].get(m[1], []):
+                got.setdefault("block", []).append(x)
             for pat, kind, where in got.get("block", []):
                 if not re.fullmatch(r"(-?\d+(\.\d+)?\s+){5}\d+(\.\d+)?", where):
                     raise Mistake(pat, "write it like this: `block raft: 26 0 -326 4 0.5 4` (the middle of its top: x y z, then how wide, high and deep)")
@@ -627,9 +713,10 @@ def known():
     restored = {x["requires"] for name in ("npcs.json", "parcels.json", "testIsland.json", "regions.json") for x in walk(load(name)) if isinstance(x.get("requires"), str) and not x["requires"].startswith("visitor:")}
     rounds = load("rounds.json") if (DATA / "rounds.json").exists() else {}
     couriers = load("couriers.json") if (DATA / "couriers.json").exists() else rounds.get("couriers", [])
-    skills = load("storyskills.json")
+    skills, courses = load("storyskills.json"), ROOT / "story" / "courses.json"
     return {
-        "npcs": [n["id"] for n in npcs], "looks": {n["id"]: n["look"] for n in npcs}, "couriers": [c["id"] for c in (couriers if isinstance(couriers, list) else couriers.get("couriers", []))],
+        "courses": json.loads(courses.read_text(encoding="utf-8")) if courses.exists() else {},
+        "npcs": [n["id"] for n in npcs], "looks": {**{n["id"]: n["look"] for n in npcs}, **{c["id"]: c["look"] for c in (couriers if isinstance(couriers, list) else couriers.get("couriers", [])) if "look" in c}}, "couriers": [c["id"] for c in (couriers if isinstance(couriers, list) else couriers.get("couriers", []))],
         "restored": sorted(restored), "districts": [d["id"] for d in regions["districts"]],
         "haunts": list(load("routines.json")["haunts"]), "animals": [p["id"] for p in load("pets.json")],
         "tasks": {k: [t["id"] for t in tasks if t["kind"] == k] for k in TASK_SHAPES},
@@ -654,23 +741,32 @@ def main():
         return Path(args[args.index(name) + 1]) if name in args else default
 
     src, out = option("--src", ROOT / "story"), option("--out", DATA / "story")
-    facts, errors, made = known(), [], {}
-    for folder in sorted(p for p in src.iterdir() if p.is_dir()):
-        files = sorted(folder.glob("*.txt"), key=lambda f: (int((re.match(r"\d+", f.stem) or [0])[0]), f.stem))
+    facts, errors, made, shown = known(), [], {}, []
+    shelf = {folder.name: sorted(folder.glob("*.txt"), key=lambda f: (int((re.match(r"\d+", f.stem) or [0])[0]), f.stem)) for folder in sorted(p for p in src.iterdir() if p.is_dir())}
+    for name, files in shelf.items():
         if not files:
             continue
-        s = Story(folder.name, files, facts)
+        s = Story(name, files, dict(facts), shelf)
         errors += s.errors
-        made[folder.name] = json.dumps(s.out, ensure_ascii=False, indent=1) + "\n"
+        if s.blurb:
+            # On the title's list, without its text having to be fetched.
+            shown.append({"id": name, "title": s.out["title"], "courier": s.out["courier"], "days": len(s.out["days"]), "blurb": s.blurb})
+        made[name] = json.dumps(s.out, ensure_ascii=False, indent=1) + "\n"
     if errors:
         sys.exit("\n".join(errors))
+    shown.sort(key=lambda x: facts["couriers"].index(x["courier"]))
+    listed, index = json.dumps(shown, ensure_ascii=False, indent=1) + "\n", out.parent / "stories.json"
     if "--check" in args:
+        if shown and (not index.exists() or index.read_text(encoding="utf-8") != listed):
+            sys.exit("src/data/stories.json is out of date: run python3 tools/story.py")
         stale = [k for k, v in made.items() if not (out / f"{k}.json").exists() or (out / f"{k}.json").read_text(encoding="utf-8") != v]
         extra = [f.stem for f in out.glob("*.json") if f.stem not in made] if out.exists() else []
         if stale or extra:
             sys.exit(f"src/data/story is out of date ({', '.join(stale + extra)}): run python3 tools/story.py")
         return
     out.mkdir(parents=True, exist_ok=True)
+    if shown:
+        index.write_text(listed, encoding="utf-8")
     for f in out.glob("*.json"):
         if f.stem not in made:
             f.unlink()

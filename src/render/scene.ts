@@ -818,7 +818,13 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
         v.group.visible = true;
         const loaded = state.parcels.some((x) => x.pet && !x.delivered && x.petOf === pet.owner && (x.petSlot ?? 0) === slot);
         v.setBond(state.plan?.pets.find((x) => x.owner === pet.owner && x.kind === pet.kind)?.bond ?? 0);
-        v.update(pet.pos, pet.facing, pet.moving, loaded, dt, time);
+        // In a film the animal keeps to its courier's side, wherever the film has put them.
+        const lead = filming && pet.owner === localId ? stage!.actors.you : undefined;
+        if (filming && pet.owner === localId && stage!.gone.includes('you')) v.group.visible = false;
+        if (lead) {
+          const q = actorPose(lead, tickNow), side = 0.75 + slot * 0.5;
+          v.update({ x: q.x - Math.cos(q.yaw) * side - Math.sin(q.yaw) * 0.1, y: q.y, z: q.z + Math.sin(q.yaw) * side - Math.cos(q.yaw) * 0.1 }, q.yaw, q.moving, loaded, dt, time);
+        } else v.update(pet.pos, pet.facing, pet.moving, loaded, dt, time);
         const dark = getPetDef(pet.kind).sees && (state.plan?.weather === 'fog' || isGoldenHour(dayFraction(state.tick, state.day.dayLength), state.plan?.goldenFraction));
         if ((pet.kind === 'corgi' || dark) && pet.owner === localId) {
           // The corgi's own parcel; for an owl, the one in its courier's hands (a secret letter stays a riddle).

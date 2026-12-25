@@ -43,6 +43,8 @@ export class Animator {
   charge = 0;
   /** A mood tilts the head (character.ts `feel`). */
   moodTilt = 0;
+  /** Whether the mood is one that stops the hands (story mode). */
+  moodStill = false;
   /** The idle's own beat, 0..1 within its loop, for the props that follow it (Kai's ball). */
   idleBeat = 0;
   /** How far into the idle the courier is (0: walking). */
@@ -162,7 +164,7 @@ export class Animator {
     if (w <= 0.001) { this.idleBeat = 0; return; }
     switch (this.style) {
       case 'kai': { // toss a ball up and catch it, eyes following it
-        const beat = (c % 1.1) / 1.1;
+        const beat = this.moodStill ? 0 : (c % 1.1) / 1.1; // he stops when something has gone in
         this.idleBeat = beat;
         const up = s(beat * Math.PI);
         p.armR = -1.2 - (beat < 0.15 ? (0.15 - beat) * 4 : 0); p.spreadR = 0.15;

@@ -1,0 +1,308 @@
+# ---- Part 2, the cliffs and Fog Point. Day 3, Thursday: nine lights. Day 4, Friday: the ewe. ----
+flag nine_lights
+flag boat_gone
+flag boat_made
+flag boat_miss
+flag ewe
+flag they_came
+flag pippa_rock
+flag pippa_dry
+flag pippa_wet
+flag liisa_went
+flag bell_seen
+
+day cliff climb: Thursday: down by the river, nine
+  task: none
+  recap: Liisa had the other half. She and Grandmother wrote it together, forty years ago: whoever shows half of it is to be let in, and given soup and a bed. Did Grandmother ever use it? Liisa can't bring herself to talk about it. But there's somebody in Onni who writes down every light that he sees.
+  start: pip_you24
+  place pip: pip_door24
+  place aarne: aarne_out
+  place liisa: liisa_home
+  place vesa: vesa_school
+  place bram: list_you26
+  place ilmari: tower_foot22
+  goal: Mrs Pip wants a word with you, at her front door.
+  goal if fact boat_gone, not fact boat_made, not fact boat_miss: AARNE'S BOOK IS LEAVING! Up on the cliffs, past the lighthouse, and jump down to his boat!
+  goal if fact nine_lights: Finish the day.
+  until: fact nine_lights
+
+scene cliff_dawn at dawn
+  day: cliff
+  @ film
+  @ put you pip_you24
+  @ put pip pip_door24
+  @ face you pip
+  @ face pip you
+  @ shot 10 2.8 -40 look 2 1 -49
+  [if chose liisa push] > There'd been a cheese on my step in the morning. There wasn't a note with it. Her light hadn't been on all night.
+  [if chose liisa wait] > Liisa had come at six in the morning, with a cheese. She'd stood there for a while. "Not yet, eh?" she said, and she went home again.
+  @ close you
+  you (calm): She'll come when she comes, Pippa. You can't pull a calf by the ears.
+
+scene cliff_pip with pip
+  day: cliff
+  if: not fact boat_gone
+  @ film
+  @ put pip pip_door24
+  @ put you pip_you24
+  @ face pip you
+  @ face you pip
+  @ two you pip
+  pip (warm): Is that a corgi, dear, or has somebody sat on an Alsatian? Now. The old gate. I heard that you were asking.
+  @ close you
+  you (thinking): Did you see anybody there, that winter?
+  @ close pip
+  pip (thinking): I was in bed with my chest. But Aarne was up in his lighthouse. He writes down every light he sees. He's got a book for every winter. Only you'll have to be quick about it.
+  @ close you
+  you (doubt): Why quick?
+  @ sound horn
+  @ close pip
+  pip (calm): Because that's him now. He's taking the old ones over to his cousin at Fog Point, for the damp. I did mean to say that first, dear.
+  @ shot -96 14 -58 look -107 1 -71
+  > There was a boat below the cliffs, with Aarne in it. He'd got forty winters in a crate, and he'd let go of the rope.
+  ! fact boat_gone
+  ! run logboat
+
+run logboat like answers
+  day: cliff
+  if: fact boat_gone
+  late: logboat_late
+  go: STOP THAT BOAT! Along the street, to the foot of the cliffs!
+  leg: UP THE CLIFF PATH! Past the lighthouse!
+  leg: JUMP! Off the edge, down on to the boat!
+  then: logboat_got
+
+scene logboat_got at call
+  day: cliff
+  ! fact boat_made
+  ! then cliff_log
+
+scene logboat_late at call
+  day: cliff
+  ! fact boat_miss
+  ! then cliff_log
+
+scene cliff_log at call
+  day: cliff
+  @ film
+  @ put boat boat_near9
+  @ put aarne np_near9
+  @ put you you_near9
+  @ put ledger lamp_near9
+  @ face aarne you
+  @ face you aarne
+  @ shot -101 3.4 -64 look -106.4 1.2 -71
+  [if fact boat_made] > I landed on February. Pippa landed on me. I've jumped off a hay loft or two in my time, but never on to something that was leaving.
+  [if fact boat_miss] > I came down a bit short. It's cold, the sea, in April. He held out an oar for Pippa. She was first, and quite right too.
+  @ two you aarne
+  aarne (calm): Aboard: one courier. One dog. Dog wet.
+  @ close you
+  you (thinking): That winter, Aarne. The old gate, by the river. Did you see anything?
+  @ sound paper
+  @ close aarne
+  @ feel aarne thinking
+  aarne (thinking): Second of January. 2310. Snow, wind north-east. "Lights at the old gate. Small. In a row."
+  @ close you
+  you (doubt): How many?
+  @ close aarne
+  aarne (calm): Nine.
+  > He turned the page. He held it so that the wind wouldn't get at it.
+  aarne (sad): 0100, nine lights. 0200, nine lights. 0300, eight. 0310, nine. Somebody lit it again. 0620, none.
+  @ close you
+  @ feel you sad
+  > I stopped talking to Pippa. I couldn't think what to tell her.
+  ! fact nine_lights
+  ! xp 40 Eight. Nine. Somebody lit it again
+  @ close aarne
+  aarne (doubt): I signalled. "WHO ARE YOU." They'd not have known the code. I'm coming to Fog Point now. Torsti looks the other way, up the coast. He may have seen who it was.
+
+scene cliff_vesa with vesa
+  day: cliff
+  vesa (tired): The old gate? We walk there every spring, to draw the, Otto, don't lick it, to draw the birch. It says CLOSED OWING TO FLOOD.
+  you (doubt): Was there a flood?
+  vesa (thinking): In January? ...Do you know, I've never, not once, OTTO, thought of that.
+
+scene cliff_ilmari with ilmari
+  day: cliff
+  ilmari (shy): Forty years ago I was nineteen. One was indoors a good deal. ...I did hear bells. I thought that they were mine, you see. I'm afraid I went and looked at the clock.
+
+scene cliff_dusk at dusk
+  day: cliff
+  @ film
+  @ light 0.9
+  @ put boat boat_out
+  @ put you you_deck
+  @ put aarne np_sea
+  @ shot 70 4 -302 look 48 0.6 -318
+  > We went round the point as it got dark. Aarne steered, and he said the lights out loud, one at a time, as if he was calling them in.
+  @ close you
+  @ feel you thinking
+  > Nine lights in a row. That's how you walk children in the snow. You give them one each, and you tell them that it's their job to keep it lit.
+
+# ---- Day 4 ----
+
+day tide question: Friday: a mark in the ear
+  elsewhere fogpoint: Fog Point
+  recap: On the second of January, forty years ago, there were nine small lights at the old gate. They stood there for seven hours. In the morning they were gone. Aarne doesn't know who it was. His cousin Torsti, at Fog Point, may have seen where they'd come from.
+  start: greta_you
+  place greta: greta_door
+  place maja: maja_stall
+  place timo: timo_you
+  place sanna: sanna_door
+  place torsti: rock_torsti
+  goal: Greta at the smokehouse has something to say about sheep.
+  goal if seen tide_greta: Timo has got the bell. He's up the lane by the lighthouse.
+  goal if fact pippa_rock, not fact pippa_dry, not fact pippa_wet: PIPPA'S OUT ON THE ROCKS, and the tide's coming in! To the lighthouse!
+  goal if fact they_came: Finish the day.
+  until: fact they_came
+
+scene tide_dawn at dawn
+  day: tide
+  @ film
+  @ put you greta_you
+  @ put greta greta_door
+  @ face you greta
+  @ face greta you
+  @ shot -22 2.4 -316 look -28 1 -312.2
+  @ close greta
+  greta (happy): A DOG! Come here! Have you got legs under there? Who's had your LEGS?
+  @ close you
+  you (warm): She's a corgi. They're meant to be that close to the ground. It's for the heels.
+
+scene tide_greta with greta
+  day: tide
+  greta (happy): Sheep? You're asking ME about sheep? We had ONE! She walked in! In a snowstorm! My mother opened the door and said "Well, you're not a herring!"
+  you (thinking): When was that, Greta?
+  greta (thinking): January, and I was six. She'd got a bell on, and ice up to here, and she'd come down off that pass all by herself. She slept in with the fish.
+  * Did she have a mark?
+    greta (thinking): In the ear! Two cuts and a hole! I used to put my finger in it. She let me.
+    > Two cuts and a hole. I've made that mark myself, four hundred times. It's ours.
+    ! xp 20 Two cuts and a hole
+  * What happened to her?
+    greta (happy): She got FAT! She lived to be nineteen! Two cuts in her ear and a hole, and she hated everybody but my mum!
+    > Two cuts and a hole. That's ours. So is hating everybody.
+  ! fact ewe
+
+scene tide_maja with maja
+  day: tide
+  maja (sly): One question, one herring. The dog can have hers for nothing.
+  * How far is it from the old gate to here?
+    maja (calm): For a crow, nine miles. For a sheep, twenty-two. For a child, you don't go. That's one herring.
+  * Did your people buy a ewe, that winter?
+    maja (thinking): Nobody bought. Everybody looked at her, eleven, twelve times a day. There was nothing to eat in this town, and nobody touched her. I'd like that written down.
+
+scene tide_timo with timo
+  day: tide
+  if: seen tide_greta
+  priority: 2
+  @ film
+  @ put timo timo_you
+  @ put you lane_you
+  @ face timo you
+  @ face you timo
+  @ two you timo
+  timo (happy): I've got the bell and it's from the olden days and I use it for when the bus would've come and you can ring it if I can hold the dog.
+  @ close you
+  you (warm): Pippa, this is Timo. Be gentle, he's new.
+  @ sound bell
+  @ close you
+  @ feel you thinking
+  > It's one of ours. There's an H on it, for Helmi. It was Grandmother who did the punching. She always hit it crooked.
+  ! fact bell_seen
+  @ close timo
+  timo (thinking): And there's writing on the inside and I can't read it because it's joined up.
+  @ sound paper
+  @ close you
+  > I turned it to the light. It had been scratched with a knife, by somebody with cold fingers. "9 CHILDREN. 40 EWES. GATE SHUT. GOING UP."
+  @ feel you shocked
+  > She'd hung a letter on a sheep, and she'd sent it down the hill. It had taken forty years, and it had been used for a bus.
+  @ close timo
+  @ feel timo shocked
+  timo (shocked): Where's the dog? I was holding her and I only stopped to scratch!
+  @ sound splash
+  @ shot -76 4 -352 look -90 1 -374
+  > She'd heard the bell. It's what she was born for. She was going along the shore like a brown sausage, out to the lighthouse, to bring somebody home.
+  @ close timo
+  timo (worried): And there's the TIDE and it comes in behind you and Torsti says NEVER!
+  ! fact pippa_rock
+  ! fact they_came
+  ! then rock_go
+
+stand smoke_go_w -27.2 0 -311.8 -120: the smokehouse
+
+scene rock_go at call
+  day: tide
+  @ film
+  @ put you smoke_go_w
+  @ close you
+  you (worried): I'll have to go round by the smokehouse. PIPPA!
+  ! run rocks
+
+run rocks like shore
+  day: tide
+  if: fact pippa_rock
+  late: rocks_late
+  pace: 1.12
+  go: PIPPA! Along the road, over the boxes!
+  leg: DOWN TO THE SHORE! Up on the boxes, before the water!
+  leg: OUT TO THE LIGHTHOUSE! Over the stones!
+  then: rocks_got
+
+scene rocks_got at call
+  day: tide
+  ! fact pippa_dry
+  ! then rock_after
+
+scene rocks_late at call
+  day: tide
+  ! fact pippa_wet
+  ! then rock_after
+
+scene rock_after at call
+  day: tide
+  @ film
+  @ put you rock_you
+  @ put torsti rock_torsti
+  @ face you torsti
+  @ face torsti you
+  @ shot -80 3 -366 look -88.4 1 -375
+  [if fact pippa_dry] > She was sitting on the last stone with her back to me, looking up the coast. She'd found nobody. She was very embarrassed about it.
+  [if fact pippa_wet] > Torsti had waded in and got her. He was holding her under one arm, like a loaf. She was looking up the coast. She'd found nobody.
+  @ close you
+  @ feel you sad
+  you (sad): They've gone, girl. They went home. You're forty years late.
+  @ two you torsti
+  torsti (calm): I saw them. I thought that it was a procession. Nine lights, going up the pass. I remember that I thought, how pretty.
+  > He took off his cap to the dog.
+  torsti (sad): There was a small one, at the back. It kept going out.
+  ! xp 40 Going up
+
+scene tide_dusk at dusk
+  day: tide
+  @ film
+  @ light 0.94
+  @ put you gate_you
+  @ put gate gate_w
+  @ put liisa gate_np
+  @ face you liisa
+  @ face liisa you
+  @ shot 88 3 -2 look 94.6 1 5
+  > I had got a lift home with Halme. She was sitting by the gate, with a lamp. She'd got a cheese in her lap, and she hadn't cut it.
+  @ two you liisa
+  liisa (sad): You know, don't you?
+  @ close you
+  you (thinking): They came. They stood here for seven hours.
+  @ close liisa
+  @ feel liisa crying
+  liisa (crying): I had my half! I came down in my nightgown! I'd got it in my hand! What do you do, when you're fourteen, and it's LOCKED?
+  liisa (sad): It'd got a hook for the key. The hook was empty. I could hear them. They were singing, to keep the small ones awake. Do you know what I did?
+  @ close you
+  > I shook my head.
+  @ close liisa
+  liisa (sad): I sang back.
+  ! fact liisa_went
+  @ close you
+  @ feel you angry
+  > Somebody had the key. And it wasn't somebody who'd lost it.
+  @ title Why did nobody open?
+  @ wait 1.6

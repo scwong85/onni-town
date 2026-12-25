@@ -1,5 +1,5 @@
+import { readdirSync, readFileSync } from 'node:fs';
 import { beforeAll, describe, expect, it } from 'vitest';
-import data from '../src/data/story/ronja.json';
 import { CAPSULE_CENTER_Y, initPhysics } from '../src/sim/physics';
 import { haunts } from '../src/sim/routines';
 import { actorPose, cueStage, isProp, newStage, type ActorPose, type Cue } from '../src/sim/stage';
@@ -8,8 +8,8 @@ import { filmRoute } from '../src/sim/storyworld';
 import { createWorld, townNow, type World } from '../src/sim/world';
 import { openBook } from '../src/sim/story';
 
-const book = data as unknown as StoryContent;
-beforeAll(async () => { await initPhysics(); openBook(book); });
+const books = readdirSync('src/data/story').filter((f) => f !== 'demo.json').map((f) => JSON.parse(readFileSync(`src/data/story/${f}`, 'utf8')) as StoryContent);
+beforeAll(async () => { await initPhysics(); });
 
 const file = (o: object) => (o as { src: string }).src.split(':')[0];
 /** Every cue written in a scene, whatever the replies and conditions. */
@@ -23,7 +23,8 @@ const cuesOf = (o: unknown): Cue[] => {
 const inside = (w: World, p: { x: number; y: number; z: number }, r: number) => w.level.boxes.filter((b) => !b.visual
   && Math.abs(p.x - b.pos[0]) < b.size[0] / 2 + r && Math.abs(p.z - b.pos[2]) < b.size[2] / 2 + r && b.pos[1] + b.size[1] / 2 > p.y + 0.65 && b.pos[1] - b.size[1] / 2 < p.y + 1.3);
 
-describe('the people of a film', () => {
+describe.each(books.map((b) => [b.id, b] as const))('%s: the people of a film', (_, book) => {
+  beforeAll(() => { openBook(book); });
   it.each(book.days.map((d) => d.id))('on day "%s" walk round things, not through them', async (day) => {
     const st = { ...newStory(book, 5), day, n: book.days.findIndex((d) => d.id === day) + 1 };
     const w = await createWorld(1, 1, { plan: planStoryDay(book, st), dayLength: 600 });

@@ -1,0 +1,368 @@
+# ---- Part 1, Onni. Day 1, Monday: the ball. Day 2, Tuesday: the glass. ----
+flag ball_seen
+flag juho_threw
+flag ball_back
+flag ball_wet
+flag in_onni
+flag whistle
+flag glass
+flag coach_there
+flag coach_sent
+flag bus_label
+
+stand kai_park 15.8 0 -8.2 150: the post office
+stand coach_kai 1.8 0 -88 170: the clock tower
+stand coach_you 0.4 0 -86.2 -20: the clock tower
+
+day ball round: Monday: a parcel for me
+  recap: You're Kai. You throw parcels for a living, and you're good at it: ten metres, twelve on a dry day. You used to throw balls. You don't talk about that.
+  start: you_halla
+  place halla: halla_home
+  place hilda: hilda_desk11
+  place juho: kai_park
+  place rasmus: rasmus_door
+  place halme: halme_end8
+  place eino: eino_net
+  place pip: pip_front
+  goal: Get the ball back from Juho. He's outside the post office.
+  goal if fact juho_threw, not fact ball_back, not fact ball_wet: THE BALL! It's in the van! Over the canal, and behind the school!
+  goal if fact ball_back or fact ball_wet: Hilda sorts everything that comes in. Ask her who sent it.
+  goal if fact in_onni: Do your round: three parcels. Then finish the day.
+  until: fact in_onni, mail 3
+
+scene ball_dawn at dawn
+  day: ball
+  @ film
+  @ put halla halla_home
+  @ put you you_halla
+  @ put box box_a1
+  @ face you halla
+  @ face halla you
+  @ shot 9 2.4 -5.4 look 13 1 -10.6
+  > Good morning, and welcome to Onni Post, on a dry field with a light wind from the harbour. The crowd is one cat.
+  @ two you halla
+  halla (calm): There is a parcel.
+  @ close you
+  you (happy): There's always a parcel. Who's it for? I can do the baker from HERE.
+  @ close halla
+  halla (calm): It is for you.
+  @ close you
+  @ feel you doubt
+  > Nobody sends me parcels. I had a look. No sender. Four hundred grams. I shook it, and something rolled.
+  @ sound paper
+  @ feel you shocked
+  > It was a ball. There were nine names on it, in ink, and one of them was mine.
+  @ close halla
+  halla (thinking): You have put it down. You never put anything down.
+  @ close you
+  you (sly): It's an old one! It's a joke. It's from the lads. Ha.
+  > I knew that ball. I was the last person who ever threw it.
+  ! fact ball_seen
+  @ title Who sent the ball?
+  @ wait 1.6
+
+stand box_a1 13 0.05 -10 20: the post office
+
+scene ball_juho with juho
+  day: ball
+  @ film
+  @ put juho kai_park
+  @ put you door_you28
+  @ put van van_c8
+  @ face juho you
+  @ face you juho
+  @ two you juho
+  juho (happy): I've measured it. It's seven centimetres, and it's got a flat bit. Is it yours? Can you show me how you throw it?
+  * No. Give it here.
+    juho (doubt): I only want to test a theory.
+  * It's a bad ball. Give it here.
+    juho (thinking): Balls aren't bad. They're round.
+  * You hold it over the seam. With two fingers. NO. Don't...
+    juho (happy): Like this?
+  @ close juho
+  @ feel juho brave
+  > He's fourteen. He put his whole back into it. It was a really good throw, and it was completely wide.
+  @ sound gull
+  @ shot 6 7 -16 look -6 1 -30
+  > It went over the post office. It went over the canal. It went in through the back door of the company's van.
+  @ sound van
+  @ close juho
+  juho (shocked): I didn't... hang on. That's forty-one METRES!
+  @ close you
+  @ feel you worried
+  > And the van drove off with it.
+  ! fact juho_threw
+  ! run van_ball
+
+run van_ball like map
+  day: ball
+  if: fact juho_threw
+  late: ball_late
+  go: THE BALL'S IN THE VAN! Along the quay, and over the boats!
+  leg: NOW LEFT! Behind the school, before he turns!
+  then: ball_got
+
+scene ball_got at call
+  day: ball
+  ! fact ball_back
+  ! then ball_halme
+
+scene ball_late at call
+  day: ball
+  ! fact ball_wet
+  ! then ball_halme
+
+scene ball_halme at call
+  day: ball
+  @ film
+  @ put van van_map13
+  @ put halme lind_map13
+  @ put you you_map13
+  @ face halme you
+  @ face you halme
+  @ shot -30 2.6 -40 look -38 1 -45.4
+  [if fact ball_back] > I got a hand on the van as it turned, and I slapped it twice. He braked. He always brakes.
+  [if fact ball_wet] > He'd stopped by himself. He was standing behind the van, and he had it in his hand.
+  @ two you halme
+  halme (shocked): Oh. Morning. It's... there was a sort of... it came in at the back.
+  @ close you
+  you (happy): Sorry! That's mine. Wide by a mile. You all right?
+  @ close halme
+  @ feel halme doubt
+  > He was holding it as if it was an egg. He turned it round. He read the names. He got to mine, and he looked up.
+  halme (shy): It's a nice... You should be a bit careful with... um.
+  @ close you
+  > He didn't finish. He never does. He gave me the ball, and he wiped his hand on his trousers.
+  @ put van van_map13
+  ! xp 20 You've got it back
+
+scene ball_hilda with hilda
+  day: ball
+  if: fact ball_back or fact ball_wet
+  priority: 3
+  hilda (calm): First: four hundred grams. Second: three crowns too much in stamps. So what does that tell you?
+  * That they can't count?
+    hilda (sly): That they were in a hurry to be out of the door.
+  * That they've got too much money?
+    hilda (sly): In coins? No. That they were in a hurry to be out of the door.
+  > She turned the paper over. She smelled it. She put it on the scales again, just to be fair to it.
+  hilda (thinking): Third. There isn't a postmark from anywhere else. It was handed in HERE, over that counter, on Saturday. Now who posts a parcel to a man who's standing six metres away?
+  you (doubt): Somebody who doesn't want to throw it.
+  hilda (calm): Rasmus was on the counter. He'll be in tomorrow, and he'll have forgotten nothing. Will you wait?
+  ! fact in_onni
+  ! xp 20 Handed in here, in Onni
+
+scene ball_pip with pip
+  day: ball
+  pip (warm): There you are, dear. You will throw it gently, won't you? Last week I'd got my hands full of kettle.
+  * Did you catch it?
+    pip (happy): With my apron, dear. I was a goalkeeper, you know. Now, is it raining?
+    ! trust pip +1
+  * I never miss, Mrs Pip.
+    > She looked at me rather kindly. She went to see to the kettle.
+
+scene ball_ronja with rasmus
+  day: ball
+  rasmus (happy): Okay, so I can't talk, I'm not here. I'm at the dentist. If my aunt asks, I'm at the dentist. Did you see the one who RUNS? She's called Ronja! She went through that window!
+  you (doubt): The window was open?
+  rasmus (sly): It is now.
+
+scene ball_dusk at dusk
+  day: ball
+  @ film
+  @ light 0.85
+  @ put you night_you
+  @ put box boat_look8
+  @ shot -3 2 -20.6 look 4 0.8 -22.6
+  > Four parcels dropped, none broken. Eleven throws of more than ten metres. That's a good Monday.
+  @ close you
+  @ feel you thinking
+  > I sat by the canal with the ball. It's got nine names on it. Eight of them wrote to me for a while.
+  @ sound paper
+  @ feel you worried
+  > I pushed my thumb along the seam, the way you do. It stung.
+  > There was something in there. It was small and green, and it was sharp. I got it out with a pencil.
+  you (doubt): That's glass.
+  ! fact glass
+
+# ---- Day 2 ----
+
+day glass question: Tuesday: small and green
+  recap: Somebody has sent you the ball from the worst day of your life. It was handed in at Onni's own counter on Saturday. And there's a splinter of green glass in the seam.
+  start: you_desk11
+  place halla: halla_desk11
+  place hilda: hilda_desk11
+  place rasmus: rasmus_door
+  place juho: juho_home
+  place marjatta: nowhere
+  place eino: eino_net
+  place henrik: van_end8
+  goal: Rasmus was at the counter on Saturday. Ask him who handed the parcel in.
+  goal if fact whistle: Hilda has a magnifying glass. Show her the splinter.
+  goal if seen glass_hilda: You can hear a whistle. Go round to the back of the post office, by the steps on the right.
+  goal if fact whistle_blows, not fact coach_there: THE WHISTLE! Over the canal, and all the way to the clock tower!
+  goal if fact coach_there: Finish the day.
+  until: fact coach_sent
+
+flag whistle_blows
+flag whistle_lost
+
+scene glass_dawn at dawn
+  day: glass
+  @ film
+  @ put halla halla_desk11
+  @ put you you_desk11
+  @ face halla you
+  @ face you halla
+  @ shot 9 2.4 -5 look 13.4 1 -10.4
+  > I'd slept for four hours. I'd had a long talk with a ceiling.
+  @ two you halla
+  halla (calm): You are six minutes early. Are you ill?
+  @ close you
+  you (sly): Warming up! Who was on the counter on Saturday?
+  @ close halla
+  halla (stern): Rasmus. I was at the dentist. I met him there. He did not see me.
+
+scene glass_rasmus with rasmus
+  day: glass
+  rasmus (happy): Okay, so SATURDAY. I shouldn't say. There's a rule. She was about sixty, she had a blue jacket on, and she'd got a whistle round her neck!
+  you (shocked): A whistle.
+  rasmus (happy): And she paid in coins, and she counted them out loud, one, two, all the way to nine! And then she said "And again!" And I counted them again! I don't know why! I just did it!
+  > I knew why. I've done forty push-ups for that voice, and I'd done nothing wrong.
+  * Did she say anything about me?
+    rasmus (thinking): She asked if you were eating.
+  * [if skill ear] What did you leave out, Rasmus?
+    rasmus (shy): She'd got a photo. Of nine of you. You had more hair.
+    ! xp 20 He'd left something out
+  * Is she still in town?
+    rasmus (doubt): She said that she'd be here till you'd "come out of the dugout". Have you got a dugout?
+  ! fact whistle
+
+scene glass_hilda with hilda
+  day: glass
+  if: fact whistle
+  priority: 3
+  @ film
+  @ put hilda hilda_desk11
+  @ put you you_desk11
+  @ face hilda you
+  @ face you hilda
+  @ two you hilda
+  hilda (thinking): First: it's glass. Second: it's six millimetres thick. Third: it's green, and it's got a bend in it. Is it from a bottle?
+  @ close you
+  you (doubt): Yes?
+  @ close hilda
+  hilda (stern): No. Bottles are thin. Nobody bends a thing like that unless they want to look out through it, at some speed.
+  @ close you
+  @ feel you worried
+  > I did what I always do. I made a joke. It was about her glasses. I won't repeat it.
+  @ close hilda
+  hilda (calm): I've handled the post for sixty-one years, Kai. When people start being funny, I look for what's under it. Was somebody hurt?
+  @ close you
+  you (sad): I don't know.
+  > And that was the first true thing that I'd said about it in two years.
+  @ sound bell
+  @ feel you shocked
+  > And then I heard it. Outside. One long, two short. RUN IT AGAIN.
+
+scene glass_back at spot 20.4 0 -12.4 mark
+  day: glass
+  if: seen glass_hilda
+  > One long, two short. It came from over the canal. My legs had started before I had.
+  ! fact whistle_blows
+  ! run whistle_run
+
+run whistle_run like back
+  day: glass
+  if: fact whistle_blows
+  late: whistle_late
+  go: THE WHISTLE! Along the quay to the steps!
+  leg: OVER THE CANAL! Up the street, behind Mrs Pip's!
+  leg: THE CLOCK TOWER! Go, go, go!
+  then: coach_meet
+
+scene whistle_late at call
+  day: glass
+  ! fact whistle_lost
+  ! then coach_meet
+
+scene coach_meet at call
+  day: glass
+  @ film
+  @ put marjatta coach_kai
+  @ put you coach_you
+  @ face marjatta you
+  @ face you marjatta
+  @ shot 6 2.6 -82 look 1 1.1 -87.6
+  > She was standing under the clock with a stopwatch. She hadn't got any older. She'd got shorter.
+  @ two you marjatta
+  [if not fact whistle_lost] marjatta (happy): Forty-one seconds! With the canal in it! You're still cutting your corners!
+  [if fact whistle_lost] marjatta (stern): That was slow. You looked at the ducks.
+  @ close you
+  you (happy): Coach.
+  @ close marjatta
+  marjatta (warm): Kai. Elbow up. You're standing like a coat.
+  > I put my elbow up. I didn't decide to.
+  @ close you
+  you (doubt): Why did you POST it?
+  @ close marjatta
+  marjatta (thinking): You post things, now. I thought that you'd have to sign for it, and then you couldn't run off.
+  > She does that. She throws it straight, and it's in your hands before you've seen it.
+  ! fact coach_there
+  ! fact coach_sent
+  @ close you
+  you (thinking): Where did you get it?
+  @ close marjatta
+  marjatta (calm): I got a letter from Coast Line. The company. They were clearing out their lost property, and it had our names on it. There was a label.
+  @ sound paper
+  > "FOUND: ball, 1. ON FLOOR, BUS 9." And there was a date.
+  @ close you
+  @ feel you sad
+  > The ninth of August. I didn't need the label for that.
+  ! fact bus_label
+  @ close marjatta
+  marjatta (brave): Now. We play them again. Four weeks on Saturday, same field, same lot. I haven't got a pitcher. Well?
+  * [big coach=yes] Put me down.
+    @ close marjatta
+    marjatta (happy): I have.
+    > She turned the list round. I was there already, at number nine.
+  * [big coach=no] Find somebody else, Coach.
+    @ close marjatta
+    marjatta (stern): I've looked. They're all eleven.
+    > She got out a pencil and she wrote my name down. She does things in pencil when she's sad.
+  @ close marjatta
+  marjatta (thinking): You left before the end, you know. You never saw where it went.
+  @ close you
+  @ feel you worried
+  you (sly): Out! It went out! That's sort of what I'm famous for!
+  > She waited. She's good at that. I looked at the clock. It was a minute fast.
+
+scene glass_juho with juho
+  day: glass
+  juho (thinking): I've done the sum. If I throw it at the same angle, and I stand on the ice house, I can get it to the ISLAND.
+  you (stern): Don't.
+  juho (doubt): Has something happened with that ball?
+  * It's bad luck.
+    juho (sly): There's no such thing. There's only wind.
+  * Yes. Always look where it lands.
+    juho (thinking): That's the only bit I'm interested in.
+    ! trust juho +1
+
+scene glass_dusk at dusk
+  day: glass
+  @ film
+  @ light 0.9
+  @ put you coach_you
+  @ put marjatta coach_kai
+  @ shot -5 3.4 -80 look 0.6 1.2 -87
+  > Here's what I remember. It's the last inning. It's two out, and there's a man on third. Eetu holds up his glove.
+  @ close you
+  @ feel you worried
+  > I throw it wide. It isn't a little bit wide. It goes over Eetu, and it goes over the fence.
+  @ sound catch
+  > And behind the fence there's a noise. It's a big one. It goes on for quite a while.
+  @ feel you sad
+  > Everybody else is looking at the man on third. I'm the only one who's looking at the fence.
+  > I didn't go and look. I went the other way. I've been going that way ever since.
+  @ title What did it hit?
+  @ wait 1.8

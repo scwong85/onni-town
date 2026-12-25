@@ -183,7 +183,7 @@ scene clock_dusk at dusk
   @ gone ledger
   @ face you bram
   @ face bram you
-  @ shot 2.6 2 -25.6 look -3.4 0.9 -22
+  @ shot -9.4 1.9 -20.4 look -3.6 0.9 -21.8
   > I walked home by the canal. The windows were lit, and people were having supper. I could have told you what page they were on.
   @ close bram
   bram (happy): You've been up the clock, they say! Forty metres! FIFTY! Is he all right, the lad?

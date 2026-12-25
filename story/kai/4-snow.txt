@@ -1,0 +1,352 @@
+# ---- Part 4, over the pass. Day 7, Thursday: the van. Day 8, Friday: the hut. ----
+flag he_knew
+flag signed
+flag halme_told
+flag van_stuck
+flag lamps_on
+flag lamps_off
+flag up_there
+flag kettle_on
+flag kettle_dry
+flag asked_paper
+
+stand van_gate_k 116 0 0 80: the gate
+stand halme_gate_k 113.4 0 4.8 60: the gate
+stand kai_gate_k 113.6 0 6.8 160: the gate
+stand halme_top_k 343.6 7.2 -0.6 90: the top of the pass
+stand kai_top_k 343.8 7.2 -2.6 40: the top of the pass
+stand lempi_top_k 346 7.2 -2 -90: the top of the pass
+stand halme_hut_k 298.6 7.2 -2.8 160: Lempi's front door
+stand halme_step_k 303.2 7.2 -2.2 -60: Lempi's front door
+
+day van storm: Thursday: the slow van
+  elsewhere fell: Over the pass
+  task: none
+  weather: snow
+  recap: It was Halme. He drove bus 9, and now he drives the company's van, and he has known you for a year. He's never said a word about it. Today there are forty parcels for over the pass, and there's snow coming. Halla needs somebody who can throw. And somebody has got to drive.
+  start: kai_gate_k
+  place halme: halme_gate_k
+  place mei: mei_gate18
+  place lan: lan_door16
+  place wei: wei_door17
+  place bao: bao_stall17
+  place lempi: lempi_door18
+  goal: The van won't start. Talk to Halme.
+  goal if fact van_stuck, not fact lamps_on, not fact lamps_off: LIGHT THE LAMPS, so that Halme can see the road! All the way to the top!
+  goal if fact up_there: Finish the day.
+  until: fact up_there
+
+scene van_dawn at dawn
+  day: van
+  @ film
+  @ put van van_gate_k
+  @ put halme halme_gate_k
+  @ put you kai_gate_k
+  @ face you halme
+  @ face halme you
+  @ shot 106 3 12 look 114 1 4
+  > We drove for two hours. I'd got a whole speech ready. I'd got four of them.
+  @ close you
+  [if chose cap give] > I put the cap on the dashboard. That was as far as I got.
+  [if chose cap keep] > My bag was open. The cap was lying on top. I shut it, but I saw that he'd seen it.
+  @ close halme
+  @ feel halme shocked
+  [if chose cap give] halme (shocked): That's my... Where did you... It's sort of...
+  [if chose cap give] > He put it in the glove box. He shut the glove box. A bit later he opened it again, to see if it was there.
+  [if chose cap keep] > He didn't say a word for an hour. I counted the wipers. Two thousand, one hundred and six.
+  @ close you
+  you (sly): Nice weather.
+  @ close halme
+  @ feel halme worried
+  halme (worried): It's... yes.
+  > And that was us. We'd got as far as the gate.
+
+scene van_mei with mei
+  day: van
+  mei (stern): Forty parcels. Two men. One bad engine. In my day it was one woman, and she walked.
+  * Did you ever drop one?
+    mei (sly): Once. In 1981. I went back down and I apologised to it.
+    ! trust mei +1
+  * I throw them. It's quicker.
+    mei (stern): It is quicker to be wrong, too.
+
+scene van_bao with bao
+  day: van
+  bao (happy): You're the thrower? Don't throw soup. A man tried it once. It's still on the lantern.
+
+scene van_halme with halme
+  day: van
+  if: not fact van_stuck
+  @ film
+  @ put van van_gate_k
+  @ put halme halme_gate_k
+  @ put you kai_gate_k
+  @ face you halme
+  @ face halme you
+  @ two you halme
+  halme (tired): She won't go up. It's the... when it's cold, she sort of... And I can't see where the road is. I'm not... I don't drive if I can't see.
+  @ close you
+  you (doubt): We could walk up with them.
+  @ close halme
+  halme (doubt): There's insulin in there. It's for the... at the very top. It says "today" on it.
+  @ close you
+  @ feel you thinking
+  > He'd turned quite grey. He was holding on to the steering wheel, and the engine wasn't even running.
+  > And I thought: it's the first time he's driven past anything with a pitcher in the car.
+  you (brave): There are lamps up the road. Four of them. If I light them, can you see where to go?
+  @ close halme
+  @ feel halme shocked
+  halme (worried): You'd have to be... they blow out. In about a...
+  @ close you
+  you (brave): Then drive fast.
+  @ close halme
+  halme (stern): I don't drive fast.
+  > It was a whole sentence.
+  ! fact van_stuck
+  ! run lamps
+
+run lamps like cart
+  day: van
+  if: fact van_stuck
+  late: lamps_late
+  go: LAMP ONE! Up the street, over the crates!
+  leg: LAMP TWO! Up the first steps!
+  leg: LAMP THREE! On up the hill!
+  leg: THE LAST ONE! He's coming! To the top of the pass!
+  then: lamps_done
+
+scene lamps_done at call
+  day: van
+  ! fact lamps_on
+  ! then van_top
+
+scene lamps_late at call
+  day: van
+  ! fact lamps_off
+  ! then van_top
+
+scene van_top at call
+  day: van
+  @ film
+  @ light 0.9
+  @ put halme halme_top_k
+  @ put lempi lempi_top_k
+  @ put you kai_top_k
+  @ put lantern lamp_top20
+  @ face halme you
+  @ face you halme
+  @ face lempi halme
+  @ shot 336 10 4 look 344 8 -1.6
+  [if fact lamps_on] > Four lamps, one after the other. He came up between them at eleven kilometres an hour, and he didn't touch the kerb once.
+  [if fact lamps_off] > The third one blew out. He stopped. I walked in front of him with a lantern the whole way up, backwards, and he drove at my face.
+  @ close lempi
+  lempi (stern): You are LATE. Is that it? Give it here. It is for the baby at number nine. You are both blue. You will stay.
+  @ close halme
+  halme (shy): We ought to sort of get...
+  @ close lempi
+  lempi (sly): Behind you.
+  @ shot 352 9.4 -8 look 340 8 0
+  > I turned round. There wasn't any road any more. There was just white, and the top of one lamp.
+  ! fact up_there
+  ! xp 20 The insulin got there
+
+scene van_dusk at dusk
+  day: van
+  @ film
+  @ light 0.95
+  @ put lempi lempi_table18
+  @ put halme halme_hut_k
+  @ put you lempi_you18
+  @ put lantern lempi_door18
+  @ face halme you
+  @ face you halme
+  @ two you halme
+  > Lempi has got one spare room, and it's got one bed in it. She gave us a bolster to put down the middle. She said it was for decency.
+  @ close you
+  you (thinking): Halme?
+  @ close halme
+  halme (worried): Mm?
+  @ close you
+  @ feel you worried
+  > Say it. Bottom of the ninth. Say it now.
+  you (sly): You've got the window.
+  @ black on
+  > I lay there. He lay there. Neither of us snored.
+
+# ---- Day 8 ----
+
+day hut quiet: Friday: to the end of the sentence
+  elsewhere fell: Over the pass
+  weather: snow
+  recap: You and Halme are snowed in at Lempi's, at the top of the pass. He was the driver. You were the ball. Nobody has said so. The road won't open till tonight, and there is one bench, and one stove, and you've run out of things to say about the weather.
+  start: lempi_you18
+  place lempi: lempi_door18
+  place halme: halme_step_k
+  goal: Halme is sitting on the step. Talk to him.
+  goal if fact asked_paper: He won't say any more without coffee. Ask Lempi.
+  goal if fact kettle_on, not seen kettle_there, not seen kettle_late: LEMPI'S MILK IS ON THE ROOF! Along the street and up the scaffolding!
+  goal if fact halme_told: Finish the day.
+  until: fact halme_told
+
+scene hut_dawn at dawn
+  day: hut
+  @ film
+  @ put lempi lempi_door18
+  @ put halme halme_step_k
+  @ put you lempi_you18
+  @ face lempi you
+  @ face you lempi
+  @ shot 308 10 4 look 301 8.2 -4
+  > It had snowed all night. It was so quiet up there that you could hear somebody in Onni thinking of something nasty to say.
+  @ close lempi
+  lempi (calm): One of you talked in his sleep. He said "BRAKE". And the other one said "SORRY". It took you all night, and you never woke up.
+  @ close you
+  @ feel you shocked
+  > I looked at Halme. Halme looked at a shovel.
+
+scene hut_halme with halme
+  day: hut
+  @ film
+  @ put halme halme_step_k
+  @ put you lempi_you18
+  @ face halme you
+  @ face you halme
+  @ two you halme
+  @ close you
+  you (doubt): How long have you known that it's me?
+  @ close halme
+  @ feel halme shocked
+  > He'd got a cup in his hand. There wasn't anything in it. He drank it.
+  halme (worried): Since the... First day. You came out of the post office, and you threw a box over my van. I sort of ducked.
+  @ close you
+  you (shocked): That's a YEAR!
+  @ close halme
+  halme (shy): You'd got more hair in the picture.
+  ! fact he_knew
+  @ close you
+  @ feel you thinking
+  you (thinking): So why didn't you ever say anything?
+  @ close halme
+  halme (doubt): It's not... it's not you who's got to... I've sort of signed something.
+  @ close you
+  you (doubt): Signed what?
+  @ close halme
+  @ feel halme tired
+  halme (tired): Could I have a coffee?
+  ! fact asked_paper
+  ! xp 20 He ducked
+
+scene hut_lempi with lempi
+  day: hut
+  if: fact asked_paper
+  priority: 2
+  @ film
+  @ put lempi lempi_door18
+  @ put you lempi_you18
+  @ face lempi you
+  @ face you lempi
+  @ two you lempi
+  lempi (stern): Coffee. In THIS house it is coffee with milk, or it is not coffee. And the milk is up on the roof. It is cold up there. It's quite logical.
+  @ close you
+  you (doubt): On which roof?
+  @ close lempi
+  lempi (calm): The high one. At the end of the street. There's a scaffold. Mind the third plank. And the pot's on now, so you've got till it boils over.
+  @ close you
+  @ feel you brave
+  > It's what I like about old ladies. They never let you just stand there.
+  ! fact kettle_on
+  ! run milk
+
+run milk like lempi
+  day: hut
+  if: fact kettle_on
+  late: kettle_late
+  go: THE MILK! Along the street, up the scaffolding, to the high roof!
+  leg: BACK DOWN! Off the roof, and home, before it boils over!
+  then: kettle_there
+
+scene kettle_there at call
+  day: hut
+  ! then hut_paper
+
+scene kettle_late at call
+  day: hut
+  ! fact kettle_dry
+  ! then hut_paper
+
+scene hut_paper at call
+  day: hut
+  @ film
+  @ put halme halme_hut_k
+  @ put lempi lempi_door18
+  @ put you lempi_you18
+  @ put table lempi_table18
+  @ face halme you
+  @ face you halme
+  @ shot 306 9.6 3 look 299.6 8 -3.4
+  [if not fact kettle_dry] > I slid down the last roof on my back, with the jug on my chest. Not a drop. Somebody ought to have seen it.
+  [if fact kettle_dry] > It had boiled over. We drank it out of the saucers. Lempi said that it was a sin, and she had two.
+  @ two you halme
+  halme (tired): They came to the hospital. It was only the... four stitches. There was a man with a form. He was very nice. He'd got a lot of pens.
+  halme (doubt): He says, "The route's closing. We need to put why." And he'd sort of already put it.
+  @ sound paper
+  @ close you
+  > He'd got it in his wallet. He's been carrying it for two years. "Route 9 closed owing to an accident. Cause: a ball, thrown."
+  ! fact signed
+  @ close halme
+  @ feel halme sad
+  halme (sad): I said that it isn't... that he's only a lad. And he says, "There's a van, if you'd like it." I've got a daughter. So I...
+  > He stopped. He looked at the floor. He started to wipe his hand on his trousers.
+  @ close you
+  @ feel you angry
+  > There it was. Forty-four seats. Sanna's apron. A boy with his swimming things. And my name on it, in his handwriting.
+  * [big halme=angry] You LET me think that? For a YEAR?
+    @ close you
+    @ feel you angry
+    > I shouted. I'm loud. A bit of snow came off the roof. I said a lot of things, and I counted afterwards, and about half of them were true.
+    @ close halme
+    halme (sad): Yes.
+    > He said it to the end. There was a full stop and everything.
+  * [big halme=quiet] So you signed it. Go on. I've got time.
+    @ close halme
+    > I waited. I'm not good at it. I held on to the bench. It took him till the stove had gone out.
+    halme (crying): So I signed it. I put it on you. I was ashamed, and then I'd see you every morning, and I'd think: now. And then I'd say "Good morning".
+    > And that was the end of the sentence. I'd never heard one before.
+    ! trust halme +2
+  ! fact halme_told
+  ! xp 50 The whole sentence
+  @ close lempi
+  @ feel lempi thinking
+  lempi (thinking): Hm. My sister and I had a pudding dish. It was thirty-nine years. You two are quick.
+
+scene hut_after with halme
+  day: hut
+  if: fact halme_told
+  halme (doubt): It's sort of funny. I've been frightened of you for a year. You're only...
+  you (sly): Tall?
+  halme (shy): I was going to say "loud".
+
+scene hut_dusk at dusk
+  day: hut
+  @ film
+  @ light 0.9
+  @ put halme halme_top_k
+  @ put you kai_top_k
+  @ face halme you
+  @ face you halme
+  @ shot 336 10 4 look 344 8 -1.6
+  > The plough came through at six. We stood and looked at it.
+  @ close you
+  you (thinking): So it was my fault, and you wrote it down. That's all there is to it.
+  @ close halme
+  @ feel halme thinking
+  halme (doubt): There was one thing. I got the bus back on the Friday. After. There was a new window in it. I drove it round the yard. There was nothing wrong with it at...
+  @ close you
+  you (doubt): At all?
+  @ close halme
+  halme (thinking): She ran like a clock.
+  @ close you
+  @ feel you shocked
+  > The bus was all right on the Friday. Then what did they close it for?
+  @ title What really closed bus 9?
+  @ wait 1.6

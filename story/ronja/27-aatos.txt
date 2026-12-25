@@ -170,7 +170,7 @@ scene aatos_quay at spot -3.2 0 -20.6 mark
   @ gone bram
   @ face aatos you
   @ face you aatos
-  @ shot 0.6 1.8 -17 look -4.4 0.9 -21
+  @ shot -9.4 1.9 -20.2 look -4 0.9 -21
   > He'd found the one bench in Onni that isn't a bench. He had the flask out. It was Mrs Saari's flask.
   @ close aatos
   aatos (shy): Eleven gave me it for the road. Said to drink it, for once. Two cups.
