@@ -52,6 +52,8 @@ export interface StoryMode {
   readonly open: boolean;
   /** Town life: in your room, which covers the town. */
   readonly indoors: boolean;
+  /** Town life: the Hook can go into the water here, or is in it (touch shows its button). */
+  readonly atWater: boolean;
   togglePage(): void;
   /** Who has something to say, and the spots to visit. */
   view(): QuestView;
@@ -355,6 +357,7 @@ export function openStory(o: StoryOptions): StoryMode {
     pets: () => { const a = (play?.run.state ?? state).animal; return a ? [a] : []; },
     round: () => ({ courier: c.courier, ...kitOf(c, state), snacks: [] }),
     get open() { return Boolean(card || page || house); },
+    get atWater() { return Boolean(life && play && !house && host.world.story === play && play.water(host.world)); },
     get indoors() { return Boolean(house); },
     togglePage,
     get chasing() { return Boolean(play) && !card && performance.now() - chased < 3500; },

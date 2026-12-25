@@ -990,7 +990,7 @@ async function boot() {
     if (touchUi) {
       const me = state.players.find((p) => p.id === session.localId);
       const k = me ? perksOf(state.shared, me) : null;
-      touchUi.setAbilities({ sled: Boolean(k?.canSled), dash: Boolean(k?.canDash), hook: Boolean(k?.canHook), hookReady: Boolean(me?.hookAim && !me.scene), jumpReady: ['jump', 'kick'].includes(moveMark(state, me, k)?.kind ?? ''), send: Boolean(k?.express) || Boolean(k?.route) || Boolean(k?.balance) || Boolean(k?.ram) || (Boolean(k?.petSend || k?.formation) && Boolean(state.pets?.some((x) => x.owner === session.localId))), sendIcon: k?.express ? 'express' : k?.route ? 'route' : k?.balance ? 'brace' : k?.ram ? 'ram' : k?.formation ? 'herd' : k?.dispatch ? 'board' : 'paw' });
+      touchUi.setAbilities({ sled: Boolean(k?.canSled), dash: Boolean(k?.canDash), hook: Boolean(k?.canHook), hookReady: Boolean(me?.hookAim && !me.scene) || Boolean(story?.atWater), jumpReady: ['jump', 'kick'].includes(moveMark(state, me, k)?.kind ?? ''), send: Boolean(k?.express) || Boolean(k?.route) || Boolean(k?.balance) || Boolean(k?.ram) || (Boolean(k?.petSend || k?.formation) && Boolean(state.pets?.some((x) => x.owner === session.localId))), sendIcon: k?.express ? 'express' : k?.route ? 'route' : k?.balance ? 'brace' : k?.ram ? 'ram' : k?.formation ? 'herd' : k?.dispatch ? 'board' : 'paw' });
     }
     renderer.setChainGlow(hud.chainFull);
     // M38: once a day, what people have noticed about an animal that is out in this weather.

@@ -131,3 +131,6 @@ body.story-mode.tw-abed::after { opacity:1; }
 body.tw-abed #hud-clock, body.tw-abed #labels, body.tw-abed #story-btn { display:none !important; }
 /* What went into the bag is news, not a chapter: beside the town, not over it. */
 body.town-life #story-found { left:auto; right:12px; top:150px; bottom:auto; transform:none; width:max-content; max-width:min(240px, 28vw); text-align:left; padding:8px 14px; font-size:14px; }
+body.touch.town-life #story-found { left:12px; right:auto; top:auto; bottom:calc(62px + env(safe-area-inset-bottom)); max-width:34vw; }
+@media (max-height:520px) { .tw-house .sticky-foot .muted { display:none; } }
+body.touch.town-life #prompt { max-width:210px; top:auto; bottom:calc(222px + env(safe-area-inset-bottom)); } /* above the Hook's button, which shows at the water */
