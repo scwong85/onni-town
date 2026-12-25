@@ -1,5 +1,16 @@
 # Changelog
 
+## 2026-12-25 — Documentation brought up to date
+
+Docs only: nothing in the game changes. Every claim was checked against the code.
+
+- **New: `docs/COURIERS.md`**, a guide to the five couriers. For each one: signature, trade-off, kit, own move, both subclasses with what the button does, the hybrid set, and how to play them well. Buttons are given for keyboard, controller and phone. It also has the shared moves with their numbers, the *fine line* rule, what differs between the modes, and every story skill, without spoilers. `README.md` and `docs/HELP.md` link to it.
+- **`docs/HELP.md`**: the three modes up front, a controls table with a phone column, real co-op verbs, how story mode's days and skills work, ranks and hired couriers in free play. Out-of-date numbers are fixed (save version, mail per player, legendary odds, Bruno's roll).
+- **`README.md`**: three ways to play, all eight challenges, save 30 and protocol 39, what CI runs. **`docs/DESIGN.md`**: what comes next is M42.
+- **`docs/story-writing.md`**: every example is now made up, so it spoils nothing. New: `town:`, `gate`, `opengate`, and which skill effects need something else to work.
+- `CREDITS.md`, `docs/music.md` and the Status lines of seven plans.
+- Found on the way, not changed: six story skills do nothing, or less than they say, today. They are marked in the story skill tables.
+
 ## 2026-12-25 — Story mode: all six parts, for all five couriers
 
 - **Ronja's story is complete**: parts 3 to 6, days 11 to 30. A story that stopped at day 10 goes straight on.

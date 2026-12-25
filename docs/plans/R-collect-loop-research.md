@@ -2,7 +2,7 @@
 
 > **Superseded for gameplay and milestones by `G1-gameplay-plan.md`.** Kept for the research, sources and technical detail.
 
-Status: **research and proposal, nothing built.** 2026-12-22. Asked for: "can you still improve the gameplay? Pokémon has a shallow story but such a nice gameplay loop with collecting, battle, breeding, even in single player. What can we learn with what we have?" Goes with `S0-story-mode.md`. No spoilers.
+Status: **research; the animals were built from it as M38 and M41** (see `CHANGELOG.md`). 2026-12-22. Asked for: "can you still improve the gameplay? Pokémon has a shallow story but such a nice gameplay loop with collecting, battle, breeding, even in single player. What can we learn with what we have?" Goes with `S0-story-mode.md`. No spoilers.
 
 ## 1. The answer
 

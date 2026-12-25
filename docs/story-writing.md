@@ -9,7 +9,7 @@ python3 tools/story.py --check    is it up to date?
 npx vitest run tests/story        play it: is everything reached, does every choice end?
 ```
 
-Play it with `?story=<id>`. The title's *Story* button lists the real ones: `ronja` (30 days), `kai`, `wilma`, `bruno` and `siri` (12 each), in `story/<id>/` (spoilers). `blurb: He carried it.` at the top of a story is its line in that list. The example is `?story=demo`. In a story, `{name}` and the lines of `you` are the courier's, whatever the player calls themselves. A mistake is reported as `file:line: what is wrong`.
+Play it with `?story=<id>`. The title's *Story* button lists the real ones: `ronja` (30 days), `kai`, `wilma`, `bruno` and `siri` (12 each), in `story/<id>/` (spoilers). `blurb: Where did the recipe go?` at the top of a story is its line in that list. The example is `?story=demo`. **All examples below are made up or come from the demo**, so this page spoils nothing. In a story, `{name}` and the lines of `you` are the courier's, whatever the player calls themselves. A mistake is reported as `file:line: what is wrong`.
 
 ## An example
 
@@ -61,10 +61,10 @@ At most three replies at once, and always at least one. A line is at most 180 le
 
 ## The question, and things in the way
 
-- `question by friday noon if fact asked: Why did the post stop?` (at the top of the story): the one thing the player wants to know. While its condition holds it stands on screen under the goal, on the morning card and on the story page, with the days left until the day `friday`, and on that day "Today, by noon". Ask it in a scene of its own: said once in a long talk, it was missed. A story may have several: write the next one after the first, with its own condition, and it takes over once that holds. Its day may also be a number (`by 10`), for a day that isn't written yet.
-- `trail if fact ninth: WHEN did it stop? = On the ninth of December.` (at the top, in order, four to six of them): the way to the answer. The story page and the evening card show the steps that are found and the next open one, and finding one has a card of its own. Everything that is only a `fact` is folded away under "Small things I noted", so whatever the player must know goes here. The `trail` lines belong to the `question` above them; what was found out for earlier questions stays on the story page in a fold. `trail: WHY?` with no `=` is a step whose answer isn't written yet: it stays open.
-- `count 41 answered if fact one_each:` under a `question`, with indented lines `8 if fact w_pip`: a number that grows, beside the days left ("13 of 41 answered"). It is the sum of the lines that hold, and shows while its own condition does.
-- `deed if chose who friend: You stood by her.`, with indented `so if seen the_vote: She voted for you.` lines: something the courier did, and what came of it. Every choice with a consequence needs one, with at least one `so` that has come true by the end. A choice or a letter that leads to a deed says "What you choose here will be remembered" when it is on offer, without saying which reply does what.
+- `question by third noon if fact asked: Who had the recipe card last?` (at the top of the story): the one thing the player wants to know. While its condition holds it stands on screen under the goal, on the morning card and on the story page, with the days left until the day `third`, and on that day "Today, by noon". Ask it in a scene of its own: said once in a long talk, it was missed. A story may have several: write the next one after the first, with its own condition, and it takes over once that holds. Its day may also be a number (`by 10`), for a day that isn't written yet.
+- `trail if fact sunday: WHEN did it go missing? = On Sunday, after lunch.` (at the top, in order, four to six of them): the way to the answer. The story page and the evening card show the steps that are found and the next open one, and finding one has a card of its own. Everything that is only a `fact` is folded away under "Small things I noted", so whatever the player must know goes here. The `trail` lines belong to the `question` above them; what was found out for earlier questions stays on the story page in a fold. `trail: WHY?` with no `=` is a step whose answer isn't written yet: it stays open.
+- `count 12 baked if fact oven_on:` under a `question`, with indented lines `4 if fact first_tray`: a number that grows, beside the days left ("4 of 12 baked"). It is the sum of the lines that hold, and shows while its own condition does.
+- `deed if chose recipe new: You helped with the new bun.`, with indented `so if seen baking: Aino named it after you.` lines: something the courier did, and what came of it. Every choice with a consequence needs one, with at least one `so` that has come true by the end. A choice or a letter that leads to a deed says "What you choose here will be remembered" when it is on offer, without saying which reply does what.
 - Under a day, `block raft: 26.8 0 -326 4 0.5 4`: something to jump on or over, only that day (`crate`, `raft`, `skiff`, `pole`, `plank` for scaffold boards, `stone` for a white marker stone; the middle of its **top**, then how wide, high and deep). `block tide: …` is water, not something to stand on: it rises while a clock runs and falls again after. A plain jump at a run crosses about 3 metres and rises 1.6; boards up to 1.85 metres apart can be climbed with no skills; `tests/story-chase.test.ts` plays such a run.
 - A countdown has its own music. Falling into the water while one runs puts the courier back where they stood a moment before. The last leap to an `air` spot is seen in slow motion (not with *Reduce motion*).
 
@@ -83,13 +83,13 @@ Under it, before the first spoken line, all optional: `day: first, second` · `i
 Lines that begin with `@` are for the stage: they happen in between the spoken ones, and take no time unless they say `wait`.
 
 ```
-scene arrival at dawn
+scene buns at dawn
   @ film                                    # bars above and below; words become captions; it reads on by itself
-  @ put aino gate                           # she stands there (a `stand`), now
+  @ put aino corner                         # she stands there (a `stand`), now
   @ shot 6 6 -290 look -36 2 -308           # the camera there, looking there (x y z)
   @ shot 2 4 -296 look -36 2 -308 over 6    # and glides on from that picture, in six seconds
-  @ go aino road shed                       # she walks, by the road, to the shed
-  > That was the morning she came.
+  @ go aino square stall                    # she walks, over the square, to the stall
+  > The first bun of the day is always for the gulls.
   @ wait aino                               # until she is there (or `wait 1.5`: seconds)
   @ two you aino                            # over your shoulder, at her
   aino: Don't look so surprised.
@@ -105,10 +105,10 @@ scene arrival at dawn
 | `@ face who whom` · `@ do who act` · `@ gone who` | turn to · `idle sweep knit read chat eat work look doze` · leave the picture |
 | `@ feel who sad` | how somebody looks from now on: see *Faces* |
 | `@ light 0.5` (0 morning, 1 night) · `@ light off` · `@ black on`, `off` · `@ sound van` | also `horn bell catch paper heart gull splash` |
-| `@ title The Long Round` | big letters in the middle |
+| `@ title The Missing Bun` | big letters in the middle |
 | `@ wait 2`, `@ wait who` | take that long |
 
-`who` is somebody in the cast, `you`, or a thing: `van`, `boat`, `box`, `gull`, `envelope`, `lantern`, `wall` (a bricked-up doorway with a small iron door), `hole` (the same, open), `mail` (a new white letter), `flash` (a lighthouse lamp, seen from far off), `lens` (the big glass out of a lighthouse lamp), `sack` (a mail sack), `table`, `chair` (with a cushion), `rowboat` (stand its people at y 0.15 when it is at -0.35), `ledger` (a big old book), `urn` (a box to vote in), `plaque` (a brass plate on a stone), `stove` (cast iron), `board` (a post office's green board with names in chalk), `barn` (a long open shed with bays, empty), `fullbarn` (the same, with something in every bay), `suitcase` (old, strapped, with a label), `goat` (with a bell on). `[if …]` may stand before a cue. When the film is over everybody stays where it left them, so end each walk where the next scene needs them (`put` is enough). People find their own way round houses, benches, a parked van and each other, so a walk may take longer than the straight line; a `lantern` sent off together with somebody stays at their side. **Everybody in a film needs a `place` that day**, or they are not drawn: `place aino: nowhere` for one who is only in films. `tests/story-walks.test.ts` fails when somebody would stand in or walk through something. The player can press on, or skip as far as the next question. With *Reduce motion* there are cuts in place of glides. Whoever stands in front of the lens is left out. **Look at every shot in the game**: a lamp or a roof is easily in the way.
+`who` is somebody in the cast, `you`, or a thing: `van`, `boat`, `box`, `gull`, `envelope`, `lantern`, `wall` (a closed doorway), `hole` (the same, open), `gate` and `opengate`, `mail` (a white letter), `flash` (a bright light, far off), `lens` (a big glass), `sack`, `table`, `chair` (with a cushion), `rowboat` (stand its people at y 0.15 when it is at -0.35), `ledger` (a big old book), `urn` (a box with a slot), `plaque` (a small plate on a stone), `stove` (cast iron), `board` (a green notice board), `barn` (a long open shed), `fullbarn` (the same, full), `suitcase`, `goat` (with a bell on). `[if …]` may stand before a cue. When the film is over everybody stays where it left them, so end each walk where the next scene needs them (`put` is enough). People find their own way round houses, benches, a parked van and each other, so a walk may take longer than the straight line; a `lantern` sent off together with somebody stays at their side. **Everybody in a film needs a `place` that day**, or they are not drawn: `place aino: nowhere` for one who is only in films. `tests/story-walks.test.ts` fails when somebody would stand in or walk through something. The player can press on, or skip as far as the next question. With *Reduce motion* there are cuts in place of glides. Whoever stands in front of the lens is left out. **Look at every shot in the game**: a lamp or a roof is easily in the way.
 
 Keep a film under twenty seconds or so between two things to answer or do.
 
@@ -123,12 +123,14 @@ In `if:`, `until:` and `[if …]`. A comma means *and*, ` or ` means *or* (and b
 | `side id 1`, `clock id at least 2` | `! side id -1`, `! clock id +1` |
 | `letter id bag`, `held`, `opened`, `delivered`, `returned` | `! letter id` (into the bag), `! decide id` (ask at once), `! post id` (it goes off without a word: for a letter whose reader is not in town) |
 | `chose who friend` | `! big who=friend` |
-| `seen sceneid`, `skill ear` (learned), `skill ear 2` (its second rank) | `! xp 40 You caught the boat` (experience; the words are shown), `! point` (a whole skill point, for something rare), `! teach hook` (may be bought from tomorrow), `! learn hook` (known at once, its point included) |
+| `seen sceneid`, `skill ear` (learned), `skill ear 2` (its second rank) | `! xp 40 You saved the buns` (experience; the words are shown), `! point` (a whole skill point, for something rare; `! point 2` gives two), `! teach hook` (may be bought from tomorrow), `! learn hook` (known at once, its point included) |
 | `animal corgi` (it is with you) | `! animal corgi` (comes along, in the place of any other), `! animal none` |
 | | `! then sceneid` (that scene follows at once), `! again` (this scene may be opened again) |
-| | `! timer 30 sceneid: The boat is turning` (30 seconds, with those words on screen; at zero the scene opens), `! timer off`. While it runs, an arrow and the metres point at the nearest open `beacon` or `letter` spot, so give every countdown one, say the place in its words, and allow about the metres ÷ 6 × 2 + 15 seconds |
+| | `! timer 30 sceneid: The buns are burning` (30 seconds, with those words on screen; at zero the scene opens), `! timer off`. While it runs, an arrow and the metres point at the nearest open `beacon` or `letter` spot, so give every countdown one, say the place in its words, and allow about the metres ÷ 6 × 2 + 15 seconds |
 | `mail 4` (so many parcels handed over today, on a round) | |
 | `passed`, `failed` (today's climb, storm or hand-over), `passed dayid` | `! end day`, `! end story`, `! evening` (the light turns, on a day without a clock; fog lifts) |
+
+`town: bakery, cafe` at the top names the places that are restored in this story, whatever the player has restored in free play.
 
 A story has its own animal, one at a time: `animal: corgi` at the top of the story for one that is there from the first day, or `! animal corgi` where it joins. With neither, the courier walks alone. The animals the player has met in the town never come along.
 
@@ -136,30 +138,30 @@ Also: `side id: Name` and `clock id 4: Name` make a side and a clock of four ste
 
 ## Voices
 
-Cover the names: you should still know who is talking. Before you write a person, fill in one row: how they build a sentence, what they notice, what they never say, in which one way they are funny, and **how you can hear that something is wrong** (Halla stops saying "I do not" and says "I don't"). `python3 tools/voices.py ronja` compares everybody's numbers; `python3 tools/voices.py ronja halla` prints one person's lines in a row. The rows for Ronja's story are in `docs/plans/S0-voices-SPOILERS.md`.
+Cover the names: you should still know who is talking. Before you write a person, fill in one row: how they build a sentence, what they notice, what they never say, in which one way they are funny, and **how you can hear that something is wrong** (somebody who is always chatty answers in one word). `python3 tools/voices.py ronja` compares everybody's numbers; `python3 tools/voices.py ronja <name>` prints one person's lines in a row. The rows for Ronja's story are in `docs/plans/S0-voices-SPOILERS.md`.
 
 - Nobody says what the story is about. If the last line of a speech explains it, cut that line.
 - An answer may miss the question.
-- Things have a name and a number: "Six asks what happens on Friday", not "people ask".
+- Things have a name and a number: "Number four wants two buns", not "people are hungry".
 - What to do next, and where, is said plainly all the same.
 
 ## Faces
 
-`saari (tired): You're late.` The word after the name is how they look while they say it. They go on looking like that until their next mood, or until the talk is over; everybody starts out `calm`. With another note: `halla (hides, tired): …`. For somebody who only listens, or while the text tells: `@ feel you worried`, on the line *before* the one it belongs to.
+`aino (tired): You're late.` The word after the name is how they look while they say it. They go on looking like that until their next mood, or until the talk is over; everybody starts out `calm`. With another note: `aino (hides, tired): …`. For somebody who only listens, or while the text tells: `@ feel you worried`, on the line *before* the one it belongs to.
 
 `calm` `warm` `happy` · `sad` `crying` `tired` `shy` · `angry` `stern` `brave` · `worried` `shocked` `wince` · `sly` `doubt` `thinking`
 
-- The face may say what the words don't: "Good boots" with `sad`. If it only repeats the words, try another.
+- The face may say what the words don't: "Nice bun" with `sad`. If it only repeats the words, try another.
 - Change it where something changes. The strong ones (`crying`, `shocked`, `wince`) wear out: a few a day.
 - Everybody keeps their own eyes, brows and lips; the paintings are in `MOOD_PAINT` in `src/render/facepaint.ts`. The mouth moves by itself while a line is said, and in `@ two` the camera goes over to whoever is speaking.
 
 ## Skills
 
-The tree is in `src/data/storyskills.json`: a skill has a branch, up to three ranks, what it `needs`, and sometimes one it `closes`. Every level is a point to spend. Experience comes by itself for people met, facts with a text, places looked at, parcels, the day's climb and the day itself; `! xp` adds the special moments (20 for a good reply, 40 to 80 for a countdown kept). Aim for about two levels a day.
+The tree is in `src/data/storyskills.json`: a skill has a branch, up to three ranks, what it `needs`, and sometimes one it `closes`. What every skill does today is in `docs/COURIERS.md`. Every level is a point to spend. Experience comes by itself for people met, facts with a text, places looked at, parcels, the day's climb and the day itself; `! xp` adds the special moments (20 for a good reply, 40 to 80 for a countdown kept). Aim for about two levels a day.
 
 - **A reply for a skill:** `* [if skill talk] You're lying.` It gets the skill's name in front by itself. Two to four of them a day. Leave at least one reply without a condition, and never more than three at once.
-- **A line that leaves something out:** `halla (hides): They all broke.` With *Good ear* the player is told so. Use it for real lies and half-truths only.
-- `skill eyes` is for lines about things in a place: `[if skill eyes] > Somebody has scratched a list on the inside.`
+- **A line that leaves something out:** `saga (hides): I never saw any card.` With *Good ear* the player is told so. Use it for real lies and half-truths only.
+- `skill eyes` is for lines about things in a place: `[if skill eyes] > There is flour on the window sill.`
 
 A story must make sense to a courier with none of them.
 
@@ -182,12 +184,12 @@ Under it, all optional: `recap:` (where things stand that morning, in two or thr
 ## People and places of the story's own
 
 ```
-person kaisa: Kaisa, who sells rope
+person tilda: Tilda, who sells jam
   look: eino_fisher         # whose looks they borrow (npcs.json)
   coat: 7a4a3a              # optional
   hair: braids              # optional: short crop bald swept spiky bob long ponytail braids curly bun
   size: 0.72                # optional: 0.6 (a small child) to 1.2
-stand shed -36 0 -290 0: the rope shed      # x, y, z, and the way they face in degrees
+stand stall -36 0 -290 0: the jam stall      # x, y, z, and the way they face in degrees
 ```
 
 A `person` is in the cast, and in town only on days that `place` them (at a haunt or at a `stand`). One who is never placed can still be the sender of a letter. No other part of the game ever meets them. Check with the game that a stand isn't in a wall.
@@ -225,13 +227,13 @@ The first one whose `if:` holds is told. The last must have no `if:`. A line may
 `use: ronja` at the top lends this story the cast, persons and stands of that one. Names must still be unique over both, and one of your own with the same name takes the place of the lent one. Only what is used is packed.
 
 ```
-run catch like map                    # a course from story/courses.json, known to be winnable
+run catch like <course>               # a course from story/courses.json, known to be winnable
   day: first
-  if: fact bag_blows                  # a fact, not a flag
+  if: fact kite_loose                 # a fact, not a flag
   late: catch_late                    # the scene when time runs out
   pace: 1.1                           # optional: more time (or less) for every stretch
-  go: IT'S BLOWING AWAY! To the canal!     # the words on the countdown, for the first stretch
-  leg: OVER THE RAFT!                      # and one for each stretch after it
+  go: THE KITE IS LOOSE! To the pier!      # the words on the countdown, for the first stretch
+  leg: OVER THE CRATES!                    # and one for each stretch after it
   then: catch_done                    # the scene at the end
 ```
 
@@ -239,4 +241,4 @@ A course is the way of a run on one of Ronja's days, with its seconds and with w
 
 ## For programmers
 
-`src/sim/story.ts` has the rules (add a condition, a change or a kind of day there, and in `tools/story.py`), `stage.ts` who stands where in a cut scene, `storyworld.ts` runs them in the town, `storycheck.ts` checks and plays stories, `src/ui/story.ts` shows them. Skills are in `src/data/storyskills.json`: each one switches on Stamps the game already has. A saved story is `save.story[<id>]`, as it was at the last dawn.
+`src/sim/story.ts` has the rules (add a condition, a change or a kind of day there, and in `tools/story.py`), `stage.ts` who stands where in a cut scene, `storyworld.ts` runs them in the town, `storycheck.ts` checks and plays stories, `src/ui/story.ts` shows them. `storyskills.ts` has the rules for skills. The trees are in `src/data/storyskills.json`: each rank carries its own `effects`, on the same stats that Stamps use (`PerkStat` in `src/sim/stamps.ts`), and the courier has no Stamps in a story. A few stats need something else before they do anything: `glideFall` and `glideSpeed` need `canGlide`, `hurdler` and `longJump` need `stride`, `juggernaut` needs `ram`, `wideBerth` needs `formation`. A saved story is `save.story[<id>]`, as it was at the last dawn.

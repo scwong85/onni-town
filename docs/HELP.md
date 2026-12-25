@@ -2,6 +2,8 @@
 
 *What the game is, how to play it, every rule and unlock, and how to keep building it.*
 
+**Looking for one courier?** [`docs/COURIERS.md`](COURIERS.md) has a page on each: what they do, which button does it on keyboard, controller and phone, both subclasses, and how to play them well.
+
 This guide has three parts. **Part 1** is for players: what the game is and how to win a round. **Part 2** is the reference: every courier, Stamp, combo, unlock and number. **Part 3** is for developers: how the code is laid out and how to add content. The tables in Part 2 are generated from the game's JSON data (`python3 tools/gen_help.py`), so they match the game exactly.
 
 > Source of truth for scope and history: `docs/DESIGN.md` (the original design, partly superseded), `docs/plans/` (one plan per milestone) and `CHANGELOG.md` (what actually shipped). Where this guide and the data disagree, the data wins.
@@ -18,11 +20,11 @@ This guide has three parts. **Part 1** is for players: what the game is and how 
 8. [Ascension: the climb](#8-ascension-the-climb)
 9. [Unlock conditions](#9-unlock-conditions)
 10. [Day cards, turf and festivals](#10-day-cards-turf-and-festivals)
-11. [Pets, gear and cosmetics](#11-pets-gear-and-cosmetics)
+11. [Pets, gear and cosmetics](#11-pets-gear-and-cosmetics), and [Home](#home)
 12. [The town, townsfolk and quests](#12-the-town-townsfolk-and-quests)
 13. [Records: album, badges, commissions, trophies](#13-records-album-badges-commissions-trophies)
 14. [Controls](#14-controls)
-15. [Co-op and online play](#15-co-op-and-online-play)
+15. [Co-op and online play](#15-co-op-and-online-play), [Story mode](#story-mode) and [Free play](#free-play)
 16. [Saves, options and URL switches](#16-saves-options-and-url-switches)
 17. [Developer guide](#17-developer-guide)
 18. [Cookbook: adding content](#18-cookbook-adding-content)
@@ -39,6 +41,14 @@ This guide has three parts. **Part 1** is for players: what the game is and how 
 Onni town is a cozy 3D delivery roguelite that runs in the browser, for 1 to 4 players (online over WebRTC, no server needed). You are a courier in a small harbour town with a village up the coast and, across the strait, a chain of islets, the Skerries, and behind the Hill a lantern-lit hill town, Chinatown. Parcels and letters appear all day; you carry, throw and hand them over to the right townsperson before they spoil, break or run late.
 
 It is a **roguelite**: you play *rounds* of five days. During a round you build a **book of Stamps** (passive perks, like cards in a deckbuilder). You choose a courier, pick Stamps, adapt to the day's weather and event, and meet each day's **star goal**; the Festival on day 5 has a star target that decides the round. Winning a round unlocks more Stamps, higher **Ascension** levels (harder rules), cosmetics and town trophies.
+
+There are three ways to play, all on the title screen:
+
+| Mode | What it is |
+|---|---|
+| **Rounds** (*New run*) | Five days with one courier, a book of Stamps and a star goal each day. Solo. |
+| **Free play** | One day after another as yourself: ranks, animals, a home, couriers to hire, and eight district challenges. Solo, or online with up to four. |
+| **Story** | Five written stories, one for each courier, with choices and a skill tree. Solo. |
 
 The pillars:
 
@@ -64,25 +74,25 @@ The pillars:
 3. Carry it there and press Interact next to them, or throw it into their arms.
 4. You get a **tip** in Coins, a 1–3 ★ rating (in a round, the stars are the score; in free play they become **Warmth**) and a few *flourish* lines ("Still warm!", "Right on time!"). "Warm mail" in Stamp text means a hot or cold parcel handed over while still at its temperature (the "Still warm!" line).
 
-**Moving**: walk, jump, glide with an umbrella (hold jump in the air), sled downhill (Shift/LT), gale-dash (C/RB), cast the Mail Hook (V/Y). Which skills you start with depends on your courier and your Skill Stamps.
+**Moving**: walk, jump, glide with an umbrella (hold jump in the air), sled downhill (Shift/LT), gale-dash (C/RB), cast the Mail Hook (V/Y). Which skills you start with depends on your courier and your Skill Stamps (in free play, on your rank). [`COURIERS.md`](COURIERS.md#2-moving-what-everyone-can-do) has every move with its numbers.
 
 **Keep your speed**: whatever you have above running pace (from a dash, the Hook, a sled, a vault or stairs going down) fades over about a second while you keep running that way. Let go of the stick or turn sharply and you brake as usual. **Hop and jump**: tap jump for a small hop, hold it for the full height. **Skip**: jump again just as you land, on the move.
 
-**Vault (Ronja)**: run straight at a low wall, bench or crate and she springs off it into a long, fast leap, far enough to clear the next one. Crates stand along the streets in every district. Not with heavy mail or the hand cart. Everyone else climbs, which takes a blink.
+**Vault (Ronja)**: run straight at a low wall, bench or crate and she springs off it into a long, fast leap, far enough to clear the next one. It takes things 0.35–1.3 m high that she could vault from the ground; higher ones she climbs. Crates stand along the streets in every district. Not with heavy mail or the hand cart. Everyone else climbs, which takes a blink.
 
 **Pass (Kai)**: tap Throw while running (a quick tap; holding it is a normal throw) and the parcel flies on ahead. While it is in the air a **Jump!** marker shows: jump, and the catch throws you up high and gives back your double jump. It works when the recipient is more than a few steps away or not in front of you. Run on under it without jumping and it drops into your hands.
 
-**Leapfrog (Wilma)**: jump at a run and a pet at heel runs ahead to where you will come down. When **Jump!** shows over it, press Jump again: you bounce off its back, twice to three times as high as a jump, and on at 9.5 m/s. The goat bounces highest, so it goes first if it is with you. Keep pressing (or hold Jump, if you have no umbrella) to go from bounce to bounce. Press nothing and it is a plain jump. Not with a heavy parcel or fragile mail in your hands or satchel; a pet out on an errand cannot help.
+**Leapfrog (Wilma)**: jump at a run and a pet at heel runs ahead to where you will come down. When **Jump!** shows over it, press Jump again: you bounce off its back, twice to three times as high as a jump, and on at 9.5 m/s. The goat and the reindeer bounce highest, so one of them goes first if it is with you. Keep pressing (or hold Jump, if you have no umbrella) to go from bounce to bounce. Press nothing and it is a plain jump. Not with a heavy parcel or fragile mail in your hands or satchel; a pet out on an errand cannot help.
 
-**Roll on (Bruno)**: keep running and he builds up to 10 m/s in about a second and a half; the *Roll on* bar shows it. Rolling, he turns wide (a sharp turn slows him down), crowds make way and he goes straight through crates and stalls (**Roll through!** shows over the next one). Let go to stop; the roll waits a moment for him, longer for each parcel he carries, so he picks his speed up again after a hand-over. Tower gives up breaking things, garden fences stay for Juggernaut, and the hand cart is too heavy to roll with.
+**Roll on (Bruno)**: keep running and he builds up to 10 m/s in a little over a second; the *Roll on* bar shows it. Rolling, he turns wide (a sharp turn slows him down), crowds make way and he goes straight through crates and stalls (**Roll through!** shows over the next one). Let go to stop; the roll waits a moment for him, longer for each parcel he carries, so he picks his speed up again after a hand-over. Tower gives up breaking things, garden fences stay for Juggernaut, and the hand cart is too heavy to roll with.
 
 **Stay up (Siri)**: every touch above the street (a roof, a stall, a crate, a wall kick, a hook) makes her faster, three times (2.5 m/s, then 1 and 1), up to 10 m/s, and gives back her double jump (and her dash, except from a wall). Her wall kick goes higher too; when **Kick!** shows, press Jump. Landing in the street ends it. Not with heavy mail.
 
 **A fine line**: the moves you make since picking the mail up show on the Deliver-to card (*Vault · Skip · Hook*). Three different ones, without standing still for a second, make a fine line: that delivery scores +1 ★. Three a day at most, and each needs a move the paid ones did not have. The moves: Vault, Skip, Pass, Hook, Climb, Glide, Dash, Double jump, Wall kick, Sled, Spring, Dive, Leapfrog, Roll on, Stay up.
 
-**Climbing**: everyone climbs. Walk into a ledge 0.35–1.3 m high (a low wall, a crate, a quay edge) and the courier pulls up onto it almost at once (about 0.2 s). Jump at a wall a little too high and you catch the edge in the air instead (up to about 2.2 m above the ground; the cliffs still need a double jump). Fragile mail does not stop a climb, and it never cracks on one. A stack climbs a little slower (0.35 s) and wobbles as it goes. Two-person parcels and the hand cart cannot climb. A climb gives back the air jump and the dash.
+**Climbing**: everyone climbs. Walk into a ledge 0.35–1.3 m high (a low wall, a crate, a quay edge) and the courier pulls up onto it almost at once (about 0.2 s). Jump at a wall a little too high and you catch the edge in the air instead (up to about 2.2 m above the ground or above where you last stood; the cliffs still need a double jump). Come down no more than 35 cm below an edge and you pull yourself up. Fragile mail does not stop a climb, and it never cracks on one. A stack climbs a little slower (0.35 s) and wobbles as it goes. Two-person parcels and the hand cart cannot climb. A climb gives back the air jump and the dash.
 
-**Mail Hook**: press V, right click or Y (the Hook button on a phone). The line goes the way you face, up to 16 m, to a brass ring on a roof eave, lamp or tower, or to a loose parcel, which comes to your hands. **Keep steering and the hook slings you on** at 10 m/s the way the stick points: straight on, over the roof, or round a corner. Let go of the stick to be set down on the roof instead. An umbrella carries the sling further, and pressing the Hook again in the air goes straight to the next ring. Jump lets go early and slings you too. A sling ends in a drop, so with fragile mail glide down or skip. **What you would catch** has a bright ring and a marker with the key, with an arrow when it is off the screen; on a phone the Hook button glows (and dims when there is nothing to catch). Heavy parcels and the hand cart keep your feet on the ground. In rounds it is a skill you buy in the shop; in free play it comes at rank 2. Siri is slung 20% faster, Bruno reaches less far but reels parcels from further, and Kai catches parcels in the air.
+**Mail Hook**: press V, right click or Y (the Hook button on a phone). The line goes the way you face, up to 16 m, to a brass ring on a roof eave, lamp or tower, or to a loose parcel, which comes to your hands. **Keep steering and the hook slings you on** at 10 m/s the way the stick points: straight on, over the roof, or round a corner. Let go of the stick to be set down on the roof instead. An umbrella carries the sling further, and pressing the Hook again in the air goes straight to the next ring. Jump lets go early and slings you too. A sling ends in a drop, so with fragile mail glide down or skip. **What you would catch** has a bright ring and a marker with the key, with an arrow when it is off the screen; on a phone the Hook button glows (and dims when there is nothing to catch). Heavy parcels and the hand cart keep your feet on the ground. In rounds it is a skill you buy in the shop; in free play it comes at rank 2; in a story it is a skill in the tree. Siri is slung 20% faster, Bruno reaches less far but reels parcels from further, and Kai catches parcels in the air.
 
 **Bargains**: a Stamp that changes a rule and costs something. The round's shop always shows one, and a book holds two at most (section 6).
 
@@ -188,6 +198,18 @@ Each flourish adds 10% of the base tip.
 
 ## 5. Couriers and subclasses
 
+**[The courier guide](COURIERS.md)** explains each one in full: moves, buttons, subclasses and how to play them well. This section is the short reference.
+
+| Courier | Own move | How | Guide |
+|---|---|---|---|
+| Ronja | Vault | Run straight at a low wall, bench or crate | [Ronja](COURIERS.md#4-ronja-the-postie) |
+| Kai | Pass | Tap Throw while running, then Jump | [Kai](COURIERS.md#5-kai-the-pitcher) |
+| Wilma | Leapfrog | Jump at a run, then Jump again over the pet | [Wilma](COURIERS.md#6-wilma-the-shepherd) |
+| Bruno | Roll on | Keep running | [Bruno](COURIERS.md#7-bruno-the-hauler) |
+| Siri | Stay up | Touch roofs, walls and hooks, not the street | [Siri](COURIERS.md#8-siri-the-skyrunner) |
+
+Where a text says *+1 Warmth*, a round pays +1 bonus ★.
+
 Five couriers, each with a **signature**, a **drawback**, a **kit** and a **challenge** parcel once a round that, done the way it asks, gives you a pick of the courier's own Stamps.
 
 <!-- BEGIN:couriers -->
@@ -268,7 +290,7 @@ Hybrid set (2 Stamps of each style): **Freerunner** — Momentum tops out 20% fa
 227 Stamps (86 common, 69 uncommon, 57 rare, 15 legendary), 13 synergies (tag sets and courier sets), 36 combos, 10 subclasses.
 <!-- END:counts -->
 
-**Rarity**: common, uncommon, rare and legendary. Legendaries show up with a chance of 1 in 15. The five general legendaries open at A5; each courier also has two personal legendaries, the first at A6 and a second at A15 (see section 9).
+**Rarity**: common, uncommon, rare and legendary. Legendaries are rare: about 1 offer in 15, with none on day 1 of a round, fewer on day 2 and more on days 4 and 5. The five general legendaries open at A5; each courier also has two personal legendaries, the first at A6 and a second at A15 (see section 9).
 
 **Tags**: movement, social, carry, throw and temperature. Three Stamps sharing a tag trigger that tag's first **synergy**; five trigger a stronger second one. Three Stamps of one courier trigger that courier's **set**.
 
@@ -650,7 +672,7 @@ Three currencies (counting the score):
 | **Coins** | Tips, favours, happenings. Reset each round. | The evening shop and the town shops. |
 | **Post stamps** | Playing rounds (more for a win), commissions. Kept for good. | Clothes in the wardrobe. |
 
-**Evening shop prices** (before Ascension): common Stamp 40, uncommon 70, rare 120, legendary 200, skill 90, pet 60, gear 50. Ascension 2 raises prices 10%; The shop shows five Stamps and one Bargain; from A8, three.
+**Evening shop prices** (before Ascension): common Stamp 40, uncommon 70, rare 120, legendary 200, skill 90, pet 60, gear 50. Ascension 2 raises prices 10%. The shop shows five Stamps (three from A8) and one Bargain.
 
 The shop sells Stamps, skills, pets, gear, snacks (single-use boosts) and bindings. In free play, the **town shops** sell permanent upgrades:
 
@@ -895,8 +917,8 @@ The town is a harbour, Old Town, a hill, lighthouse cliffs and an island, with a
 - About 60 townsfolk each have a home, a daily routine, likes (a parcel trait they prefer), lines of dialogue for a 1–3 star delivery, and a few **little stories**. After a day you delivered to someone, they tell you their next story (up to three a day): it shows on the sunset postcard and the evening screen under *Around town*. The shortcuts (Bram's plank, Eino's jetty, Kaisu's steps, Aarne's ladder) are always open.
 - **Quests** (`quests.json`): a townsperson with a `!` offers a task, from simple favours ("fetch Aino's glasses") to story chains. Open the quest log with Tab. The log does not pause the day; conversations and menus do.
 - **Favours** on round days are small extra requests worth Coins.
-- **The Skerries** (R2): seven islets joined by boardwalks, with eight islanders (Brynja the ferry-woman, Sune the net mender, Ilse the lamp keeper, Aava the chapel warden, Odd the smoker, Pia the schoolteacher, and on the chapel rock Gunnar the boardwalk carpenter and Tuva the lamplighter). Open it at the post office board with **The Skerries ferry line** (rank 5, Fog Point light restored, Torsti's story told). Ride the **ferry** from the little shelter on the Island's far south shore (about x 24, z 97, past Olli and Sanni; free; the trip is skipped and the day moves on 10 s). **The boathouse store** on the boardwalk sells the Net bag and the Waxed coat in free play; its music is `skerries.ogg`. *Spray:* in a gale or fog a fragile parcel held in your hands slowly gets wet; the satchel, a pet's pack, padding and sturdy boots keep it safe. *Ice:* on a snow day the strait and the sea between the islets freeze, so you can walk. Ilse's three-part story ends with Ragnar's last letter and unlocks six Stamps (Dry Bag, Ferry Fare, Gull's Errand, Spyglass, Lamp Keeper, Harbour Pilot). Two day cards use it: Skerries run (gale) and Frozen Skerries (snow).
-- **Chinatown** (R3; its id in the data is `fell`): a district behind the Hill on three tiers (the village street, the sheep terrace with the frozen tarn that is now the koi pond, and the high tea garden), built in a traditional Chinese style: red and orange timber halls with tiered tile roofs, gold trim and lanterns, a paifang gate over the road in, a paved street and plum-blossom trees. Its ten folk are Mei the retired postwoman, Wei the lantern maker, Lan the tea merchant, Jun the lift attendant, Hao the koi keeper and Xiu the high cook, and (M33) on the sheep terrace Lin the tea-house keeper, Bao the noodle cook, Qiu the temple keeper and Ning the dragon-drum maker. A second flight of stairs and a lantern-lit back lane make the valley a loop: the street, up to the terrace, down the north stairs, back along the lane. The temple court's planters are low enough to mantle. Walk east behind the Hill to the gate (it stays shut, with a rope fence, until the pass road is restored; in a round that is the 10th win). Open it at the post office board with **The pass road** (rank 4, the ferry line restored, Ilse's story told). The **lift** between the village street and the high tea garden is free; the ride is skipped and the day moves on 10 s. The valley has **deep cold**: hot and cold parcels drift to room temperature twice as fast there (Brazier Warm and its kin cut that). Mei's three quests end with Ragnar's last letter and unlock six Stamps (Cloud Steps, Brazier Warm, Dragon Descent, Lion Dog, Dumpling Express, Gatekeeper); there are two snow day cards (Chinatown run, Snow lantern day). **The lantern shop** (gear: Cloud shoes, Brazier flask) is in the village street and opens in free play with the district. Its own music is `chinatown.ogg`.
+- **The Skerries** (R2): seven islets joined by boardwalks, with eight islanders (Brynja the ferry-woman, Sune the net mender, Ilse the lamp keeper, Aava the chapel warden, Odd the smoker, Pia the schoolteacher, and on the chapel rock Gunnar the boardwalk carpenter and Tuva the lamplighter). Open it at the post office board with **The Skerries ferry line** (rank 5, Fog Point light restored, Torsti's story told). Ride the **ferry** from the little shelter on the Island's far south shore (about x 24, z 97, past Olli and Sanni; free; the trip is skipped and the day moves on 10 s). **The boathouse store** on the boardwalk sells the Net bag and the Waxed coat in free play; its music is `skerries.ogg`. *Spray:* in a gale or fog a fragile parcel held in your hands slowly gets wet; the satchel, a pet's pack, padding and sturdy boots keep it safe. *Ice:* on a snow day the strait and the sea between the islets freeze, so you can walk. Ilse's three-part quest line unlocks six Stamps (Dry Bag, Ferry Fare, Gull's Errand, Spyglass, Lamp Keeper, Harbour Pilot). Two day cards use it: Skerries run (gale) and Frozen Skerries (snow).
+- **Chinatown** (R3; its id in the data is `fell`): a district behind the Hill on three tiers (the village street, the sheep terrace with the frozen tarn that is now the koi pond, and the high tea garden), built in a traditional Chinese style: red and orange timber halls with tiered tile roofs, gold trim and lanterns, a paifang gate over the road in, a paved street and plum-blossom trees. Its ten folk are Mei the retired postwoman, Wei the lantern maker, Lan the tea merchant, Jun the lift attendant, Hao the koi keeper and Xiu the high cook, and (M33) on the sheep terrace Lin the tea-house keeper, Bao the noodle cook, Qiu the temple keeper and Ning the dragon-drum maker. A second flight of stairs and a lantern-lit back lane make the valley a loop: the street, up to the terrace, down the north stairs, back along the lane. The temple court's planters are low enough to mantle. Walk east behind the Hill to the gate (it stays shut, with a rope fence, until the pass road is restored; in a round that is the 10th win). Open it at the post office board with **The pass road** (rank 4, the ferry line restored, Ilse's story told). The **lift** between the village street and the high tea garden is free; the ride is skipped and the day moves on 10 s. The valley has **deep cold**: hot and cold parcels drift to room temperature twice as fast there (Brazier Warm and its kin cut that). Mei's three quests unlock six Stamps (Cloud Steps, Brazier Warm, Dragon Descent, Lion Dog, Dumpling Express, Gatekeeper); there are two snow day cards (Chinatown run, Snow lantern day). **The lantern shop** (gear: Cloud-step shoes, Brazier flask) is in the village street and opens in free play with the district. Its own music is `chinatown.ogg`.
 - **Regions**: districts are ordered in `src/data/regions.json`; the first match wins and the last is the catch-all. Each has music, a map area and a region, and the registry is checked at load.
 
 ## 13. Records: album, badges, commissions, trophies
@@ -956,62 +978,78 @@ The town is a harbour, Old Town, a hill, lighthouse cliffs and an island, with a
 
 ## 14. Controls
 
-| Action | Keyboard / mouse | Controller |
-|---|---|---|
-| Move | WASD | Left stick |
-| Jump / glide | Space (hold in the air) | A |
-| Sled | Shift | LT |
-| Gale dash | C | RB |
-| Mail Hook | V or right mouse | Y |
-| Send (a pet, or your subclass's move) | X | LB |
-| Interact / pick up / deliver | E (or F) | X |
-| Drop | Q (or G) | B |
-| Throw | Hold left mouse | Hold RT |
-| Pick a Stamp | 1 2 3 (4 skips) | D-pad ◀ ▲ ▶ (▼ skips) |
-| Eat a Snack (first / second pocket) | 5 / 6 | D-pad ◀ / ▶ (a Stamp offer takes the D-pad first) |
-| Quest log | Tab | D-pad ▼ |
-| Follow a parcel | R | D-pad ▲ |
-| Map | M | Back |
-| Turn the camera | Mouse, or , and . | Right stick |
-| See-through walls | T | L3 |
-| Settings | Esc | Start |
-| Ping | Middle mouse or Z | R3 |
+| Action | Keyboard / mouse | Controller | Phone or tablet |
+|---|---|---|---|
+| Move | WASD or arrows | Left stick | Left thumb |
+| Jump / glide | Space (hold in the air) | A | Jump |
+| Sled | Shift | LT | Sled |
+| Gale dash | C | RB | Dash |
+| Mail Hook | V or right mouse | Y | Hook |
+| Send (a pet, or your subclass's move) | X | LB (a tap) | Send |
+| Interact / pick up / deliver / catch | E (or F) | X | Hand button |
+| Drop | Q (or G) | B | Drop button |
+| Throw | Hold left mouse | Hold RT | Throw button |
+| Pick a Stamp | 1 2 3 (4 skips) | D-pad ◀ ▲ ▶ (▼ skips) | Tap the card |
+| Eat a Snack (first / second pocket) | 5 / 6 | D-pad ◀ / ▶ (a Stamp offer takes the D-pad first) | Tap it |
+| Quest log (the story page in a story) | Tab or J | D-pad ▼ | |
+| Follow a parcel (hold: give it back) | R | D-pad ▲ | Tap the *Deliver to* card |
+| Map | M | Back | 🗺 button |
+| Turn the camera | Mouse, or , and . | Right stick | Swipe the right side |
+| Zoom | | Hold LB, right stick up or down | |
+| See-through walls | T | L3 | |
+| Settings | Esc | Start | Settings button |
+| Ping | Middle mouse or Z | R3 | |
 
-Every key and button can be rebound in **Settings → Controls**. Touch controls appear on phones; the page can be installed as an app and plays in landscape.
+Every key and button can be rebound in **Settings → Controls**, except Settings itself. On a phone the Sled, Dash, Hook and Send buttons show only when your courier can use them. The page can be installed as an app and plays in landscape.
 
 ## 15. Co-op and online play
 
 > **Status:** online co-op runs the *free-play day*: start free play, then *Invite friends* on the morning screen copies a `?room=` link. The title has no Host/Join button. Free play now has its own persistent Stamp book and couriers you hire (see *Free play* below); guests send their book in their profile and the host checks it. Rounds are solo today. Plan: `docs/plans/F2-free-play-enrichment.md`.
 
-Up to four couriers share a town over WebRTC peer-to-peer (Trystero). The host runs the sim; guests send *InputFrames* and receive snapshots. Open the game, share the room link, and friends join. Co-op verbs: hand a parcel to a friend, pass a two-person parcel, stack carry, point out a recipient (ping). Mail volume scales with player count (12, 15, 18 parcels per day for 2, 3, 4 players).
+Up to four couriers share a town over WebRTC peer-to-peer (Trystero). The host runs the sim; guests send *InputFrames* and receive snapshots. In free play, press *Invite friends* on the morning screen and share the link. What you can do together:
+
+- **Throw and catch:** throw towards a friend and the aim helps. They press or hold Interact while the parcel is in the air.
+- **Two-person parcels:** each lifts one end with Interact, then walk the same way. Drop with Drop.
+- **Boost:** stand still with empty hands and hold Interact. A friend who jumps beside you goes up at 13.5 m/s in place of 8.5.
+- **Ping:** middle mouse, Z or R3 marks a place.
+
+More couriers bring more mail: about one more parcel waits at a time for each. The day waits for a dialogue or a menu only when everybody is in one. Stories and rounds are for one courier.
 
 
 ## Story mode
 
-**Story** on the title screen asks whose story: Ronja's is thirty days in six parts, and Kai, Wilma, Bruno and Siri have one of their own each, twelve days in six parts. Any of them can be first, but Ronja's is the best to begin with: the others happen in the same weeks and speak of things from it. A story is for one courier, one day at a time, and each is saved by itself, so several can be under way. Each day begins with a recap and ends on *Call it a day*; the story is saved between days, so leaving in the middle of one starts that day again. The title button then says whose story and which day you go on with. How a story ends depends on what you chose. The *Story* button in the day's corner opens the page with the question, what you know and the skills; replies marked 📌 are remembered. Each courier has a skill tree of their own there. A story touches nothing in rounds or free play.
+**Story** on the title screen asks whose story: Ronja's is thirty days in six parts, and Kai, Wilma, Bruno and Siri have one of their own each, twelve days in six parts. Any of them can be first, but Ronja's is the best to begin with: the others happen in the same weeks and speak of things from it. A story is for one courier, one day at a time, and each is saved by itself, so several can be under way. Each day begins with a recap and ends on *Call it a day*; the story is saved between days, so leaving in the middle of one starts that day again. The title button then says whose story and which day you go on with. How a story ends depends on what you chose. A story touches nothing in rounds or free play.
 
-## Free play (`?mode=endless`)
+The *Story* button in the day's corner (or the quest key) opens the page with the question, what you know and the skills. Replies marked 📌 are remembered.
 
-Free play keeps its own persistent **Stamp book**, separate from a round's. You always play as yourself (rank, gear, pets, looks); hired couriers add Stamps and kit verbs.
+**The kinds of day:** a round of ordinary mail, a climb, a storm, a hand-over, a day to find something out, and a quiet day. Only the round and the storm have a clock.
+
+**Skills.** You play with the courier's kit and own move, without Stamps or subclasses. Every level gives a point for that courier's tree of three branches: two of their own and *People*, which all five share. Every tree is in [`COURIERS.md`](COURIERS.md#9-story-mode-the-skill-trees), without spoilers.
+
+## Free play
+
+The title's *Free play* button opens it (or `?mode=endless` in the URL). Free play keeps its own persistent **Stamp book**, separate from a round's. You always play as yourself (rank, gear, pets, looks); hired couriers add Stamps and kit verbs.
 
 - **Time stops** while a Stamp choice, a dialogue, a shop or a menu is open (solo). In co-op the day waits only when every courier is held.
 - **Where you are:** a district name flashes in the middle of the screen for about a second when you walk into a new district, and when a day starts running a card says which districts the day's mail waits in.
 - **Tips are spendable at once**; opening a shop banks today's tips. Gear, pets and clothes take effect the moment you buy them.
 - **Stamp choices** come at dawn and every 3rd delivery: pick one of three, or skip for 10 coins. A Stamp you already hold upgrades to its Stamp+, or pays coins if it cannot.
 - **Eight in play:** every Stamp you pick joins your collection for good, and up to eight are equipped at once, whatever their rarity (Keepsakes take no place). Swap them on the evening screen, which also has a small Stamp store. Stamps from different couriers stack.
-- **Couriers:** hire at the evening screen (120 coins, +90 for each already hired). A hired courier brings their kit verb (never a subclass) and opens their Stamps. Legendary and seal Stamps and Stamps that need round state (favours, bonus ★ at sunset, the round shop) stay in rounds.
+- **Couriers:** hire at the evening screen (120 coins, +90 for each already hired). A hired courier brings their whole kit and their own move (Vault, Pass, Leapfrog, Roll on, Stay up) and opens their Stamps, but never a subclass. Their trade-off stays behind: no walking slower, no lost cart, satchel or glide. One exception: Bruno's throws reach 3 m, and with him hired so do yours.
+- **Ranks open moves:** glide and Mail Hook at rank 2, sled at 3, double jump and wall kick at 4, gale dash at 5. Legendary and seal Stamps and Stamps that need round state (favours, bonus ★ at sunset, the round shop) stay in rounds.
 - **Collection:** every different Stamp you hold counts; milestones at 10, 25, 50, 100 and 150 pay coins, and the bigger ones also give a Keepsake.
 - **Festival days:** every 5th day is a Festival with its own weather, event and mail.
 - **Your first five days** bring one new thing each: day 1 plain mail, day 2 hot and cold mail, day 3 fragile mail (and two-person parcels), day 4 the Grand Bridge closed for works once Old Town is open (one parcel waits on the harbour side for someone in Old Town: throw it over or go round), day 5 a message in a bottle washes ashore. Each gets a one-line tip the first time it is in your hands. From day 6 days run as usual.
-- **Evening:** a full-page screen with your day, the Stamp book, couriers to hire, town restoration and the wardrobe.
+- **Evening:** a full-page screen with your day, the Stamp collection and store, couriers to hire, town restoration, the wardrobe and the way [home](#home).
+- **Challenges and animals:** eight district challenges (section 3) and ten animals to meet (section 11).
 
 ## 16. Saves, options and URL switches
 
-- Progress is saved in the browser (`localStorage`) with a **version number** (27 now); older saves are migrated automatically (`src/save/migrate.ts`).
+- Progress is saved in the browser (`localStorage`) with a **version number** (30 now); older saves are migrated automatically (`src/save/migrate.ts`).
 - **Quit to title**: during a round, Settings → Game has *Quit to title* (tap twice). The run is kept from its last dawn or shop visit.
 - **How to play**: the quick-start card on first launch, and the full guide, from the title screen or Settings → Game. It shows your own key bindings. The words are in `src/data/tutorial.json`; its viewer and the one-time tips are in `src/ui/tutorial.ts`. It is remembered in the browser (`onni.tutorial`, `onni.tips`), not in the save, and is off in the e2e build unless the URL has `?tutorial=1`.
 - **Settings**: controls, camera, see-through, volumes, music (including *Custom music*), art style, reduce motion.
-- **URL switches**: `?seed=…` fixes the day seed, `?day=…` (seconds per day; default 300), `?mode=endless` (free play, no rounds), `?mode=endless&challenge=meri|olli|mei|halla|mrs_pip|liisa|maja|brynja` (a district challenge), `?wild=1` (animals out in dev and test builds, where they are otherwise off), `?weather=…`, `?event=…`, `?style=…` (art style), `?touch=1` forces touch controls, `?room=…` joins a room.
+- **URL switches**: `?seed=…` fixes the day seed, `?day=…` (seconds per day; default 300), `?mode=endless` (free play, no rounds), `?story=ronja|kai|wilma|bruno|siri|demo` (a story; `demo` is the writer's example), `?mode=endless&challenge=meri|olli|mei|halla|mrs_pip|liisa|maja|brynja` (a district challenge), `?wild=1` (animals out in dev and test builds, where they are otherwise off), `?weather=…`, `?event=…`, `?style=…` (art style), `?touch=1` forces touch controls, `?room=…` joins a room.
 
 ---
 
@@ -1036,14 +1074,15 @@ npm run balance        # bot-driven balance reports into docs/balance/
 |---|---|
 | `src/sim/` | **Pure logic.** The whole game's rules; deterministic from the day seed (`rng.ts`, mulberry32). Never imports Three.js or touches the DOM. A test (`tests/architecture.test.ts`) enforces this. |
 | `src/render/` | Three.js scene, characters, pets, sky, animation. **Reads** sim state, never mutates it. |
-| `src/ui/` | HTML overlays: HUD, shops, album, wardrobe, settings, styles. |
+| `src/ui/` | HTML overlays: HUD, shops, album, wardrobe, story page, settings, styles. |
 | `src/input/` | Keyboard, pad and touch become an `InputFrame` before the sim reads them. Local and networked play share this path. |
 | `src/net/` | Host, guest, protocol (`PROTOCOL_VERSION`), prediction, interpolation. |
 | `src/save/` | Save types (`SAVE_VERSION`), migrations, the round log. |
 | `src/data/` | **All content as JSON**: Stamps, parcels, couriers, day cards, NPCs, dialogue, quests, regions, cosmetics, hooks, animals, tasks. |
-| `tools/` | `layout.py`, `decor.py` (read `regions.json`), `hooks.py` (writes `hooks.json`), `gen_help.py` (this guide), `blender/` (art). |
+| `tools/` | `layout.py`, `decor.py` (read `regions.json`), `hooks.py` (writes `hooks.json`), `gen_help.py` (this guide), `story.py` (story text to JSON), `voices.py` (compares how story people talk), `blender/` (art). |
+| `story/` | The stories as plain text, turned into `src/data/story/*.json` by `tools/story.py`. **Spoilers.** |
 | `tests/` | Unit tests per milestone, `tests/balance/` (bots), `tests/e2e/`. |
-| `docs/` | `DESIGN.md`, `plans/` (one per milestone), `research/`, `balance/`, this guide. |
+| `docs/` | `COURIERS.md` (the courier guide), `story-writing.md`, `DESIGN.md`, `plans/` (one per milestone), `research/`, `balance/`, this guide. |
 
 **The ground rules** (from `CLAUDE.md`):
 
@@ -1054,7 +1093,7 @@ npm run balance        # bot-driven balance reports into docs/balance/
 5. Solo is the host code with zero guests: one code path.
 6. Saves carry a version; any schema change needs a migration in `save/migrate.ts`.
 7. Keep `CREDITS.md` current for every asset.
-8. One milestone per session. Plan first, get it reviewed, then implement. No new feature until the current milestone's *Done when* passes. End with tests and a deploy. Read `CHANGELOG.md` at the start of a session and update it at the end.
+8. One milestone per session. Plan first, get it reviewed, then implement. No new feature until the current milestone's *Done when* passes. End with tests (the rule also says a deploy; publishing on merge is switched off for now). Read `CHANGELOG.md` at the start of a session and update it at the end.
 
 **Data flow of a tick**: `loop.ts` fixed-steps the sim. Input → `InputFrame` → `sim/world.ts` (`step`) → state. `render/` reads the state each frame and interpolates. In co-op the host steps the sim and broadcasts snapshots; guests predict their own courier and reconcile.
 
@@ -1073,6 +1112,8 @@ npm run balance        # bot-driven balance reports into docs/balance/
 **An Ascension rule.** Add a level to `src/data/ascension.json` (`rule`, `value`) and teach `sim/ascension.ts` the new `rule`. Bump `max` and add a test and a CHANGELOG line.
 
 **A courier.** Add to `src/data/couriers.json` (signature, kit, look, challenge) and two entries to `styles` in `stamps.json`; add animation (`anim`) in `render/animator.ts`, a `look` in `character.ts`, and Stamps. Run the bot balance reports (`tests/balance/`).
+
+**A story, or more days for one.** Text files in `story/<id>/`; then `python3 tools/story.py`. The format is in [`docs/story-writing.md`](story-writing.md). The rules are in `sim/story*.ts` and `sim/stage.ts`, the skill trees in `src/data/storyskills.json`.
 
 **A townsperson, a quest, a line of dialogue.** `npcs.json` (look, home, likes), `routines.json` (where they go), `dialogue.json` and `quests.json`. No code.
 
@@ -1097,8 +1138,8 @@ npm run balance        # bot-driven balance reports into docs/balance/
 - **Unit tests** (`npm test`): per-milestone files (`tests/m*-*.test.ts`) plus architecture, save, net and parcel tests. They run the real sim headless with *bots* (`tests/bots.ts`).
 - **E2E smoke** (`npm run test:e2e`): Playwright drives a real browser against a build with `VITE_E2E=1`, which exposes the `__onni` test hook.
 - **Balance** (`npm run balance`, not in CI): bot-driven *paced* and *round* bots play whole rounds per courier and ascension level and write `docs/balance/report.md`. Use it after any number change. See `docs/plans/balancing.md` for what "balanced" means.
-- **CI and deploy** (`.github/workflows/deploy.yml`): typecheck, unit tests and e2e on every pull request. Publishing to GitHub Pages on merge is off for now; a manual run of the workflow on `main` still publishes. A change that touches only Markdown files skips the checks.
-- **A milestone is done when**: its *Done when* passes, tests are added, the CHANGELOG is updated and it is deployed.
+- **CI and deploy** (`.github/workflows/deploy.yml`): every pull request runs typecheck, unit tests, a production build and the browser suite, which is split over three machines. A merge to `main` runs nothing: publishing to GitHub Pages on merge is off on purpose. A manual run of the workflow on `main` still publishes. A change that touches only Markdown files skips the checks.
+- **A milestone is done when**: its *Done when* passes, tests are added and the CHANGELOG is updated.
 
 ## 20. Art pipeline
 
@@ -1116,7 +1157,7 @@ The build order after this point (each starts with a plan for review):
 2. **R2** (built): *The Skerries*, a new island region with its own look, the boathouse shop and music. Plan: `docs/plans/R2-the-skerries.md`.
 3. **R3** (built): *Chinatown*, a cold hill town with deep cold, a free lift, the lantern shop, its own look and music. Still open: the slope penalty and the avalanche. Plan: `docs/plans/R3-fell-valley.md`.
 4. **F1**: free play is caught up (F2, built); co-op is still waiting for review: `docs/plans/F1-free-play-and-co-op.md`, `docs/plans/C1-co-op-design.md`.
-5. **The gameplay plan** (M37–M39 and two move slices built, M40 next): `docs/plans/G1-gameplay-plan.md`, `docs/plans/R-platformer-moves.md`.
+5. **The gameplay plan** (M37–M41 and two move slices built, among them the animals, the challenges and all five stories; M42 is next): `docs/plans/G1-gameplay-plan.md`, `docs/plans/R-platformer-moves.md`.
 
 Longer ideas live in `docs/plans/roadmap-enrichment.md`, `docs/plans/brainstorm-power-and-satisfaction.md` and `docs/research/gameplay-enrichment.md`. Good candidates for contributors: more Stamps for under-served tags (temperature has only a few), new day cards, more subclass combos, more townsfolk dialogue, and high-detail character LODs.
 

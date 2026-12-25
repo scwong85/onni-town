@@ -1,6 +1,6 @@
 # M26: Scenario days (plan, for review)
 
-Status: plan only. Nothing here is built. **Decisions (2026-12-16): cozy (advisory plan, Bronze counts as met, nothing ends the round); Tide Table first; scenarios in both rounds and free play.** Written 2026-12-16 after reading `src/sim/{round,dayplan,world,physics,surprises}.ts`, `src/data/{daycards,surprises}.json`, `docs/plans/M24-climb-and-turf.md`, `docs/plans/C1-co-op-design.md` and the earlier "how to enrich" discussion (idea 5, scenario days, with idea 1, route planning, folded in).
+Status: **built, then removed after play testing (2026-12-17).** Kept for reference only. Original note: **Decisions (2026-12-16): cozy (advisory plan, Bronze counts as met, nothing ends the round); Tide Table first; scenarios in both rounds and free play.** Written 2026-12-16 after reading `src/sim/{round,dayplan,world,physics,surprises}.ts`, `src/data/{daycards,surprises}.json`, `docs/plans/M24-climb-and-turf.md`, `docs/plans/C1-co-op-design.md` and the earlier "how to enrich" discussion (idea 5, scenario days, with idea 1, route planning, folded in).
 
 ## 1. The idea in one paragraph
 
