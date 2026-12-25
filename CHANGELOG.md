@@ -2,7 +2,7 @@
 
 ## 2026-12-25 — Plan: a test week of town life
 
-- `docs/plans/L1-town-week.md`, for review: a separate mode for testing, seven days, two districts, six people, things to make and four things to build. What happens in it is in `L1-town-week-SPOILERS.md`. Nothing is built.
+- `docs/plans/L1-town-week.md`, for review: a separate mode for testing, seven days, two districts, six people, things to make and four things to build. What happens in it is in `L1-town-week-SPOILERS.md`. Second version the same day, after the owner asked for more small-town life: hook-fishing, lost things to return or keep, mending, suppers by invitation, a room of your own and a stray. Nothing is built.
 
 ## 2026-12-25 — Research: small-town life
 

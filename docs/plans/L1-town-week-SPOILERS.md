@@ -49,7 +49,15 @@ If you never found out: the slot comes down and the letter goes back to its send
 | **Albin** | Eats alone, facing away. *See:* it. *Hear:* he and Marit come on the same boat and have never spoken. *Find:* his log, with a page on people | **Bench built by the fountain** | He and Marit share it. On Sunday he stays |
 
 - **With your name or without:** Elsa and Noora are touched in different ways by an unsigned gift, since both live by unsigned things. Noora asks outright, "Was it you?" You may lie.
-- **Things that fit nobody this week:** paperweight, scarf, wind chime, bird box. Each has a kind line from all six.
+- **Things that fit nobody this week:** scarf, wind chime. Each has a kind line from all six.
+
+## Town life, and how it meets the plot
+- **The stray:** the ginger cat that sleeps on the Blue Door slot. It was the café family's cat. It lets you near it on day 3, and Noora knows its name before you have told her.
+- **Lost things that carry the plot:** a café key on a blue ribbon (canal), a cup's missing handle (canal), a tin sign, "Canal Row 3" (roof). **The other nine** are small stories of their own: Bram's gold tooth, half a sandwich tin, Ilmari's four seconds (a watch), a glove, a kite reel, a bird ring, a wedding-cake figure, a bookmark, a harmonica.
+- **Dishes:** cardamom buns (Aino), fish soup (Eino, or Bram's worse version), honey cake (Elsa), berry jam (Saga), toast (Lumi, a fire hazard), and the café's old **apple soup** (nobody makes it now; pieced together from two people). Noora at a table with apple soup is a second road to the truth.
+- **Suppers:** one guest a night. Each of the six has one supper talk they give nowhere else. Two guests only on Saturday: Elsa and Noora will both come if asked separately.
+- **Gifts, now six:** glass bell, reading lamp, mended cup, kite, scarf and wind chime (the last two fit nobody).
+- **Keeping a lost thing** has its price: its owner may come to supper and see it on your shelf.
 
 ## Voices
 - **Saga:** quick, teasing, names everything. Goes quiet when something matters.
