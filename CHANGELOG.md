@@ -1,5 +1,18 @@
 # Changelog
 
+## 2026-12-25 — Town life: you can see what there is to do
+
+After the first play test ("I don't know which activity I can do"):
+
+- **Things to do here**, a short list on the left with the way there: three at a time, ticked off as you do them. The one you are near says how. All of them are in the notebook.
+- **A mark over people**: **…** has something new to say, **?** is curious about something in your bag.
+- **The place for the day's letter is lit up**, and the water says that you can fish there, also when somebody stands beside you.
+- **What you fish up is held up in the middle of the picture.**
+- **To show is not to give.** Nothing leaves your bag unless you say so, and afterwards the game says where it went. Kept things can be shown again; the mail comes last on the list.
+- **The stray no longer disappears.** It runs down the street and sits there. Beside it you are told what it wants, and a fish can win it over on the first day.
+- Fixed: `{item}` in your own replies now reads as the thing's name. A tip no longer lies over a conversation.
+- For developers: `tries` in `life.json` (`triesNow` in `sim/story.ts`), `aside` on a thing that is not yours. No save or protocol change.
+
 ## 2026-12-25 — Town life, a test: Monday and Tuesday
 
 - **A new mode, *Town life* on the title screen** (`?story=town`). You are yourself, you live in the room over the post office, and there are no Stamps, coins, stars or levels. A few parcels a day; the rest of the day is yours. Rounds, free play and the five stories are untouched.

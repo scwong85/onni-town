@@ -152,6 +152,6 @@ Romance, fields to farm, fighting, mining, coins and shops, seasons, insides of 
 ## 13. My assumptions; tell me if you disagree
 1. Two days first, then the rest.
 2. The clock stops at dusk; it never sends you home.
-3. No markers over people who have something to say.
+3. ~~No markers over people who have something to say.~~ Changed after the first play test: nobody could tell what there was to do. There is a short list of things to try, and marks over people.
 4. Glide and Mail Hook from the start, no double jump or dash, so that what you build matters.
 5. The stray is one animal, the same for everybody, and you find out which by playing.

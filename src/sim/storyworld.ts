@@ -13,7 +13,7 @@ import { PATH, walkRoute } from './petpath';
 import { actorPose, arrived, cueStage, isProp, newStage, readTime, sayTime, type ActorPose, type Route, type Stage } from './stage';
 import type { StoryHook } from './storyhook';
 import type { Vec3 } from './types';
-import { biting, castAt, cook, drift, DUSK, EVENING, give, has, haul, make, newLine, newStray, pickUp, put, strayStep, sunkNow, writeInvite, type Line as Cast, type Stray } from './town';
+import { biting, castAt, cook, drift, DUSK, EVENING, give, has, haul, make, newLine, newStray, pickUp, put, STRAY, strayStep, sunkNow, writeInvite, type Line as Cast, type Stray } from './town';
 import { giveLetter, refreshPerks, startTalk, syncPets, teleportPlayer, townNow, type World } from './world';
 
 /** How close (m) the courier walks to a spot for its scene to begin. */
@@ -37,6 +37,10 @@ export interface StoryPlay extends StoryHook {
   readonly home: HomePlay;
   /** Town life: is there water ahead to cast into, is the Hook in it, and does something pull? */
   water(world: World): 'cast' | 'line' | 'bite' | null;
+  /** Town life: walking along the water, where standing still would do to fish. */
+  shore(world: World): boolean;
+  /** Town life: the stray is near: is it brave enough to come today, if you wait? */
+  shy(world: World): 'waits' | 'wary' | null;
 }
 /** Everything at home happens while the town waits. */
 export interface HomePlay {
@@ -207,9 +211,9 @@ export function playStory(content: StoryContent, state: StoryState): StoryPlay {
   const seed = hashSeed(state.seed, state.n);
   const atDoor = (w: World): boolean => { const p = w.state.players[0]!, d = plan?.door; return Boolean(bed && d && p.grounded && Math.hypot(p.pos.x - d[0], p.pos.z - d[2]) <= DOOR && Math.abs(p.pos.y - CAPSULE_CENTER_Y - d[1]) < 1); };
   const speedOf = (p: PlayerState) => Math.hypot(p.vel.x, p.vel.z);
-  const landing = (w: World, p: PlayerState) => {
+  const landing = (w: World, p: PlayerState, walking = false) => {
     const q = w.level.water;
-    if (!bed || !q || !p.grounded || speedOf(p) > 0.6 || p.scene || p.perks.canHook < 1) return undefined;
+    if (!bed || !q || !p.grounded || (!walking && speedOf(p) > 0.6) || p.scene || p.perks.canHook < 1) return undefined;
     const dry = (x: number, z: number) => w.level.boxes.some((b) => b !== q && Math.abs(x - b.pos[0]) < b.size[0] / 2 + 0.4 && Math.abs(z - b.pos[2]) < b.size[2] / 2 + 0.4 && b.pos[1] + b.size[1] / 2 > q.pos[1] && b.pos[1] - b.size[1] / 2 < 1);
     return castAt({ x0: q.pos[0] - q.size[0] / 2, x1: q.pos[0] + q.size[0] / 2, z0: q.pos[2] - q.size[2] / 2, z1: q.pos[2] + q.size[2] / 2, y: q.pos[1], dry }, p.pos, p.facing, p.pos.y - CAPSULE_CENTER_Y);
   };
@@ -279,6 +283,12 @@ export function playStory(content: StoryContent, state: StoryState): StoryPlay {
   return {
     content, run, env, home,
     water: (w) => (line ? (biting(line, TICK_RATE) ? 'bite' : 'line') : landing(w, w.state.players[0]!) ? 'cast' : null),
+    shore: (w) => Boolean(!line && landing(w, w.state.players[0]!, true)),
+    shy(w) {
+      const p = w.state.players[0]!, near = plan?.stray && sceneById(content, plan.stray.near);
+      if (!stray || !near || stray.mood === 'up' || Math.hypot(p.pos.x - stray.x, p.pos.z - stray.z) > STRAY.watch + 4) return null;
+      return sceneOpen(content, run, near, env(w)) ? 'waits' : 'wary';
+    },
     casts: (w, p) => p.id === 0 && Boolean(line || landing(w, p)),
     delivered(w, p, uid) {
       const id = w.state.plan.parcels[uid]?.post, e = env(w);

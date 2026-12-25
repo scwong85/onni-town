@@ -5,7 +5,7 @@ import { getNpcDef, getParcelDef, getPetDef } from '../sim/content';
 import { Button } from '../sim/input';
 import { courierTheme } from '../sim/round';
 import {
-  askedLetter, askedShow, showChoices, kitOf, bodyOf, deedsNow, matters, notesOf, trailBefore, trailNow, weighs, type TrailStep, castOf, dayOf, endingText, fitSlot, goalNow, questionNow, forgetSkill, learnSkill, letterById, letterChoices, letterDue, letterReady, newStory, planStoryDay, pointsLeft, sceneWith, sceneOpen,
+  curious, triesNow, withItem, askedLetter, askedShow, showChoices, kitOf, bodyOf, deedsNow, matters, notesOf, trailBefore, trailNow, weighs, type TrailStep, castOf, dayOf, endingText, fitSlot, goalNow, questionNow, forgetSkill, learnSkill, letterById, letterChoices, letterDue, letterReady, newStory, planStoryDay, pointsLeft, sceneWith, sceneOpen,
   SHAPES, levelOf, rankOf, XP, skillTree, storyDayLength,
   type Cond, type LetterChoice, type Line, type StoryContent, type StoryState,
 } from '../sim/story';
@@ -28,7 +28,7 @@ import css from './story.css?raw';
  * story page and the choice about a letter. Fetched only when a story is opened; the rules are in sim/story.ts.
  */
 import { bagHtml, nameThing, openHouse } from './town';
-import { dishOf } from '../sim/town';
+import { dishOf, INVITE, thingOf } from '../sim/town';
 export interface StoryOptions {
   content: StoryContent;
   host: HostSession;
@@ -203,7 +203,7 @@ export function openStory(o: StoryOptions): StoryMode {
     if (life && giver) {
       const keys = pickKeys(device), all = showChoices(c, run, play!.env(host.world));
       const replies = all.map((id, i) => { const x = id ? nameThing(life, id) : null; return replyHtml(i, keys[i]!, x ? `${x.icon} ${esc(x.name)}` : 'Something else…'); }).join('') + replyHtml(3, device === 'touch' ? '' : glyph(device, 'drop'), 'Only a chat');
-      return { next: false, html: `<div class="name">${esc(name(giver))} <span class="muted">${esc(getNpcDef(giver).title)}</span></div><div class="text st-told">You open your bag.</div><div class="replies st-two">${replies}</div>` };
+      return { next: false, html: `<div class="name">${esc(name(giver))} <span class="muted">${esc(getNpcDef(giver).title)}</span></div><div class="text st-told">You open your bag. <span class="muted">To show is not to give: you are asked first.</span></div><div class="replies st-two">${replies}</div>` };
     }
     if (run.film && !t.replies && !askedLetter(run)) return { html: '', next: true }; // a tap reads on
     const keys = pickKeys(device), asked = askedLetter(run);
@@ -218,7 +218,7 @@ export function openStory(o: StoryOptions): StoryMode {
     const line = t.line ?? { who: '', text: '' };
     const who = line.who === 'you' ? `<div class="name">${esc(me)} <span class="muted">you</span></div>` : line.who ? `<div class="name">${esc(name(line.who))} <span class="muted">${esc(getNpcDef(line.who).title)}</span>${hidden(line)}</div>` : '';
     const ask = t.replies ? bodyOf(c, t.body)[t.node]!.ask! : [];
-    const replies = t.replies ? `${weight()}<div class="replies">${t.replies.map((k, i) => replyHtml(i, keys[i]!, words(ask[k]!.text), bySkill(ask[k]!.if))).join('')}</div>` : '';
+    const replies = t.replies ? `${weight()}<div class="replies">${t.replies.map((k, i) => replyHtml(i, keys[i]!, words(withItem(c, run, ask[k]!.text)), bySkill(ask[k]!.if))).join('')}</div>` : '';
     return { next: !t.replies, html: `${who}${t.you ? `<div class="you">“${words(t.you)}”</div>` : ''}<div class="text${line.who ? '' : ' st-told'}">${words(line.text)}</div>${replies}${t.replies ? '' : `<div class="next">${glyph(device, 'interact')} next</div>`}` };
   };
 
@@ -231,11 +231,36 @@ export function openStory(o: StoryOptions): StoryMode {
       const at = play.water(w), key = `<b>${device === 'touch' ? 'Hook' : first('hook', device)}</b>`;
       if (at === 'bite') return `${key} <b>Now! Pull!</b>`;
       if (at === 'line') return `Wait for the tug… <span class="muted">(walk off to let it be)</span>`;
-      if (busy) return null;
+      if (busy) return at === 'cast' ? `+${key} Throw the Hook in the water` : null;
       if (play.home.near(w)) return `<b>${glyph(device, 'interact')}</b> Go in <span class="muted">home, above the post office</span>`;
-      return at === 'cast' ? `${key} Throw the Hook in the water` : null;
+      if (at === 'cast') return `${key} Throw the Hook in the water <span class="muted">and see what bites</span>`;
+      const cat = play.shy(w);
+      if (cat) return cat === 'waits' ? '🐈 It is watching you. <span class="muted">Stand still, and let it come</span>' : '🐈 It is not sure about you today. <span class="muted">Something that smells of fish might help</span>';
+      return play.run.state.life!.casts < 2 && play.shore(w) ? `🎣 You can fish here <span class="muted">stand still at the edge</span>` : null;
     };
   }
+
+  /** `{hook}`, `{use}` and `{book}` in a hint are the keys (or buttons) as they are now. */
+  const howTo = (s: string) => words(s).replaceAll('{hook}', `<b>${seen === 'touch' ? 'Hook' : first('hook', seen)}</b>`).replaceAll('{use}', `<b>${glyph(seen, 'interact')}</b>`);
+  // What comes up on the Hook is held up in the middle of the picture, big, before it goes into the bag.
+  const caught = document.createElement('div');
+  caught.id = 'tw-catch';
+  caught.className = 'ui';
+  document.body.appendChild(caught);
+  let catchT = 0;
+  if (life) hud.caught = (kind) => {
+    const t = nameThing(life, kind), rare = !['mat'].includes(thingOf(life, kind)?.kind ?? 'mat');
+    caught.innerHTML = `<div class="ray"></div><div class="big">${t.icon}</div><small>You pulled up</small><b>${esc(t.name)}</b><span>${esc(t.about)}</span>`;
+    caught.classList.toggle('rare', rare);
+    caught.classList.remove('on'); void caught.offsetWidth; caught.classList.add('on');
+    fished.add(kind);
+    if (rare) chime();
+    clearTimeout(catchT);
+    catchT = window.setTimeout(() => caught.classList.remove('on'), rare ? 4200 : 2200);
+  };
+  const fished = new Set<string>();
+  /** What is being held out, to say afterwards where it went. */
+  let held: { id: string; to: string } | null = null;
 
   // ---- The story page ----
 
@@ -253,7 +278,7 @@ export function openStory(o: StoryOptions): StoryMode {
       const mail = host.world.state.parcels.map((q, i) => ({ q, p: host.world.state.plan.parcels[i] })).filter((x) => !x.q.delivered).map(({ q }) => `<li>${esc(getParcelDef(q.defId).name)} for <b>${esc(name(q.recipientId))}</b></li>`).join('');
       return `<div class="card wide st-card st-page"><p class="muted st-kind">${esc(c.title)} · day ${s.n}</p><h2>${esc(day.title)}</h2>
         <div class="st-cols"><section><h3>In my bag</h3><ul class="tw-bag">${bagHtml(life, s.life) || '<li class="muted">Nothing but room.</li>'}</ul></section>
-        <div>${part('Still to deliver', mail)}${part('What I did, and what came of it', deedHtml(deedsNow(c, s)), 'st-deeds')}${notes.length ? `<section><h3>Things I noticed</h3>${facts}</section>` : ''}</div></div>
+        <div>${part('Still to deliver', mail)}<section><h3>Things to do here</h3><ul class="tw-tries">${triesNow(c, s).map((t) => `<li class="${t.did ? 'did' : ''}"><span class="tw-ico">${t.did ? '✔️' : t.icon}</span><span><b>${words(t.text)}</b><br><span class="muted">${howTo(t.how)}</span></span></li>`).join('')}</ul></section>${part('What I did, and what came of it', deedHtml(deedsNow(c, s)), 'st-deeds')}${notes.length ? `<section><h3>Things I noticed</h3>${facts}</section>` : ''}</div></div>
         <div class="sticky-foot st-foot"><button class="btn secondary" id="st-quit">Back to title</button><button class="btn" id="st-close" data-back data-pad-start>Close</button></div></div>`;
     }
     const left = pointsLeft(tree, s), steps = trailNow(c, s);
@@ -333,6 +358,28 @@ export function openStory(o: StoryOptions): StoryMode {
   const asking = document.createElement('div');
   asking.id = 'story-question';
   goalChip.after(asking);
+  // Town life: what there is to do here, a few at a time, with the way there (play test: nobody could know).
+  const tries = document.createElement('div');
+  tries.id = 'tw-tries';
+  tries.style.display = 'none';
+  asking.after(tries);
+  let ticked: Set<string> | null = null;
+  const drawTries = (up: boolean, project?: (x: number, y: number, z: number) => { x: number; y: number; behind: boolean }) => {
+    const all = up ? triesNow(c, play!.run.state) : [], open = all.filter((t) => !t.did).slice(0, 3);
+    if ((tries.style.display !== 'none') !== Boolean(open.length)) tries.style.display = open.length ? '' : 'none';
+    if (!open.length) return;
+    // Only one says how: the one you are standing at, or else the first.
+    const at = host.world.state.players[0]!.pos, near = open.find((t) => t.at && Math.hypot(t.at[0] - at.x, t.at[1] - at.z) < 10) ?? open[0]!;
+    put(tries, `<h4>Things to do here</h4>${open.map((t) => `<div class="try${t === near ? ' near' : ''}" data-try="${t.id}"><i>${t.icon}</i><p><b>${words(t.text)}</b>${t === near ? `<span>${howTo(t.how)}</span>` : ''}${t.at ? '<em><u>➤</u> <q></q></em>' : ''}</p></div>`).join('')}`);
+    for (const t of open) {
+      const row = t.at && project ? tries.querySelector<HTMLElement>(`[data-try="${t.id}"]`) : null;
+      if (!row) continue;
+      const [x, z] = t.at!, d = Math.hypot(x - at.x, z - at.z), from = project!(at.x, at.y, at.z), there = project!(x, 1, z), flip = there.behind ? -1 : 1;
+      row.querySelector('u')!.style.transform = `rotate(${Math.atan2((there.y - from.y) * flip, (there.x - from.x) * flip).toFixed(2)}rad)`;
+      const q = row.querySelector('q')!, m = d < 4 ? 'here' : `${Math.round(d)} m`;
+      if (q.textContent !== m) q.textContent = m;
+    }
+  };
   // A step nearer the answer, or what a choice has led to: a card of its own, one at a time, long enough to read.
   const found = document.createElement('div');
   found.id = 'story-found';
@@ -370,6 +417,12 @@ export function openStory(o: StoryOptions): StoryMode {
     view() {
       const marks: QuestView['marks'] = new Map(), spots: QuestView['spots'] = [];
       const w = host.world;
+      if (life && play && w.story === play && w.state.day.phase === 'playing' && !play.run.dayOver) {
+        // Somebody has something new to say (…), or would like to see what is in your bag (?).
+        const env = play.env(w);
+        for (const id of castOf(c)) { if (sceneWith(c, play.run, env, id)) marks.set(id, '…'); else if (curious(c, play.run, env, id)) marks.set(id, '?'); }
+        for (const x of c.scenes) if (x.at === 'spot' && x.spot && x.look && x.look !== 'mark' && sceneOpen(c, play.run, x, env)) spots.push({ key: `story:${x.id}`, item: x.look, pos: x.spot });
+      }
       if (!life && play && w.story === play && w.state.day.phase === 'playing' && !play.run.dayOver) {
         const env = play.env(w);
         for (const id of castOf(c)) {
@@ -440,6 +493,8 @@ export function openStory(o: StoryOptions): StoryMode {
       const q = goal ? questionNow(c, play!.run.state, play!.env(host.world)) : undefined;
       asking.style.display = q ? '' : 'none';
       put(asking, q ? `<span>${words(q.text)}</span><b>${daysTo(q)}</b>${q.count ? `<b class="st-count">${words(q.count)}</b>` : ''}` : '');
+      if (life) drawTries(Boolean(goal) && !left, project);
+      if (life && play?.run.showing) held = { id: play.run.showing, to: play.run.talk?.body ?? '' };
       const now = performance.now(), quiet = on_ && !page && !talking && !left && document.getElementById('tip')?.style.display !== 'flex';
       if (quiet && foundLeft > 0) foundLeft -= Math.min(100, now - foundAt);
       foundAt = now;
@@ -453,7 +508,15 @@ export function openStory(o: StoryOptions): StoryMode {
       for (const x of steps) if (!told.steps.includes(x.ask)) { finds.push(`<small>🔎 A step nearer the answer</small><b>${words(x.ask)}</b><span>${words(x.told!)}</span>`); chime(); }
       for (const d of deeds) if (d.so && !told.deeds.includes(d.key)) finds.push(`<small>📌 What came of it</small><span>${words(d.text)}</span><b>${words(d.so)}</b>`);
       if (life && s.life) {
-        for (const id of s.life.had.slice(told.had)) { const x = nameThing(life, id); finds.push(`<small>In your bag</small><b>${x.icon} ${esc(x.name)}</b><span>${esc(x.about)}</span>`); }
+        if (held && held.id !== INVITE) {
+          const x = nameThing(life, held.id), who = c.scenes.find((q) => `scene:${q.id}` === held!.to)?.npc;
+          news.push(s.life.bag[held.id] ? `${x.icon} <b>${esc(x.name)}</b> goes back into your bag.` : `${x.icon} You gave <b>${esc(x.name.toLowerCase())}</b> to ${esc(name(who ?? ''))}.`);
+        }
+        held = null;
+        const did = triesNow(c, s).filter((t) => t.did);
+        for (const t of did) if (ticked && !ticked.has(t.id)) { news.push(`✔️ ${words(t.text)}`); chime(); }
+        ticked = new Set([...(ticked ?? []), ...did.map((t) => t.id)]);
+        for (const id of s.life.had.slice(told.had)) { if (fished.delete(id)) continue; const x = nameThing(life, id); finds.push(`<small>In your bag</small><b>${x.icon} ${esc(x.name)}</b><span>${esc(x.about)}</span>`); }
         for (const id of s.life.dishes.slice(told.dishes)) { const d = dishOf(life, id)!; news.push(`${d.icon} You know how to make <b>${esc(d.name.toLowerCase())}</b> now.`); }
       }
       news.push(...letters.slice(told.letters).map((id) => `✉️ <b>${esc(letterById(c, id)!.name)}</b> is in your bag.`));

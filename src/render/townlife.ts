@@ -102,7 +102,7 @@ export function createTownLife(scene: THREE.Scene, kit: Kit) {
         (g.material as THREE.MeshBasicMaterial).opacity = f * 0.95;
       });
       const a = s.stray;
-      if (a && a.mood !== 'away') {
+      if (a) {
         if (!animal) { animal = new PetView(kit, a.kind as PetKind, 5.1); scene.add(animal.group); }
         animal.group.visible = true;
         at.set(a.x, a.y, a.z);

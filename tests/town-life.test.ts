@@ -4,7 +4,7 @@ import { TICK_RATE } from '../src/sim/constants';
 import { dayFraction } from '../src/sim/day';
 import { Button } from '../src/sim/input';
 import { CAPSULE_CENTER_Y, initPhysics } from '../src/sim/physics';
-import { askedShow, fitSlot, kitOf, mailOf, newStory, openBook, planStoryDay, showChoices, storyDayLength, type StoryContent, type StoryState } from '../src/sim/story';
+import { askedShow, curious, triesNow, withItem, fitSlot, kitOf, mailOf, askShow, newRun, newStory, openBook, planStoryDay, showChoices, storyDayLength, type StoryContent, type StoryState } from '../src/sim/story';
 import { playStory, type StoryPlay } from '../src/sim/storyworld';
 import { biting, castAt, cook, dayFinds, dishes, drift, DUSK, fitLife, give, haul, INVITE, make, newLine, newStray, nightLife, pickUp, put, recipes, STRAY, strayStep, take, writeInvite, type LifePlan, type Stray } from '../src/sim/town';
 import { newLife } from '../src/sim/storyslot';
@@ -98,11 +98,14 @@ describe('the Hook in the water', () => {
 describe('an animal of nobody\'s', () => {
   const s = plan.stray!, at = (d: number, speed = 0, fish = false) => ({ x: s.sits[0], z: s.sits[2] + d, speed, fish });
   const go = (q: Stray, you: ReturnType<typeof at>, dares: boolean, secs: number) => { for (let t = 0; t < secs * 60; t++) q = strayStep(s, q, you, dares, 1 / 60); return q; };
-  it('runs from anybody who comes on fast, and is back later', () => {
+  it('runs from anybody who comes on fast, but only down the street, and back again', () => {
     let q = go(newStray(s), at(7, 5), true, 0.1);
     expect(q.mood).toBe('flee');
-    q = go(q, at(30), true, 30);
-    expect(q).toMatchObject({ mood: 'sit', x: s.sits[0] });
+    q = go(q, at(4), true, 5);
+    expect(q).toMatchObject({ mood: 'sit', x: s.hides[0], z: s.hides[2] }); // in plain sight
+    q = go(q, { x: s.hides[0], z: s.hides[2] + 3, speed: 5, fish: false }, true, 5);
+    expect(q).toMatchObject({ mood: 'sit', x: s.sits[0], z: s.sits[2] });
+    expect(go({ ...q, x: s.hides[0], z: s.hides[2] }, { x: s.hides[0], z: s.hides[2] + 3, speed: 0, fish: false }, true, STRAY.think + 5).mood).toBe('up');
   });
   it('comes by itself to somebody who stands still, but only on a day it dares', () => {
     expect(go(newStray(s), at(4), false, 20).mood).toBe('sit');
@@ -135,6 +138,48 @@ function goTo(w: World, id: string): void {
   run(w, 70, frame());
 }
 const bag = (play: StoryPlay) => play.run.state.life!.bag;
+
+describe('showing is not giving', () => {
+  it('nothing that is shown changes hands without being asked for, and what is kept can be shown again', () => {
+    const taking = town.scenes.filter((x) => x.at === 'show' && JSON.stringify(x.body).includes(`{"k":"take","id":"${x.item}"`));
+    expect(taking.length).toBeGreaterThanOrEqual(6);
+    for (const x of taking) {
+      const free = x.body.findIndex((n) => n.steps.some((q) => 'do' in q && q.do.k === 'again'));
+      expect(free, x.id).toBeGreaterThan(-1);
+      const ask = x.body.findIndex((n) => n.ask?.some((r) => r.to === free)), take_ = x.body.findIndex((n) => n.steps.some((q) => 'do' in q && q.do.k === 'take'));
+      expect(ask, x.id).toBeGreaterThan(-1);
+      expect(take_, x.id).toBeGreaterThan(ask);
+    }
+  });
+  it('the thing has its name in what you say too, with a capital where a sentence begins', () => {
+    const r = { ...newRun(newStory(town, 1)), showing: 'glass_bell' };
+    expect(withItem(town, r, '{item}. What do you think?')).toBe('Glass bell. What do you think?');
+    expect(withItem(town, r, 'Is that {item}? {item}!')).toBe('Is that glass bell? Glass bell!');
+  });
+});
+
+describe('what there is to do', () => {
+  const tries = (s: StoryState) => Object.fromEntries(triesNow(town, s).map((t) => [t.id, t.did]));
+  it('comes up as it can be done, and is ticked off when it is', () => {
+    const s = newStory(town, 1), l = s.life!;
+    expect(tries(s)).toEqual({ letter: false, fish: false, make: false, invite: false, cat: false });
+    l.casts = 1; give(l, 'odd_boot');
+    expect(tries(s)).toMatchObject({ fish: true, show: false, put: false });
+    l.shown.push('old_bram:blue_letter');
+    expect(tries(s).show).toBe(false); // the mail does not count
+    l.shown.push('old_bram:odd_boot'); put(plan, l, 'odd_boot'); l.guest = 'elsa_bees'; s.animal = 'cat';
+    give(l, 'glass_bell');
+    expect(tries(s)).toMatchObject({ show: true, put: true, invite: true, supper: false, make: true, cat: true });
+  });
+  it('somebody is curious about a thing of theirs, never about the mail, and the mail is offered last', () => {
+    const r = newRun(newStory(town, 1)), e = { weather: 'clear' as const, fraction: 0.3, mail: 0 }, l = r.state.life!;
+    give(l, 'gold_tooth'); give(l, 'blue_letter');
+    expect(curious(town, r, e, 'old_bram')).toBe(true);
+    expect(curious(town, r, e, 'elsa_bees')).toBe(false);
+    askShow(r, 'elsa_bees');
+    expect(showChoices(town, r, e)).toEqual(['gold_tooth', 'blue_letter']);
+  });
+});
 
 describe('a day in town', () => {
   it('starts with the mail at the counter: one press takes it all, and a piece handed over has words of its own', async () => {

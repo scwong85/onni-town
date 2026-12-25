@@ -9,7 +9,7 @@ import { haunts, routineDefs, type Haunt } from './routines';
 import { hashSeed, MAX_RANK } from './stamps';
 import type { LetterPlace, LetterState, StoryState } from './storyslot';
 import { newLife, type Life } from './storyslot';
-import { dayFinds, fitLife, give, has, INVITE, inRoom, nightLife, showable, take, thingOf, type LifePlan } from './town';
+import { dayFinds, fitLife, give, has, INVITE, inRoom, nightLife, showable, take, thingOf, type LifePlan, type Try } from './town';
 import { learnSkill, moreTime, rankOf, skillBlock, skillKit, skillTree, XP } from './storyskills';
 
 export * from './storyskills';
@@ -505,6 +505,40 @@ export const letterChoices = (s: StoryState, id: string): LetterChoice[] => ['de
 /** More steps than this without a word said is a loop in the text. */
 const LOOP = 500;
 
+/** `{item}`, wherever it stands, is the thing being shown: with a capital where a sentence begins. */
+export const withItem = (c: StoryContent, run: StoryRun, text: string): string => {
+  if (!text.includes('{item}')) return text;
+  const name = ((run.showing && c.life && thingOf(c.life, run.showing)?.name) || 'this').toLowerCase();
+  return text.replace(/\{item\}/g, (_, at: number) => (/(^|[.!?…]\s+)$/.test(text.slice(0, at)) ? name[0]!.toUpperCase() + name.slice(1) : name));
+};
+/** Is there something in the bag that this person, and not just anybody, would like to see? */
+export const curious = (c: StoryContent, run: StoryRun, env: StoryEnv, npc: string): boolean =>
+  offers(c, run, env, npc).some((id) => id !== INVITE && !thingOf(c.life!, id)?.aside && showScene(c, run, env, npc, id)!.item === id);
+
+/** What there is to do in town: the things to try that have come up, and which of them are done. */
+export function triesNow(c: StoryContent, s: StoryState): (Try & { did: boolean })[] {
+  const p = c.life, l = s.life;
+  if (!p?.tries || !l) return [];
+  const been = (at: Scene['at'], item?: string) => (scenesOf(c).at.get(at) ?? []).some((x) => x.id in s.seen && (!item || x.item === item));
+  const kind = (id: string) => thingOf(p, id);
+  const is = (what: string): boolean => {
+    if (what.startsWith('fact:')) return what.slice(5) in s.facts;
+    switch (what) {
+      case 'cast': return l.casts > 0;
+      case 'lost': return Object.keys(l.bag).some((id) => ['lost', 'gift'].includes(kind(id)?.kind ?? '') && !kind(id)!.aside);
+      case 'show': return l.shown.some((x) => { const t = kind(x.split(':')[1]!); return Boolean(t && !t.aside); });
+      case 'make': return l.had.some((id) => Boolean(kind(id)?.from));
+      case 'place': return l.had.some((id) => Boolean(kind(id)?.place));
+      case 'put': return Object.keys(l.room).length > 0;
+      case 'supper': return been('supper');
+      case 'invite': return Boolean(l.guest) || been('supper') || been('show', INVITE);
+      case 'friend': return Boolean(s.animal);
+      default: throw new Error(`town life: no such thing to try: ${what}`);
+    }
+  };
+  return p.tries.map((t) => ({ ...t, did: is(t.done) })).filter((t) => t.did || !t.after || is(t.after));
+}
+
 /** Take steps up to the next line, then look past it: is a reply wanted, or is that the end? */
 function pump(c: StoryContent, run: StoryRun, env: StoryEnv): void {
   const t = run.talk!, body = bodyOf(c, t.body), from = speakerOf(c, t.body);
@@ -528,7 +562,7 @@ function pump(c: StoryContent, run: StoryRun, env: StoryEnv): void {
         if (q.c === 'live') delete run.film;
         continue;
       }
-      t.line = { who: step.who, text: run.showing && c.life ? step.text.replaceAll('{item}', (thingOf(c.life, run.showing)?.name ?? '').toLowerCase()) : step.text, ...(step.hides ? { hides: true } : {}) };
+      t.line = { who: step.who, text: withItem(c, run, step.text), ...(step.hides ? { hides: true } : {}) };
       if (step.mood) t.moods = { ...t.moods, [step.who]: step.mood };
       if (step.hides && rankOf(run.state, 'fool')) gain(run, XP.seenThrough, 'Seeing through people');
       t.step++;
@@ -593,7 +627,7 @@ export function choose(c: StoryContent, run: StoryRun, env: StoryEnv, i: number)
   if (at === undefined) return false;
   const r = bodyOf(c, t.body)[t.node]!.ask![at]!;
   delete t.replies;
-  t.you = r.text; t.node = r.to; t.step = 0; t.line = null;
+  t.you = withItem(c, run, r.text); t.node = r.to; t.step = 0; t.line = null;
   pump(c, run, env);
   return true;
 }

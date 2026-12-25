@@ -9,7 +9,7 @@
     { "id": "flour", "name": "Bag of flour", "icon": "🌾", "kind": "mat", "about": "From Aino. It says DO NOT WASTE, in pencil, twice." },
     { "id": "honey", "name": "Honey", "icon": "🍯", "kind": "mat", "about": "From Elsa. The lid is tied down with string." },
 
-    { "id": "blue_letter", "name": "Letter for the Blue Door", "icon": "✉️", "kind": "lost", "about": "\"The Blue Door, Canal Row.\" No name on the back." },
+    { "id": "blue_letter", "aside": true, "name": "Letter for the Blue Door", "icon": "✉️", "kind": "lost", "about": "\"The Blue Door, Canal Row.\" No name on the back." },
     { "id": "gold_tooth", "name": "Gold tooth", "icon": "🦷", "kind": "lost", "about": "Heavier than it looks. Somebody is chewing on the other side.", "place": "shelf" },
     { "id": "sandwich_tin", "name": "Sandwich tin", "icon": "🥪", "kind": "lost", "about": "Inside: half a sandwich, cut dead straight. You closed it again.", "place": "shelf" },
     { "id": "kite_reel", "name": "Snapped reel", "icon": "🧵", "kind": "lost", "about": "A reel with a great deal of string on it, and one handle. There were two. \"L.\" is scratched on the side." },
@@ -55,5 +55,15 @@
     { "id": "floor2", "kind": "floor", "at": [0.4, 0, 0.5], "face": 0 }
   ],
   "stray": { "kind": "cat", "sits": [7.4, 0, -53.9, 0], "hides": [-7, 0, -52.6], "near": "cat_near", "days": ["mon", "tue"] },
-  "finds": { "count": 16, "kinds": { "driftwood": 5, "sea_glass": 4, "wool": 4, "shell": 3, "flower": 3 } }
+  "finds": { "count": 16, "kinds": { "driftwood": 5, "sea_glass": 4, "wool": 4, "shell": 3, "flower": 3 } },
+  "tries": [
+    {"id": "letter", "icon": "✉️", "text": "Post the letter for the Blue Door", "how": "A slot in the bare wall beside the café.", "done": "fact:posted_blue", "at": [6.5, -53.6]},
+    {"id": "fish", "icon": "🎣", "text": "Fish with your Hook", "how": "Stand at the edge of the canal, facing the water: {hook}. When it pulls, {hook} again.", "done": "cast", "at": [4, -21.4]},
+    {"id": "show", "icon": "👜", "text": "Show somebody what you have found", "how": "Talk to them with it in your bag. A ? over somebody means they are curious.", "done": "show", "after": "lost"},
+    {"id": "make", "icon": "🔨", "text": "Make something at your bench", "how": "Upstairs at home. It takes what you find on the ground or fish up.", "done": "make", "at": [8.9, -13.2]},
+    {"id": "put", "icon": "🖼️", "text": "Put something up in your room", "how": "A shelf, a wall, the floor. Guests look.", "done": "put", "after": "place", "at": [8.9, -13.2]},
+    {"id": "invite", "icon": "💌", "text": "Ask somebody to supper", "how": "Write an invitation at your table, then talk to somebody and give it to them.", "done": "invite", "at": [8.9, -13.2]},
+    {"id": "supper", "icon": "🍲", "text": "Cook, and open the door in the evening", "how": "At home: the stove, and then the table.", "done": "supper", "after": "invite", "at": [8.9, -13.2]},
+    {"id": "cat", "icon": "🐈", "text": "Win over the stray by the café", "how": "Don't walk up to it. Stand still nearby, and wait. It likes fish.", "done": "friend", "at": [7.4, -53.9]}
+  ]
 }

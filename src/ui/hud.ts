@@ -173,6 +173,8 @@ export class Hud {
   /** Story mode's words for the dialogue box (ui/story.ts); `next`: a tap moves on, false while it waits for an answer. */
   /** Town life: what a thing found is called, and a prompt of its own (`busy`: something else is in reach). */
   thing: ((kind: string) => { icon: string; name: string }) | null = null;
+  /** Town life: something came up on the Hook: it has a moment of its own. */
+  caught: ((kind: string) => void) | null = null;
   storyHint: ((device: Device, busy: boolean) => string | null) | null = null;
   story: ((device: Device) => { html: string; next: boolean } | null) | null = null;
   /** A prompt swiped away on a phone stays away until it says something else (numbers aside). */
@@ -395,6 +397,7 @@ export class Hud {
     else if (e.type === 'coins' && e.playerId === localId && e.why === 'treasure') this.whisper(`💰 Buried treasure! +${e.coins} 🪙`, 2200);
     else if (e.type === 'gather' && e.playerId === localId) {
       const own = this.thing?.(e.kind);
+      if (own && e.why === 'cast' && this.caught) { this.caught(e.kind); return; }
       if (own) { this.whisper(`${own.icon} ${own.name}`); return; }
       const m = getMaterial(e.kind);
       // M28: what it is for tonight (a pet's wish, the pinned project), if anything.
@@ -785,7 +788,7 @@ export class Hud {
         const npc = getNpcDef(act.npcId);
         const pose = npcAt(level, act.npcId, secs, state.plan?.schedule, state.day.dayLength);
         const mark = this.marks.get(act.npcId);
-        const q = mark === '!' ? ` · <b class="qmark">!</b> has ${state.plan?.story ? 'something to say' : `a ${this.roundDay ? 'favour' : 'quest'} for you`}` : mark === '?' ? ' · <b class="qmark">?</b> bring back what they asked for' : mark === '…' ? ' · just a chat' : '';
+        const q = mark && state.plan?.story?.door ? ` · <b class="qmark">${mark}</b> ${mark === '?' ? 'curious about your bag' : 'has something to say'}` : mark === '!' ? ` · <b class="qmark">!</b> has ${state.plan?.story ? 'something to say' : `a ${this.roundDay ? 'favour' : 'quest'} for you`}` : mark === '?' ? ' · <b class="qmark">?</b> bring back what they asked for' : mark === '…' ? ' · just a chat' : '';
         html = `<b>${glyph(device, 'interact')}</b> Talk to ${npc.name} <span class="muted">${describeStop(pose.stop, pose.walking) || npc.title}</span>${q}`;
       }
       else if (!act && state.task?.result === 'open' && taskDef(state.task.id)?.kind === 'handover' && p.mode === 'grounded' && !chainReady(taskDef(state.task.id)!, state.task.helpers, chainLink(state.pets ?? []))) {
@@ -913,7 +916,8 @@ export class Hud {
       if (key.startsWith('|')) key = `wild${key}${wild.kind}`; // to be read on the move
     }
     const own = p && playing && !p.scene ? this.storyHint?.(device, busy) : null;
-    if (own) { html = own; key = 'story'; }
+    if (own?.startsWith('+')) { html = `${html}<br>${own.slice(1)}`; key = `story${key}`; } // beside what else can be done here
+    else if (own) { html = own; key = 'story'; }
     this.set(this.prompt, 'prompt', html);
     this.promptNow = key;
     // Swiped away: it stays away until there is something new to do (or nothing at all for a moment).

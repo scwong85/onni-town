@@ -15,6 +15,8 @@ import type { Vec3 } from './types';
 export type ThingKind = 'mat' | 'lost' | 'gift' | 'thing';
 export type Place = 'floor' | 'wall' | 'shelf';
 export interface Thing {
+  /** Not yours to show about (the mail): offered last, and nobody is said to be curious about it. */
+  aside?: boolean;
   id: string; name: string; icon: string; kind: ThingKind;
   /** What you see when you look at it: never what to do with it. */
   about?: string;
@@ -50,7 +52,11 @@ export interface LifePlan {
   stray?: StrayPlan;
   /** What lies about town each morning: how many, and thing id to how likely. */
   finds: { count: number; kinds: Record<string, number> };
+  /** What there is to do here, in the order it is suggested. Each is ticked off once it has been done. */
+  tries?: Try[];
 }
+/** Something to try. `done` and `after`: `cast`, `lost`, `show`, `make`, `place`, `put`, `invite`, `supper`, `friend` or `fact:<id>`. */
+export interface Try { id: string; icon: string; text: string; how: string; done: string; after?: string; at?: [number, number] }
 
 /** The invitation you write yourself: carried and handed over like any other thing. */
 export const INVITE = 'invite';
@@ -138,7 +144,8 @@ export const inRoom = (l: Life, id: string): boolean => Object.values(l.room).in
 
 /** What you could show or give somebody: lost things, gifts and the invitation, the newest first. Each only once to a person. */
 export const showable = (p: LifePlan, l: Life, npc: string): string[] =>
-  Object.keys(l.bag).filter((id) => (id === INVITE || ['lost', 'gift'].includes(thingOf(p, id)?.kind ?? '')) && !l.shown.includes(`${npc}:${id}`)).reverse();
+  Object.keys(l.bag).filter((id) => (id === INVITE || ['lost', 'gift'].includes(thingOf(p, id)?.kind ?? '')) && !l.shown.includes(`${npc}:${id}`)).reverse()
+    .sort((a, b) => Number(Boolean(thingOf(p, a)?.aside)) - Number(Boolean(thingOf(p, b)?.aside)));
 
 /** A slot that fits the story as it is written now. */
 export function fitLife(p: LifePlan, l: Life, mail: readonly string[]): Life {
@@ -206,14 +213,16 @@ const sunkNear = (p: LifePlan, l: Life, day: string, at: { x: number; z: number 
 // ---- The stray -----------------------------------------------------------------------------------------
 
 /** How close you may come (m): at a run, on foot, and standing still; how long it stays away and makes up its mind (s). */
-export const STRAY = { run: 9, walk: 5, still: 0.6, watch: 8, away: 9, think: 3.5, fish: 1.2, walkSpeed: 1.4, runSpeed: 6.5, near: 1.5 } as const;
-export interface Stray { x: number; y: number; z: number; yaw: number; /** `up`: the way to it is over (it has come to you). */ mood: 'sit' | 'flee' | 'away' | 'come' | 'up'; /** Ticks in this mood. */ t: number; moving: boolean }
+export const STRAY = { run: 9, walk: 5, still: 0.6, watch: 8, think: 3.5, fish: 1.2, walkSpeed: 1.4, runSpeed: 6.5, near: 1.5 } as const;
+export interface Stray { x: number; y: number; z: number; yaw: number; /** `up`: the way to it is over (it has come to you). */ mood: 'sit' | 'flee' | 'come' | 'up'; /** Ticks in this mood. */ t: number; moving: boolean }
 export const newStray = (s: StrayPlan): Stray => ({ x: s.sits[0], y: s.sits[1], z: s.sits[2], yaw: s.sits[3], mood: 'sit', t: 0, moving: false });
 const toward = (q: Stray, x: number, z: number, step: number): Stray => {
   const dx = x - q.x, dz = z - q.z, d = Math.hypot(dx, dz);
   if (d <= step) return { ...q, x, z, moving: false };
   return { ...q, x: q.x + (dx / d) * step, z: q.z + (dz / d) * step, yaw: Math.atan2(dx, dz), moving: true };
 };
+/** Where it goes when you come too close: whichever of its two places is further from you. It never leaves the street. */
+const refuge = (s: StrayPlan, you: { x: number; z: number }) => (Math.hypot(you.x - s.sits[0], you.z - s.sits[2]) > Math.hypot(you.x - s.hides[0], you.z - s.hides[2]) ? s.sits : s.hides);
 /** One tick of it. It wants to be left alone; stand still long enough (a fish helps), on a day it dares, and it comes by itself. */
 export function strayStep(s: StrayPlan, q: Stray, you: { x: number; z: number; speed: number; fish: boolean }, dares: boolean, dt: number): Stray {
   const rate = 1 / dt, d = Math.hypot(you.x - q.x, you.z - q.z), n: Stray = { ...q, t: q.t + 1, moving: false };
@@ -224,14 +233,13 @@ export function strayStep(s: StrayPlan, q: Stray, you: { x: number; z: number; s
   }
   switch (q.mood) {
     case 'sit': {
-      const look = d < STRAY.watch ? { ...n, yaw: Math.atan2(you.x - q.x, you.z - q.z) } : { ...n, yaw: s.sits[3] };
+      const look = d < STRAY.watch ? { ...n, yaw: Math.atan2(you.x - q.x, you.z - q.z) } : n;
       // It counts only the time you stand still near it.
       if (!calm || d > STRAY.watch) return { ...look, t: 0 };
       return dares && look.t > (you.fish ? STRAY.fish : STRAY.think) * rate ? { ...look, mood: 'come', t: 0 } : look;
     }
     case 'come': return d <= STRAY.near ? to('up') : toward(n, you.x, you.z, STRAY.walkSpeed * dt);
-    case 'flee': { const m = toward(n, s.hides[0], s.hides[2], STRAY.runSpeed * dt); return m.moving ? m : { ...m, mood: 'away', t: 0 }; }
-    case 'away': return n.t > STRAY.away * rate && d > STRAY.watch ? newStray(s) : n;
+    case 'flee': { const to_ = refuge(s, you), m = toward(n, to_[0], to_[2], STRAY.runSpeed * dt); return m.moving ? m : { ...m, mood: 'sit', t: 0 }; }
     case 'up': return { ...n, yaw: Math.atan2(you.x - q.x, you.z - q.z) };
   }
 }

@@ -2,7 +2,7 @@
 day mon town: Monday
   recap: New town, new job. The post office gave you the room upstairs, a satchel, and a Hook on a line.
   goal: Halla has the day's mail. After that, the day is yours.
-  goal if have blue_letter: One letter is for the Blue Door, on Canal Row, next to the café.
+  goal if have blue_letter: Bring the mail round, in any order. The rest of the day is yours.
   goal if fact posted_blue_day: Nothing you have to do. Have a look round. Your own bed ends the day.
   weather: clear
   start: counter
@@ -37,6 +37,7 @@ scene mon_dawn at dawn
     halla: No. I asked, the first year. Nobody had an answer, and the postage is always right.
   ! give blue_letter
   halla: The Hook was your predecessor's. It takes parcels, railings and, I am told, fish. Your own door is the one on the left there.
+  halla: I have also written down what people do here, since new people do not ask. It is in your notebook.
   halla: Nobody will hurry you. When it is dark you go to bed. That is the whole of the rule book. I wrote it myself.
 
 # ---- Halla
@@ -63,8 +64,14 @@ scene halla_tin with halla at show sandwich_tin
     halla: I had eaten the other half.
   * Do you want to… keep the sandwich?
     halla: Egg. No.
-  ! take sandwich_tin
-  ! trust halla +1
+  > She puts the tin down on the counter, exactly half way between the two of you.
+  * It's yours. Take it.
+    ! take sandwich_tin
+    ! trust halla +1
+  * I only wanted to show you.
+    halla: Then I have seen it. Keep the lid on.
+    ! again
+    -> end
   halla: You did not have to bring it. It's… it is a good tin. Thank you.
 
 scene halla_blue with halla at show blue_letter
@@ -114,7 +121,13 @@ scene saga_first with saga
 
 scene saga_bell with saga at show glass_bell
   if: seen saga_rose
-  > You put it over the rose, to see. It fits as if somebody had measured.
+  > You hold it over the rose, to see. It fits as if somebody had measured.
+  * Leave it there. It's for her.
+    > You let go.
+  * Lift it off again. It was only to look.
+    saga: Oh. No, of course. It's yours. We were only *trying it on*, weren't we, madam.
+    ! again
+    -> end
   > The petals stop moving. Saga doesn't say anything for quite a long time, for Saga.
   saga: Where did you get this?
   * From me. I made it.
@@ -187,6 +200,12 @@ scene elsa_bench with elsa
 scene elsa_lamp with elsa at show reading_lamp
   if: fact bench
   > She lights it with one of her own matches. It makes a small green room, just big enough for two hands and a page.
+  * It's for you.
+    > She puts her hand flat on the bench beside it, the way you would with a shy dog.
+  * Isn't it nice? I'm keeping it.
+    elsa: It is very nice. One should keep the things one makes, at least for a while.
+    ! again
+    -> end
   elsa: Well, now. Who has been so kind?
   * I have. I saw you on the bench.
     elsa: You saw me, and you went home and made something. Most people see me and tell me I shall catch cold.
@@ -346,6 +365,12 @@ scene lumi_broken with lumi at show kite_reel
 
 scene lumi_mended with lumi at show kite_reel_mended
   > Lumi winds it forwards, then backwards, then forwards with her eyes shut.
+  * It's yours. I mended it for you.
+    lumi: For me? I'd have settled for "back".
+  * Can I hang on to it a bit longer?
+    lumi: All right. I know where you live. You're the third light.
+    ! again
+    -> end
   lumi: It's better than before. Before, it clicked. I thought clicking was normal.
   * I made the handle from driftwood.
     lumi: Then it's been to sea and it's been to me. I'm writing that on the side.
@@ -425,6 +450,13 @@ scene bram_tooth with bram at show gold_tooth
     bram: Things shrink in water. It's well known.
   * Twenty-four carats, you said.
     bram: Brass, with ambitions.
+  > He holds out his hand. It isn't quite steady.
+  * Here you are. It's yours.
+    > You put it in his hand.
+  * I think I'll hang on to it for now.
+    bram: Finders keepers! Quite right. That's the law of the sea. I'll… I'll have soup.
+    ! again
+    -> end
   > He turns his back, does something with a great deal of effort, and turns round smiling.
   ! take gold_tooth
   ! trust bram +1
@@ -497,7 +529,7 @@ scene ilmari_any with ilmari at show any
     ilmari: No, no. Only one always hopes.
 
 # ---- The slot
-scene slot_first at spot 6.5 0 -53.6 mark
+scene slot_first at spot 6.5 0 -53.6 letter
   if: have blue_letter
   > Between Mrs Pip's house and the café there is a wall where a house should be. It has been painted the same white as nothing in particular.
   > In the middle, at the height of your hand, is a brass slot. It's the only thing on the wall that anybody polishes.

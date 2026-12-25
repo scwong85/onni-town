@@ -248,12 +248,15 @@ A story with a `life.json` beside its texts (`story/town/`) is one you live as y
 | In the text | What it does |
 |---|---|
 | `with lumi at show kite_reel` | what they say when you show them that thing (`any`: whatever you show). `{item}` is its name. Each is said once |
+| `take kite_reel` in such a scene | the thing is given. **Always ask first**: a reply to give it, and one to keep it with `! again` and `-> end` (a test checks this) |
 | `with saga at mail rose` | what they say the moment that parcel is theirs |
 | `with elsa at supper` | at your table, once they were asked |
 | `have fish 2`, `had fish`, `room odd_boot`, `built jetty`, `guest elsa`, `dish fish_soup`, `posted rose` | conditions: in the bag, ever found, in your room, stands, comes tonight, is on the table, was delivered |
 | `give honey`, `take fish 2`, `dish fish_soup`, `guest elsa`, `build jetty` | changes: into the bag, out of it, a recipe learned, is coming to supper, stands from tomorrow |
 
 Under a `day`: `route elsa: 0 home knitting, 0.3 garden with the bees` (where somebody is, by the part of the day), `absent: kai`, and `mail rose: florist_box to saga` for each parcel of the day.
+
+`tries` in `life.json` is what there is to do, in the order it is suggested: `done` and `after` are `cast`, `lost`, `show`, `make`, `place`, `put`, `invite`, `supper`, `friend` or `fact:<id>`; `at` is where. A thing with `aside` is not the player's own (the mail): it is offered last.
 
 `python3 tools/story.py` knows every thing by name and says so when one is misspelt; the checker plays the days with bots that fish, make, cook, show and invite, and fails if a scene, an answer or an ending can't be reached.
 

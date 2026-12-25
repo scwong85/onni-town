@@ -4566,6 +4566,10 @@ describe('Town life (a test)', () => {
     await page.waitForFunction(() => Boolean((window as any).__onni.world.story?.run.talk), undefined, { timeout: 20_000 });
     await read();
     const prompt = (text: string) => page.waitForFunction((t) => { const el = document.querySelector<HTMLElement>('#prompt'); return el?.style.display === 'block' && el.textContent!.includes(t); }, text, { timeout: 15_000 });
+    // What there is to do is on screen, and the post office's keeper has more to say (a mark over her head).
+    await page.waitForSelector('#tw-tries [data-try="fish"]', { state: 'attached', timeout: 10_000 });
+    expect(await page.textContent('#tw-tries')).toContain('Post the letter');
+    expect(await page.evaluate(() => document.body.innerText)).not.toMatch(/\{\w+\}/);
     // At the water the Hook goes in, comes back with something, and the notebook has it.
     await teleport(page, 4, 0.95, -21.2);
     await page.evaluate(() => { (window as any).__onni.world.state.players[0].facing = Math.PI; });
@@ -4575,10 +4579,14 @@ describe('Town life (a test)', () => {
     await snap(page, '130-town-hook');
     await page.keyboard.press('KeyV', { delay: 60 });
     await page.waitForFunction(() => !(window as any).__onni.world.state.plan.story.line, undefined, { timeout: 5000 });
+    await page.waitForFunction(() => document.querySelector('#tw-catch')?.classList.contains('on') || document.querySelector('#tw-catch b'), undefined, { timeout: 5000 });
+    expect(await page.textContent('#tw-catch')).toContain('You pulled up');
+    await page.waitForFunction(() => !document.querySelector('#tw-tries [data-try="fish"]'), undefined, { timeout: 5000 }); // ticked off
     await page.evaluate(() => { const l = (window as any).__onni.world.story.run.state.life; Object.assign(l.bag, { driftwood: 2, wool: 3, odd_boot: 1 }); l.guest = 'elsa_bees'; });
     await page.keyboard.press('Tab', { delay: 60 });
     await page.waitForSelector('#story-page .tw-bag');
     expect(await page.textContent('#story-page')).toContain('One boot');
+    expect(await page.textContent('#story-page .tw-tries .did')).toContain('Fish with your Hook');
     await page.click('#st-close');
     // Home: something up on the shelf, something made, supper on the table, and somebody at it.
     await teleport(page, 8.9, 0.95, -12.8);

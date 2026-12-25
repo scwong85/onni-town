@@ -46,7 +46,7 @@ scene slot_empty at spot 6.5 0 -53.6 mark
 
 # ---- The stray
 scene cat_near at call
-  day: tue
+  if: have fish or seen mon_dusk
   > You stand still. The cat looks at your boots, at your knees, and at the place in the air where you might have a fish.
   [if have fish] > You do have a fish. This is the best thing that anybody has said to it all week.
   > It gets up, stretches one leg at a time, and walks into your shin on purpose.
@@ -102,6 +102,13 @@ scene marit_mark with marit at show bookmark
     marit: I've had it since I was nine. It's always been true.
   * Where did you leave it?
     marit: In a sentence. It must have got out.
+  > She has page 340 open already.
+  * Have it back.
+    > She puts it in, and shuts the book on it quickly, before it can change its mind.
+  * I'm using it, actually.
+    marit: "Property is theft." Said by a man with a very nice house. Go on, then.
+    ! again
+    -> end
   ! take bookmark
   ! trust marit +1
 
@@ -300,4 +307,5 @@ scene tue_dusk at dusk
   [if not fact elsa_signed, not fact elsa_nameless] > The street lamp by the fountain stays on all night. Somebody is still sitting under it when you lie down.
   [if seen saga_bell] > By the flower shop something round catches the moon, and holds on to it.
   [if had blue_key] > You hang the key up. The ribbon is a colour that you've seen today, but you can't think where.
-  > The third stair creaks. You're the only one in the house. Then something small and rather heavy lies down on your feet.
+  > The third stair creaks. You're the only one in the house.
+  [if fact cat] > Then something small and rather heavy lies down on your feet.
