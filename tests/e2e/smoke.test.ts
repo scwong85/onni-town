@@ -3460,6 +3460,7 @@ describe('Onboarding: the guide, the Deliver-to card and the day clock', () => {
     await page.keyboard.press('Enter');
     await page.waitForSelector('#story-dawn #st-start', { timeout: 60_000 });
     expect(await page.textContent('#story-dawn')).toMatch(/day 3\b/i);
+    await page.evaluate(() => localStorage.removeItem('onni.save')); // the browser context is shared: the next story starts at its first day
     expect(errors).toEqual([]);
     await page.close();
   }, 240_000);
@@ -4183,7 +4184,7 @@ describe('Story mode (framework)', () => {
     await expect.poll(() => story((r) => Boolean(r.talk))).toBe(false);
     await evening();
     await page.waitForSelector('#story-ending[data-ending]');
-    expect(await page.$$eval('#story-ending .st-so', (els) => els.length)).toBeGreaterThan(0); // what the choices led to
+    expect((await page.textContent('#story-ending .st-goal'))!.length).toBeGreaterThan(20); // how it ended, in words
     await snap(page, `121-ending-${id}`);
     expect(await page.evaluate((n) => (window as any).__onni.save().story[n].ended, id)).toBeTruthy();
     expect(errors).toEqual([]);
