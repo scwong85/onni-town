@@ -1,0 +1,229 @@
+# ---- Day 28, Tuesday: a storm. Who wrote "Is anybody there?" ----
+# Lindqvist's van goes into the canal with the ballot box on board. He could have let it float away.
+# He signs for it in pencil. And presses so hard on the full stop that it goes through.
+
+flag van_in
+flag on_the_van
+flag van_sank
+flag box_home
+flag lind_wrote
+
+day pencil storm: Tuesday: the full stop
+  task: none
+  recap: Tomorrow at six they vote. The envelopes are already coming in, and Halla has locked them in the ballot box. The shortest letter came from Road 7, the next road to Grandpa's. At the last door there were two children and their grandmother. She came to Onni for a sack, with a red sledge.
+  start: door_you28
+  place halla: door_halla28
+  place hilda: door_hilda28
+  place aatos: nowhere
+  place rag: nowhere
+  place olli: ferry_pier
+  place lindqvist: nowhere
+  place bram: boat_bram8
+  place np: nowhere
+  block raft: 25 0.1 -26.2 2.8 0.5 2.6
+  block crate: 28.4 0.7 -28.6 1.8 0.8 1.8
+  block raft: 32.2 0.1 -30 2.6 0.5 2.6
+  goal: It's blowing up. Ask Halla where the ballot box has got to.
+  goal if fact van_in, not fact lind_wrote: THE VAN'S IN THE CANAL! The box is in it! Over whatever floats, before it goes down!
+  goal if fact lind_wrote: Finish the day when you're ready.
+  until: fact lind_wrote
+
+scene pencil_dawn at dawn
+  day: pencil
+  @ film
+  @ light 0.2
+  @ put halla door_halla28
+  @ put hilda door_hilda28
+  @ put you door_you28
+  @ face halla you
+  @ face you halla
+  @ face hilda you
+  @ shot 17 2.4 -4.6 look 12.6 1 -10.4
+  > The wind had taken the "P" off the front of the post office. It now said "OST OFFICE". That's cheese, where Lempi's from.
+  @ close halla
+  halla (worried): The rules say that both sides must keep an eye on the box. We've had it for a night. So he has it for a night. It was his turn to bring it back at eight.
+  @ close you
+  you (worried): It's NINE!
+
+scene pencil_halla with halla
+  day: pencil
+  if: not fact lind_wrote
+  @ film
+  @ put halla door_halla28
+  @ put hilda door_hilda28
+  @ put you door_you28
+  @ face halla you
+  @ face you halla
+  @ two you halla
+  you (doubt): You gave LINDQVIST the ballot box?
+  @ close halla
+  halla (stern): I did. He has never told a lie in this office. I cannot say that of anybody else who comes in here.
+  @ sound horn
+  @ sound splash
+  @ put van van_water28
+  @ put lindqvist lind_roof28
+  @ put urn urn_roof28
+  @ shot 32 3 -20 look 37.6 0.6 -29
+  > It was down by the canal. The road was ice, and then there wasn't any road. The van was in the water up to its windows, and he was standing on the roof.
+  > He had his hat on. He was holding the box.
+  @ close lindqvist
+  @ feel lindqvist worried
+  lindqvist (calm): Good morning! I'm afraid I'm late!
+  @ close you
+  you (shocked): It's going DOWN!
+  ! fact van_in
+  ! timer 7 van_under: THE VAN! Along the quay, and out over whatever floats!
+
+scene van_1 at spot 25 0.1 -26.2 beacon
+  day: pencil
+  if: fact van_in, not fact lind_wrote
+  priority: 5
+  ! xp 10 It's floating
+  ! timer 7 van_under: He's up to his ankles! On, to the roof!
+
+scene van_2 at spot 32.2 0.1 -30 beacon
+  day: pencil
+  if: seen van_1, not fact lind_wrote
+  priority: 6
+  ! timer off
+  ! fact on_the_van
+  ! xp 80 You got to the box
+  ! then van_roof
+
+scene van_under at call
+  day: pencil
+  ! fact van_sank
+  ! then van_roof
+
+scene van_roof at call
+  day: pencil
+  @ film
+  @ put van van_water28
+  @ put lindqvist lind_roof28
+  @ put urn urn_roof28
+  @ put you you_roof28
+  @ face you lindqvist
+  @ face lindqvist you
+  @ shot 32.4 2.8 -23.6 look 37.4 1.4 -29
+  [if fact on_the_van] @ close lindqvist
+  [if fact on_the_van] lindqvist (calm): The box first, please, Ronja. I can swim. I don't believe that it can.
+  [if not fact on_the_van] > He was up to his waist when I got there. He was holding the box over his head with both hands, like a waiter.
+  [if not fact on_the_van] @ close lindqvist
+  [if not fact on_the_van] lindqvist (tired): It's quite dry. I've been careful. I can't say the same for myself.
+  @ close you
+  you (shocked): You could have let GO of it!
+  @ close lindqvist
+  @ feel lindqvist doubt
+  lindqvist (doubt): Yes. That did occur to me. There are people's names in it.
+  @ sound splash
+  > We got it in, and then we got him in. Eino came with a rope. He said three words, and one of them was "hat".
+  ! fact box_home
+  ! then pencil_signs
+
+scene pencil_signs at call
+  day: pencil
+  @ film
+  @ black on
+  @ gone van
+  @ light 0.7
+  @ put lindqvist stove_lind28
+  @ put you stove_you28
+  @ put hilda stove_hilda28
+  @ put halla halla_desk24
+  @ put urn stove_urn28
+  @ put lantern stove_lamp28
+  @ face lindqvist you
+  @ face you lindqvist
+  @ face hilda lindqvist
+  @ face halla urn
+  @ wait 0.6
+  @ black off
+  @ shot 17 2.2 -5.4 look 12.4 1 -10.4
+  > Halla had put him by the lamp, in Rasmus's other jumper. It had a moose on. His pens were lying in a row on the counter. The ink had run out of all of them.
+  @ close halla
+  halla (calm): Nine envelopes. All dry. You must sign that you have handed them over.
+  @ close lindqvist
+  lindqvist (tired): I've nothing to write with.
+  @ close hilda
+  hilda (thinking): First: there's a pencil behind my ear. Second... no. Just the pencil.
+  @ sound paper
+  @ close lindqvist
+  > "Handed over, nine envelopes." He writes very evenly. And then he put the full stop.
+  @ sound heart
+  @ close you
+  @ feel you shocked
+  > It went right through the paper.
+  @ close hilda
+  @ feel hilda sad
+  > Hilda had seen it. She was looking at me. "Who presses like that?"
+  @ close you
+  @ feel you thinking
+  > A grandmother on page nine. A road with four doors. A sister, in the wrong month. I got it out of my bag, and I put it on the counter next to the other one.
+  you (sad): "Is anybody there?"
+  @ close lindqvist
+  @ feel lindqvist shocked
+  @ wait 1.5
+  > He didn't touch it.
+  lindqvist (sad): I was nine. I'd written a whole page. And I rubbed it out, because it sounded like begging.
+  lindqvist (sad): My sister said, "Just ask them if there's anybody there." She was six. She said that you've got to begin somewhere.
+  @ close you
+  @ feel you sad
+  > He hadn't said "Ronja". He'd stopped saying it.
+  @ close lindqvist
+  lindqvist (tired): I waited by the gate every day in January. And in February. In March I stopped. I had something else to do, in March.
+  @ wait 1
+  lindqvist (doubt): So I made a company that answers. Three days. Everybody, always. I thought that if somebody had only...
+  > He looked at the moose. He buttoned a button that wasn't there.
+  @ two you lindqvist
+  * It was lying in a sack. Hilda was sitting on it.
+    @ close hilda
+    @ feel hilda crying
+    hilda (sad): For forty years. I thought it was a cushion.
+    @ close lindqvist
+    lindqvist (doubt): A cushion.
+    > I think he nearly laughed. It was very close.
+  * Why did you never say that it was yours?
+    @ close lindqvist
+    lindqvist (calm): You'd have been kind to me. I wouldn't have known what I'd won with.
+  * [if skill talk] ...What did it say, the page that you rubbed out?
+    @ close lindqvist
+    @ feel lindqvist sad
+    lindqvist (sad): What we'd got in the larder. How many steps there are to the gate. That she could whistle.
+    ! xp 20 She could whistle
+  @ close lindqvist
+  lindqvist (calm): I'll still speak tomorrow. I still think that I'm right. I'd like you to know that.
+  ! fact lind_wrote
+  ! xp 80 He was nine
+  @ gone lindqvist
+
+scene pencil_dusk at dusk
+  day: pencil
+  @ film
+  @ light 0.9
+  ! fact lind_wrote
+  @ gone lindqvist
+  @ gone urn
+  @ gone halla
+  @ put aatos rag_steps25
+  @ put you you_steps25
+  @ put lantern lamp_steps25
+  @ gone hilda
+  @ gone rag
+  @ face aatos you
+  @ face you aatos
+  @ shot -19.6 2.1 -45.2 look -18.6 1 -50.6
+  @ close you
+  you (sad): You oil the gate. On Road 7. That's HIS gate.
+  @ close aatos
+  @ feel aatos sad
+  @ wait 1
+  aatos (sad): Blond lad. Never said anything. He'd stand there with his hand on it. I had to say, "Nothing today." Every day.
+  aatos (tired): You say it so that they can go in.
+  @ close you
+  @ feel you crying
+  > The letter was still in my bag. It's the only one of the forty-one that nobody has answered. And I still didn't know what to put.
+
+deed if fact on_the_van: You got out to Lindqvist's van before it sank.
+  so: He handed you the ballot box first.
+deed if fact lind_wrote: You found out who wrote "Is anybody there?"
+  so: He was nine. He still thinks that he's right.

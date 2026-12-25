@@ -1,0 +1,295 @@
+# ---- Day 24, Friday: a quiet day. Why did Ilmari do it? ----
+# Ragnar sorts post with Hilda. The run: he has gone out on his round in slippers, with Hilda's spoons.
+# Ilmari comes at six, and says why he voted yes. And Bram asks whether there was anything else they could have done.
+
+flag slippers
+flag spoons_back
+flag spoons_out
+flag rag_found
+flag ilmari_why
+flag bram_told
+
+day counter quiet: Friday: one minute
+  recap: Ilmari hung up the paper himself. He won't say why. And he has the granary's ledger: after the vote every family in Onni fetched some of the grain, and signed for it. It's 211 names. Tomorrow at six the town wants an answer from the five.
+  start: you_desk24
+  place rag: rag_desk24
+  place hilda: hilda_desk24
+  place halla: halla_desk24
+  place bram: boat_bram8
+  place pip: pip_door24
+  place lemp: nowhere
+  place eino: eino_net
+  place ilmari: nowhere
+  place rasmus: rasmus_door
+  place lindqvist: nowhere
+  place np: nowhere
+  block raft: 8 0.1 -26.2 3 0.5 3
+  block skiff: 4 0.5 -29 4 1 2.4
+  block raft: -0.6 0.1 -31.6 2.6 0.5 2.6
+  goal: Ragnar and Hilda are sorting the post together. Talk to Hilda.
+  goal if fact slippers, not fact rag_found: HILDA'S SPOONS! He's posting them! Get them out of the letterboxes, and find him!
+  goal if fact rag_found, not fact bram_told: Captain Bram wants to ask you something, down by the canal.
+  goal if fact rag_found, fact bram_told, not seen sisters: Mrs Pip has got a visitor, or a letter. Go and see her, over the canal.
+  goal if fact rag_found, fact bram_told, seen sisters: Finish the day. Ilmari is coming to the post office at six.
+  until: fact rag_found, fact bram_told
+
+scene counter_dawn at dawn
+  day: counter
+  @ film
+  @ light 0.05
+  @ put table table24
+  @ put rag rag_desk24
+  @ put hilda hilda_desk24
+  @ put halla halla_desk24
+  @ put you you_desk24
+  @ face rag hilda
+  @ face hilda rag
+  @ face halla rag
+  @ face you rag
+  @ shot 17 2.4 -4.4 look 12.4 0.9 -10.4
+  > Halla had let him behind the counter. She'd given him the second-best stamp.
+  @ close rag
+  rag (happy): Harbour. Harbour. Hill. School. That one's for the baker, but he'll have moved his box again.
+  > His hands knew all of it. He never once looked at them. He looked at Hilda.
+  @ close hilda
+  @ feel hilda happy
+  hilda (sly): First: he's faster than I am. Second: he's got the Hill in with the Island. Shall I tell him?
+  @ close rag
+  @ feel rag sly
+  rag (sly): She's got it upside down again. She always did.
+
+scene counter_hilda with hilda
+  day: counter
+  @ film
+  @ gone rag
+  @ put hilda hilda_desk24
+  @ put halla halla_desk24
+  @ put you you_desk24
+  @ face you hilda
+  @ face hilda you
+  @ two you hilda
+  you (doubt): Where is he?
+  @ close hilda
+  @ feel hilda shocked
+  > She'd only turned round to get the string. There was a cup there, and it was still turning on its saucer.
+  @ close halla
+  halla (worried): The second bag is gone. There was nothing in it. There were... Hilda. There were your spoons in it.
+  @ close hilda
+  hilda (worried): He's gone on his round. In his slippers. He'll have put one in every box from here to the school. What were they?
+  @ close you
+  you (doubt): Silver?
+  @ close hilda
+  hilda (sad): My mother's.
+  ! fact slippers
+  ! timer 9 spoons_gone: HILDA'S SPOONS! The first box is by the canal steps, and then over the boats!
+
+scene spoon_1 at spot 9.4 0 -22 beacon
+  day: counter
+  if: fact slippers, not fact rag_found
+  priority: 5
+  @ sound catch
+  ! xp 10 A teaspoon
+  ! timer 8 spoons_gone: The next one's over there! Across the boats!
+
+scene spoon_2 at spot -1.6 0 -38 beacon
+  day: counter
+  if: seen spoon_1, not fact rag_found
+  priority: 6
+  @ sound catch
+  ! xp 10 A tablespoon
+  ! timer 8 spoons_gone: THERE HE GOES! On, to Hilda's street!
+
+scene spoon_3 at spot -16.6 0 -50 beacon
+  day: counter
+  if: seen spoon_2, not fact rag_found
+  priority: 7
+  ! timer off
+  ! fact spoons_back
+  ! xp 60 All the spoons
+  ! then slippers_home
+
+scene spoons_gone at call
+  day: counter
+  ! fact spoons_out
+  ! then slippers_home
+
+scene slippers_home at call
+  day: counter
+  @ film
+  @ gone hilda
+  @ put rag rag_steps25
+  @ put you you_steps25
+  @ face rag you
+  @ face you rag
+  @ shot -19.6 2.1 -45.2 look -18.6 1 -50.6
+  > He was standing on Hilda's step in his slippers. He'd looked at the number on the door, and he'd looked in his bag.
+  > There was only one thing left in it.
+  @ close rag
+  @ feel rag worried
+  rag (worried): It's this one that I can never do, miss. I get as far as the step. What does one say?
+  @ close you
+  @ feel you thinking
+  > It was the ladle.
+  * Say, "I've brought your ladle back."
+    @ close rag
+    rag (thinking): "I've brought your ladle back." ...That's very good. That's quite natural.
+    ! trust hilda +1
+  * You live here, Ragnar.
+    @ close rag
+    @ feel rag shocked
+    > He turned round, and he read the number on the door again.
+    rag (warm): Do I? Well. That IS lucky.
+    ! trust hilda +1
+  @ close rag
+  @ feel rag happy
+  > So he knocked at his own front door, and he waited. And Hilda had run the whole way, with her knee, and round the back, to open it.
+  [if fact spoons_out] > We never found the sixth one. The baker has got a very good spoon now. He won't say where from.
+  ! fact rag_found
+
+scene bram_asks with bram
+  day: counter
+  if: fact rag_found
+  @ film
+  @ put bram boat_bram8
+  @ put you boat_look8
+  @ face you bram
+  @ face bram you
+  @ shot 2.6 2 -25.6 look -3.4 0.9 -22
+  > He'd been waiting for me. He'd cleaned the whole boat. There wasn't anything left to clean.
+  @ close bram
+  bram (doubt): I've got to stand there tomorrow. I'm going to say, there was nothing else that we could do.
+  bram (doubt): If we'd said yes to one, we'd have had to say yes to all of them. And there wasn't enough.
+  bram (worried): I've said that to myself every night. It's how I get to sleep. ...That's right, isn't it? You've been everywhere. There was nothing else?
+  @ close you
+  @ feel you worried
+  @ sound heart
+  > "How would you say it?" Ragnar had asked me. "It needn't have happened. Who would you say that to? Bram?"
+  @ two you bram
+  * [big bramrice=told] There was rice, Bram. Enough for everybody.
+    @ close you
+    you (sad): Sixty sacks. The pass wrote and offered it. It was in a sack by the wall, while you voted.
+    @ close bram
+    @ feel bram shocked
+    @ wait 1.5
+    > He sat down on a coil of rope. He looked about a hundred.
+    bram (crying): By the wall.
+    > I stayed there. After a long time he moved over a bit, so that there was room for me as well.
+    ! trust bram -1
+  * [big bramrice=kept] No, Bram. There was nothing else.
+    @ close bram
+    @ feel bram warm
+    > He breathed out. He patted the boat.
+    bram (warm): No. That's what I thought. Thank you, Ronja.
+    @ close you
+    @ feel you shy
+    > Lindqvist never lies. I'd always thought that was the worst thing about him.
+    ! trust bram +1
+  ! fact bram_told
+
+scene sisters at spot 2.4 0 -47.4 mark
+  day: counter
+  if: fact rag_found
+  @ film
+  @ put pip pip_door24
+  @ put you pip_you24
+  [if chose lempi visit] @ put lemp lemp_door24
+  [if chose lempi visit] @ face pip lemp
+  [if chose lempi visit] @ face lemp pip
+  [if chose lempi visit] @ face you lemp
+  [if chose lempi visit] @ shot 6 2.4 -44 look 0.8 1 -49.6
+  [if chose lempi visit] > Lempi had been sitting outside on her suitcase since Tuesday. Mrs Pip had been watching her through the curtain since Tuesday.
+  [if chose lempi visit] @ close pip
+  [if chose lempi visit] pip (worried): Would you like a cup of tea? It's going to rain. Your hip.
+  [if chose lempi visit] @ close lemp
+  [if chose lempi visit] lemp (stern): I haven't GOT a hip, comma, that's you. You've shrunk. Full stop.
+  [if chose lempi visit] @ close pip
+  [if chose lempi visit] @ feel pip crying
+  [if chose lempi visit] > And Mrs Pip went in, and there was a noise of cupboards. When she came out, she'd got the pudding dish. She held it out. She couldn't say anything.
+  [if chose lempi visit] @ close lemp
+  [if chose lempi visit] @ feel lemp shocked
+  [if chose lempi visit] lemp (crying): It's hideous. I'd forgotten how HIDEOUS it is.
+  [if chose lempi visit] > They laughed till they had to hold on to the door frame. Two marks are cut into the one at the granary, H and L. L was always taller. She still is.
+  [if chose lempi letter] @ face you pip
+  [if chose lempi letter] @ face pip you
+  [if chose lempi letter] @ two you pip
+  [if chose lempi letter] @ sound paper
+  [if chose lempi letter] > I gave Mrs Pip the four pages. She read them standing up. She'd never do that with a letter.
+  [if chose lempi letter] @ close pip
+  [if chose lempi letter] pip (crying): She sent us rice. She thought that I'd said no to it. Forty years, and she thought that I'd... I never SAW it, dear.
+  [if chose lempi letter] pip (warm): She's coming in spring, when the road's dry. She says I'm to have the dish ready. She has underlined "Helmi".
+  @ close you
+  @ feel you warm
+  > I got a bun. I don't think that anybody noticed that they'd given it to me.
+  ! xp 60 H and L
+
+scene eino_line with eino
+  day: counter
+  if: fact rag_found
+  you (doubt): Eino. Your father fetched a sack that winter. And he brought it back the same night.
+  @ feel eino shocked
+  > He puts the net down.
+  eino (sad): "Don't ask me," he said.
+  you (sad): It's in the book. "Would not say why."
+  eino (warm): He'd have been thinking of Fog Point. His sister was there.
+  > That's two whole sentences. He wipes his hand, and he shakes yours.
+  ! xp 20 Brought back the same night
+
+# Six o'clock. Ilmari has said that one can rely on it.
+scene counter_dusk at dusk
+  day: counter
+  @ film
+  @ light 0.9
+  ! timer off
+  ! fact bram_told
+  @ gone pip
+  @ gone lemp
+  @ gone eino
+  @ put table table24
+  @ put rag rag_desk24
+  @ put hilda hilda_desk24
+  @ put halla halla_desk24
+  @ put you you_desk24
+  @ put ilmari ilmari_desk24
+  @ face rag ilmari
+  @ face hilda ilmari
+  @ face halla ilmari
+  @ face you ilmari
+  @ face ilmari rag
+  @ shot 17 2.4 -4.4 look 11.6 1 -10
+  > He came at six. We only knew that it was six because he'd come.
+  @ close ilmari
+  ilmari (calm): Good evening. I've two things to say. They'll take one minute.
+  ilmari (sad): It was two against two. They all looked at me. I'd wanted to say no. I had it ready. I was only waiting for somebody to stop talking.
+  ilmari (sad): And then it struck six. And my mother had supper on the table at six. So I said yes. ...It was shorter.
+  @ close hilda
+  @ feel hilda shocked
+  > You could hear the string rolling along the floor.
+  @ close ilmari
+  ilmari (tired): I put the clock forward the same night. One minute. So that there'd always be one left, if somebody should need it.
+  @ close you
+  you (sad): And the paper? Why now?
+  @ close ilmari
+  @ feel ilmari worried
+  > He looked at Ragnar. Ragnar was sorting. Harbour, Harbour, Hill.
+  ilmari (doubt): Halla said on Sunday that you'd found him. That you'd be bringing him home. I thought, there he comes, one old man, and they'll want somebody to be angry with.
+  ilmari (sad): He can't even answer. He'd have got all of it. So I hung up five.
+  @ close rag
+  @ feel rag thinking
+  @ wait 1
+  > Ragnar had stopped. He looked at Ilmari for a while. He went round the counter in his slippers, and he straightened his collar for him.
+  rag (warm): You're out late, lad. Does your mother know where you are?
+  @ close ilmari
+  @ feel ilmari crying
+  @ wait 1
+  ! fact ilmari_why
+  ! xp 60 One minute
+  @ sound bell
+  > And outside the big clock struck. He'd started it again on his way down.
+
+deed if chose bramrice told: You told Bram that there had been rice for everybody.
+  so: He sat on the quay all night. He says that it's better to be awake for the right reason.
+deed if chose bramrice kept: You told Bram that there was nothing else they could have done.
+  so if chose lempi visit: Lempi told him the next day, over a cup of tea. He hasn't asked you anything since.
+  so if chose lempi letter: He slept that night. He has told everybody that you said so.
+deed if fact spoons_back: You got all of Hilda's spoons back out of the letterboxes.
+  so: She's counted them. She has put a lock on the drawer, and she's given Ragnar the key.

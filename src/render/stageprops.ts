@@ -97,6 +97,31 @@ export function makeStageProp(kit: Kit, id: StageProp): THREE.Group {
     part(box(1.3, 1.5, 0.46), '#9a958c', 0, 0.75, 0);
     part(box(1.02, 0.86, 0.05), '#d9a441', 0, 0.88, 0.24);
     for (let k = 0; k < 5; k++) part(box(0.72 - (k % 2) * 0.16, 0.045, 0.02), '#6e4a1c', 0, 1.18 - k * 0.14, 0.27);
+  } else if (id === 'goat') {
+    // Mrs Lindgren: white, a brown patch, a beard, horns, a bell, and something white in her mouth.
+    part(box(0.42, 0.44, 0.86), '#f2ece0', 0, 0.66, 0);
+    part(box(0.44, 0.2, 0.34), '#8a5c38', 0, 0.79, -0.18);
+    for (const x of [-0.14, 0.14]) for (const z of [-0.32, 0.32]) { part(box(0.1, 0.46, 0.1), '#f2ece0', x, 0.25, z); part(box(0.11, 0.08, 0.11), '#3a3030', x, 0.04, z); }
+    part(box(0.24, 0.42, 0.24).rotateX(0.5), '#f2ece0', 0, 0.98, 0.48);
+    part(box(0.26, 0.24, 0.42), '#f2ece0', 0, 1.2, 0.68);
+    part(box(0.2, 0.12, 0.1), '#d8a89a', 0, 1.15, 0.92);
+    part(box(0.1, 0.2, 0.05), '#d9d0c0', 0, 1, 0.82);
+    for (const x of [-1, 1]) {
+      part(new THREE.ConeGeometry(0.05, 0.3, 8).rotateX(-0.6), '#6a5a4a', x * 0.08, 1.44, 0.54);
+      part(box(0.2, 0.05, 0.1).rotateZ(x * -0.3), '#f2ece0', x * 0.22, 1.26, 0.56);
+      part(new THREE.SphereGeometry(0.035, 10, 8), '#14121a', x * 0.13, 1.25, 0.74);
+    }
+    part(box(0.08, 0.16, 0.06).rotateX(-0.5), '#f2ece0', 0, 0.94, -0.46);
+    part(new THREE.CylinderGeometry(0.04, 0.08, 0.12, 12), '#d9a441', 0, 0.84, 0.64);
+    part(box(0.26, 0.015, 0.16), '#ffffff', 0.12, 1.09, 0.98);
+  } else if (id === 'suitcase') {
+    // An old brown suitcase with two straps, brass corners, and a label tied to the handle.
+    part(box(0.96, 0.62, 0.3), '#8a5a34', 0, 0.31, 0);
+    for (const x of [-0.27, 0.27]) { part(box(0.08, 0.65, 0.33), '#4a2f1c', x, 0.32, 0); part(box(0.1, 0.07, 0.03), '#d9a441', x, 0.4, 0.17); }
+    for (const x of [-0.45, 0.45]) for (const y of [0.05, 0.57]) part(box(0.1, 0.1, 0.33), '#d9a441', x, y, 0);
+    part(box(0.26, 0.05, 0.06), '#4a2f1c', 0, 0.72, 0);
+    for (const x of [-0.12, 0.12]) part(box(0.04, 0.1, 0.05), '#4a2f1c', x, 0.66, 0);
+    part(box(0.24, 0.15, 0.015), '#f7edd2', 0.02, 0.52, 0.17);
   } else if (id === 'wall' || id === 'hole') {
     for (const x of [-0.95, 0.95]) part(box(0.34, 2.4, 0.36), '#8d877e', x, 1.2, 0);
     part(box(2.4, 0.36, 0.4), '#8d877e', 0, 2.5, 0);

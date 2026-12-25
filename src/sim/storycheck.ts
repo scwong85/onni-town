@@ -218,8 +218,8 @@ export function playBot(c: StoryContent, seed: number, o: BotOptions = {}): Play
   return { state: s, days, problems };
 }
 
-/** Every combination of the big choices (a seeded sample when there are more than `most`). */
-export function combinations(c: StoryContent, most = 4096): Record<string, string>[] {
+/** Every combination of the big choices. When there are more than `most` a seeded sample of that many: with 900, any three choices still meet in all their ways. */
+export function combinations(c: StoryContent, most = 900): Record<string, string>[] {
   const all = Object.entries(bigChoices(c)), total = all.reduce((n, [, v]) => n * v.length, 1);
   const rng = mulberry32(total);
   return Array.from({ length: Math.min(total, most) }, (_, i) => {

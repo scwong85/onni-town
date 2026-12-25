@@ -190,7 +190,8 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
       hold: null as { x: number; y: number; z: number } | null, last: null as { x: number; y: number; z: number } | null,
     };
   });
-  // M22 (Ronja's post slot): a letterbox on a post beside each townsperson's home spot.
+  // M22 (Ronja's post slot): a letterbox on a post beside each townsperson's home spot. (Not in films: they'd stand in front of faces.)
+  const letterboxes: THREE.Object3D[] = [];
   {
     const spots = level.npcs.map((n) => ({ at: letterboxOf(level, n.id)!, yaw: n.yaw ?? 0 })).filter((q) => q.at);
     const post = new THREE.InstancedMesh(new THREE.BoxGeometry(0.08, 1, 0.08), new THREE.MeshLambertMaterial({ color: '#6b4a32' }), spots.length);
@@ -204,7 +205,7 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
       const f = new THREE.Vector3(Math.sin(yaw) * 0.115, 0.04, Math.cos(yaw) * 0.115);
       slot.setMatrixAt(i, m.compose(new THREE.Vector3(at.x + f.x, at.y + f.y, at.z + f.z), q, one));
     });
-    for (const mesh of [post, box, slot]) { mesh.castShadow = true; scene.add(mesh); }
+    for (const mesh of [post, box, slot]) { mesh.castShadow = true; scene.add(mesh); letterboxes.push(mesh); }
   }
   const labels = new Labels(scene);
   const meter = new BalanceMeter(scene);
@@ -1245,6 +1246,7 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
       });
       renderer.info.reset();
       if (filming) for (const b of beacons.values()) b.visible = false;
+      for (const m of letterboxes) m.visible = !filming;
       if (post) post.render(time); else renderer.render(scene, follow.camera);
     },
   };

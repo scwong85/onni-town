@@ -1,0 +1,225 @@
+# ---- Day 20, Monday: a storm. Get him down before the pass shuts. ----
+# He's waiting at the top for the cart with the rice: in his head it's that January. The run: four lamps up the hill, so that they can find the way down.
+# The choice: tell him that the cart has been, or tell him that it never came. Part 5 needs to know which.
+
+flag up_there
+flag lamps_lit
+flag lamps_late20
+flag at_top
+flag cart_done
+
+day cart storm: Monday: sixty sacks
+  elsewhere fell: Over the pass
+  task: none
+  weather: snow
+  recap: Ragnar has delivered the last of the forty-one letters. Now there's nothing left on his list. In his head it's that winter again, and he has gone up to the top of the pass to wait for the cart with the rice. The big snow has started. By tonight the pass is shut.
+  start: gate_you16
+  place hilda: gate_hilda16
+  place mei: mei_gate18
+  place lan: nowhere
+  place impi: impi_step19
+  place lemp: nowhere
+  place wei: wei_door17
+  place rag: nowhere
+  place np: nowhere
+  place lindqvist: nowhere
+  place halla: nowhere
+  block stone: 126 0.9 5.6 2.6 0.9 5
+  block stone: 140 1.1 5 2.6 1.1 5
+  block stone: 168 1.2 5 2.6 1.2 5
+  block stone: 214 4.7 6 2.6 1.1 5
+  block stone: 238 4.8 0 2.6 1.2 5
+  block stone: 286 8.3 2 2.6 1.1 6
+  block stone: 318 8.4 0 2.6 1.2 6
+  goal: Hilda is at the gate, and she has got four lamps. Go to her!
+  goal if fact up_there, not fact at_top: LIGHT THE LAMPS, up to the top! Or nobody finds the way down!
+  goal if fact at_top: Finish the day.
+  until: fact at_top
+
+scene cart_dawn at dawn
+  day: cart
+  @ film
+  @ light 0.8
+  @ put you gate_you16
+  @ put hilda gate_hilda16
+  @ put mei mei_gate18
+  @ face you hilda
+  @ face hilda you
+  @ face mei hilda
+  @ shot 120 2.4 10.4 look 113.4 1.4 6
+  > You couldn't see the houses. You could only see where the snow stopped, because there was a house in it.
+  @ close mei
+  mei (worried): Nobody goes up there now. I say that as a professional. The way goes in one hour, and then it's gone till March.
+  @ close hilda
+  hilda (brave): First: he's my husband. Second: I'm going. There isn't a third.
+
+scene cart_hilda with hilda
+  day: cart
+  @ film
+  @ put you gate_you16
+  @ put hilda gate_hilda16
+  @ face you hilda
+  @ face hilda you
+  @ two you hilda
+  hilda (stern): Four lamps. Wei's. You're quick, and I'm slow. So you put them out, and I'll walk from one to the next. How far apart?
+  @ close you
+  you (brave): As far as you can see.
+  @ close hilda
+  hilda (worried): That's not far, today. Go, girl.
+  ! fact up_there
+  ! timer 12 lamps_out: THE FIRST LAMP! Up the street, over the drifts!
+
+scene lamp20_1 at spot 152 0 5 beacon
+  day: cart
+  if: fact up_there, not fact at_top
+  priority: 5
+  @ put lantern lamp_a20
+  ! xp 10 One
+  ! timer 13 lamps_out: THE SECOND! At the top of the first steps!
+
+scene lamp20_2 at spot 201 3.6 6 beacon
+  day: cart
+  if: seen lamp20_1, not fact at_top
+  priority: 6
+  ! xp 10 Two
+  ! timer 14 lamps_out: THE THIRD! On, past the pond, to the second steps!
+
+scene lamp20_3 at spot 258 3.6 5 beacon
+  day: cart
+  if: seen lamp20_2, not fact at_top
+  priority: 7
+  ! xp 10 Three
+  ! timer 20 lamps_out: THE LAST ONE! There's a light, right at the end! It's HIM!
+
+scene lamp20_4 at spot 341 7.2 -2 beacon
+  day: cart
+  if: seen lamp20_3, not fact at_top
+  priority: 8
+  ! timer off
+  ! fact lamps_lit
+  ! xp 80 Four lamps up the hill
+  ! then top_of_pass
+
+scene lamps_out at call
+  day: cart
+  ! fact lamps_late20
+  ! then top_of_pass
+
+scene top_of_pass at call
+  day: cart
+  @ film
+  @ light 0.85
+  @ put rag rag_top20
+  @ put lantern lamp_top20
+  @ put you you_top20
+  @ put hilda hilda_top20
+  @ face you rag
+  @ face hilda rag
+  @ shot 339.6 9 1.6 look 346 8.2 -1.8
+  [if fact lamps_lit] > Four lamps. I looked back, and there was something small coming up from one to the next. She never stopped once.
+  [if not fact lamps_lit] > The wind had put two of them out. Hilda had walked the last bit with her hand on the wall. She'd lost her hat.
+  @ close rag
+  @ feel rag worried
+  > He was standing at the side of the road, holding up his light, so that somebody could see where to turn in. There was snow on his shoulders. It had been there for a while.
+  rag (worried): It's sixty sacks, miss. It'll want four horses. They ought to be here by now.
+  @ close you
+  you (worried): Ragnar, it's snowing. You've got to come DOWN.
+  @ close rag
+  rag (sad): I can't go home without it. They're waiting for it. All along the coast.
+  @ close hilda
+  @ feel hilda sad
+  > Hilda had come up beside me. She didn't say anything. She looked at me, and for once she wasn't asking.
+  @ two you rag
+  @ feel you thinking
+  > I could say two things. One of them was true.
+  * [big cart=came] The cart's been, Ragnar. Everybody got some.
+    @ close rag
+    @ feel rag shocked
+    @ sound heart
+    @ wait 1
+    rag (doubt): Fog Point?
+    @ close you
+    you (crying): Fog Point. And the Skerries. There was some left over.
+    @ close rag
+    @ feel rag happy
+    > You've never seen anybody put something down like that. And he wasn't even carrying anything.
+    rag (happy): Well! Then we can shut up for the night.
+    ! xp 40 Everybody got some
+  * [big cart=never] It never came. It's forty years ago. But come down.
+    @ close rag
+    @ feel rag sad
+    @ sound heart
+    @ wait 1
+    > He stood there. He put the lantern down in the snow, very carefully.
+    rag (sad): No. It never came, did it? I knew that. I think I've always known that, and then I go and look.
+    @ close hilda
+    hilda (crying): Then we'll be sorry about it at home. There's a stove. Take my arm, it's slippery.
+    @ close rag
+    rag (warm): I'm obliged to you, Hilda.
+    ! xp 40 He said her name
+  ! fact cart_done
+  ! fact at_top
+
+scene cart_dusk at dusk
+  day: cart
+  @ film
+  ! fact at_top
+  @ black on
+  @ light 0.88
+  @ gone lantern
+  @ put rag rag_home20
+  @ put hilda hilda_home20
+  @ put you you_home20
+  @ put mei mei_home20
+  @ put lan lan_home20
+  @ put impi impi_home20
+  [if chose lempi visit] @ put lemp lempi_home20
+  @ gone wei
+  @ face rag hilda
+  @ face hilda rag
+  @ face you rag
+  @ wait 0.6
+  @ black off
+  @ shot 110.4 2.4 11.4 look 117 1 6
+  [if chose plaque trade] > There was a van in the top street with its lights on. Halme was driving it. He'd put the heater on, and he'd put a blanket over it, to warm the blanket.
+  [if chose plaque trade] > So we were down in ten minutes. Mei was walking. "I don't get into that," she said.
+  [if chose plaque names] > They came up out of the snow with lanterns, twenty or thirty of them. Nobody had asked them. Mei had gone from door to door with her list.
+  [if chose plaque names] > "It's their bridge," she said. "They know how to get over it." They carried him the last bit, in Bao's chair.
+  @ close mei
+  mei (sad): I've got the key. It's never been given back. I should like to be the one who holds it open.
+  @ shot 121.6 2.2 8.8 look 111 1.8 6
+  @ sound bell
+  > And she held the gate, and he went through it. It had taken him forty years, and then it was three steps.
+  [if chose lempi visit] @ close lemp
+  [if chose lempi visit] lemp (worried): I'm next, comma. Don't push.
+  @ close rag
+  rag (calm): Mind the ice, miss. It's always slippery on this side.
+  @ put halla halla_home20
+  @ face halla you
+  @ close you
+  @ feel you happy
+  > Somebody was standing on the bridge. It was Halla. She never leaves the post office before six.
+  @ close halla
+  @ sound heart
+  halla (worried): Ronja. I've come as fast as I could. It's happened. I didn't... Somebody has done it.
+  @ close you
+  you (doubt): Done WHAT?
+  @ put envelope paper_home20
+  @ close halla
+  @ sound paper
+  halla (tired): The paper from my drawer. It was hanging on the post office door this morning, when I opened. With a nail through it. All five names.
+  @ close hilda
+  @ feel hilda shocked
+  > Hilda had him by the arm. She didn't let go of it.
+  @ close halla
+  halla (sad): The whole of Onni has read it. They're standing in front of my door. And you're bringing him home.
+  @ gone envelope
+  @ black on
+  @ title End of the fourth part
+
+deed if chose cart came: You told Ragnar that the cart with the rice had come.
+  so: He believed you. He came down with you at once, and he hasn't looked back for it since.
+deed if chose cart never: You told Ragnar that the cart never came.
+  so: He'd known. He said Hilda's name, and he let her take him home.
+deed if fact lamps_lit: You got four lamps up the hill in the snow.
+  so: Hilda walked from one to the next, and never stopped.

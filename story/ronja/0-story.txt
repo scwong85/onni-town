@@ -896,3 +896,241 @@ stand hilda_rock15 0 0 298 0: the last island
 stand you_rock15 -1.4 0 295.6 30: the last island
 stand sack_quay13 -3.6 0 -21.2 0: the canal steps
 stand lamp_roof15 0 10 225.6 0: the roof of the chapel
+
+# ==== Part 4, days 16 to 20: over the pass ====
+cast mei = marta_post
+cast lan = birgit_cheese
+cast wei = aslak_saw
+cast bao = bao_noodles
+person impi: Impi, who does the washing-up
+  look: greta_smoke
+  coat: 6a7a8a
+person lemp: Lempi, who is taller
+  look: hilda_sorter
+  coat: 9a3a5a
+  size: 1.08
+# From day 19 on he has his own name.
+person rag: Ragnar, who used to be postmaster
+  look: ole_boats
+  coat: 3a4438
+
+# Over the pass: the gate at 109 6, the street along z 6, the first steps at x 189 (up to 3.6), the tea house at 246 -14, the second steps at x 261 (up to 7.2), Lempi's house at 300 -10, the rice store at 338 12.
+stand gate_you16 113.6 0 6.6 90: the gate
+stand gate_hilda16 115.2 0 5.6 -60: the gate
+stand gate_lind17 116.4 0 3.4 -40: the gate
+stand gate_plaque17 113 0 2.8 0: the gate
+stand gate_mei17 111.4 0 6 90: the gate
+stand gate_you17 115.4 0 6 -90: the gate
+stand lan_door16 246 3.6 -9.2 0: the tea house
+stand lan_you16 247.4 3.6 -7.6 200: the tea house
+stand cellar16 235.4 3.6 -14.6 90: Lan's cellar
+stand cellar_hilda16 236.8 3.6 -13.6 -120: Lan's cellar
+stand cellar_you16 235.6 3.6 -11.8 160: Lan's cellar
+stand cellar_lamp16 234.6 4.3 -14.2 0: Lan's cellar
+stand mei_bench16 240 3.6 3.4 180: the bench by the pond
+stand mei_you16 238.6 3.6 1.8 50: the bench by the pond
+stand bao_stall17 128.4 0 8.7 180: the noodle stall
+stand bao_you17 129.6 0 7.2 -30: the noodle stall
+stand impi_back17 127.4 0 17.6 40: behind the noodle stall
+stand impi_you17 129 0 19 -140: behind the noodle stall
+stand impi_case17 126 0 18.2 10: behind the noodle stall
+stand wei_door17 160.4 0 9.4 180: the lantern maker's
+stand lempi_door18 300 7.2 -5.2 0: Lempi's front door
+stand lempi_you18 301.4 7.2 -3.6 200: Lempi's front door
+stand lempi_table18 297.6 7.2 -4.4 0: Lempi's front door
+stand lempi_mail18 297.6 8.15 -4.4 20: Lempi's front door
+stand lempi_hilda18 298.6 7.2 -2.8 160: Lempi's front door
+stand mei_gate18 111.6 0 7.4 90: the gate
+stand mei_gate_you18 113.4 0 8.2 -100: the gate
+stand impi_step19 128 0 8.4 180: the noodle stall
+stand rag_step19 129.4 0 7.4 -30: the noodle stall
+stand you_step19 131 0 8.8 -90: the noodle stall
+stand hilda_step19 126.2 0 7.6 60: the noodle stall
+stand bao_step19 124.2 0 9.6 140: the noodle stall
+stand mail_step19 128.7 1.1 8.1 20: the noodle stall
+stand table_step19 134.4 0 3.4 0: the street
+stand rag_table19 133.2 0 2.6 60: the street
+stand hilda_table19 135.6 0 2.6 -60: the street
+stand you_table19 134.4 0 4.8 180: the street
+stand you_run19 299 7.2 -2 -90: Lempi's front door
+stand rag_top20 346 7.2 -2 90: the top of the pass
+stand you_top20 343.8 7.2 -2.6 90: the top of the pass
+stand hilda_top20 343.6 7.2 -0.6 90: the top of the pass
+stand lamp_top20 346.5 7.95 -1.6 0: the top of the pass
+stand rag_home20 116.6 0 6.8 -90: the gate
+stand hilda_home20 116.6 0 5.5 -90: the gate
+stand you_home20 114.8 0 7.6 -90: the gate
+stand halla_home20 111.4 0 6.2 90: the gate
+stand mei_home20 118.8 0 4.4 -90: the gate
+stand lan_home20 119.4 0 7.8 -100: the gate
+stand impi_home20 118.4 0 9 -110: the gate
+stand lempi_home20 120.4 0 6 -90: the gate
+stand paper_home20 112.1 1.1 6.4 90: the gate
+stand van_home20 105 0 10 60: the bridge
+stand lamp_a20 150 0.75 3 0: the street
+stand lamp_b20 199 4.35 3.4 0: the first steps
+stand lamp_c20 258 4.35 2.6 0: the second steps
+stand lamp_d20 300 7.95 1.4 0: the upper street
+
+question by 20 before the snow if fact over_pass, not fact why_not_home: Why can't Ragnar go home?
+trail if fact cellar: WHERE has he been, all these years? = Here, when he isn't rowing. He sleeps in Lan's cellar. He asked everybody over the pass never to tell Onni, and nobody has.
+trail if fact aalto_found: WHO does he still have to find? = The Aaltos, the last of the forty-one. It's Impi, who does the washing-up. She has served him soup every Sunday, and told him that she'd never heard the name.
+trail if fact rice: WHAT did the people over the pass write to Onni? = They didn't ask for anything. They had sixty sacks of rice too many, and they wrote: send a cart. Nobody ever read it.
+trail if fact gate_locked: WHY didn't he fetch the rice himself, when he had read it? = He tried. He stood at the gate for a whole night. But it was locked, on his own orders, and Mei obeyed them.
+trail if fact why_not_home: So WHY can't he go home? = There was enough for everybody that winter. Nobody had to go hungry, and nobody had to vote. He's the only one who knew it, and he has never told a soul.
+
+# ==== Part 5, days 21 to 25: Onni ====
+cast ilmari = ilmari_clock
+
+stand door_paper21 12.5 1.5 -13.1 0: the post office
+stand door_halla21 14.6 0 -12 0: the post office
+stand door_you21 15.6 0 -10.6 -150: the post office
+stand door_eino21 11 0 -9.6 180: the post office
+stand door_vesa21 12.8 0 -8.8 180: the post office
+stand door_meri21 9.4 0 -10.2 150: the post office
+stand door_henrik21 10.6 0 -7.6 170: the post office
+stand door_rasmus21 17.4 0 -11.4 -90: the post office
+stand hilda_out21 -20 0 -52.4 20: Hilda's front door
+stand rag_out21 -18.5 0 -52.6 0: Hilda's front door
+stand rag_ledge21 -18.5 0.4 -53.6 0: Hilda's front door
+stand you_out21 -16.8 0 -51.8 -30: Hilda's front door
+stand eino_out21 -18.4 0 -49.4 180: Hilda's front door
+stand vesa_out21 -17.4 0 -47.8 180: Hilda's front door
+stand meri_out21 -19.2 0 -47.4 170: Hilda's front door
+stand henrik_out21 -18 0 -46 180: Hilda's front door
+stand lind_front21 9.8 0 -9 70: the post office
+stand you_front21 11.8 0 -8.2 -110: the post office
+stand halla_front21 12.6 0 -11 -20: the post office
+stand hilda_desk22 11 0 -10.4 40: the post office
+stand halla_desk22 14 0 -11.2 -30: the post office
+stand you_desk22 12.4 0 -8.8 180: the post office
+stand mail_desk22 12.4 0.95 -10.4 0: the post office
+stand vesa_school22 -5.4 0 -78.6 60: the school yard
+stand tower_foot22 1.8 0 -88.4 180: the clock tower
+stand tower_you22 0.2 0 -87.6 180: the clock tower
+stand ilmari_up22 -1.6 10 -90.6 0: the clock tower
+stand lamp_up22 -0.4 10.7 -90.4 0: the clock tower
+stand lind_foot23 3 0 -88 180: the clock tower
+stand you_foot23 0.8 0 -86.6 180: the clock tower
+stand rasmus_foot23 -2.6 0 -87.6 120: the clock tower
+stand ilmari_top23 -2.8 10 -90.8 70: the top of the clock tower
+stand you_top23 -0.6 10 -90.4 -100: the top of the clock tower
+stand ledger_top23 -3.8 10 -90 40: the top of the clock tower
+stand table24 12.4 0 -10 0: the post office
+stand rag_desk24 11 0 -10.8 40: the post office
+stand hilda_desk24 13.8 0 -10.8 -40: the post office
+stand you_desk24 12.4 0 -8.4 180: the post office
+stand halla_desk24 15.6 0 -11.6 -60: the post office
+stand ilmari_desk24 10.2 0 -8.6 80: the post office
+stand bram_desk24 14.6 0 -8.2 -140: the post office
+stand pip_door24 0.6 0 -50.6 70: Mrs Pip's front door
+stand lemp_door24 2.8 0 -49.4 -110: Mrs Pip's front door
+stand pip_you24 4.4 0 -47.4 -130: Mrs Pip's front door
+stand mail_table24 12.4 0.95 -10 20: the post office
+stand ledger_table25 12.4 0.95 -10 0: the post office
+stand five_rag25 9.6 0 -11.2 10: the post office
+stand five_bram25 8.4 0 -10.2 30: the post office
+stand five_aarne25 7.6 0 -9 50: the post office
+stand five_ilmari25 10.8 0 -10.8 10: the post office
+stand pip_25 14.2 0 -10.8 -20: the post office
+stand halla_25 12.8 0 -11.6 0: the post office
+stand hilda_25 9 0 -12.2 20: the post office
+stand lind_25 17 0 -8.6 -110: the post office
+stand eino_25 11.6 0 -6.4 180: the post office
+stand vesa_25 13.6 0 -6 190: the post office
+stand meri_25 9.8 0 -5.4 170: the post office
+stand you_25 14.4 0 -8.6 -150: the post office
+stand rasmus_25 16 0 -11.6 -60: the post office
+stand lemp_25 15.8 0 -9.8 -90: the post office
+stand rag_steps25 -20.2 0 -50.6 60: Hilda's front door
+stand hilda_steps25 -18.6 0 -50.6 -30: Hilda's front door
+stand you_steps25 -16.4 0 -49.8 -110: Hilda's front door
+stand lamp_steps25 -19.4 0.1 -49.6 0: Hilda's front door
+
+question by 25 six o'clock if fact asked_who, not fact ilmari_why: Who hung up the five names?
+trail if fact three_keys: WHO could get at Halla's drawer? = Three people have a key to the post office: Halla, Rasmus, and Ilmari, who winds the clocks. But Ilmari is one of the five. Who hangs up his own name?
+trail if fact on_the_back: WHAT is on the back of the paper? = How they voted. Mr Pip and Ragnar were for it. Bram and Aarne were against. So it was two against two, and the fifth vote decided it.
+trail if fact fifth_vote: WHOSE was the fifth vote? = Ilmari's. He was nineteen, and he was only there to write it all down.
+trail if fact two_hundred: WHAT is he hiding in the clock tower? = The granary's ledger. Every family in Onni fetched grain that winter, and signed for it. There are 211 names in it, not five.
+trail if fact ilmari_why: So WHY did he hang it up? = Because Ragnar was coming home. If there was only one of them there, he'd have got all of it, and he can't answer any more. So Ilmari hung up all five first.
+
+# ==== Part 6, days 26 to 30: the vote ====
+cast olli = olli_ferry
+clock votes 9: Envelopes for the post
+
+stand list_halla26 14 0 -11.2 -30: the post office
+stand list_you26 12.4 0 -8.8 170: the post office
+stand list_hilda26 10.6 0 -10.6 40: the post office
+stand list_lind26 16 0 -8.4 -110: the post office
+stand liisa_26 60 0 -11 -60: the foot of the Hill
+stand liisa_you26 57.6 0 -9.8 110: the foot of the Hill
+stand goat_foot26 61.6 0 -9 60: the foot of the Hill
+stand goat_top26 91.4 5.4 -51.6 -40: the top of the Hill
+stand goat_you26 88.8 5.4 -52.6 80: the top of the Hill
+stand liisa_top26 88 5.4 -54.4 60: the top of the Hill
+stand road_aatos27 -30 0 -108 0: the coast road
+stand road_you27 -30 0 -105.4 180: the coast road
+stand road_far27 -30 0 -113 0: the coast road
+stand meet_aatos27 10.4 0 -9.4 20: the post office
+stand meet_rag27 11.8 0 -10.8 -40: the post office
+stand meet_you27 13 0 -8.6 -120: the post office
+stand meet_hilda27 13.6 0 -11 -40: the post office
+stand quay_aatos27 -5 0 -21 40: the canal
+stand quay_you27 -3.6 0 -20.8 -40: the canal
+stand cups27 -4.3 0.05 -20 0: the canal
+stand door_you28 13 0 -8.8 160: the post office
+stand door_halla28 14 0 -11 -20: the post office
+stand door_hilda28 11 0 -10.8 20: the post office
+stand van_water28 38 -1.5 -29 80: the canal
+stand lind_roof28 38 0.95 -29 -60: the canal
+stand you_roof28 36.4 0.95 -28.8 100: the canal
+stand urn_roof28 38.9 0.95 -29 0: the canal
+stand stove_lind28 13.6 0 -10.2 -60: the post office
+stand stove_you28 11.4 0 -9.6 100: the post office
+stand stove_hilda28 11.2 0 -11.4 50: the post office
+stand stove_urn28 12.6 0 -11.6 0: the post office
+stand stove_lamp28 12.4 0.1 -9.2 0: the post office
+stand urn29 12.4 0.95 -10 0: the post office
+stand table29 12.4 0 -10 0: the post office
+stand halla_29 13.8 0 -11.2 -10: the post office
+stand ilmari_29 11 0 -11.2 10: the post office
+stand lind_29 16 0 -9.4 -80: the post office
+stand you_29 8.8 0 -9.4 80: the post office
+stand aatos_29 7.4 0 -10.6 70: the post office
+stand rag_29 9.4 0 -11.6 40: the post office
+stand hilda_29 8.2 0 -12 40: the post office
+stand greta_29 10 0 -5.4 170: the post office
+stand brynja_29 12 0 -5 180: the post office
+stand mei_29 14 0 -5.2 185: the post office
+stand olli_29 15.8 0 -6 200: the post office
+stand liisa_29 8.4 0 -6.4 150: the post office
+stand pip_29 17.4 0 -7.2 -130: the post office
+stand bram_29 6.6 0 -8 110: the post office
+stand vesa_29 11 0 -3.6 180: the post office
+stand eino_29 13 0 -3.4 180: the post office
+stand mei_far29 -9 0 -72 0: the school street
+stand mei_you29 -7.6 0 -70.8 -130: the school street
+stand rag_go30 11.4 0 -9.6 0: the post office
+stand you_go30 13 0 -8.8 -120: the post office
+stand aatos_go30 9.8 0 -8.6 60: the post office
+stand hilda_go30 12.8 0 -11 -20: the post office
+stand halla_go30 14.6 0 -10.6 -50: the post office
+stand walk_a30 -9.2 0 -40 180: Hilda's street
+stand walk_you30 -7.8 0 -39.4 180: Hilda's street
+stand walk_b30 -17.6 0 -51 160: Hilda's front door
+stand walk_youb30 -16.2 0 -50 -160: Hilda's front door
+stand walk_hilda30 -18.5 0 -52.6 0: Hilda's front door
+stand boat_lind30 40 -0.35 -29 90: the canal
+stand lind_boat30 39.4 0.15 -29 -70: the canal
+stand brynja_boat30 41 0.15 -29 -90: the canal
+stand you_boat30 38.6 0.15 -29 90: the canal
+stand quay_rag30 -4.6 0 -20.8 20: the canal
+stand quay_hilda30 -3.4 0 -20.8 -20: the canal
+stand quay_you30 -2 0 -20.4 -40: the canal
+stand quay_aatos30 -6 0 -20.4 40: the canal
+
+question by 28 it's light if fact shortest, not fact lind_wrote: Who wrote "Is anybody there?"
+trail if fact shortest: WHAT do we know about the shortest letter? = No name, and no address. It's in pencil, and somebody has pressed so hard on the full stop that it went through. It came from Road 7.
+trail if fact road_seven: WHERE is Road 7? = It was the next road to Grandpa's: four doors. It was closed the autumn before that winter. After that Grandpa took their post on top of his own, but he never got through the snow in March.
+trail if fact sledge: WHO lived there? = At the last door there were two children and their grandmother. She walked to Onni, she said that she was from the Hill, and she got one sack home on a child's sledge.
+trail if fact lind_wrote: So WHO wrote it? = Lindqvist. He was nine years old.

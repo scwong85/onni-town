@@ -378,3 +378,102 @@ describe('the runs of part 3 can be won with no skills, but not by much', () => 
     tight(await course('sea', { from: [0, 9, 224], first: 'leap_late', facts: ['roof_lit'], legs: ['sea_leap'], leap: (_x, z) => z > 230.2, way: [[6, 3, 245]] }));
   });
 });
+
+describe('the runs of part 4 can be won with no skills, but not by much', () => {
+  it('day 16: along the footprints', async () => {
+    for (const slack of [0, 0.3]) tight(await course('tracks', {
+      from: [113.6, 0, 6.6], first: 'tracks_gone', facts: ['tracks'], legs: ['track_1', 'track_2', 'track_3'],
+      way: [[112, 0, -8], [116, 0, -21], [131, 1.2, -24], [146, 1.2, -24], [160, 1.2, -24], [164.4, 2.4, -24], [175, 0, -24], [184, 1.8, -24], [188.4, 3.4, -24], [199.4, 3.6, -22], [201, 3.6, -9], [247.4, 3.6, -7.2]],
+    }, slack));
+  });
+  it('day 17: with the soup', async () => {
+    for (const slack of [0, 0.3]) tight(await course('names', {
+      from: [129.6, 0, 7.2], first: 'soup_cold', facts: ['soup'], legs: ['soup_1', 'soup_2'],
+      way: [[142, 0, 5], [161, 0, 7.4], [171, 1.3, 4], [176, 2.6, 4], [181, 2.6, 6], [186.4, 3.4, 5], [193, 2.4, 6], [200, 3.6, 5], [230, 3.6, -7], [247.4, 3.6, -7.2]],
+    }, slack));
+  });
+  it('day 18: before the kettle boils', async () => {
+    for (const slack of [0, 0.3]) tight(await course('lempi', {
+      from: [301.4, 7.2, -3.6], first: 'kettle_boils', facts: ['kettle'], legs: ['kettle_1', 'kettle_2'], leap: (x) => x > 335 && x < 335.8,
+      way: [[318, 8.5, 0], [330, 7.2, 15.6], [333.4, 8.9, 15.4], [333.4, 10.6, 11.8], [333.4, 12.4, 8], [337.2, 13.9, 7.2], [340.4, 15, 7.2], [338, 15.7, 11], [338, 15.7, 12], [302, 7.2, -3]],
+    }, slack));
+  });
+  it('day 19: down to the noodle stall', async () => {
+    for (const slack of [0, 0.3]) tight(await course('soup', {
+      from: [301.4, 7.2, -3.6], first: 'soup_late', facts: ['soup_time'], legs: ['down_1', 'down_2'],
+      way: [[285, 8.4, -1], [270, 7.2, 5], [255, 3.6, 7.5], [222, 4.9, 6], [214, 3.6, 6], [206, 4.9, 6], [197, 3.6, 6], [186, 0, 6], [176, 1.3, 6], [152, 1.3, 5], [140, 0, 7.4], [133, 0, 7.4]],
+    }, slack));
+  });
+  it('day 20: four lamps up the hill', async () => {
+    for (const slack of [0, 0.3]) tight(await course('cart', {
+      from: [113.6, 0, 6.6], first: 'lamps_out', facts: ['up_there'], legs: ['lamp20_1', 'lamp20_2', 'lamp20_3', 'lamp20_4'],
+      way: [[126, 0.9, 4], [140, 1.1, 4], [152, 0, 5], [168, 1.2, 5], [186, 0, 6], [201, 3.6, 6], [214, 4.7, 6], [238, 4.8, 1], [258, 3.6, 5], [270, 7.2, 5], [286, 8.3, 2], [318, 8.4, 0], [341, 7.2, -2]],
+    }, slack));
+  });
+});
+
+describe('the runs of part 5 can be won with no skills, but not by much', () => {
+  it('day 21: over the boats', async () => {
+    for (const slack of [0, 0.3]) tight(await course('door', {
+      from: [15.6, 0, -10.6], first: 'crowd_first', facts: ['crowd_off'], legs: ['crowd_1', 'crowd_2'], hop: true,
+      way: [[8, 0, -14], [6.4, 0, -21], [1, 0, -21.2], [1, 0.1, -26.2], [-1.6, 0.9, -29.6], [-4.4, 0.1, -32.4], [-5.4, 0, -36], [-7.8, 0, -41], [-13, 0, -48.6], [-17, 0, -49.6]],
+    }, slack));
+  });
+  it('day 22: always one clock behind', async () => {
+    for (const slack of [0, 0.3]) tight(await course('back', {
+      from: [20.4, 0, -12.4], first: 'clocks_gone', facts: ['on_the_back', 'bells_run'], legs: ['bell_1', 'bell_2', 'bell_3'], hop: true,
+      way: [[18, 0, -21], [6, 0, -22.4], [-3.4, 0, -22], [-3.4, 0.5, -26.2], [-3, 0.1, -31.6], [-2, 0, -36], [-6.4, 0, -46], [-9, 0, -55], [-9, 1.2, -61], [-8, 0, -65.6], [-7, 1.2, -70], [-5.6, 0, -76], [-6.4, 0, -82], [-3, 0, -86], [0.4, 0, -87.4]],
+    }, slack));
+  });
+  it('day 23: up the outside of the tower', async () => {
+    for (const slack of [0, 0.3]) tight(await course('clock', {
+      from: [2.6, 0, -87], first: 'he_is_up', facts: ['race_on'], legs: ['clock_1', 'clock_2'],
+      way: [[7.6, 0, -87.6], [5.6, 1.95, -90.8], [6, 3.65, -94.4], [6, 5.35, -98], [3.4, 7.05, -101.2], [-0.4, 8.45, -101.4], [-4.4, 9.25, -100.6], [-5.8, 9.75, -96.6], [-5.6, 10.05, -92.8], [-2.4, 10.25, -90.8]],
+    }, slack));
+  });
+  it('day 24: spoons in the letterboxes', async () => {
+    for (const slack of [0, 0.3]) tight(await course('counter', {
+      from: [12.4, 0, -9], first: 'spoons_gone', facts: ['slippers'], legs: ['spoon_1', 'spoon_2', 'spoon_3'], hop: true,
+      way: [[19.4, 0, -13], [19.4, 0, -21], [9.4, 0, -22], [8, 0.1, -26.2], [4, 0.5, -29], [-0.6, 0.1, -31.6], [-1.6, 0, -38], [-8, 0, -45], [-13, 0, -50], [-16.6, 0, -50]],
+    }, slack));
+  });
+  it('day 25: before it strikes six', async () => {
+    for (const slack of [0, 0.3]) tight(await course('five', {
+      from: [1.2, 0, -87], first: 'struck_six', facts: ['ledger_run'], legs: ['ledger_1', 'ledger_2'], hop: true,
+      way: [[6, 0, -84], [6, 0, -76], [3, 1.2, -70], [5, 0, -65.4], [7, 1.2, -61], [6, 0, -54], [2, 0, -46], [-0.4, 0, -46], [-4, 0, -41], [-3.4, 0, -36.6], [-3, 0.1, -31.6], [0.6, 0.5, -27.6], [3, 0, -21], [6, 0, -19], [6, 0, -12.4], [12.4, 0, -9]],
+    }, slack));
+  });
+});
+
+describe('the runs of part 6 can be won with no skills, but not by much', () => {
+  it('day 26: up the Hill', async () => {
+    for (const slack of [0, 0.3]) tight(await course('goat', {
+      from: [57.6, 0, -9.8], first: 'goat_eaten', facts: ['shortest', 'goat_off'], legs: ['goat_1', 'goat_2', 'goat_3'],
+      way: [[59, 0, -5.4], [65, 1.8, -5.4], [70, 1.8, -10], [65.4, 1.8, -17], [66, 1.8, -28], [70.6, 1.8, -30], [77, 3.6, -30], [79, 3.6, -34.4], [80, 5.1, -38], [84, 6.2, -40], [88, 5.4, -44], [91, 5.4, -50]],
+    }, slack));
+  });
+  it('day 27: to the coast road', async () => {
+    for (const slack of [0, 0.3]) tight(await course('aatos', {
+      from: [12.4, 0, -8.8], first: 'road_missed', facts: ['at_the_road'], legs: ['road_1', 'road_2', 'road_3'], hop: true,
+      way: [[6, 0, -13], [5, 0, -21], [3, 0.1, -26.2], [-0.4, 0.9, -29.4], [-3.6, 0.1, -32], [-5, 0, -38], [-8, 0, -48], [-9, 1.2, -60], [-11, 0, -69], [-13, 0, -76], [-14, 1.2, -86], [-16, 0, -99], [-22, 0, -103.6], [-29, 0, -104]],
+    }, slack));
+  });
+  it('day 28: out to the van', async () => {
+    for (const slack of [0, 0.3]) tight(await course('pencil', {
+      from: [13, 0, -8.8], first: 'van_under', facts: ['van_in'], legs: ['van_1', 'van_2'], hop: true,
+      way: [[19.4, 0, -12.6], [19.6, 0, -21.4], [24.6, 0, -21.7], [25, 0.1, -26.2], [28.4, 0.7, -28.6], [32.2, 0.1, -30]],
+    }, slack));
+  });
+  it('day 29: before it strikes six', async () => {
+    for (const slack of [0, 0.3]) tight(await course('six', {
+      from: [-7.6, 0, -70.8], first: 'struck29', facts: ['mei_run'], legs: ['six_1', 'six_2'], hop: true,
+      way: [[-9, 1.2, -62], [-9, 0, -52], [-6.6, 0, -44], [-5, 0, -38], [-3.4, 0, -36.6], [-3.4, 0.1, -31.8], [0.4, 0.5, -27.6], [3, 0, -21], [6, 0, -19], [6, 0, -12.4], [11, 0, -8.6]],
+    }, slack));
+  });
+  it('day 30: off the end of the scaffolding', async () => {
+    for (const slack of [0, 0.3]) tight(await course('last', {
+      from: [13, 0, -8.8], first: 'boat_away', facts: ['walked', 'boat_off'], legs: ['last_1', 'last_leap'], leap: (x) => x > 31.4,
+      way: [[19.4, 0, -12.6], [19.2, 0, -18.6], [20.6, 1.6, -20.4], [23.8, 3, -21.2], [27, 4.4, -21.6], [30.4, 5.2, -22.2], [38.6, 0.3, -29]],
+    }, slack));
+  });
+});

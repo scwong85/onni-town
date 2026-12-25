@@ -1,0 +1,236 @@
+# ---- Day 21, Tuesday: a round. Five names on a door ----
+# The town has read the paper. The run: be at Hilda's before the crowd is. Ragnar opens the door himself, and makes a queue out of them.
+
+flag asked_who
+flag crowd_off
+flag got_there
+flag at_hildas
+flag three_keys
+
+day door round: Tuesday: one at a time, please
+  recap: You've brought Ragnar home. But on Monday morning somebody nailed the council's paper to the post office door: the five who voted to stop the post, forty years ago. One of them is dead, and one was lost at sea, people thought. But he's asleep in Hilda's kitchen, and by now the whole town knows it.
+  start: door_you21
+  place halla: door_halla21
+  place rasmus: door_rasmus21
+  place eino: door_eino21
+  place vesa: door_vesa21
+  place meri: door_meri21
+  place henrik: door_henrik21
+  place hilda: hilda_out21
+  place rag: rag_out21
+  place lindqvist: nowhere
+  place bram: nowhere
+  place np: nowhere
+  block raft: 1 0.1 -26.2 3 0.5 3
+  block pole: -1.6 0.9 -29.6 2 0.5 2
+  block raft: -4.4 0.1 -32.4 2.6 0.5 2.6
+  block crate: -10 1.3 -43 1.6 1.3 4
+  goal: Half the town is standing at the post office. Talk to Rasmus, he can see over them.
+  goal if fact crowd_off, not fact at_hildas: THEY'RE GOING TO HILDA'S! Over the canal, get there first!
+  goal if fact at_hildas, not fact three_keys: Who had a key to that drawer? Ask Halla, at the post office. And hand over 3 parcels.
+  goal if fact at_hildas, fact three_keys: Hand over 3 parcels, and finish the day.
+  goal if fact at_hildas, fact three_keys, mail 3: Finish the day.
+  until: fact at_hildas, fact three_keys, mail 3
+
+scene door_dawn at dawn
+  day: door
+  @ film
+  @ light 0.04
+  @ put mail door_paper21
+  @ put halla door_halla21
+  @ put you door_you21
+  @ put eino door_eino21
+  @ put vesa door_vesa21
+  @ put meri door_meri21
+  @ put henrik door_henrik21
+  @ gone rasmus
+  @ face you halla
+  @ shot 17 2.8 -3.6 look 12 1 -11
+  > They weren't shouting. I'd been ready for shouting.
+  @ close eino
+  @ feel eino sad
+  eino (sad): My father carried sacks that winter. He came home, and he said, "Don't ask me."
+  @ feel eino angry
+  > That was fifteen words. I counted them. Nobody has ever had that many out of Eino.
+  @ close vesa
+  vesa (stern): I've got twenty-two children, and they'd all like to know, not now, Otto, what I've been teaching them. It says SHIPWRECK in the book.
+  @ close halla
+  halla (tired): I've had it in my drawer for eleven years. I said that I'd read it out when the routes were open. They've been open for two weeks.
+  @ close halla
+  @ feel halla sad
+  halla (sad): I didn't read it.
+  @ close meri
+  meri (angry): So who DID?
+
+scene door_rasmus with rasmus
+  day: door
+  @ film
+  @ put rasmus door_rasmus21
+  @ put you door_you21
+  @ face you rasmus
+  @ face rasmus you
+  @ two you rasmus
+  you (worried): Rasmus. Was it you?
+  @ close rasmus
+  rasmus (shocked): ME? I'd have TOLD you! I'd have told everybody, before I'd even done it! I couldn't have got the nail in!
+  @ close you
+  @ feel you doubt
+  > That was true. I've never heard a better alibi.
+  @ shot 5.4 3 -20.6 look -9 1.4 -28
+  @ sound gull
+  > And then it was suddenly quiet behind us. They'd gone. All of them at once, over the big bridge.
+  @ close rasmus
+  @ feel rasmus worried
+  rasmus (worried): Okay, so. Somebody said that he's at Hilda's. That was me. I said it.
+  ! fact crowd_off
+  ! timer 12 crowd_first: TO HILDA'S! They're taking the bridge. Go over the boats!
+
+scene crowd_1 at spot -4.4 0.1 -32.4 beacon
+  day: door
+  if: fact crowd_off, not fact at_hildas
+  priority: 5
+  ! xp 10 A short cut
+  ! timer 9 crowd_first: Up the street, to Hilda's door!
+
+scene crowd_2 at spot -17 0 -49.6 beacon
+  day: door
+  if: seen crowd_1, not fact at_hildas
+  priority: 6
+  ! timer off
+  ! fact got_there
+  ! xp 60 You were there first
+  ! then hilda_queue
+
+scene crowd_first at call
+  day: door
+  ! then hilda_queue
+
+scene hilda_queue at call
+  day: door
+  @ film
+  @ put hilda hilda_out21
+  @ put you you_out21
+  @ put eino eino_out21
+  @ put vesa vesa_out21
+  @ put meri meri_out21
+  @ put henrik henrik_out21
+  @ gone rag
+  @ face you eino
+  @ face hilda eino
+  @ shot -12.4 2.8 -48.6 look -18.4 1 -50.6
+  [if fact got_there] > I stood in front of the door with my arms out. There were about sixty of them. I hadn't thought about what came after the arms.
+  [if not fact got_there] > They were there already. Hilda was standing in front of her own door with a soup ladle. I pushed through, and I stood next to her.
+  @ close hilda
+  hilda (stern): First: he's eighty-six. Second: he's having his porridge. Which of you wants to be third?
+  @ close meri
+  @ feel meri angry
+  meri (angry): He can come OUT here and SAY it!
+  @ sound bell
+  @ put rag rag_out21
+  @ face rag eino
+  @ shot -15.2 1.9 -48 look -18.6 1 -52.4
+  > And the door opened behind us. He'd put his cap on. He had porridge on his moustache.
+  @ close rag
+  @ feel rag calm
+  > He looked at them, all the way down the street. He looked quite pleased.
+  rag (happy): Good morning! Is it about the post? One at a time, please.
+  @ sound heart
+  @ wait 1
+  @ shot -12.4 2.8 -48.6 look -18.4 1 -50.6
+  > Nobody could do anything with that. And then somebody at the back stepped into line. It was habit, I think. And then they all did.
+  @ close eino
+  @ feel eino doubt
+  > So Eino was first. He had his cap in his hand. He'd had something ready, and I could see him looking for it.
+  eino (sad): ...Is there one for my father?
+  @ close rag
+  rag (thinking): What name was it? ...No. Not today, sir. I'll look again tomorrow.
+  @ close eino
+  eino (tired): Thank you.
+  @ close vesa
+  vesa (stern): Did you VOTE for it?
+  [if chose cart never] @ close rag
+  [if chose cart never] @ feel rag sad
+  [if chose cart never] > The pencil stopped.
+  [if chose cart never] rag (sad): Yes. I did. It was wrong. I've looked at it from every side. ...Next, please.
+  [if chose cart came] @ close rag
+  [if chose cart came] rag (happy): Oh, that's all been seen to! The cart's been. Everybody got some.
+  [if chose cart came] @ close vesa
+  [if chose cart came] @ feel vesa shocked
+  [if chose cart came] > Vesa opened his mouth. He looked at me. I looked at my boots.
+  @ shot -12.4 2.8 -48.6 look -18.4 1 -50.6
+  > It took two hours. Everybody asked him something, and he looked everybody up. When they'd been, they went home.
+  ! fact at_hildas
+
+scene keys_halla with halla
+  day: door
+  if: fact at_hildas
+  > The nail is lying on the counter, in a saucer. She has labelled it.
+  halla (tired): I have had nobody in all morning. Three people have asked for their letters back out of the box.
+  you (doubt): Was the drawer broken?
+  halla (thinking): It was not. It was opened with the small key, and it was locked again. The door as well. It was done very tidily.
+  you (thinking): So who's got a key?
+  halla (calm): I have. Rasmus has. And the man who does the clock, naturally. Ilmari has come in on Sunday nights since long before my time. I do not count him.
+  * Why not? He's got a KEY.
+    halla (doubt): He is number four on that paper, Ronja. Who would nail up his own name?
+  * [if skill ear] You didn't mention him to anybody else.
+    halla (shy): He is one of the five. They would have gone to his house next. I did not see what use that would be.
+    ! xp 20 She has kept something back again
+  ! fact three_keys
+  ! xp 30 Three keys
+
+scene vesa_after with vesa
+  day: door
+  if: fact at_hildas
+  vesa (tired): I'd got a whole speech. It had three parts, get off that, please. And he asked me if I was expecting something from abroad.
+  you (doubt): What'll you tell the class?
+  vesa (thinking): That's the thing. They've asked who ATE it. All that grain. I'd never even, Otto, thought of that.
+
+scene eino_after with eino
+  day: door
+  if: fact at_hildas
+  > He's sitting on the quay. The net's on his knees, and he isn't doing anything to it.
+  eino (sad): He looked it up.
+  you (warm): For your father?
+  eino (tired): He'd have gone and looked. Tomorrow, too. You could see it.
+
+scene door_dusk at dusk
+  day: door
+  @ film
+  @ light 0.88
+  ! fact asked_who
+  @ gone eino
+  @ gone vesa
+  @ gone meri
+  @ gone henrik
+  @ gone rag
+  @ gone hilda
+  @ gone mail
+  @ put halla halla_front21
+  @ put lindqvist lind_front21
+  @ put you you_front21
+  @ face you lindqvist
+  @ face lindqvist you
+  @ face halla lindqvist
+  @ shot 15.6 2.2 -4.4 look 11 1 -9.6
+  @ close you
+  you (angry): Was it YOU?
+  @ close lindqvist
+  lindqvist (calm): No, Ronja. I'd have put it in a frame.
+  @ close you
+  @ feel you doubt
+  > He never lies. I'd been hoping, a bit, that he would.
+  @ close lindqvist
+  lindqvist (thinking): I'm sorry that it was done like that. But it has been done. I've asked for the vote. Wednesday week. Who shall carry the post: the town, or Coast Line?
+  lindqvist (calm): All eight districts, this time. Fog Point as well, and the islands, and the pass. One vote each. I thought that you'd like that.
+  @ close halla
+  @ feel halla shocked
+  > He'd thought of everything. All the ones we'd written to. All the ones we hadn't.
+  @ close lindqvist
+  lindqvist (warm): Somebody in this town hates those five people very much. I'd find out who, if I were you. Before Saturday. They're all to answer for it on Saturday.
+  @ close you
+  @ feel you brave
+  @ sound paper
+  @ title Who hung up the five names?
+
+deed if fact got_there: You were at Hilda's door before the crowd was.
+  so: They stopped. And then Ragnar came out, and asked them to form a queue.

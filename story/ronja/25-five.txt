@@ -1,0 +1,298 @@
+# ---- Day 25, Saturday: a hand-over. Should everybody know? ----
+# The run: the ledger, from the clock tower to the post office, before it strikes six. Ilmari holds the hand back for a minute.
+# The choice: read all 211 names out, let everybody look up their own, or burn it.
+
+flag ledger_run
+flag ledger_in
+flag ledger_late
+flag ledger_done
+
+day five handover: Saturday: page nine
+  task: none
+  recap: Ilmari hung up the five names so that Ragnar wouldn't have to stand there alone. Tonight at six the town wants to hear the five. Nobody out there knows about the ledger: that every family in Onni fetched grain that winter, 211 of them, and signed. Ilmari is giving it to you.
+  start: you_foot23
+  place ilmari: tower_foot22
+  place hilda: hilda_desk24
+  place halla: halla_desk22
+  place lindqvist: lind_canal
+  place vesa: vesa_school22
+  place bram: boat_bram8
+  place rag: rag_desk24
+  place pip: pip_door24
+  place aarne: nowhere
+  place eino: eino_net
+  place np: nowhere
+  place rasmus: rasmus_door
+  block crate: 3 1.2 -70 4.4 1.2 1.4
+  block crate: 7 1.2 -61 4.4 1.2 1.4
+  block raft: -3 0.1 -31.6 2.6 0.5 2.6
+  block skiff: 0.6 0.5 -27.6 2.4 1 4
+  goal: Ilmari is at the foot of the clock tower with the ledger. Go to him when you've talked to the others.
+  goal if fact ledger_run, not fact ledger_in, not fact ledger_late: IT'S NEARLY SIX! The ledger! To the post office, over the boats!
+  goal if fact ledger_in or fact ledger_late: Finish the day. They're all waiting.
+  until: fact ledger_in or fact ledger_late
+
+scene five_dawn at dawn
+  day: five
+  @ film
+  @ light 0.4
+  @ put you you_foot23
+  @ put ilmari tower_foot22
+  @ put ledger lind_foot23
+  @ face you ilmari
+  @ face ilmari you
+  @ shot 7 2.4 -81 look 1.4 1 -88
+  > It weighs eleven kilos. He'd wrapped it in his mother's tablecloth.
+  @ close ilmari
+  ilmari (thinking): I ought to carry it down myself. I've been up and down with it nine times since noon. It's a hundred and twelve steps.
+  ilmari (worried): They'll be there at six. I'll be there at six. I'd be obliged if the book was there before me.
+  @ gone ledger
+
+scene five_vesa with vesa
+  day: five
+  vesa (thinking): I've asked them what they'd do. If they found out that they'd done something. All twenty-two. Yes, you too, Otto.
+  you (doubt): What did they say?
+  vesa (warm): Nineteen said, say sorry. Two said, run. And Otto said that he'd want to know whether it was really him.
+
+scene five_pip with pip
+  day: five
+  pip (worried): If it's got Aksel's writing in it, dear, that book. I'd be so glad if it wasn't there any more. There's a good fire in. I'm only saying that there's a fire.
+  @ feel pip sad
+  > She doesn't say anything about her hip.
+  pip (tired): He carried every one of those sacks out to them. He never said a word at home. He only stopped singing.
+
+scene five_lind with lindqvist
+  day: five
+  you (doubt): There's a Lindqvist in it. On page nine.
+  lindqvist (thinking): My grandmother. She'd come here on foot from the end of our road. She fetched one sack, and she carried it home on a child's sledge. It's why I'm here.
+  * So Onni did help somebody.
+    lindqvist (tired): She'd lied about where she came from. She'd said that she was from the Hill.
+    ! xp 20 On a child's sledge
+  * Will you read it out on Wednesday?
+    lindqvist (calm): If it's still there on Wednesday, somebody will. I'd rather that it was you.
+
+scene five_ledger with ilmari
+  day: five
+  priority: 2
+  @ film
+  @ put you you_foot23
+  @ put ilmari tower_foot22
+  @ face you ilmari
+  @ face ilmari you
+  @ light 0.8
+  @ close ilmari
+  ilmari (worried): It's... goodness. It's four minutes to. I've been standing here telling you about my mother.
+  @ close you
+  you (shocked): FOUR minutes?
+  @ close ilmari
+  @ feel ilmari brave
+  > He looked up at the clock. Then he took his hat off, and he gave it to me to hold, and he took it back again.
+  ilmari (brave): Three, by the real time. But I can go up there and lean on it. I've always wondered if I could.
+  ! fact ledger_run
+  ! timer 13 struck_six: THE LEDGER! Down the street, over the crates, to the canal!
+
+scene ledger_1 at spot 2 0 -46 beacon
+  day: five
+  if: fact ledger_run, not fact ledger_in, not fact ledger_late
+  priority: 5
+  ! xp 10 He's leaning on the hand
+  ! timer 13 struck_six: Over the boats, to the post office! He can't hold it any longer!
+
+scene ledger_2 at spot 12.4 0 -9 beacon
+  day: five
+  if: seen ledger_1, not fact ledger_in, not fact ledger_late
+  priority: 6
+  ! timer off
+  ! fact ledger_in
+  ! xp 80 It struck six when you'd put it down
+  ! end day
+
+scene struck_six at call
+  day: five
+  @ sound bell
+  ! fact ledger_late
+  ! end day
+
+scene five_dusk at dusk
+  day: five
+  @ film
+  @ black on
+  @ light 0.86
+  ! timer off
+  [if not fact ledger_in] ! fact ledger_late
+  @ put table table24
+  @ put ledger ledger_table25
+  @ put rag five_rag25
+  @ put bram five_bram25
+  @ put aarne five_aarne25
+  @ put ilmari five_ilmari25
+  @ put pip pip_25
+  @ put halla halla_25
+  @ put hilda hilda_25
+  @ put lindqvist lind_25
+  @ put eino eino_25
+  @ put vesa vesa_25
+  @ put meri meri_25
+  @ put rasmus rasmus_25
+  [if chose lempi visit] @ put lemp lemp_25
+  @ put you you_25
+  @ face you ledger
+  @ wait 0.6
+  @ black off
+  @ shot 19 4.4 0 look 11 1 -10
+  [if fact ledger_in] > I put it down on the table, and the clock struck. It was the longest three minutes that Onni has ever had.
+  [if not fact ledger_in] > The clock had struck when I came with it. They'd begun without me. "What's that?" somebody called. "Is that ANOTHER one?"
+  > They'd all come. Four of them were standing in a row by the wall, and there was a space at the end, for Mr Pip.
+  @ close meri
+  @ feel meri angry
+  meri (angry): Forty years! You stood there and bought your BREAD! And you never SAID!
+  @ close aarne
+  aarne (tired): Visibility poor. That's no excuse.
+  @ close bram
+  [if chose bramrice told] bram (crying): There was rice. I want to say that first. There was enough for everybody, and we never opened the letter.
+  [if chose bramrice kept] bram (sad): There was nothing else that we could do. I've asked. There was nothing.
+  [if chose bramrice kept, chose lempi visit] @ close lemp
+  [if chose bramrice kept, chose lempi visit] lemp (shocked): Of COURSE there was. I offered you sixty sacks. Question mark?
+  [if chose bramrice kept, chose lempi visit] @ close bram
+  [if chose bramrice kept, chose lempi visit] @ feel bram shocked
+  [if chose bramrice kept, chose lempi visit] > He turned round and looked for me. He found me.
+  @ close rag
+  [if chose cart never] rag (sad): I carried it up to the sorting room, and I didn't look what it was. I'm the postmaster. I'm sorry. I ought to have looked.
+  [if chose cart came] rag (warm): It's all right. You needn't shout, miss. They got it in the end. I saw the cart.
+  [if chose cart came] > Nobody shouted after that. It was worse than when they had.
+  @ close vesa
+  vesa (stern): Four hundred and twelve sacks. So who ate them? The five of you? In one winter?
+  @ close ilmari
+  @ feel ilmari worried
+  > Ilmari looked at me. Everybody else looked at Ilmari. And then they looked at the book.
+  @ close you
+  @ feel you thinking
+  @ sound heart
+  > Eleven kilos. Two hundred and eleven names. They were all standing there, and not one of them knew.
+  * [big ledger=read] Read it out. All of it.
+    ! then ledger_read
+  * [big ledger=own] Put it on the table. Everybody looks up their own.
+    ! then ledger_own
+  * [big ledger=burn] There's a good fire at Mrs Pip's.
+    ! then ledger_burn
+
+scene ledger_read at call
+  day: five
+  @ film
+  @ sound paper
+  @ close you
+  you (brave): "10 December. The baker, four sacks. The school, two. The doctor, one."
+  @ shot 19 4.4 0 look 11 1 -10
+  > I read for twenty minutes. At first somebody laughed. Then somebody heard their own mother's name.
+  > By page three nobody was angry any more. It went through them row by row, like when you walk through a field.
+  @ close meri
+  @ feel meri shocked
+  > "The painter's widow, two." Meri had gone completely white. She'd look good in that colour, I thought.
+  meri (sad): She said that it was a present from the KING.
+  @ close eino
+  you (sad): "Eino's father, one sack. Brought back the same night."
+  @ feel eino crying
+  > Everybody turned round. Eino looked at his cap.
+  @ close halla
+  halla (sad): So it isn't five.
+  ! then five_end
+
+scene ledger_own at call
+  day: five
+  @ film
+  @ sound paper
+  @ close you
+  you (brave): Everybody's in here. I won't read it. You can look for yourselves. It's in the order that you came.
+  @ shot 19 4.4 0 look 11 1 -10
+  > Nobody moved. Then Vesa went up. He turned three pages, and he put his finger on something, and he stood there.
+  @ close vesa
+  vesa (tired): "The school, two." We had porridge. I remember it. I was four. I remember that it was so good.
+  @ shot 16.6 2.2 -5 look 12.4 0.9 -10.4
+  > And after that they made a queue. One at a time. Nobody told anybody else what they'd found, and everybody could see it on them.
+  @ close meri
+  @ feel meri sad
+  > Meri looked for a long time. She tore a corner off her sketch pad, and she wrote something on it, and she put it in the book.
+  @ close halla
+  halla (sad): It isn't five, then.
+  ! then five_end
+
+scene ledger_burn at call
+  day: five
+  @ film
+  @ close you
+  you (shy): It's the granary's old accounts. It's nothing. I'm taking it to Mrs Pip's.
+  @ close pip
+  @ feel pip crying
+  pip (crying): Thank you, dear.
+  @ close ilmari
+  @ feel ilmari sad
+  > Ilmari didn't say anything. He got his watch out, and he wound it, and it was already wound.
+  @ shot 6 2.4 -44 look 0.8 1 -49.6
+  @ gone ledger
+  > It took an hour. It was good paper. I turned the pages with a poker, and I read them while they went.
+  @ shot 19 4.4 0 look 11 1 -10
+  > When I came back they were still standing there, and they were still shouting at five people. And I was the only one who knew that it wasn't five.
+  @ close halla
+  @ feel halla doubt
+  > Halla looked at the soot on my hands. She never said a word about it. She got me a cloth.
+  ! then five_end
+
+scene five_end at call
+  day: five
+  @ film
+  @ black on
+  ! fact ledger_done
+  @ gone ledger
+  @ gone table
+  @ gone halla
+  @ gone ilmari
+  @ gone bram
+  @ gone aarne
+  @ gone pip
+  @ gone eino
+  @ gone vesa
+  @ gone meri
+  @ gone lindqvist
+  @ gone rasmus
+  @ gone lemp
+  @ light 0.94
+  @ put rag rag_steps25
+  @ put hilda hilda_steps25
+  @ put lantern lamp_steps25
+  @ put you you_steps25
+  @ face rag hilda
+  @ face hilda rag
+  @ face you rag
+  @ wait 0.6
+  @ black off
+  @ shot -19.6 2.1 -45.2 look -18.6 1 -50.6
+  > They walked home arm in arm. He'd been good all day. He'd said "Hilda" eleven times. She'd kept count.
+  @ close hilda
+  hilda (warm): First: the stove's still in. Second: there's soup. Third... Ragnar? Mind the step.
+  @ close rag
+  @ feel rag calm
+  @ wait 1
+  > He'd stopped. He lifted his cap to her.
+  rag (calm): Thank you for walking with me, madam. I'm just round the corner here. My wife will be wondering.
+  @ close hilda
+  @ feel hilda sad
+  @ wait 1.5
+  > It took her about as long as it takes to fold a letter.
+  hilda (warm): Then you'd better go in to her. It's this door.
+  @ close you
+  @ feel you crying
+  > She held it open for him. And she counted to ten, out there on the step, and then she went in too.
+  @ gone rag
+  @ gone hilda
+  @ gone lantern
+  @ black on
+  @ title End of the fifth part
+
+deed if chose ledger read: You read all 211 names out in front of the post office.
+  so: Nobody has shouted at the five since then. Nobody has said much at all.
+deed if chose ledger own: You let everybody look up their own page in the ledger.
+  so: There's a queue at that table every evening now. They bring their children.
+deed if chose ledger burn: You burned the ledger in Mrs Pip's stove.
+  so: The town is still angry with five people. You and Ilmari and Mrs Pip know better.
+deed if fact ledger_in: You got the ledger to the post office before it struck six.
+  so: Ilmari had leaned on the big hand for three minutes. He's got a bruise. He's very proud of it.

@@ -300,12 +300,3 @@ deed if chose who told: You told Ragnar that it was Hilda in the boat.
   so: He couldn't believe it. In his head she has dark hair.
 deed if chose who waited: You let Hilda speak for herself in the boat.
   so: He told her that there's always a letter for her, and that he can't finish it.
-
-ending third_part: One left
-  more
-  > Ragnar is alive. He has rowed the night post for forty years, and he has forgotten nearly everything except his round.
-  [if chose boats day] > The Skerries have a flag now. It's blue. They argued for four hours about the blue.
-  [if chose boats night] > There are thirteen lanterns on the water at night. If anybody asks you, it's herring.
-  [if chose map doctor] > On Thursday there was a doctor on the pier, with a bag. She asked to see Siv first.
-  > One letter is left of the forty-one. It's for some people who went over the pass. He has gone after them, on foot, without his coat.
-  > And the letter is in your pocket.

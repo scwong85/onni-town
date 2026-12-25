@@ -1,0 +1,285 @@
+# ---- Day 27, Monday: a quiet day. Grandpa ----
+# He has walked. He brings Road 11's envelope himself, meets Ragnar, and knows where Road 7 was.
+# If you never told him who signed the sheet, this is the last chance.
+
+flag at_the_road
+flag met_him
+flag missed_him
+flag old_two
+flag road_seven
+flag sledge
+flag cup_done
+
+day aatos quiet: Monday: eleven walks in
+  recap: There are nine envelopes, and the Island and Road 11 haven't said. And there's one old letter that nobody has answered. "Is anybody there?" It's in a child's pencil, from a Road 7 that nobody has ever heard of.
+  start: list_you26
+  place halla: list_halla26
+  place hilda: meet_hilda27
+  place rag: meet_rag27
+  place aatos: nowhere
+  place liisa: liisa_home
+  place bram: boat_bram8
+  place ilmari: tower_foot22
+  place vesa: vesa_school22
+  place lindqvist: nowhere
+  place np: nowhere
+  block raft: 3 0.1 -26.2 2.8 0.5 2.6
+  block pole: -0.4 0.9 -29.4 2 0.5 2
+  block raft: -3.6 0.1 -32 2.6 0.5 2.6
+  block crate: -9 1.2 -60 6 1.2 1.4
+  block crate: -14 1.2 -86 6 1.2 1.4
+  goal: There's a telegram on the counter. Ask Halla about it.
+  goal if fact at_the_road, not fact met_him, not fact missed_him: HE'S EARLY! To the coast road, past the clock tower. BE THERE when he comes!
+  goal if fact met_him or fact missed_him: Grandpa is at the post office. Go in to him and Ragnar.
+  goal if fact old_two, not fact cup_done: Grandpa has gone down to look at the canal. Sit with him for a bit.
+  goal if fact cup_done, not fact sledge: Road 7. Ilmari's ledger has something about a sledge. He's at the clock tower.
+  goal if fact cup_done, fact sledge: Finish the day when you're ready.
+  until: fact cup_done, fact sledge
+
+scene aatos_dawn at dawn
+  day: aatos
+  @ film
+  @ light 0.06
+  @ put halla list_halla26
+  @ put you list_you26
+  @ gone rag
+  @ gone hilda
+  @ gone aatos
+  @ face you halla
+  @ face halla you
+  @ two you halla
+  halla (calm): There is a telegram for you. It came at five past six. It's four words, and he has paid for ten.
+  @ sound paper
+  @ close you
+  > "WALKING. NOON. BOOTS HOLDING."
+  @ feel you shocked
+  you (shocked): That's GRANDPA!
+
+scene aatos_halla with halla
+  day: aatos
+  you (shocked): He's WALKING? That's eleven miles! He's never been further than nineteen!
+  halla (thinking): He says noon. It is now twenty to ten. Is he a punctual man?
+  you (worried): He's always ten minutes early.
+  halla (doubt): From nineteen doors. From eleven miles, one would have to multiply.
+  @ feel you shocked
+  > I did the sum. I did it again.
+  ! fact at_the_road
+  ! timer 9 road_missed: HE'S EARLY! Over the canal by the boats, and up the street!
+
+scene road_1 at spot -5 0 -38 beacon
+  day: aatos
+  if: fact at_the_road, not fact met_him, not fact missed_him
+  priority: 5
+  ! xp 10 Past Hilda's street
+  ! timer 10 road_missed: On, to the school and the clock tower!
+
+scene road_2 at spot -13 0 -76 beacon
+  day: aatos
+  if: seen road_1, not fact met_him, not fact missed_him
+  priority: 6
+  ! xp 10 You can see the road
+  ! timer 9 road_missed: THE COAST ROAD! There's a cap coming over the hill!
+
+scene road_3 at spot -29 0 -104 beacon
+  day: aatos
+  if: seen road_2, not fact met_him, not fact missed_him
+  priority: 7
+  ! timer off
+  ! fact met_him
+  ! xp 80 You were there
+  ! then road_meet
+
+scene road_missed at call
+  day: aatos
+  ! fact missed_him
+  ! then road_meet
+
+scene road_meet at call
+  day: aatos
+  @ film
+  @ put aatos road_aatos27
+  @ put you road_you27
+  @ face aatos you
+  @ face you aatos
+  @ shot -25.4 2 -101.6 look -30 1 -107
+  [if fact met_him] > He came over the hill with his bag on, in the boots. He had his timetable in his hand. He looked at it, and he looked at me.
+  [if fact met_him] @ close aatos
+  [if fact met_him] aatos (warm): You're early.
+  [if not fact met_him] > He was sitting on the milestone when I got there. He'd undone his bag, and he'd put out two sandwiches. One of them was gone.
+  [if not fact met_him] @ close aatos
+  [if not fact met_him] aatos (warm): Four minutes. Not bad, for you.
+  @ close you
+  @ feel you crying
+  @ sound heart
+  > I'd got a lot to say. I'd been saving it since Friday, weeks ago. I didn't say any of it. I put my nose in his coat. It smelled of gate oil.
+  @ wait 1
+  @ close aatos
+  @ feel aatos shy
+  > He patted me on the hat. He did it twice. Then he undid a buckle, and he did it up again.
+  aatos (shy): Eleven miles. Forty-four gates. You could do with some oil down here.
+
+scene aatos_rag with rag
+  day: aatos
+  if: fact met_him or fact missed_him
+  @ film
+  @ put rag meet_rag27
+  @ put hilda meet_hilda27
+  @ put aatos meet_aatos27
+  @ put you meet_you27
+  @ face aatos rag
+  @ face rag aatos
+  @ face you aatos
+  @ face hilda rag
+  @ shot 16.2 2.2 -5 look 11.4 1 -10
+  > Two postmen. Neither of them looked at the other one's face. They looked at the boots, and then at the bags.
+  @ close rag
+  rag (happy): Koivu Bay! Nineteen doors, and the light's always on in number three. I do that on a Friday.
+  @ close aatos
+  @ feel aatos shocked
+  > Grandpa got something out of his inside pocket. It was so old that it had gone soft. I knew it by heart. "The answer is no. Please don't ask me why. R., Postmaster."
+  aatos (stern): This you?
+  @ close rag
+  @ feel rag thinking
+  > Ragnar read it. He read the back as well.
+  rag (doubt): That's my hand. That's not a very kind letter, is it? What had you asked me?
+  @ close aatos
+  aatos (doubt): If you'd take my road. I'd got a bad knee, and a small girl in the house.
+  @ close rag
+  @ feel rag sad
+  [if chose cart never] rag (sad): Then I ought to have said yes. I'd have had to tell you why not. So I said no. ...I'm sorry about your knee.
+  [if chose cart came] rag (doubt): But I do your road. Every Friday. Who was it that didn't?
+  @ close aatos
+  > Grandpa thought about it. He thinks at about the speed that he walks.
+  aatos (calm): Forty years of Fridays. Somebody shut fourteen's gate for me. I never knew who.
+  @ close rag
+  rag (shy): It bangs.
+  @ close aatos
+  aatos (warm): It does. It bangs.
+  @ two aatos rag
+  > And that was all of it. They shook hands. It took a long time, because neither of them wanted to be the first to let go of a colleague.
+  ! fact old_two
+  ! xp 60 Two postmen
+  @ gone aatos
+
+scene aatos_quay at spot -3.2 0 -20.6 mark
+  day: aatos
+  if: fact old_two
+  @ film
+  @ put aatos quay_aatos27
+  @ put you quay_you27
+  @ gone bram
+  @ face aatos you
+  @ face you aatos
+  @ shot 0.6 1.8 -17 look -4.4 0.9 -21
+  > He'd found the one bench in Onni that isn't a bench. He had the flask out. It was Mrs Saari's flask.
+  @ close aatos
+  aatos (shy): Eleven gave me it for the road. Said to drink it, for once. Two cups.
+  [if fact told_cup] > He'd drunk out of both of them. He said that they were all right.
+  [if not fact told_cup] @ close you
+  [if not fact told_cup] you (happy): It's for YOU, Grandpa. It's always been for you. For twenty YEARS.
+  [if not fact told_cup] @ close aatos
+  [if not fact told_cup] @ feel aatos shocked
+  [if not fact told_cup] > He looked into the cup for so long that it went cold.
+  @ close you
+  you (doubt): Grandpa? Was there ever a Road 7?
+  @ close aatos
+  @ feel aatos sad
+  > He put the lid on the flask. He put it on very carefully.
+  aatos (sad): Next one along. Four doors. They shut it that autumn. I took it, on top of mine. It wasn't in the timetable.
+  aatos (sad): In March I didn't get through. Snow. I got as far as the third gate. There was a light on, at the last door.
+  @ close you
+  you (worried): Who lived there?
+  @ close aatos
+  aatos (tired): Two small ones, and their gran. Next time I got there, it was one. Then the house was empty. ...I still oil that gate.
+  ! fact road_seven
+  ! xp 40 Road 7
+  [if fact hid, not fact owned] ! then aatos_k
+  [if not fact hid] ! then aatos_cup
+  [if fact owned] ! then aatos_cup
+
+# The last chance to say who signed.
+scene aatos_k at call
+  day: aatos
+  @ film
+  @ close you
+  @ feel you worried
+  @ sound heart
+  > He'd got the boots on. The new ones. I looked at them, and I thought about a sheet of paper with another sheet under it.
+  @ two you aatos
+  * [big boots=said] It was me who signed, Grandpa. For the road.
+    @ close you
+    you (sad): I thought that it was only for the boots. And then you asked, and I didn't say.
+    @ close aatos
+    aatos (calm): I know.
+    @ close you
+    you (shocked): You KNOW?
+    @ close aatos
+    aatos (warm): Your K. It's got a leg like a goat. Drink your coffee.
+  * [big boots=unsaid] (Drink your coffee.)
+    @ close aatos
+    @ feel aatos thinking
+    > He looked at me for a bit. He was waiting, I think. Then he looked at the boats.
+    aatos (calm): Nice boots, anyhow.
+  ! then aatos_cup
+
+scene aatos_cup at call
+  day: aatos
+  @ film
+  @ close aatos
+  aatos (doubt): Nineteen doors have signed this. It's sealed. I'm not to say. ...I held it up to the light a bit. I'm not to say that either.
+  > It was Road 11's envelope. He'd carried it under his cap.
+  @ two you aatos
+  ! fact cup_done
+  ! xp 30 Two cups
+
+scene ilmari_sledge with ilmari
+  day: aatos
+  if: fact road_seven
+  [if chose ledger burn] ilmari (tired): I don't need the book for that. I wrote it. One remembers what one has written at nineteen. Everything else I have to look up.
+  [if not chose ledger burn] ilmari (thinking): Page nine. I can tell you without looking. I've had forty years to learn it by heart.
+  you (doubt): There was a Lindqvist on page nine.
+  ilmari (sad): "Mrs Lindqvist, from the Hill. One sack." She hadn't got shoes for the Hill. She hadn't got shoes for anywhere. I wrote it down as she said it.
+  ilmari (sad): She'd pulled a sledge all the way. It was a child's, a red one. It had a name painted on the back, for whoever it was that it belonged to. I've forgotten the name.
+  @ feel you thinking
+  > A Mrs Lindqvist, on foot, from the end of a road that closed. With a child's sledge.
+  ! fact sledge
+  ! xp 40 A red sledge
+
+scene vesa_letter27 with vesa
+  day: aatos
+  you (doubt): If a child writes a letter with only three words in it?
+  vesa (thinking): Then they had a whole page, and they rubbed it out. There'll be, not in your EAR, Otto, there'll be dents. Hold it flat, against the light.
+  @ feel you thinking
+  > I held it up. There were dents. You could only read a bit of it. "...my sister says that..."
+  ! xp 20 My sister says that
+
+scene aatos_dusk at dusk
+  day: aatos
+  @ film
+  @ light 0.9
+  ! fact cup_done
+  ! fact sledge
+  ! fact road_seven
+  @ gone ilmari
+  @ gone bram
+  @ put aatos rag_steps25
+  @ put rag rag_out21
+  @ put hilda hilda_steps25
+  @ put you you_steps25
+  @ face aatos hilda
+  @ face hilda aatos
+  @ face you aatos
+  @ shot -19.6 2.1 -45.2 look -18.6 1 -50.6
+  > He slept at Hilda's. On the way in he stopped, and he moved her gate. Backwards and forwards. He'd brought the oil.
+  @ close hilda
+  hilda (sly): First: that gate has squeaked for thirty years. Second: I like it. How am I supposed to hear who's coming?
+  @ close aatos
+  @ feel aatos shy
+  > I've never seen him go red before. He got a cloth out, and he wiped it off again.
+
+deed if fact met_him: You were at the coast road when Grandpa came over the hill.
+  so: He said that you were early. He has told everybody.
+deed if chose boots said: In the end you told Grandpa that it was you who signed.
+  so: He'd known all the time. It was your K.
+deed if chose boots unsaid: You never told Grandpa who signed the sheet.
+  so: He knows. He waited for you to say it.

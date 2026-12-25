@@ -1,0 +1,291 @@
+# ---- Day 30, Thursday: a round. The last one ----
+# Walked with Ragnar, from door to door. One letter left. Lindqvist's boat is leaving, and nobody has answered him.
+
+flag walked
+flag boat_off
+flag answered_him
+flag answered_late
+
+day last round: Thursday: anybody there
+  recap: They've voted, and it's an ordinary Thursday. Ragnar would like to walk his round, from door to door, with you. And there's still one letter that nobody has answered.
+  start: you_go30
+  place rag: rag_go30
+  place hilda: walk_hilda30
+  place aatos: aatos_go30
+  place halla: halla_go30
+  place bram: boat_bram8
+  place ilmari: tower_foot22
+  place lindqvist: nowhere
+  place brynja: nowhere
+  place vesa: vesa_school22
+  place eino: eino_net
+  place pip: pip_door24
+  place np: nowhere
+  block plank: 20.6 1.6 -20.4 2.4 0.5 2.4
+  block plank: 23.8 3 -21.2 2.2 0.5 2.2
+  block plank: 27 4.4 -21.6 2.4 0.5 2.2
+  block plank: 30.4 5.2 -22.2 3 0.5 2.2
+  goal: Ragnar is ready. He's got his bag on. Go to him.
+  goal if fact walked, not fact boat_off: Hand over 3 parcels on your round. And ask Halla about the last letter.
+  goal if fact boat_off, not fact answered_him, not fact answered_late: LINDQVIST IS LEAVING! Up the planks behind the houses, and JUMP!
+  goal if fact answered_him or fact answered_late: Finish your round. Then finish the day.
+  until: fact walked, fact answered_him or fact answered_late, mail 3
+
+scene last_dawn at dawn
+  day: last
+  @ film
+  @ light 0.04
+  @ put rag rag_go30
+  @ put hilda hilda_go30
+  @ put aatos aatos_go30
+  @ put halla halla_go30
+  @ put you you_go30
+  @ face rag you
+  @ face you rag
+  @ face hilda rag
+  @ face aatos rag
+  @ face halla rag
+  @ shot 17 2.4 -4.4 look 12 1 -10
+  > It was a very ordinary morning. It smelled of the baker's.
+  @ close rag
+  @ feel rag happy
+  rag (happy): Good morning! Is the post in?
+  @ close halla
+  [if clock votes at least 5] halla (happy): It is in, Mr Ragnar. It is ALL in.
+  [if clock votes under 5] halla (warm): It is in, Mr Ragnar. There's enough for one more round.
+  @ close hilda
+  hilda (sly): First: his cap's on straight. Second: he's got proper shoes on. Third: you'll have him home by dinner, won't you?
+
+scene last_walk with rag
+  day: last
+  @ film
+  @ put rag walk_a30
+  @ put you walk_you30
+  @ gone hilda
+  @ shot -13.4 2.2 -33.6 look -8.6 1 -40
+  > He set the pace. It isn't fast, and it never stops. He knew every step. He didn't know what year it was, but he knew that the third one was loose.
+  @ close rag
+  rag (thinking): You don't throw it, miss. You don't push it through, either. You put it in as if it was asleep.
+  @ close you
+  @ feel you happy
+  > So I put one in as if it was asleep.
+  @ close rag
+  rag (warm): There. Now somebody'll come out in their socks, and it's there. That's the whole job. The rest's only walking.
+  @ shot -12.6 2.2 -46 look -17.2 1 -51.4
+  @ put rag walk_b30
+  @ put you walk_youb30
+  @ put hilda walk_hilda30
+  @ face rag hilda
+  @ face you hilda
+  @ face hilda rag
+  > And then we came to the one that he can never do.
+  @ close rag
+  @ feel rag worried
+  > He looked at the number. He looked in his bag. There was one left, and it was in his own handwriting. He'd done it in the night.
+  rag (shy): Mrs... Good morning, madam. I've some post for you. I'm sorry that it's late.
+  @ close hilda
+  @ feel hilda shocked
+  @ sound paper
+  > It was the one from the tin. It had said "Not yet" on it for forty years. He'd crossed that out.
+  hilda (crying): First.
+  @ wait 1.5
+  > And that was all that she could sort.
+  ! fact walked
+  ! xp 60 As if it was asleep
+
+scene last_halla with halla
+  day: last
+  if: fact walked
+  @ film
+  @ put halla halla_go30
+  @ put you you_go30
+  @ gone aatos
+  @ face you halla
+  @ face halla you
+  @ two you halla
+  halla (calm): You have one left. I have counted.
+  @ sound paper
+  @ close you
+  > "Is anybody there?"
+  you (doubt): I've written nine answers. They've all got too many words in.
+  @ close halla
+  halla (thinking): He asked a question. What is the answer to it?
+  @ close you
+  @ feel you thinking
+  @ wait 1
+  > I took Hilda's pencil. I turned the paper over, and I wrote it on the back. It took one second. I pressed quite hard on the full stop.
+  @ sound horn
+  @ close halla
+  halla (shocked): That's the boat. That's HIS boat. He's leaving with Brynja, on the tide. He didn't want anybody to...
+  @ close you
+  you (shocked): NOW?
+  ! fact boat_off
+  @ put rowboat boat_lind30
+  @ put lindqvist lind_boat30
+  @ put brynja brynja_boat30
+  ! timer 9 boat_away: HE'S LEAVING! Up the planks behind the houses, to the end of the scaffolding!
+
+scene last_1 at spot 27 4.4 -21.6 beacon
+  day: last
+  if: fact boat_off, not fact answered_him, not fact answered_late
+  priority: 5
+  ! xp 10 You can see the boat
+  ! timer 8 boat_away: JUMP! Off the end, hold jump, and glide down to the boat!
+
+scene last_leap at air 38.6 0.3 -29 beacon
+  day: last
+  if: seen last_1, not fact answered_him, not fact answered_late
+  priority: 6
+  ! timer off
+  ! fact answered_him
+  ! xp 100 Post
+  ! then last_answer
+
+scene boat_away at call
+  day: last
+  ! fact answered_late
+  ! then last_answer
+
+scene last_answer at call
+  day: last
+  @ film
+  @ put rowboat boat_lind30
+  @ put lindqvist lind_boat30
+  @ put brynja brynja_boat30
+  [if fact answered_him] @ put you you_boat30
+  [if fact answered_him] @ face you lindqvist
+  @ face lindqvist you
+  @ face brynja lindqvist
+  @ shot 35 2.4 -23.4 look 39.6 0.8 -29
+  [if fact answered_him] @ sound splash
+  [if fact answered_him] > I landed on his suitcase.
+  [if fact answered_him] @ close brynja
+  [if fact answered_him] brynja (sly): That's one crown fifty for a passenger, Road 11.
+  [if not fact answered_him] > They were too far out. So I did what you must never do with post. I folded it, and I threw it. I threw it like somebody who's practised on gulls.
+  [if not fact answered_him] @ sound catch
+  [if not fact answered_him] > He caught it in his hat.
+  @ close you
+  [if fact answered_him] you (brave): Post for you. It's a bit late.
+  [if not fact answered_him] you (brave): POST! It's a bit LATE!
+  @ close lindqvist
+  @ feel lindqvist doubt
+  @ sound paper
+  > It was his own letter. He knew it at once. Then he turned it over.
+  @ wait 1.5
+  @ sound heart
+  @ title Yes.
+  @ close lindqvist
+  @ feel lindqvist crying
+  @ wait 1.5
+  > He read it for a long time, for one word.
+  lindqvist (crying): Thank you, Ronja.
+  @ close brynja
+  > Brynja had stopped rowing. She was looking very hard at a gull.
+  @ close lindqvist
+  lindqvist (warm): She'd have been so pleased. She'd have said, "I told you so."
+  ! fact answered_him
+  @ gone lindqvist
+  @ gone brynja
+  @ gone rowboat
+
+scene last_eino with eino
+  day: last
+  if: fact walked
+  eino (calm): Morning.
+  you (happy): Morning, Eino! Anything today?
+  > He wipes his hand. He takes something out of his jacket. It's an envelope, and it's got a stamp on it. He's put it on perfectly straight.
+  eino (shy): Fog Point. My aunt.
+  ! xp 20 Eino's first letter
+
+scene last_pip with pip
+  day: last
+  if: fact walked
+  pip (happy): Is it a bun, dear? No, it's I who... Do sit. There are two cups. There are always two cups now.
+  [if chose lempi visit] > "Three!" says somebody from inside. "Exclamation mark!"
+  [if chose lempi letter] > There's a letter on the table, with "Helmi" underlined four times. She's got to page eleven.
+
+scene last_vesa with vesa
+  day: last
+  if: fact walked
+  [if chose ledger burn] vesa (doubt): It still says SHIPWRECK in the book. I thought I'd leave a page empty after it. In case somebody, yes, Otto, in case somebody remembers something.
+  [if not chose ledger burn] vesa (warm): They've written a new page for the book. It says who, and how many sacks, and what we had for lunch. Otto did the drawing. It's mostly the goat.
+
+# The light goes, and the postcards come. Then one of four endings.
+scene last_dusk at dusk
+  day: last
+  @ film
+  @ light 0.9
+  ! fact walked
+  ! timer off
+  [if not fact answered_him] ! fact answered_late
+  @ gone lindqvist
+  @ gone brynja
+  @ gone rowboat
+  @ gone bram
+  @ put rag quay_rag30
+  @ put hilda quay_hilda30
+  @ put aatos quay_aatos30
+  @ put you quay_you30
+  @ face rag hilda
+  @ face hilda rag
+  @ face you rag
+  @ shot 1.6 2 -16 look -4 0.9 -21
+  > We sat by the canal afterwards, with our bags off. He'd done the whole round. He hadn't missed one door.
+  @ close rag
+  rag (calm): That was all of them, then.
+  @ close hilda
+  hilda (warm): That was all of them.
+  @ close rag
+  @ feel rag thinking
+  @ wait 1
+  > He looked at her for a while. You could see him going through the pigeonholes, one at a time.
+  rag (warm): Hilda. You've cut your hair.
+  @ close hilda
+  @ feel hilda crying
+  @ sound heart
+  @ wait 1.5
+  hilda (happy): Do you like it?
+  @ shot 1.6 2 -16 look -4 0.9 -21
+  > Next morning at seven he got up, and he asked if the post was in.
+  @ close aatos
+  aatos (calm): Fourteen's gate'll be banging. I'd best get home.
+  @ close you
+  you (doubt): I'll come on Friday.
+  @ close aatos
+  aatos (warm): Friday's fine. Friday's when we have post.
+  @ black on
+  @ title Grain Winter
+
+deed if fact answered_him: You gave Lindqvist the answer to his letter. It was "Yes."
+  so: He has it in his breast pocket. He has stopped buttoning it.
+
+ending coast: Coast Line
+  if: clock votes under 5
+  > The vans came on Monday. They're very clean. A letter takes three days, whoever you are, and whatever you've done.
+  > Halme drives the one on Road 11. He sort of stops at every gate. It isn't in the contract.
+  > There's a small sign on every van now, by the handle. "Yes," it says. Nobody at the company knows whose idea it was.
+  > Ronja has got the yellow uniform. She wears the red hat with it. They've written to her about that three times, and it took them three days.
+  > On Fridays, after dark, thirteen lanterns go up the coast. They've got room for one more.
+
+ending league: Nine posts
+  if: clock votes at least 5, chose ask league
+  > There isn't a post office for the whole coast. There are nine. Where one road stops, there's a bench, and somebody's sitting on it with the next bag.
+  > It's slow. They have to talk to each other. That's what the bench is for.
+  > Greta and Bram do the changeover on Tuesdays. It takes them two hours to hand over six letters, and she's got him to eat fish.
+  > Lindqvist sent them his timetable, with the mistakes marked. In pencil.
+  > Nobody could stop it now if they wanted to. They'd have to ask nine people, and one of them's Mei.
+
+ending quiet: The quiet
+  if: clock votes at least 5, chose ask quiet
+  > The post goes every day at seven. Nobody asks why it stopped, and nobody says.
+  > The five old ones buy their bread in peace. People nod to them. It's a very careful nod.
+  > Now and then somebody comes in with an envelope from a drawer, a very old one, and doesn't say anything, and Halla stamps it, and she doesn't either.
+  > Ilmari has gone on winding. It's a minute fast. He'll tell you why, if you ask him what day it was.
+  > Ronja remembers all of it. She has written it down, and put it behind a rack. Somebody'll find it, in forty years or so.
+
+ending onni: One post
+  > Onni carries all of it now. Four hundred and thirty doors, and there are never quite enough people.
+  > They come in shifts. The baker does the Hill. Meri does the cliffs, and never looks at the addresses. On the wall there's a list, and people sign up for it, 211 of them so far.
+  > It's hard work. Some mornings it blows. Nobody has said yet when it'll be paid off.
+  > Lindqvist writes once a month. He asks how long a letter takes. Halla writes back, "Four days. But we know who it is for."
+  > And by the door, where the paper used to hang, there's a new sign. "We answer."
