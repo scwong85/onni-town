@@ -46,6 +46,7 @@ day ask question: Friday: everybody who was there
   place elsa: elsa_w
   place henrik: henrik_w
   place eino: eino_net
+  place sune: nowhere
   goal: Wei has come down from the pass. He's at the post office, with a suitcase.
   goal if fact wei_there: Go up on the Hill and ask Liisa.
   goal if fact liisa_yes: Eino is on the east quay, at the end of the canal. He has seen a boat from the Skerries.
@@ -230,6 +231,7 @@ day river quiet: Saturday: the far side
   place wei: river_wei
   place sune: river_sune
   place aili: river_aili
+  place father: nowhere
   goal: Henrik has straightened the key. He's at the post office.
   goal if fact flood, not fact key_time, not fact key_late_w: THE RIVER'S RISING! Take the key to the old gate!
   goal if fact gate_open: Finish the day.

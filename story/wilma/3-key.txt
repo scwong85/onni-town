@@ -186,6 +186,7 @@ day key_day question: Tuesday: nobody's cousin
   place ilse: meet_ilse12
   place gunnar: meet_gunnar12
   place brynja: brynja_far14
+  place sune: nowhere
   goal: Sune isn't in the net loft. Ask Ilse, in front of the chapel: she counts everybody.
   goal if fact sune_off, not fact sune_near, not fact sune_far: SUNE'S ROWING AWAY! Along the boards, all the way to the pier!
   goal if fact key_rowed: Finish the day.

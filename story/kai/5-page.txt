@@ -86,7 +86,7 @@ scene road_marjatta with marjatta
   @ feel marjatta shocked
   marjatta (shocked): GET OFF! That's not a FISH!
   @ sound splash
-  @ shot 22 3 -21 look 31 0 -29
+  @ shot 22 3 -22.6 look 31 0 -29
   > The gull got forty metres with it, and then it found out that it was leather.
   ! fact mitt_float
   ! then mitt_go
@@ -179,6 +179,7 @@ day tower_page climb: Tuesday: page four
   place lindqvist: lind_foot_k
   place halme: rasmus_foot23
   place vesa: vesa_school22
+  place marjatta: nowhere
   goal: Lindqvist is at the foot of the clock tower. Ask him about the minutes.
   goal if fact race_k, not fact page_first, not fact page_late: THE CUPBOARD CLOSES! Up the outside of the clock tower, on the right!
   goal if fact page_four: Finish the day.

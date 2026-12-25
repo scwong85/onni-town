@@ -107,7 +107,7 @@ scene wall_pip with pip
   @ close you
   @ feel you shocked
   > It was Thursday.
-  @ shot -90 14 -50 look -107 1 -71
+  @ shot -96 12 -57 look -107 1 -71
   > There's a boat below the cliffs. There was somebody in it, standing up, with a very big brush.
   ! fact white_paint
   ! run white
@@ -419,7 +419,7 @@ scene patch_dusk at dusk
   @ put you pier_you
   @ put board patch_board
   @ face you patch_board
-  @ shot -16 2.4 -304 look -11 1 -309.6
+  @ shot -13.4 2.4 -304 look -11 1 -309.6
   > I made one, on the pier. Two posts, one lid from a crate. It took four minutes. Nobody had asked me for it.
   @ close you
   @ feel you thinking

@@ -9,7 +9,7 @@ python3 tools/story.py --check    is it up to date?
 npx vitest run tests/story        play it: is everything reached, does every choice end?
 ```
 
-Play it with `?story=<id>` (the title's *Story* button opens `ronja`): the example is `?story=demo` (in `story/demo/`), the real one `?story=ronja` (in `story/ronja/`; spoilers). In a story, `{name}` and the lines of `you` are the courier's, whatever the player calls themselves. A mistake is reported as `file:line: what is wrong`.
+Play it with `?story=<id>`. The title's *Story* button lists the real ones: `ronja` (30 days), `kai`, `wilma`, `bruno` and `siri` (12 each), in `story/<id>/` (spoilers). `blurb: He carried it.` at the top of a story is its line in that list. The example is `?story=demo`. In a story, `{name}` and the lines of `you` are the courier's, whatever the player calls themselves. A mistake is reported as `file:line: what is wrong`.
 
 ## An example
 
@@ -108,7 +108,7 @@ scene arrival at dawn
 | `@ title The Long Round` | big letters in the middle |
 | `@ wait 2`, `@ wait who` | take that long |
 
-`who` is somebody in the cast, `you`, or a thing: `van`, `boat`, `box`, `gull`, `envelope`, `lantern`, `wall` (a bricked-up doorway with a small iron door), `hole` (the same, open), `mail` (a new white letter), `flash` (a lighthouse lamp, seen from far off), `lens` (the big glass out of a lighthouse lamp), `sack` (a mail sack), `table`, `chair` (with a cushion), `rowboat` (stand its people at y 0.15 when it is at -0.35), `ledger` (a big old book), `urn` (a box to vote in), `plaque` (a brass plate on a stone), `suitcase` (old, strapped, with a label), `goat` (with a bell on). `[if …]` may stand before a cue. When the film is over everybody stays where it left them, so end each walk where the next scene needs them (`put` is enough). People find their own way round houses, benches, a parked van and each other, so a walk may take longer than the straight line; a `lantern` sent off together with somebody stays at their side. `tests/story-walks.test.ts` fails when somebody would stand in or walk through something. The player can press on, or skip as far as the next question. With *Reduce motion* there are cuts in place of glides. Whoever stands in front of the lens is left out. **Look at every shot in the game**: a lamp or a roof is easily in the way.
+`who` is somebody in the cast, `you`, or a thing: `van`, `boat`, `box`, `gull`, `envelope`, `lantern`, `wall` (a bricked-up doorway with a small iron door), `hole` (the same, open), `mail` (a new white letter), `flash` (a lighthouse lamp, seen from far off), `lens` (the big glass out of a lighthouse lamp), `sack` (a mail sack), `table`, `chair` (with a cushion), `rowboat` (stand its people at y 0.15 when it is at -0.35), `ledger` (a big old book), `urn` (a box to vote in), `plaque` (a brass plate on a stone), `stove` (cast iron), `board` (a post office's green board with names in chalk), `barn` (a long open shed with bays, empty), `fullbarn` (the same, with something in every bay), `suitcase` (old, strapped, with a label), `goat` (with a bell on). `[if …]` may stand before a cue. When the film is over everybody stays where it left them, so end each walk where the next scene needs them (`put` is enough). People find their own way round houses, benches, a parked van and each other, so a walk may take longer than the straight line; a `lantern` sent off together with somebody stays at their side. **Everybody in a film needs a `place` that day**, or they are not drawn: `place aino: nowhere` for one who is only in films. `tests/story-walks.test.ts` fails when somebody would stand in or walk through something. The player can press on, or skip as far as the next question. With *Reduce motion* there are cuts in place of glides. Whoever stands in front of the lens is left out. **Look at every shot in the game**: a lamp or a roof is easily in the way.
 
 Keep a film under twenty seconds or so between two things to answer or do.
 
@@ -185,6 +185,7 @@ Under it, all optional: `recap:` (where things stand that morning, in two or thr
 person kaisa: Kaisa, who sells rope
   look: eino_fisher         # whose looks they borrow (npcs.json)
   coat: 7a4a3a              # optional
+  hair: braids              # optional: short crop bald swept spiky bob long ponytail braids curly bun
   size: 0.72                # optional: 0.6 (a small child) to 1.2
 stand shed -36 0 -290 0: the rope shed      # x, y, z, and the way they face in degrees
 ```
@@ -218,6 +219,23 @@ Also optional: `cover:` what is on the envelope (shown instead of who it is from
 The first one whose `if:` holds is told. The last must have no `if:`. A line may have its own: `[if fact a] > Only for some.`
 
 `more` under an ending makes it the end of a part. The player is told their story is kept. **To write the next part, add its days after the last one, and move or delete the old endings as you like:** a slot that ended there (or at an ending that is gone) goes on with the first new day that can come, with everything it knew, its bag, its animal and its skills. That day must not be of the same kind as the last one played. Leave the `day` lines of the old part in place. The save has the same shape as before.
+
+## A second story in the same places
+
+`use: ronja` at the top lends this story the cast, persons and stands of that one. Names must still be unique over both, and one of your own with the same name takes the place of the lent one. Only what is used is packed.
+
+```
+run catch like map                    # a course from story/courses.json, known to be winnable
+  day: first
+  if: fact bag_blows                  # a fact, not a flag
+  late: catch_late                    # the scene when time runs out
+  pace: 1.1                           # optional: more time (or less) for every stretch
+  go: IT'S BLOWING AWAY! To the canal!     # the words on the countdown, for the first stretch
+  leg: OVER THE RAFT!                      # and one for each stretch after it
+  then: catch_done                    # the scene at the end
+```
+
+A course is the way of a run on one of Ronja's days, with its seconds and with what stood in the way (that day's `block`s come along). The run makes the scenes `catch_1`, `catch_2`…, one per stretch, and starts its clock when `if:` comes true. `tests/story-runs.test.ts` plays every run without skills and wants 2 to 6.5 seconds left on each stretch: set `pace:` until it agrees. Snow makes a run slower and its jumps shorter; not every course can be won in it.
 
 ## For programmers
 

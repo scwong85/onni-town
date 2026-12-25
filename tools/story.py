@@ -22,6 +22,7 @@ TIMES = ["morning", "midday", "afternoon", "evening"]
 WEATHERS = ["clear", "fog", "snow", "gale"]
 LOOKS = ["letterbox", "flower", "shell", "feather", "herb", "mark", "beacon", "letter"]
 PROPS = ["van", "boat", "box", "gull", "envelope", "lantern", "wall", "hole", "mail", "flash", "lens", "sack", "table", "chair", "rowboat", "ledger", "urn", "plaque", "suitcase", "goat", "gate", "opengate", "stove", "board", "barn", "fullbarn"]
+HAIR = ["short", "crop", "bald", "swept", "spiky", "bob", "long", "ponytail", "braids", "curly", "bun"]
 BLOCKS = ["crate", "raft", "skiff", "pole", "plank", "stone", "tide"]
 SOUNDS = ["van", "horn", "bell", "catch", "paper", "heart", "gull", "splash"]
 ACTS = ["idle", "sweep", "knit", "read", "chat", "eat", "work", "look", "doze"]
@@ -575,14 +576,18 @@ class Story:
     def block(self, line, body):
         t, at = line.text, line.at
         if m := re.fullmatch(rf"person\s+({ID}):\s*([^,]+),\s*(.+)", t):
-            got, rest = self.props(body, ["look", "coat", "size"])
+            got, rest = self.props(body, ["look", "coat", "size", "hair"])
             if rest or "look" not in got:
-                raise Mistake(rest[0].at if rest else at, "a person has `look:` (whose looks from npcs.json they borrow) and, if you like, `coat:` a colour and `size:` how tall (0.6 to 1.2)")
+                raise Mistake(rest[0].at if rest else at, "a person has `look:` (whose looks from npcs.json they borrow) and, if you like, `coat:` a colour, `hair:` a cut (short, braids…) and `size:` how tall (0.6 to 1.2)")
             look = dict(self.known["looks"][self.one_of(got["look"][0][0], "townsperson", got["look"][0][2], self.known["looks"])])
             if "coat" in got:
                 if not re.fullmatch(r"[0-9a-f]{6}", got["coat"][0][2]):
                     raise Mistake(got["coat"][0][0], "a colour is six letters and digits, like 8a3f36")
                 look["coat"] = "#" + got["coat"][0][2]
+            if "hair" in got:
+                look["hairStyle"] = self.one_of(got["hair"][0][0], "haircut", got["hair"][0][2], HAIR)
+                if look.get("hat", {}).get("id") in ("pigtails", "bun"):  # these are hair too
+                    del look["hat"]
             if "size" in got:
                 if not re.fullmatch(r"(0\.[6-9]|1|1\.[01])\d?|1\.2", got["size"][0][2]):
                     raise Mistake(got["size"][0][0], "a size is between 0.6 (a small child) and 1.2 (very tall)")

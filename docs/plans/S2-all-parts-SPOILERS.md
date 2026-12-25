@@ -42,6 +42,8 @@ Days: round (asking for votes), climb (the bells), hand-over (every route brings
 Endings, none marked as the good one: One Post; Coast Line; a League of Routes; the Quiet kept. Then postcards, one for each person whose life was changed.
 
 ## The other four
+**Not built like this: replaced by `S3-four-couriers-SPOILERS.md` (each has a mystery of their own, no shared days).** Kept for the record.
+
 A courier's story is their own opening, the shared days, and one day in every part that only they have.
 
 | | Opening (1 to 2 days) | Own question | Closest to | In the shared days they alone |
@@ -54,6 +56,8 @@ A courier's story is their own opening, the shared days, and one day in every pa
 They already work in Onni in Ronja's story, so in each of these stories Ronja is one of the four in town, and Road 11 is somebody else's news.
 
 ## How it is built
+**Point 1 was dropped:** `use: ronja` lends places and people instead. The rest is built.
+
 1. **Shared days once.** `story/shared/` holds days any courier can play; `story/<id>/` holds the rest and may replace a scene by id. `tools/story.py` joins them. A new condition `courier kai` allows lines of their own. `you` already is whoever is played.
 2. **Skill trees** for Kai, Wilma, Bruno and Siri in `storyskills.json`: the same people branch, two branches of their own.
 3. **The title** asks which courier, once there is more than one story. One save slot per story exists already.

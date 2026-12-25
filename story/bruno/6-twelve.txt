@@ -496,7 +496,7 @@ scene twelve_dusk at dusk
   @ film
   @ light 0.95
   @ put fullbarn barn_b
-  @ put board board_t
+  @ gone board
   @ put lantern barn_lamp
   @ put you you_e
   @ put hedvig hedvig_e
@@ -526,7 +526,7 @@ scene twelve_dusk at dusk
   ! end story
 
 stand you_e 337.2 7.2 -2.8 180: number twelve
-stand hedvig_e 338.6 7.2 -3 180: number twelve
+stand hedvig_e 339.4 7.2 -3.4 180: number twelve
 
 ending back: The Long Way Back
   if: chose want back

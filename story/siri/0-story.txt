@@ -7,12 +7,14 @@ use: ronja
 person ada: Ada, eleven, who wants proof
   look: tilda_point
   coat: 3a8a8a
+  hair: braids
   size: 0.78
 person noa: Noa, who jumped with you
   look: lumi_tinker
   coat: b8563a
+  hair: short
 person kid: Pim, who's from the next block
-  look: jonne_nets
+  look: matti_sled
   coat: 7a6ab0
   size: 0.74
 person ronja: Ronja, who runs

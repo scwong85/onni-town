@@ -235,6 +235,7 @@ day final quiet: Saturday: the last inning
   place timo: field_timo
   place juho: field_juho
   place halla: halla_home
+  place halme: nowhere
   goal: It's the ninth inning. Talk to Eetu when you're ready to throw.
   goal if fact played: Halme isn't here any more. Ask Halla, at the post office. She's got his keys.
   goal if fact halme_goes, not fact there_first, not fact there_late: HE'S LEAVING! Through the whole town, to the coast road!

@@ -269,7 +269,7 @@ scene brother_wei at call
   @ put you you_wgate_w
   @ face wei you
   @ face you wei
-  @ shot 140 3 12 look 133.4 1 7
+  @ shot 140 3 9.4 look 133.4 1 7
   [if fact lamp_lit] > It was still burning, the last one. He'd got his cheeks full of air. He saw us, and he let it out again, sideways.
   [if fact lamp_out] > He'd blown it out. He looked at me, and he looked at Pippa, and he struck a match and he lit it again, so that we'd have something to stand by.
   @ two you wei
@@ -325,7 +325,7 @@ scene brother_dusk at dusk
   @ put mei mei_gate18
   @ face you mei
   @ face mei you
-  @ shot 106 4 13 look 112.6 1 7.6
+  @ shot 118 2.8 11.6 look 112.6 1 7.6
   > I sent a telegram. I'd never sent one before. You pay by the word. "WE'VE FOUND NUMBER NINE. TELL FATHER."
   @ close mei
   mei (calm): I waited for the answer. I waited till the wire was cold. It has come.

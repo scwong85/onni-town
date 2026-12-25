@@ -108,7 +108,7 @@ scene path_pip with pip
   @ close pip
   pip (doubt): A bit of paper. I never read other people's cups, dear. I put it on the shelf. And this morning I gave the cup to Meri. She wanted something blue to look at.
   @ sound horn
-  @ shot -90 14 -50 look -107 1 -71
+  @ shot -96 12 -57 look -107 1 -71
   > There's a sail below the cliffs. It's going up.
   ! fact cup_goes
   ! run cup_run

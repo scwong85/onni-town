@@ -18,11 +18,11 @@ stand henrik_l -35 0 -46.6 -20: the rope walk
 stand pim_l -37.4 0 -45.8 40: the rope walk
 stand you_l -36.4 0 -43.4 170: the rope walk
 stand ilmari_s 1.8 0 -86.4 -160: the clock tower
-stand noa_t 2.6 0 -88.2 -60: the clock tower
-stand you_t_s 0.4 0 -87 110: the clock tower
-stand ada_t -1.4 0 -86.2 120: the clock tower
-stand pim_t -2.4 0 -87.6 110: the clock tower
-stand noa_land 1.4 0 -87.8 -60: the clock tower
+stand noa_t 3.2 0 -88.4 -60: the clock tower
+stand you_t_s -0.2 0 -86.9 110: the clock tower
+stand ada_t -1.6 0 -85.6 120: the clock tower
+stand pim_t -2.4 0 -88 110: the clock tower
+stand noa_land 2 0 -88 -60: the clock tower
 stand noa_can 6.3 0 -21.6 -90: the canal
 stand ada_d_s 15.2 0 -9 -110: the post office
 
@@ -230,6 +230,7 @@ day tower quiet: Saturday: six o'clock
   place juho: juho_home
   place vesa: nowhere
   place ilmari: nowhere
+  place eino: nowhere
   place noa: nowhere
   goal: There's something new on the post office step. Ask Halla.
   goal if fact invited: What do you say to her? Ask people. Then talk to Ada, when you think that you know.
@@ -481,12 +482,12 @@ scene tower_talk at call
     noa (shy): You won't try to talk me out of it?
     you (sad): I'll carry your bag.
 
-stand noa_land2 1.8 0 -87.8 -60: the clock tower
+stand noa_land2 2.2 0 -88 -60: the clock tower
 
 scene tower_dusk at dusk
   day: tower
   @ film
-  @ light 0.95
+  @ light 0.85
   @ put you you_can
   @ put noa noa_can
   @ gone ada

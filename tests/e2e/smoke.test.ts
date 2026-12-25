@@ -3427,16 +3427,23 @@ describe('Onboarding: the guide, the Deliver-to card and the day clock', () => {
     expect(errors).toEqual([]);
   }, 240_000);
 
-  it('the title has a Story button that opens the story, and goes on with it where it was', async () => {
+  it('the title has a Story button that opens the five stories, and goes on with one where it was', async () => {
     const { page, errors } = await open(BASE);
-    expect(await page.textContent('#title-story')).toMatch(/^Story/);
+    expect(await page.textContent('#title-story')).toBe('Story (5 couriers)');
     await page.click('#title-story');
+    await page.waitForSelector('.story-list');
+    expect(await page.$$eval('.story-card', (els) => els.map((e) => e.id))).toEqual(['story-ronja', 'story-kai', 'story-wilma', 'story-bruno', 'story-siri']);
+    await snap(page, '120-story-list');
+    await page.click('#stories-back');
+    await page.waitForSelector('#title #new-run');
+    await page.click('#title-story');
+    await page.click('#story-ronja');
     await page.waitForSelector('#story-dawn #st-start', { timeout: 60_000 });
     expect(page.url()).toContain('story=ronja');
     await page.click('#st-title');
     await page.waitForSelector('#title #new-run');
     expect(page.url()).not.toContain('story=');
-    // With a story under way it says where; keyboard.
+    // With a story under way it says whose and where; keyboard.
     await page.evaluate(() => {
       const s = (window as any).__onni.save();
       s.story = { ronja: { story: 'ronja', seed: 5, n: 3, day: 'granary', past: ['home', 'harbour'], facts: {}, trust: {}, sides: {}, clocks: {}, letters: {}, seen: {}, choices: {}, tasks: {}, xp: 0, points: 0, taught: [], skills: {} } };
@@ -3444,9 +3451,12 @@ describe('Onboarding: the guide, the Deliver-to card and the day clock', () => {
     });
     await page.reload();
     await page.waitForSelector('#title-story');
-    expect(await page.textContent('#title-story')).toBe('Story (go on: day 3)');
+    expect(await page.textContent('#title-story')).toBe('Story (Ronja, day 3)');
     await snap(page, '120-title-story');
     await page.focus('#title-story');
+    await page.keyboard.press('Enter');
+    await page.waitForSelector('#story-ronja');
+    await page.focus('#story-ronja');
     await page.keyboard.press('Enter');
     await page.waitForSelector('#story-dawn #st-start', { timeout: 60_000 });
     expect(await page.textContent('#story-dawn')).toMatch(/day 3\b/i);
@@ -4068,7 +4078,7 @@ describe('Story mode (framework)', () => {
     expect(errors).toEqual([]);
     await page.close();
   }, 900_000);
-  it('?story=ronja: part 2, from day 9 to the last card there is', async () => {
+  it('?story=ronja: part 2, days 9 and 10, and on into part 3', async () => {
     const { page, errors } = await open(BASE);
     await atDay(page, {
       n: 9, day: 'answers', past: ['home', 'harbour', 'granary', 'cliffs', 'hill', 'fogpoint', 'lamp', 'sacks'],
@@ -4116,12 +4126,66 @@ describe('Story mode (framework)', () => {
     await meet('ronja_maja', 'Maja');
     await spot('empty_house');
     await evening();
-    await page.waitForSelector('#story-ending[data-ending]');
-    expect(await page.$$eval('#story-ending .st-so', (els) => els.length)).toBeGreaterThan(5); // what the choices led to
-    await snap(page, '119-story-end');
+    // It goes straight on: the morning of day 11.
+    await page.waitForSelector('#story-dawn #st-start', { timeout: 60_000 });
     const save = await page.evaluate(() => (window as any).__onni.save().story.ronja);
-    expect(save.ended).toBeTruthy();
+    expect(save.ended).toBeFalsy();
     expect(save.past).toHaveLength(10);
+    expect(save.n).toBe(11);
+    expect(errors).toEqual([]);
+    await page.close();
+  }, 900_000);
+  // Every other courier has a story of their own: its first day from the title, and its last from a save.
+  it.each([
+    { id: 'kai', first: [['juho_net', 'Juho'], ['van_ball_1', 'van_ball_2'], ['hilda_sorter', 'Hilda']], last: [['kai_eetu', 'Eetu'], ['halla_post', 'Halla'], ['road_1', 'road_2', 'road_3']] },
+    { id: 'wilma', first: [['liisa_hill', 'Liisa'], ['lambs_1', 'lambs_2', 'lambs_3']], last: [['henrik_ropes', 'Henrik'], ['flood_run_1', 'flood_run_2']] },
+    { id: 'bruno', first: [['bruno_halme', 'Halme'], ['book_run_1', 'book_run_2']], last: [['halla_post', 'Halla'], ['up_1', 'up_2', 'up_3', 'up_4']] },
+    { id: 'siri', first: [['aino_baker', 'Aino'], ['bag_run_1', 'bag_run_2']], last: [['halla_post', 'Halla'], ['siri_ada', 'Ada'], ['six_run_1', 'six_run_2', 'six_run_3']] },
+  ])('?story=$id: the first day from the title, and the last from a save', async ({ id, first, last }) => {
+    const { page, errors } = await open(BASE);
+    const { story, read, meet, morning, evening } = teller(page);
+    /** Someone to talk to, or a run: its places one after the other. */
+    const play = async (steps: string[][]) => {
+      for (const step of steps) {
+        if (!/_\d$/.test(step[0]!)) { await meet(step[0]!, step[1]!); continue; }
+        await page.waitForSelector('#story-timer', { state: 'visible' });
+        for (const place of step) {
+          const [x, y, z] = await page.evaluate((n) => (window as any).__onni.world.story.content.scenes.find((s: any) => s.id === n).spot, place);
+          await teleport(page, x, y + 0.97, z);
+          await page.waitForFunction((n) => (window as any).__onni.world.story.run.state.seen[n], place, { timeout: 10_000 });
+        }
+        await read();
+      }
+    };
+    await page.click('#title-story');
+    await page.click(`#story-${id}`);
+    await page.waitForSelector('#story-dawn #st-start', { timeout: 60_000 });
+    expect(page.url()).toContain(`story=${id}`);
+    await morning();
+    expect(await page.evaluate(() => (window as any).__onni.world.state.players[0].courier)).toBe(id);
+    await play(first);
+    await page.evaluate(() => { for (const q of (window as any).__onni.world.state.parcels.slice(0, 3)) q.delivered = true; });
+    await evening();
+    await page.waitForSelector('#story-dawn #st-start', { timeout: 60_000 });
+    const past = await page.evaluate((n) => (window as any).__onni.save().story[n].past, id);
+    expect(past).toHaveLength(1);
+    // The last day, and one of its endings.
+    const days = await page.evaluate(() => (window as any).__onni.world.story.content.days.map((d: any) => d.id) as string[]);
+    expect(days).toHaveLength(12);
+    await page.evaluate(([n, d]) => {
+      const s = (window as any).__onni.save();
+      Object.assign(s.story[n as string], { n: 12, day: d!.at(-1), past: d!.slice(0, -1) });
+      localStorage.setItem('onni.save', JSON.stringify(s));
+    }, [id, days] as [string, string[]]);
+    await page.goto(`${BASE}?story=${id}&seed=5`);
+    await morning();
+    await play(last);
+    await expect.poll(() => story((r) => Boolean(r.talk))).toBe(false);
+    await evening();
+    await page.waitForSelector('#story-ending[data-ending]');
+    expect(await page.$$eval('#story-ending .st-so', (els) => els.length)).toBeGreaterThan(0); // what the choices led to
+    await snap(page, `121-ending-${id}`);
+    expect(await page.evaluate((n) => (window as any).__onni.save().story[n].ended, id)).toBeTruthy();
     expect(errors).toEqual([]);
     await page.close();
   }, 900_000);

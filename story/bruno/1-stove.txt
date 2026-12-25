@@ -208,7 +208,7 @@ scene stove_dusk at dusk
   > Three parcels, delivered. One question, not delivered.
   @ go gerda canal_g
   @ wait 1.2
-  @ shot 8 2 -20.4 look 2.6 1 -22
+  @ shot 8 2.2 -23.6 look 2.6 1 -22
   gerda (thinking): There's nothing wrong with my new one. It's electric. It's got a light on it that says when it's hot. But you can't sit with it.
   @ close you
   you (thinking): What did you do? When it was cold, and there wasn't any post?

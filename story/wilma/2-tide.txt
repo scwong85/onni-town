@@ -150,6 +150,7 @@ day tide question: Friday: a mark in the ear
   place timo: timo_you
   place sanna: sanna_door
   place torsti: rock_torsti
+  place liisa: nowhere
   goal: Greta at the smokehouse has something to say about sheep.
   goal if seen tide_greta: Timo has got the bell. He's up the lane by the lighthouse.
   goal if fact pippa_rock, not fact pippa_dry, not fact pippa_wet: PIPPA'S OUT ON THE ROCKS, and the tide's coming in! To the lighthouse!

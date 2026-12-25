@@ -1528,7 +1528,8 @@
     "ilmari_clock": "ilmari_foot_k",
     "kai_lindqvist": "lind_foot_k",
     "kai_halme": "rasmus_foot23",
-    "vesa_teacher": "vesa_school22"
+    "vesa_teacher": "vesa_school22",
+    "kai_marjatta": "nowhere"
    },
    "blocks": [
     {
@@ -1840,7 +1841,8 @@
     "kai_sanna": "field_sanna",
     "kai_timo": "field_timo",
     "juho_net": "field_juho",
-    "halla_post": "halla_home"
+    "halla_post": "halla_home",
+    "kai_halme": "nowhere"
    },
    "blocks": [
     {
@@ -10630,7 +10632,7 @@
         "from": [
          22,
          3,
-         -21
+         -22.6
         ],
         "look": [
          31,
@@ -11175,7 +11177,7 @@
    "id": "tower_dawn",
    "npc": "",
    "at": "dawn",
-   "src": "kai/5-page.txt:187",
+   "src": "kai/5-page.txt:188",
    "days": [
     "tower_page"
    ],
@@ -11287,7 +11289,7 @@
    "id": "tower_ilmari",
    "npc": "ilmari_clock",
    "at": "talk",
-   "src": "kai/5-page.txt:203",
+   "src": "kai/5-page.txt:204",
    "days": [
     "tower_page"
    ],
@@ -11342,7 +11344,7 @@
    "id": "tower_vesa",
    "npc": "vesa_teacher",
    "at": "talk",
-   "src": "kai/5-page.txt:211",
+   "src": "kai/5-page.txt:212",
    "days": [
     "tower_page"
    ],
@@ -11380,7 +11382,7 @@
    "id": "tower_lind",
    "npc": "kai_lindqvist",
    "at": "talk",
-   "src": "kai/5-page.txt:218",
+   "src": "kai/5-page.txt:219",
    "days": [
     "tower_page"
    ],
@@ -11567,7 +11569,7 @@
    "id": "cupboard_1",
    "npc": "",
    "at": "spot",
-   "src": "kai/5-page.txt:250",
+   "src": "kai/5-page.txt:251",
    "spot": [
     3.4,
     6.8,
@@ -11621,7 +11623,7 @@
    "id": "cupboard_2",
    "npc": "",
    "at": "spot",
-   "src": "kai/5-page.txt:250",
+   "src": "kai/5-page.txt:251",
    "spot": [
     -2.4,
     10,
@@ -11682,7 +11684,7 @@
    "id": "cupboard_got",
    "npc": "",
    "at": "call",
-   "src": "kai/5-page.txt:258",
+   "src": "kai/5-page.txt:259",
    "days": [
     "tower_page"
    ],
@@ -11710,7 +11712,7 @@
    "id": "cupboard_late",
    "npc": "",
    "at": "call",
-   "src": "kai/5-page.txt:263",
+   "src": "kai/5-page.txt:264",
    "days": [
     "tower_page"
    ],
@@ -11738,7 +11740,7 @@
    "id": "page_read",
    "npc": "",
    "at": "call",
-   "src": "kai/5-page.txt:268",
+   "src": "kai/5-page.txt:269",
    "days": [
     "tower_page"
    ],
@@ -12105,7 +12107,7 @@
    "id": "tower_dusk",
    "npc": "",
    "at": "dusk",
-   "src": "kai/5-page.txt:318",
+   "src": "kai/5-page.txt:319",
    "days": [
     "tower_page"
    ],
@@ -13365,7 +13367,7 @@
    "id": "final_dawn",
    "npc": "",
    "at": "dawn",
-   "src": "kai/6-final.txt:244",
+   "src": "kai/6-final.txt:245",
    "days": [
     "final"
    ],
@@ -13518,7 +13520,7 @@
    "id": "final_vesa",
    "npc": "vesa_teacher",
    "at": "talk",
-   "src": "kai/6-final.txt:268",
+   "src": "kai/6-final.txt:269",
    "days": [
     "final"
    ],
@@ -13539,7 +13541,7 @@
    "id": "final_juho",
    "npc": "juho_net",
    "at": "talk",
-   "src": "kai/6-final.txt:272",
+   "src": "kai/6-final.txt:273",
    "days": [
     "final"
    ],
@@ -13594,7 +13596,7 @@
    "id": "final_eetu",
    "npc": "kai_eetu",
    "at": "talk",
-   "src": "kai/6-final.txt:280",
+   "src": "kai/6-final.txt:281",
    "days": [
     "final"
    ],
@@ -13778,7 +13780,7 @@
    "id": "final_halla",
    "npc": "halla_post",
    "at": "talk",
-   "src": "kai/6-final.txt:310",
+   "src": "kai/6-final.txt:311",
    "days": [
     "final"
    ],
@@ -13926,7 +13928,7 @@
    "id": "road_1",
    "npc": "",
    "at": "spot",
-   "src": "kai/6-final.txt:336",
+   "src": "kai/6-final.txt:337",
    "spot": [
     -5,
     0,
@@ -13980,7 +13982,7 @@
    "id": "road_2",
    "npc": "",
    "at": "spot",
-   "src": "kai/6-final.txt:336",
+   "src": "kai/6-final.txt:337",
    "spot": [
     -13,
     0,
@@ -14038,7 +14040,7 @@
    "id": "road_3",
    "npc": "",
    "at": "spot",
-   "src": "kai/6-final.txt:336",
+   "src": "kai/6-final.txt:337",
    "spot": [
     -29,
     0,
@@ -14099,7 +14101,7 @@
    "id": "road_there",
    "npc": "",
    "at": "call",
-   "src": "kai/6-final.txt:345",
+   "src": "kai/6-final.txt:346",
    "days": [
     "final"
    ],
@@ -14127,7 +14129,7 @@
    "id": "road_late",
    "npc": "",
    "at": "call",
-   "src": "kai/6-final.txt:350",
+   "src": "kai/6-final.txt:351",
    "days": [
     "final"
    ],
@@ -14155,7 +14157,7 @@
    "id": "halme_said",
    "npc": "",
    "at": "call",
-   "src": "kai/6-final.txt:355",
+   "src": "kai/6-final.txt:356",
    "days": [
     "final"
    ],
@@ -14531,7 +14533,7 @@
    "id": "final_dusk",
    "npc": "",
    "at": "dusk",
-   "src": "kai/6-final.txt:408",
+   "src": "kai/6-final.txt:409",
    "days": [
     "final"
    ],
@@ -14694,7 +14696,7 @@
     "id": "stay",
     "is": "team"
    },
-   "src": "kai/6-final.txt:432"
+   "src": "kai/6-final.txt:433"
   },
   {
    "id": "bus",
@@ -14725,7 +14727,7 @@
     "id": "stay",
     "is": "bus"
    },
-   "src": "kai/6-final.txt:440"
+   "src": "kai/6-final.txt:441"
   },
   {
    "id": "post",
@@ -14750,7 +14752,7 @@
     },
     "You've got the ball on the windowsill. It's got nine names on it, and one more. He got to the end of it. T. Halme."
    ],
-   "src": "kai/6-final.txt:448"
+   "src": "kai/6-final.txt:449"
   }
  ],
  "runs": [

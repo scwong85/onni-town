@@ -26,7 +26,7 @@ Voice: calm, farm weather, people as animals; talks to Pippa first. **Tell:** sh
 | 4 The pass | What became of the ninth child? | He had a fever and was left with Lan. It's Wei. He's Wilma's uncle |
 | 5 Onni | Why does Father not answer? | He was the eighth child. He held Wei's hand, and let go |
 | 6 The river | Who opens the gate? | Wilma does, and it's for the player to say what that means |
-Endings: `forgiven`, `gate` (open, not forgiven), `home`.
+Endings: `forgiven`, `open` (the gate, not forgiven), `home`.
 
 ## Bruno: "Where Do You Want It?" Is "I only carried it" an answer?
 Voice: an inventory. Weights, floors, few words. **Tell:** he asks a question.

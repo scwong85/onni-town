@@ -894,7 +894,7 @@
    "id": "last_isle",
    "shape": "quiet",
    "title": "Tuesday: only for somebody who looks",
-   "src": "siri/3-nobody.txt:224",
+   "src": "siri/3-nobody.txt:225",
    "goal": "You're going out tonight. Talk to Ada first.",
    "recap": "In every new place Noa asks if they've heard of Siri. When they say yes, she goes. In the Skerries she was happy for nine days, until Sune told the story about the water tower. She left something on the last island. It's for somebody who looks.",
    "goals": [
@@ -1720,6 +1720,7 @@
     "juho_net": "juho_home",
     "vesa_teacher": "nowhere",
     "ilmari_clock": "nowhere",
+    "eino_fisher": "nowhere",
     "siri_noa": "nowhere"
    },
    "blocks": [
@@ -4242,9 +4243,9 @@
        "cue": {
         "c": "shot",
         "from": [
-         -90,
-         14,
-         -50
+         -96,
+         12,
+         -57
         ],
         "look": [
          -107,
@@ -7132,6 +7133,12 @@
       },
       {
        "cue": {
+        "c": "gone",
+        "who": "gunnar_boards"
+       }
+      },
+      {
+       "cue": {
         "c": "face",
         "who": "you",
         "to": "siri_ada"
@@ -7226,7 +7233,7 @@
    "id": "isle_dawn",
    "npc": "",
    "at": "dawn",
-   "src": "siri/3-nobody.txt:240",
+   "src": "siri/3-nobody.txt:241",
    "days": [
     "last_isle"
    ],
@@ -7250,6 +7257,12 @@
         "c": "put",
         "who": "siri_ada",
         "at": "ada_g_s"
+       }
+      },
+      {
+       "cue": {
+        "c": "gone",
+        "who": "gunnar_boards"
        }
       },
       {
@@ -7316,7 +7329,7 @@
    "id": "isle_ada",
    "npc": "siri_ada",
    "at": "talk",
-   "src": "siri/3-nobody.txt:254",
+   "src": "siri/3-nobody.txt:256",
    "days": [
     "last_isle"
    ],
@@ -7407,7 +7420,7 @@
    "id": "isle_siv",
    "npc": "siri_siv",
    "at": "talk",
-   "src": "siri/3-nobody.txt:269",
+   "src": "siri/3-nobody.txt:271",
    "days": [
     "last_isle"
    ],
@@ -7462,7 +7475,7 @@
    "id": "isle_ilse",
    "npc": "ilse_keeper",
    "at": "talk",
-   "src": "siri/3-nobody.txt:277",
+   "src": "siri/3-nobody.txt:279",
    "days": [
     "last_isle"
    ],
@@ -7498,7 +7511,7 @@
    "id": "isle_sune",
    "npc": "sune_nets",
    "at": "talk",
-   "src": "siri/3-nobody.txt:282",
+   "src": "siri/3-nobody.txt:284",
    "days": [
     "last_isle"
    ],
@@ -7604,7 +7617,7 @@
       {
        "cue": {
         "c": "light",
-        "at": 1
+        "at": 0.82
        }
       },
       {
@@ -7690,7 +7703,7 @@
    "id": "lamp_s_1",
    "npc": "",
    "at": "spot",
-   "src": "siri/3-nobody.txt:312",
+   "src": "siri/3-nobody.txt:314",
    "spot": [
     -7.6,
     0,
@@ -7744,7 +7757,7 @@
    "id": "lamp_s_2",
    "npc": "",
    "at": "spot",
-   "src": "siri/3-nobody.txt:312",
+   "src": "siri/3-nobody.txt:314",
    "spot": [
     -12.6,
     0,
@@ -7802,7 +7815,7 @@
    "id": "lamp_s_3",
    "npc": "",
    "at": "spot",
-   "src": "siri/3-nobody.txt:312",
+   "src": "siri/3-nobody.txt:314",
    "spot": [
     -2,
     0,
@@ -7863,7 +7876,7 @@
    "id": "lamp_s_there",
    "npc": "",
    "at": "call",
-   "src": "siri/3-nobody.txt:321",
+   "src": "siri/3-nobody.txt:323",
    "days": [
     "last_isle"
    ],
@@ -7891,7 +7904,7 @@
    "id": "lamp_s_late",
    "npc": "",
    "at": "call",
-   "src": "siri/3-nobody.txt:326",
+   "src": "siri/3-nobody.txt:328",
    "days": [
     "last_isle"
    ],
@@ -7919,7 +7932,7 @@
    "id": "isle_found",
    "npc": "",
    "at": "call",
-   "src": "siri/3-nobody.txt:331",
+   "src": "siri/3-nobody.txt:333",
    "days": [
     "last_isle"
    ],
@@ -7934,7 +7947,7 @@
       {
        "cue": {
         "c": "light",
-        "at": 1
+        "at": 0.82
        }
       },
       {
@@ -8151,7 +8164,7 @@
    "id": "isle_dusk",
    "npc": "",
    "at": "dusk",
-   "src": "siri/3-nobody.txt:370",
+   "src": "siri/3-nobody.txt:372",
    "days": [
     "last_isle"
    ],
@@ -8166,7 +8179,7 @@
       {
        "cue": {
         "c": "light",
-        "at": 0.95
+        "at": 0.85
        }
       },
       {
@@ -13208,7 +13221,7 @@
    "id": "tower_dawn",
    "npc": "",
    "at": "dawn",
-   "src": "siri/6-tower.txt:240",
+   "src": "siri/6-tower.txt:241",
    "days": [
     "tower"
    ],
@@ -13308,7 +13321,7 @@
    "id": "tower_halla",
    "npc": "halla_post",
    "at": "talk",
-   "src": "siri/6-tower.txt:255",
+   "src": "siri/6-tower.txt:256",
    "days": [
     "tower"
    ],
@@ -13495,7 +13508,7 @@
    "id": "tower_hilda",
    "npc": "hilda_sorter",
    "at": "talk",
-   "src": "siri/6-tower.txt:287",
+   "src": "siri/6-tower.txt:288",
    "days": [
     "tower"
    ],
@@ -13554,7 +13567,7 @@
    "id": "tower_aino",
    "npc": "aino_baker",
    "at": "talk",
-   "src": "siri/6-tower.txt:296",
+   "src": "siri/6-tower.txt:297",
    "days": [
     "tower"
    ],
@@ -13579,7 +13592,7 @@
    "id": "tower_juho",
    "npc": "juho_net",
    "at": "talk",
-   "src": "siri/6-tower.txt:301",
+   "src": "siri/6-tower.txt:302",
    "days": [
     "tower"
    ],
@@ -13604,7 +13617,7 @@
    "id": "tower_pip",
    "npc": "mrs_pip",
    "at": "talk",
-   "src": "siri/6-tower.txt:306",
+   "src": "siri/6-tower.txt:307",
    "days": [
     "tower"
    ],
@@ -13629,7 +13642,7 @@
    "id": "tower_rasmus",
    "npc": "rasmus_clerk",
    "at": "talk",
-   "src": "siri/6-tower.txt:311",
+   "src": "siri/6-tower.txt:312",
    "days": [
     "tower"
    ],
@@ -13654,7 +13667,7 @@
    "id": "tower_ada",
    "npc": "siri_ada",
    "at": "talk",
-   "src": "siri/6-tower.txt:316",
+   "src": "siri/6-tower.txt:317",
    "days": [
     "tower"
    ],
@@ -13870,7 +13883,7 @@
    "id": "six_run_1",
    "npc": "",
    "at": "spot",
-   "src": "siri/6-tower.txt:351",
+   "src": "siri/6-tower.txt:352",
    "spot": [
     -3.4,
     0,
@@ -13924,7 +13937,7 @@
    "id": "six_run_2",
    "npc": "",
    "at": "spot",
-   "src": "siri/6-tower.txt:351",
+   "src": "siri/6-tower.txt:352",
    "spot": [
     -9,
     0,
@@ -13982,7 +13995,7 @@
    "id": "six_run_3",
    "npc": "",
    "at": "spot",
-   "src": "siri/6-tower.txt:351",
+   "src": "siri/6-tower.txt:352",
    "spot": [
     0.4,
     0,
@@ -14043,7 +14056,7 @@
    "id": "six_there",
    "npc": "",
    "at": "call",
-   "src": "siri/6-tower.txt:361",
+   "src": "siri/6-tower.txt:362",
    "days": [
     "tower"
    ],
@@ -14071,7 +14084,7 @@
    "id": "six_late",
    "npc": "",
    "at": "call",
-   "src": "siri/6-tower.txt:366",
+   "src": "siri/6-tower.txt:367",
    "days": [
     "tower"
    ],
@@ -14099,7 +14112,7 @@
    "id": "tower_noa",
    "npc": "",
    "at": "call",
-   "src": "siri/6-tower.txt:371",
+   "src": "siri/6-tower.txt:372",
    "days": [
     "tower"
    ],
@@ -14410,7 +14423,7 @@
    "id": "tower_talk",
    "npc": "",
    "at": "call",
-   "src": "siri/6-tower.txt:419",
+   "src": "siri/6-tower.txt:420",
    "days": [
     "tower"
    ],
@@ -14850,7 +14863,7 @@
    "id": "tower_dusk",
    "npc": "",
    "at": "dusk",
-   "src": "siri/6-tower.txt:486",
+   "src": "siri/6-tower.txt:487",
    "days": [
     "tower"
    ],
@@ -14865,7 +14878,7 @@
       {
        "cue": {
         "c": "light",
-        "at": 0.95
+        "at": 0.85
        }
       },
       {
@@ -15032,7 +15045,7 @@
     "id": "go",
     "is": "stay"
    },
-   "src": "siri/6-tower.txt:513"
+   "src": "siri/6-tower.txt:514"
   },
   {
    "id": "goodbye",
@@ -15050,7 +15063,7 @@
     "id": "go",
     "is": "goodbye"
    },
-   "src": "siri/6-tower.txt:522"
+   "src": "siri/6-tower.txt:523"
   },
   {
    "id": "letgo",
@@ -15064,7 +15077,7 @@
     "I open them on the stairs. I don't even get as far as the hatch.",
     "Monday. Dry tiles. A light wind, from the left. There's an arrow on the edge, and I look first. And then I look back."
    ],
-   "src": "siri/6-tower.txt:531"
+   "src": "siri/6-tower.txt:532"
   }
  ],
  "runs": [
@@ -16076,27 +16089,27 @@
   },
   "noa_t": {
    "pos": [
-    2.6,
+    3.2,
     0,
-    -88.2
+    -88.4
    ],
    "yaw": -1.0472,
    "name": "the clock tower"
   },
   "you_t_s": {
    "pos": [
-    0.4,
+    -0.2,
     0,
-    -87
+    -86.9
    ],
    "yaw": 1.9199,
    "name": "the clock tower"
   },
   "ada_t": {
    "pos": [
-    -1.4,
+    -1.6,
     0,
-    -86.2
+    -85.6
    ],
    "yaw": 2.0944,
    "name": "the clock tower"
@@ -16105,16 +16118,16 @@
    "pos": [
     -2.4,
     0,
-    -87.6
+    -88
    ],
    "yaw": 1.9199,
    "name": "the clock tower"
   },
   "noa_land": {
    "pos": [
-    1.4,
+    2,
     0,
-    -87.8
+    -88
    ],
    "yaw": -1.0472,
    "name": "the clock tower"
@@ -16139,9 +16152,9 @@
   },
   "noa_land2": {
    "pos": [
-    1.8,
+    2.2,
     0,
-    -87.8
+    -88
    ],
    "yaw": -1.0472,
    "name": "the clock tower"
@@ -16901,7 +16914,7 @@
     "height": 0.78,
     "build": 0.92,
     "figure": "f",
-    "hairStyle": "ponytail",
+    "hairStyle": "braids",
     "skirt": "#4f3f7a",
     "face": {
      "eyes": "wide",
@@ -16922,13 +16935,6 @@
     "hair": "#3a2a5a",
     "coat": "#b8563a",
     "skin": "#f0c8a8",
-    "hat": {
-     "id": "pigtails",
-     "colors": [
-      "#3a2a5a",
-      "#3a2a5a"
-     ]
-    },
     "height": 0.8,
     "build": 0.85,
     "figure": "f",
@@ -16949,32 +16955,27 @@
    "name": "Pim",
    "title": "who's from the next block",
    "look": {
-    "hair": "#c8a870",
+    "hair": "#e0a060",
     "coat": "#7a6ab0",
-    "skin": "#d8a078",
+    "skin": "#f0c8a0",
     "height": 0.74,
-    "build": 1.12,
+    "build": 1.1,
     "figure": "m",
     "hairStyle": "crop",
     "hat": {
-     "id": "cap",
+     "id": "hat_beanie",
      "colors": [
-      "#2a3a4a",
-      "#2a3a4a"
+      "#fffaf2",
+      "#c0392b"
      ]
     },
-    "extras": [
-     {
-      "id": "beard",
-      "color": "#c8a870"
-     }
-    ],
     "face": {
-     "eyes": "narrow",
-     "brows": "bushy",
-     "mouth": "flat",
+     "eyes": "wide",
+     "brows": "thick",
+     "mouth": "grin",
      "nose": true,
-     "stubble": true
+     "freckles": true,
+     "blush": true
     }
    }
   },

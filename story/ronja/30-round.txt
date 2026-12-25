@@ -229,7 +229,7 @@ scene last_dusk at dusk
   @ face rag hilda
   @ face hilda rag
   @ face you rag
-  @ shot 1.6 2 -16 look -4 0.9 -21
+  @ shot 2 2 -21 look -4 0.9 -21
   > We sat by the canal afterwards, with our bags off. He'd done the whole round. He hadn't missed one door.
   @ close rag
   rag (calm): That was all of them, then.
@@ -245,7 +245,7 @@ scene last_dusk at dusk
   @ sound heart
   @ wait 1.5
   hilda (happy): Do you like it?
-  @ shot 1.6 2 -16 look -4 0.9 -21
+  @ shot 2 2 -21 look -4 0.9 -21
   > Next morning at seven he got up, and he asked if the post was in.
   @ close aatos
   aatos (calm): Fourteen's gate'll be banging. I'd best get home.

@@ -494,7 +494,8 @@
     "wilma_maja": "maja_stall",
     "wilma_timo": "timo_you",
     "wilma_sanna": "sanna_door",
-    "wilma_torsti": "rock_torsti"
+    "wilma_torsti": "rock_torsti",
+    "liisa_hill": "nowhere"
    },
    "blocks": [
     {
@@ -934,7 +935,8 @@
     "wilma_siv": "siv_door",
     "ilse_keeper": "meet_ilse12",
     "gunnar_boards": "meet_gunnar12",
-    "brynja_ferry": "brynja_far14"
+    "brynja_ferry": "brynja_far14",
+    "sune_nets": "nowhere"
    },
    "blocks": [
     {
@@ -1657,7 +1659,8 @@
     "kaisu_knit": "kaisu_w",
     "elsa_bees": "elsa_w",
     "henrik_ropes": "henrik_w",
-    "eino_fisher": "eino_net"
+    "eino_fisher": "eino_net",
+    "sune_nets": "nowhere"
    },
    "blocks": [
     {
@@ -1705,7 +1708,7 @@
    "id": "river",
    "shape": "quiet",
    "title": "Saturday: the far side",
-   "src": "wilma/6-gate.txt:223",
+   "src": "wilma/6-gate.txt:224",
    "goal": "Henrik has straightened the key. He's at the post office.",
    "recap": "Everybody is coming to the old gate when it gets dark. Liisa, with her half of the letter. Sune, in a borrowed hat. Wei, with a stool. And on the river side there's Father, with his brothers and sisters and forty ewes. It has been raining up on the fells since last night. Henrik has the key till five o'clock.",
    "goals": [
@@ -1755,7 +1758,8 @@
     "liisa_hill": "river_liisa",
     "aslak_saw": "river_wei",
     "sune_nets": "river_sune",
-    "wilma_aili": "river_aili"
+    "wilma_aili": "river_aili",
+    "wilma_father": "nowhere"
    },
    "blocks": [
     {
@@ -4557,7 +4561,7 @@
    "id": "tide_dawn",
    "npc": "",
    "at": "dawn",
-   "src": "wilma/2-tide.txt:159",
+   "src": "wilma/2-tide.txt:160",
    "days": [
     "tide"
    ],
@@ -4643,7 +4647,7 @@
    "id": "tide_greta",
    "npc": "wilma_greta",
    "at": "talk",
-   "src": "wilma/2-tide.txt:172",
+   "src": "wilma/2-tide.txt:173",
    "days": [
     "tide"
    ],
@@ -4730,7 +4734,7 @@
    "id": "tide_maja",
    "npc": "wilma_maja",
    "at": "talk",
-   "src": "wilma/2-tide.txt:186",
+   "src": "wilma/2-tide.txt:187",
    "days": [
     "tide"
    ],
@@ -4785,7 +4789,7 @@
    "id": "tide_timo",
    "npc": "wilma_timo",
    "at": "talk",
-   "src": "wilma/2-tide.txt:194",
+   "src": "wilma/2-tide.txt:195",
    "days": [
     "tide"
    ],
@@ -5001,7 +5005,7 @@
    "id": "rock_go",
    "npc": "",
    "at": "call",
-   "src": "wilma/2-tide.txt:233",
+   "src": "wilma/2-tide.txt:234",
    "days": [
     "tide"
    ],
@@ -5048,7 +5052,7 @@
    "id": "rocks_1",
    "npc": "",
    "at": "spot",
-   "src": "wilma/2-tide.txt:241",
+   "src": "wilma/2-tide.txt:242",
    "spot": [
     -46.4,
     1.3,
@@ -5102,7 +5106,7 @@
    "id": "rocks_2",
    "npc": "",
    "at": "spot",
-   "src": "wilma/2-tide.txt:241",
+   "src": "wilma/2-tide.txt:242",
    "spot": [
     -76.4,
     1.9,
@@ -5160,7 +5164,7 @@
    "id": "rocks_3",
    "npc": "",
    "at": "spot",
-   "src": "wilma/2-tide.txt:241",
+   "src": "wilma/2-tide.txt:242",
    "spot": [
     -90,
     0,
@@ -5221,7 +5225,7 @@
    "id": "rocks_got",
    "npc": "",
    "at": "call",
-   "src": "wilma/2-tide.txt:251",
+   "src": "wilma/2-tide.txt:252",
    "days": [
     "tide"
    ],
@@ -5249,7 +5253,7 @@
    "id": "rocks_late",
    "npc": "",
    "at": "call",
-   "src": "wilma/2-tide.txt:256",
+   "src": "wilma/2-tide.txt:257",
    "days": [
     "tide"
    ],
@@ -5277,7 +5281,7 @@
    "id": "rock_after",
    "npc": "",
    "at": "call",
-   "src": "wilma/2-tide.txt:261",
+   "src": "wilma/2-tide.txt:262",
    "days": [
     "tide"
    ],
@@ -5403,7 +5407,7 @@
    "id": "tide_dusk",
    "npc": "",
    "at": "dusk",
-   "src": "wilma/2-tide.txt:280",
+   "src": "wilma/2-tide.txt:281",
    "days": [
     "tide"
    ],
@@ -6503,7 +6507,7 @@
    "id": "key_dawn",
    "npc": "",
    "at": "dawn",
-   "src": "wilma/3-key.txt:194",
+   "src": "wilma/3-key.txt:195",
    "days": [
     "key_day"
    ],
@@ -6592,7 +6596,7 @@
    "id": "key_gunnar",
    "npc": "gunnar_boards",
    "at": "talk",
-   "src": "wilma/3-key.txt:209",
+   "src": "wilma/3-key.txt:210",
    "days": [
     "key_day"
    ],
@@ -6613,7 +6617,7 @@
    "id": "key_ilse",
    "npc": "ilse_keeper",
    "at": "talk",
-   "src": "wilma/3-key.txt:213",
+   "src": "wilma/3-key.txt:214",
    "days": [
     "key_day"
    ],
@@ -6754,7 +6758,7 @@
    "id": "oars_1",
    "npc": "",
    "at": "spot",
-   "src": "wilma/3-key.txt:235",
+   "src": "wilma/3-key.txt:236",
    "spot": [
     16,
     0,
@@ -6808,7 +6812,7 @@
    "id": "oars_2",
    "npc": "",
    "at": "spot",
-   "src": "wilma/3-key.txt:235",
+   "src": "wilma/3-key.txt:236",
    "spot": [
     20,
     0,
@@ -6866,7 +6870,7 @@
    "id": "oars_3",
    "npc": "",
    "at": "spot",
-   "src": "wilma/3-key.txt:235",
+   "src": "wilma/3-key.txt:236",
    "spot": [
     12.4,
     0,
@@ -6924,7 +6928,7 @@
    "id": "oars_4",
    "npc": "",
    "at": "spot",
-   "src": "wilma/3-key.txt:235",
+   "src": "wilma/3-key.txt:236",
    "spot": [
     1.4,
     0,
@@ -6985,7 +6989,7 @@
    "id": "oars_done",
    "npc": "",
    "at": "call",
-   "src": "wilma/3-key.txt:246",
+   "src": "wilma/3-key.txt:247",
    "days": [
     "key_day"
    ],
@@ -7013,7 +7017,7 @@
    "id": "oars_late",
    "npc": "",
    "at": "call",
-   "src": "wilma/3-key.txt:251",
+   "src": "wilma/3-key.txt:252",
    "days": [
     "key_day"
    ],
@@ -7041,7 +7045,7 @@
    "id": "key_sune",
    "npc": "",
    "at": "call",
-   "src": "wilma/3-key.txt:256",
+   "src": "wilma/3-key.txt:257",
    "days": [
     "key_day"
    ],
@@ -7345,7 +7349,7 @@
    "id": "key_dusk",
    "npc": "",
    "at": "dusk",
-   "src": "wilma/3-key.txt:301",
+   "src": "wilma/3-key.txt:302",
    "days": [
     "key_day"
    ],
@@ -8945,7 +8949,7 @@
         "from": [
          140,
          3,
-         12
+         9.4
         ],
         "look": [
          133.4,
@@ -9316,9 +9320,9 @@
        "cue": {
         "c": "shot",
         "from": [
-         106,
-         4,
-         13
+         118,
+         2.8,
+         11.6
         ],
         "look": [
          112.6,
@@ -11433,7 +11437,7 @@
    "id": "ask_dawn",
    "npc": "",
    "at": "dawn",
-   "src": "wilma/6-gate.txt:56",
+   "src": "wilma/6-gate.txt:57",
    "days": [
     "ask"
    ],
@@ -11519,7 +11523,7 @@
    "id": "ask_wei",
    "npc": "aslak_saw",
    "at": "talk",
-   "src": "wilma/6-gate.txt:69",
+   "src": "wilma/6-gate.txt:70",
    "days": [
     "ask"
    ],
@@ -11770,7 +11774,7 @@
    "id": "ask_liisa",
    "npc": "liisa_hill",
    "at": "talk",
-   "src": "wilma/6-gate.txt:106",
+   "src": "wilma/6-gate.txt:107",
    "days": [
     "ask"
    ],
@@ -11896,7 +11900,7 @@
    "id": "ask_henrik",
    "npc": "henrik_ropes",
    "at": "talk",
-   "src": "wilma/6-gate.txt:128",
+   "src": "wilma/6-gate.txt:129",
    "days": [
     "ask"
    ],
@@ -11934,7 +11938,7 @@
    "id": "ask_eino",
    "npc": "eino_fisher",
    "at": "talk",
-   "src": "wilma/6-gate.txt:135",
+   "src": "wilma/6-gate.txt:136",
    "days": [
     "ask"
    ],
@@ -11998,7 +12002,7 @@
    "id": "ask_go",
    "npc": "",
    "at": "call",
-   "src": "wilma/6-gate.txt:148",
+   "src": "wilma/6-gate.txt:149",
    "days": [
     "ask"
    ],
@@ -12045,7 +12049,7 @@
    "id": "hat_1",
    "npc": "",
    "at": "spot",
-   "src": "wilma/6-gate.txt:156",
+   "src": "wilma/6-gate.txt:157",
    "spot": [
     25,
     0.1,
@@ -12099,7 +12103,7 @@
    "id": "hat_2",
    "npc": "",
    "at": "spot",
-   "src": "wilma/6-gate.txt:156",
+   "src": "wilma/6-gate.txt:157",
    "spot": [
     32.2,
     0.1,
@@ -12160,7 +12164,7 @@
    "id": "hat_done",
    "npc": "",
    "at": "call",
-   "src": "wilma/6-gate.txt:165",
+   "src": "wilma/6-gate.txt:166",
    "days": [
     "ask"
    ],
@@ -12188,7 +12192,7 @@
    "id": "hat_late",
    "npc": "",
    "at": "call",
-   "src": "wilma/6-gate.txt:170",
+   "src": "wilma/6-gate.txt:171",
    "days": [
     "ask"
    ],
@@ -12216,7 +12220,7 @@
    "id": "sune_gate",
    "npc": "",
    "at": "call",
-   "src": "wilma/6-gate.txt:175",
+   "src": "wilma/6-gate.txt:176",
    "days": [
     "ask"
    ],
@@ -12427,7 +12431,7 @@
    "id": "ask_dusk",
    "npc": "",
    "at": "dusk",
-   "src": "wilma/6-gate.txt:204",
+   "src": "wilma/6-gate.txt:205",
    "days": [
     "ask"
    ],
@@ -12536,7 +12540,7 @@
    "id": "river_dawn",
    "npc": "",
    "at": "dawn",
-   "src": "wilma/6-gate.txt:238",
+   "src": "wilma/6-gate.txt:240",
    "days": [
     "river"
    ],
@@ -12628,7 +12632,7 @@
    "id": "river_henrik",
    "npc": "henrik_ropes",
    "at": "talk",
-   "src": "wilma/6-gate.txt:252",
+   "src": "wilma/6-gate.txt:254",
    "days": [
     "river"
    ],
@@ -12777,7 +12781,7 @@
    "id": "river_go",
    "npc": "",
    "at": "call",
-   "src": "wilma/6-gate.txt:279",
+   "src": "wilma/6-gate.txt:281",
    "days": [
     "river"
    ],
@@ -12830,7 +12834,7 @@
    "id": "flood_run_1",
    "npc": "",
    "at": "spot",
-   "src": "wilma/6-gate.txt:288",
+   "src": "wilma/6-gate.txt:290",
    "spot": [
     57,
     0,
@@ -12884,7 +12888,7 @@
    "id": "flood_run_2",
    "npc": "",
    "at": "spot",
-   "src": "wilma/6-gate.txt:288",
+   "src": "wilma/6-gate.txt:290",
    "spot": [
     94.4,
     0,
@@ -12945,7 +12949,7 @@
    "id": "flood_done",
    "npc": "",
    "at": "call",
-   "src": "wilma/6-gate.txt:296",
+   "src": "wilma/6-gate.txt:298",
    "days": [
     "river"
    ],
@@ -12973,7 +12977,7 @@
    "id": "flood_late",
    "npc": "",
    "at": "call",
-   "src": "wilma/6-gate.txt:301",
+   "src": "wilma/6-gate.txt:303",
    "days": [
     "river"
    ],
@@ -13001,7 +13005,7 @@
    "id": "river_gate",
    "npc": "",
    "at": "call",
-   "src": "wilma/6-gate.txt:306",
+   "src": "wilma/6-gate.txt:308",
    "days": [
     "river"
    ],
@@ -13411,7 +13415,7 @@
    "id": "river_in",
    "npc": "",
    "at": "call",
-   "src": "wilma/6-gate.txt:365",
+   "src": "wilma/6-gate.txt:367",
    "days": [
     "river"
    ],
@@ -13624,7 +13628,7 @@
    "id": "river_dusk",
    "npc": "",
    "at": "dusk",
-   "src": "wilma/6-gate.txt:403",
+   "src": "wilma/6-gate.txt:405",
    "days": [
     "river"
    ],
@@ -13762,7 +13766,7 @@
     "id": "gate",
     "is": "forgiven"
    },
-   "src": "wilma/6-gate.txt:421"
+   "src": "wilma/6-gate.txt:423"
   },
   {
    "id": "open",
@@ -13786,7 +13790,7 @@
     "id": "gate",
     "is": "open"
    },
-   "src": "wilma/6-gate.txt:429"
+   "src": "wilma/6-gate.txt:431"
   },
   {
    "id": "home",
@@ -13805,7 +13809,7 @@
     "You've got the peg next to Wei's. He's down for a week every month, and the house is so full of lanterns that the hens can't sleep.",
     "Father talks to you nearly every day. The dog's a bit hurt."
    ],
-   "src": "wilma/6-gate.txt:437"
+   "src": "wilma/6-gate.txt:439"
   }
  ],
  "runs": [

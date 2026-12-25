@@ -202,6 +202,7 @@ scene nobody_dusk at dusk
   @ light 0.9
   @ put you gunnar_you_s
   @ put ada ada_g_s
+  @ gone gunnar
   @ face you ada
   @ face ada you
   @ shot -4 2.8 156 look -9 1 162
@@ -242,6 +243,7 @@ scene isle_dawn at dawn
   @ film
   @ put you gunnar_you_s
   @ put ada ada_g_s
+  @ gone gunnar
   @ face you ada
   @ face ada you
   @ shot -4 2.8 156 look -9 1 162
@@ -296,7 +298,7 @@ scene isle_sune with sune
   @ feel sune shocked
   sune (sad): With the glove? She was HERE? I told it to her FACE? ...She laughed in all the right places. My cousin always said that I...
   sune (shy): I haven't got a cousin. I'd like to have had one, just then.
-  @ light 1
+  @ light 0.82
   @ black on
   @ wait 0.8
   @ black off
@@ -331,7 +333,7 @@ scene lamp_s_late at call
 scene isle_found at call
   day: last_isle
   @ film
-  @ light 1
+  @ light 0.82
   @ put ada ada_last_s
   @ put you you_last_s
   @ put brynja brynja_l
@@ -370,7 +372,7 @@ stand lamp_l_s 0.9 0.1 293.8 0: the last island
 scene isle_dusk at dusk
   day: last_isle
   @ film
-  @ light 0.95
+  @ light 0.85
   @ put you siv_you12
   @ gone brynja
   @ gone lantern

@@ -42,7 +42,7 @@ scene cliffs_dawn at dawn
   @ close henrik
   henrik (worried): Meri. She paints. She went up yesterday, and the ladder broke after her. She's diabetic. She's got to eat.
   henrik (stern): The rope won't hold me. It'll hold you. This is the jam. It's glass. Don't land on it.
-  @ shot -57.4 1.8 -46.5 look -61 1.2 -43
+  @ shot -56.2 1.8 -45.4 look -61 1.2 -43
   @ sound catch
   @ feel you shocked
   > Then he threw me a hook on a line, and I caught it, so that was decided.
