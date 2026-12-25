@@ -1,0 +1,207 @@
+# ---- Day 16, Thursday: a climb. Where has he been all these years? ----
+# The run: his footprints, filling up with snow. They lead to Lan's cellar, where he has slept for forty years.
+
+flag tracks
+flag tracks_found
+flag cellar
+flag over_pass
+
+day tracks climb: Thursday: one good boot and one patched one
+  elsewhere fell: Over the pass
+  task: none
+  weather: snow
+  recap: Ragnar is alive, and he's N.P. On Wednesday night he sat beside Hilda and didn't know her. In the morning he had gone over the pass with no coat on, to look for the last people who never got an answer. You have their letter. On Monday the big snow comes, and then the pass is shut till spring.
+  start: gate_you16
+  place hilda: gate_hilda16
+  place lan: lan_door16
+  place mei: mei_bench16
+  place wei: nowhere
+  place bao: nowhere
+  place np: nowhere
+  place lindqvist: nowhere
+  place halla: nowhere
+  block crate: 131 1.2 -24 1.4 1.2 3.4
+  block crate: 146 1.2 -24 1.4 1.2 3.4
+  block crate: 160 1.2 -24 3 1.2 3.4
+  block plank: 164.4 2.4 -24 2.6 0.5 3
+  block plank: 184 1.8 -24 2.6 0.5 3
+  block plank: 188.4 3.4 -24 2.6 0.5 3
+  goal: You're at the gate. Talk to Hilda.
+  goal if fact tracks, not fact tracks_found: HIS FOOTPRINTS! Follow them before the snow fills them up!
+  goal if fact tracks_found: The footprints stop at the tea house. Ask Lan, at the door.
+  goal if seen lan_talks, not fact cellar: Have a look at the cellar, between the two houses.
+  goal if fact cellar, not seen mei_first: Mei is on the bench by the pond. She'll know where he has gone.
+  goal if fact cellar, seen mei_first: Finish the day.
+  until: fact cellar, seen mei_first
+
+scene tracks_dawn at dawn
+  day: tracks
+  @ film
+  @ light 0.05
+  @ put you gate_you16
+  @ put hilda gate_hilda16
+  @ face you hilda
+  @ face hilda you
+  @ shot 121 2.4 9.6 look 112 1.6 5
+  @ sound bell
+  > It took us a day. The old gate has been painted, and the bridge has got new boards. There was a notice: "Opens Monday. With compliments from Coast Line."
+  @ close hilda
+  hilda (tired): First: my knee. Second: it isn't his fault about my knee. Third: he's done this at eighty-six, in the dark, and he's three hours ahead. What do we call that?
+  @ close you
+  you (warm): Stubborn.
+  @ close hilda
+  hilda (calm): Correct.
+
+scene tracks_hilda with hilda
+  day: tracks
+  @ film
+  @ put you gate_you16
+  @ put hilda gate_hilda16
+  @ face you hilda
+  @ face hilda you
+  @ close hilda
+  hilda (thinking): Look at the ground, girl. What do you see?
+  @ shot 113 2 8.4 look 111.8 0 0.6
+  > Boots. They went off to the left, between the houses. One was good, and the other one had a patch on it.
+  @ close you
+  you (shocked): It's HIM!
+  @ close hilda
+  @ feel hilda worried
+  > And it was snowing. You could hardly see the first ones any more.
+  hilda (worried): I sorted post for forty years. I know what happens to a thing when it's left lying. Well? What are you waiting for?
+  ! fact tracks
+  ! timer 13 tracks_gone: HIS FOOTPRINTS! Left, and along the back of the houses!
+
+scene track_1 at spot 146 1.2 -24 beacon
+  day: tracks
+  if: fact tracks, not fact tracks_found
+  priority: 5
+  ! xp 10 Still there
+  ! timer 15 tracks_gone: On! They go up to the terrace, over the planks!
+
+scene track_2 at spot 199.4 3.6 -22 beacon
+  day: tracks
+  if: seen track_1, not fact tracks_found
+  priority: 6
+  ! xp 10 Up here as well
+  ! timer 13 tracks_gone: They're nearly gone! To the house with the light on!
+
+scene track_3 at spot 247.4 3.6 -7.2 beacon
+  day: tracks
+  if: seen track_2, not fact tracks_found
+  priority: 7
+  ! timer off
+  ! xp 60 You didn't lose him
+  ! then tracks_end
+
+scene tracks_gone at call
+  day: tracks
+  @ film
+  @ put you lan_you16
+  @ put lan lan_door16
+  @ face you lan
+  @ face lan you
+  @ close you
+  @ feel you sad
+  > And then it was all just white. I walked round in a circle. The only feet I found were mine.
+  ! then tracks_end
+
+scene tracks_end at call
+  day: tracks
+  @ film
+  @ put you lan_you16
+  @ put lan lan_door16
+  @ face you lan
+  @ face lan you
+  @ shot 251.4 5.6 -3 look 245 4.8 -10
+  [if seen track_3] > They went right up to the door of a tea house. They didn't come out again.
+  [if not seen track_3] > There was a tea house with its light on. A woman was standing in the door. She'd been watching me do it.
+  @ close lan
+  lan (sly): You're looking for somebody. Well, there's nobody here. I'm not one to talk.
+  ! fact tracks_found
+
+scene lan_talks with lan
+  day: tracks
+  if: fact tracks_found
+  > She has got two cups on her tray. One of them is still steaming.
+  you (doubt): Has there been an old man here? With a lantern?
+  lan (sly): I never discuss customers. He has two sugars.
+  * [if skill talk] And he pays with crowns from 1987, doesn't he?
+    lan (shocked): How did you... I keep them in a jar. I've got four hundred.
+    ! xp 20 Four hundred crowns
+  * He's eighty-six, and he hasn't got a coat!
+    lan (warm): He's got mine. It's yellow. It's far too good for him. You didn't hear that from me.
+  * All right. I'll have a cup of tea.
+    lan (warm): Sit. Not there, that's his.
+  lan (thinking): I'm not one to talk. But if you were to ask who sleeps in my cellar, I'd have to say, look at the time.
+  lan (sad): He said, "Never tell anybody in Onni." That's forty years ago. You're the first one from Onni who's come to not be told.
+  > She puts a small key down on the tray. Then she looks at the ceiling.
+
+scene cellar_look at spot 235.4 3.6 -13 mark
+  day: tracks
+  if: seen lan_talks
+  @ film
+  @ light 0.7
+  @ put you cellar_you16
+  @ put lantern cellar_lamp16
+  @ shot 237.6 5.2 -8.6 look 235 4 -14.4
+  > Six steps down. There was a bed, and it was made. There was a pipe, and a hook with a peaked cap on it. POSTMASTER, it said, on the inside.
+  [if skill eyes] > There were forty small nails in the beam, in a row. For lanterns. Somebody had put in one more, last week. It was still shiny.
+  @ close you
+  @ feel you thinking
+  > And there was a calendar on the wall. It was from 1988. It said 19 January. He'd never turned it over.
+  you (doubt): What happened on the nineteenth of January?
+  ! fact cellar
+  ! xp 40 Lan's cellar
+  @ gone lantern
+
+scene mei_first with mei
+  day: tracks
+  if: fact cellar
+  > She's the oldest person that you've ever seen sitting on nothing. She's standing next to the bench. She doesn't seem to like it.
+  mei (stern): Before you start. I'm retired. I'm not wise, I've got no sayings, and I don't know the way. Two hundred and six steps, and then left.
+  you (brave): I'm looking for Ragnar. He's gone off with no... with Lan's coat.
+  mei (calm): He's gone round the summer huts. Thursday to Saturday. You won't find him. There's eleven huts and he forgets which ones he's done.
+  * Then I'll go after him! NOW!
+    mei (stern): And then we'll be out looking for you, and I'm retired.
+  * And if he falls?
+    mei (tired): Then he gets up. I walked behind him for a year, to see. He always gets up.
+    ! trust mei +1
+  mei (calm): He comes down on Sunday for his soup. He's never missed one. So sit on your hands till Sunday.
+  you (worried): And the snow comes on Monday.
+  mei (thinking): Yes. It's tight. I had a round once that was tighter.
+  * Are you a POSTWOMAN?
+    mei (stern): I was. Till a letter came from Onni. "Lock the gate. No post after today." It was very well spelled.
+    ! xp 20 A letter from Onni
+  * Why doesn't he just go home?
+    mei (doubt): I've asked him that. He says, "When the cart's been."
+    you (doubt): What cart?
+    mei (thinking): That's what I say.
+    ! xp 20 What cart?
+
+scene tracks_dusk at dusk
+  day: tracks
+  @ film
+  @ light 0.92
+  @ put hilda cellar_hilda16
+  @ put you cellar_you16
+  @ put lantern cellar_lamp16
+  @ gone lan
+  @ gone mei
+  @ face hilda lantern
+  @ face you hilda
+  @ shot 238.8 5.4 -9 look 235.8 4.4 -14
+  > Hilda got up there at five. She'd counted the steps too. She went down into the cellar by herself, and she was gone for a while.
+  @ close hilda
+  @ feel hilda thinking
+  hilda (thinking): First: he's made it with corners. He never made a bed at home. Second: he still can't do nineteen across.
+  @ feel hilda sad
+  > There was a crossword on the pillow, out of last week's Onni paper. She does the same one. He'd filled in all of it but one word.
+  @ close hilda
+  hilda (tired): It's four hours from here to my front door. I've walked it today, with a knee. So why didn't he? What's the answer to that one, girl?
+  @ close you
+  @ feel you shy
+  > She always knows the answer when she asks like that. She was looking at me, and she didn't know it.
+  ! fact over_pass
+  @ sound paper
+  @ title Why can't Ragnar go home?

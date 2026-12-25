@@ -1,0 +1,231 @@
+# ---- Day 26, Sunday: a round. Nine envelopes ----
+# How the vote works, who is for and who is against, and why: it all comes from what you did there.
+# The run: one of Liisa's goats has taken the Hill's envelope up the mountain.
+# The big choice: the boat leaves at noon, and you can only be in one place.
+
+flag shortest
+flag goat_off
+flag goat_caught
+flag goat_ate
+flag hill_done
+flag visited
+
+day goat round: Sunday: one vote, one goat
+  recap: On Wednesday at six the districts vote: who shall carry the post, the town or Coast Line? One envelope each. What they'll write depends on what you've done there. Lindqvist has two minutes to speak. So have you.
+  start: list_you26
+  place halla: list_halla26
+  place hilda: list_hilda26
+  place liisa: liisa_26
+  place rag: nowhere
+  place bram: boat_bram8
+  place lindqvist: nowhere
+  place np: nowhere
+  block crate: 80 5.1 -38 2.6 1.5 2.6
+  block crate: 84 6.2 -40 2 1.6 2
+  goal: Halla has made a list of the nine envelopes. Go through it with her.
+  goal if fact shortest, not fact goat_off: The Hill's envelope is ready. Fetch it from Liisa, at the foot of the Hill. Hand over 2 parcels as well.
+  goal if fact goat_off, not fact hill_done: THE GOAT HAS GOT IT! After her, up the Hill!
+  goal if fact hill_done, not fact visited: Bram is sailing at noon. Decide who you'll go and see. He's at the canal.
+  goal if fact visited: Hand over 2 parcels, and finish the day.
+  goal if fact visited, mail 2: Finish the day.
+  until: fact hill_done, fact visited, mail 2
+
+scene goat_dawn at dawn
+  day: goat
+  @ film
+  @ light 0.05
+  @ put halla list_halla26
+  @ put hilda list_hilda26
+  @ put lindqvist list_lind26
+  @ put you list_you26
+  @ face you lindqvist
+  @ face lindqvist you
+  @ face halla lindqvist
+  @ face hilda lindqvist
+  @ shot 18.4 2.4 -3.8 look 13 1 -10
+  @ close lindqvist
+  lindqvist (calm): Good morning. One envelope from each district, Miss Halla. In the box by six on Wednesday. Whoever has the most envelopes carries the post. I'd like that to be quite plain.
+  @ close halla
+  halla (calm): There are nine.
+  @ close lindqvist
+  lindqvist (doubt): There are eight districts.
+  @ close halla
+  halla (stern): There is Road 11. Onni signed for it. It says "every place that the post goes to". You wrote that yourself. It is on page two.
+  @ close lindqvist
+  @ feel lindqvist thinking
+  > He looked it up. He read it twice. And then he nodded to her, as if she'd given him something.
+  lindqvist (warm): So I did. Nine, then. It can't be a draw.
+  @ gone lindqvist
+
+scene goat_list with halla
+  day: goat
+  @ film
+  @ put halla list_halla26
+  @ put hilda list_hilda26
+  @ put you list_you26
+  @ face you halla
+  @ face halla you
+  @ face hilda you
+  @ two you halla
+  halla (calm): I have made a list. I do not guess. I have only written down what they have told me.
+  [if chose ledger burn] halla (tired): The Harbour is against. They will not have a post office that is run by five liars. They don't know about the other two hundred and six. You do.
+  [if not chose ledger burn] halla (calm): The Harbour is for. They have read their own names, and they would like to carry something back.
+  [if chose bramrice told] halla (calm): Old Town is for. Bram went from door to door and said what he knew. It took him three days.
+  [if chose bramrice kept] halla (doubt): Old Town is against. They say that somebody is not telling them everything. They say it to me. I have straightened the stamps.
+  [if chose lamp you] halla (doubt): The cliffs are against. "She lit our lamp for us." Aarne says that it was kindly meant.
+  [if not chose lamp you] halla (calm): The cliffs are for. Aarne has written, "Visibility good".
+  [if chose five named] halla (calm): Fog Point is for. "They wrote the names down." It is underlined.
+  [if chose five left] halla (doubt): Fog Point is against. Greta says that she asked for names, and she got "the council".
+  [if chose map burn] halla (calm): The Skerries are for. "She burned the map." There is a drawing of a boat.
+  [if chose map doctor] halla (doubt): The Skerries are against. They have a doctor on Thursdays. It is Coast Line's doctor.
+  [if chose plaque names] halla (calm): The pass is for. They have twenty-three names on a plaque, and Mei has counted them.
+  [if chose plaque trade] halla (doubt): The pass is against. There is a van every day, and it's Coast Line's van. The names are still coming "later".
+  halla (thinking): That leaves the Hill, and the Island, and Road 11. They have not said.
+  @ close hilda
+  hilda (sly): First: have you had your breakfast? Second: I've got something here that won't be sorted. Will you look at it?
+  @ sound paper
+  @ close you
+  > It was the shortest one. "Is anybody there?" It was the only one of the forty-one that we'd never answered.
+  @ close hilda
+  hilda (thinking): No name. No address. It's pencil, and it's a child. Look at the full stop. He has pressed so hard that it's gone right through. Who presses like that?
+  @ close you
+  you (doubt): Somebody who doesn't think that they'll get to say anything else.
+  @ close hilda
+  hilda (thinking): And then there's the postmark. Road 7. I've sorted for this coast for sixty-one years. There ISN'T a Road 7. So where did he post it?
+  ! fact shortest
+  ! xp 40 The one we never answered
+  @ title Who wrote "Is anybody there?"
+
+scene goat_liisa with liisa
+  day: goat
+  if: fact shortest
+  @ film
+  @ put liisa liisa_26
+  @ put goat goat_foot26
+  @ put you liisa_you26
+  @ face you liisa
+  @ face liisa you
+  @ two you liisa
+  liisa (thinking): You'll be here for the envelope, eh? Have you eaten? It's in my pocket. ...It was in my pocket.
+  @ shot 58.4 1.4 -6.6 look 61.6 0.6 -9
+  > There was a goat behind her. It had a corner of something white sticking out of its mouth, and it was looking at me. It looked exactly like somebody who has a vote.
+  @ close liisa
+  liisa (shocked): That's Mrs Lindgren! MRS LINDGREN! You put that DOWN!
+  @ sound bell
+  @ gone goat
+  > And the goat went. She had a bell on. It went up the steps, like a shop door that somebody's opening and shutting very fast.
+  @ close you
+  you (angry): That's a BALLOT!
+  ! fact goat_off
+  ! timer 8 goat_eaten: AFTER THE GOAT! Up the steps!
+
+scene goat_1 at spot 70 1.8 -10 beacon
+  day: goat
+  if: fact goat_off, not fact hill_done
+  priority: 5
+  @ sound bell
+  ! xp 10 She's looking back
+  ! timer 9 goat_eaten: She's going up! The next steps, on to the second terrace!
+
+scene goat_2 at spot 79 3.6 -30.4 beacon
+  day: goat
+  if: seen goat_1, not fact hill_done
+  priority: 6
+  @ sound bell
+  ! xp 10 She's chewing
+  ! timer 9 goat_eaten: THE TOP! Over the crates, it's shorter!
+
+scene goat_3 at spot 91 5.4 -50 beacon
+  day: goat
+  if: seen goat_2, not fact hill_done
+  priority: 7
+  ! timer off
+  ! fact goat_caught
+  ! xp 60 Mrs Lindgren
+  ! then goat_top
+
+scene goat_eaten at call
+  day: goat
+  ! fact goat_ate
+  ! then goat_top
+
+scene goat_top at call
+  day: goat
+  @ film
+  @ put goat goat_top26
+  @ put you goat_you26
+  @ put liisa liisa_top26
+  @ face you goat
+  @ face liisa goat
+  @ shot 87.4 7.2 -47.6 look 90.4 6.1 -52
+  [if fact goat_caught] > I got hold of one end. She had the other. We looked at each other for a long time, and I've never been so polite to anybody.
+  [if fact goat_caught] @ close you
+  [if fact goat_caught] you (brave): If you PLEASE.
+  [if fact goat_caught] > She let go. It was only the corner that was gone.
+  [if not fact goat_caught] > When I got there she swallowed.
+  [if not fact goat_caught] @ close you
+  [if not fact goat_caught] you (shocked): She's eaten the HILL!
+  @ close liisa
+  [if fact goat_caught] liisa (happy): She's never given anything back. Not to me. Whose are you, did you say? ...Then it's a yes from the Hill. I'd have to think of a reason not to.
+  [if not fact goat_caught] liisa (thinking): Then she's had her say. I can write another, but it says "one envelope", eh? I'm not going to cheat for you. They'll have to manage without the Hill.
+  ! fact hill_done
+  @ gone goat
+
+scene goat_bram with bram
+  day: goat
+  if: fact hill_done
+  @ film
+  @ put bram boat_bram8
+  @ put you boat_look8
+  @ face you bram
+  @ face bram you
+  @ shot -9.4 1.9 -20.4 look -3.6 0.9 -21.8
+  bram (happy): She sails at twelve! There and back by dark! But it's only ONE way, girl. She's a boat. She isn't three boats.
+  @ close you
+  @ feel you thinking
+  > Wherever I went, I could sit down with them, and say it to their faces. To the other two I could write.
+  @ two you bram
+  * [big visit=fogpoint] To Fog Point.
+    @ close bram
+    bram (doubt): To Greta. Right. I'll take my good coat. ...She'll only make me eat.
+  * [big visit=skerries] To the Skerries.
+    @ close bram
+    bram (happy): Thirteen boats, and mine! That's FORTY boats!
+  * [big visit=pass] Up to the pass.
+    @ close bram
+    bram (thinking): That's hills. I'll drop you at the bridge. She doesn't care for hills.
+  ! fact visited
+  ! xp 40 You go there yourself
+
+scene goat_dusk at dusk
+  day: goat
+  @ film
+  @ light 0.9
+  ! fact visited
+  @ gone liisa
+  @ put bram boat_bram8
+  @ put you boat_look8
+  @ face you bram
+  @ face bram you
+  @ shot -9.4 1.9 -20.4 look -3.6 0.9 -21.8
+  [if chose visit fogpoint] > I sat in the smokehouse for four hours. I didn't make a speech. Greta talked, and I gutted herring, and I said yes when she was right.
+  [if chose visit fogpoint] > When I left she put the envelope in my hand. It smelled of smoke. "It's for you lot," she said. "It isn't for THEM. Eat something."
+  [if chose visit skerries] > We sat in the net loft, on the floor. I said what I'd done, and why. Sune had a cousin who disagreed.
+  [if chose visit skerries] > Brynja knocked her pipe out. "You came here in daylight, Road 11," she said. "Nobody does that to ask for something." And she wrote.
+  [if chose visit pass] > I went to forty doors, in the order of Mei's list. I didn't ask them for anything. I only said that I was the post, and was there anything to send.
+  [if chose visit pass] > There was something to send at every single door. Mei licked the envelope herself. "Four thousand and twelve steps," she said. "You've stopped dragging your left."
+  @ close you
+  @ feel you tired
+  > I fell asleep on a rope.
+  [if not chose visit fogpoint, not chose visit skerries, not chose visit pass] > Bram had sailed without me. I wrote three letters, and none of them sounded like me.
+
+deed if fact goat_caught: You got the Hill's envelope back from a goat.
+  so: The Hill has voted. One corner is missing.
+deed if fact goat_ate: A goat ate the Hill's envelope before you could catch her.
+  so: The Hill hasn't got a vote. Liisa won't write another one.
+deed if chose visit fogpoint: On the last Sunday you went to Fog Point, and sat with them.
+  so: Greta gave you their envelope herself.
+deed if chose visit skerries: On the last Sunday you went to the Skerries, and sat with them.
+  so: They wrote it there, on the floor, while you were looking.
+deed if chose visit pass: On the last Sunday you went up to the pass, to every door.
+  so: You brought forty letters down, and one envelope.

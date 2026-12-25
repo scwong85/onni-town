@@ -1,0 +1,256 @@
+# ---- Day 19, Sunday: a hand-over. He comes for his soup. ----
+# He's at Impi's step with his bag open, and the letter isn't in it: it's in Ronja's pocket, up at Lempi's. The run is downhill all the way.
+# He hands it over himself. Then he has a good hour, and says what he has never told anybody. And then there's nothing left on his list.
+
+flag soup_time
+flag down_there
+flag in_time19
+flag aalto_found
+flag forty_one
+flag why_not_home
+
+day soup handover: Sunday: the last house
+  elsewhere fell: Over the pass
+  task: none
+  weather: snow
+  recap: The people over the pass had sixty sacks of rice, and wrote to Onni to send a cart. Nobody read it. When Ragnar found the letter he ran up here, and the gate was locked, on his own orders. Today he comes down for his soup. Impi will be waiting. You have the letter.
+  start: you_run19
+  place lemp: lempi_door18
+  place impi: impi_step19
+  place bao: bao_step19
+  place hilda: hilda_step19
+  place rag: rag_step19
+  place lan: lan_door16
+  place mei: nowhere
+  place np: nowhere
+  place lindqvist: nowhere
+  place halla: nowhere
+  block crate: 285 8.4 -1 1.4 1.2 3.4
+  block crate: 222 4.9 6 1.4 1.3 4.4
+  block crate: 206 4.9 6 1.4 1.3 4.4
+  block crate: 176 1.3 6 1.4 1.3 4.4
+  block crate: 152 1.3 5 1.4 1.3 3.4
+  goal: Lempi can see the street from up here. Ask her if he's coming.
+  goal if fact soup_time, not fact down_there: HE'S AT HER DOOR WITHOUT THE LETTER! All the way down to the noodle stall!
+  goal if fact down_there: He has given her the letter. Have your soup, and talk to him.
+  goal if fact why_not_home: Finish the day.
+  until: fact why_not_home
+
+scene soup_dawn at dawn
+  day: soup
+  @ film
+  @ light 0.3
+  @ put impi impi_step19
+  @ put bao bao_step19
+  @ put hilda hilda_step19
+  @ gone rag
+  @ put you you_run19
+  @ face impi hilda
+  @ face hilda impi
+  @ shot 132 2 3.6 look 127.4 0.9 8.4
+  > Down at the stall Impi had been up since four. She'd put a cloth on the table. It had been in the suitcase, and you could see all the folds.
+  @ close impi
+  impi (worried): What does one say to him?
+  @ close hilda
+  hilda (thinking): I sat next to him for a whole night. He likes to be asked about doors. He doesn't like to be asked about years. That's as far as I've got.
+
+scene soup_lempi with lemp
+  day: soup
+  @ film
+  @ put lemp lempi_door18
+  @ put you lempi_you18
+  @ face lemp you
+  @ face you lemp
+  @ close lemp
+  [if chose lempi letter] lemp (stern): Here's my letter to Helmi, comma, and it's to go by hand. And your man's coming down the hill. He's early.
+  [if chose lempi visit] lemp (stern): I'm packed, comma, and I'm not nervous. And your man's coming down the hill. He's early.
+  @ put rag rag_step19
+  @ face rag impi
+  @ face impi rag
+  @ shot 133 2.2 3 look 128.8 0.9 8
+  > You could see right down the street from there. There was something yellow at the noodle stall. It was Lan's coat.
+  @ close rag
+  @ feel rag worried
+  > He wasn't sitting down. He had opened his bag, and he was looking in it. He looked in the side pocket. Then he looked in the bag again.
+  @ close you
+  you (shocked): He's looking for the LETTER! It's HERE! I've got it!
+  @ close lemp
+  lemp (angry): Then what are you doing up HERE? Exclamation mark!
+  ! fact soup_time
+  ! timer 19 soup_late: THE LETTER! Down both steps! Jump off the edges and glide!
+
+scene down_1 at spot 214 3.6 6 beacon
+  day: soup
+  if: fact soup_time, not fact down_there
+  priority: 5
+  ! xp 10 Half way down
+  ! timer 19 soup_late: He's closing his bag! Down the street, to the noodle stall!
+
+scene down_2 at spot 133 0 7.4 beacon
+  day: soup
+  if: seen down_1, not fact down_there
+  priority: 6
+  ! timer off
+  ! fact in_time19
+  ! xp 80 He never knew that it wasn't there
+  ! then last_house
+
+scene soup_late at call
+  day: soup
+  ! then last_house
+
+scene last_house at call
+  day: soup
+  @ film
+  @ light 0.3
+  @ put impi impi_step19
+  @ put rag rag_step19
+  @ put you you_step19
+  @ put hilda hilda_step19
+  @ put bao bao_step19
+  @ face rag you
+  @ face you rag
+  @ face impi rag
+  @ face hilda rag
+  @ shot 133.6 2 3 look 128.6 0.9 8
+  [if fact in_time19] > I bumped into him. I said sorry, and I helped him with his bag, and when I'd finished helping, it was in there.
+  [if not fact in_time19] > He was telling her that he was sorry. He had it somewhere. He'd had it all the way. His voice wasn't quite steady. And then I bumped into him.
+  [if not fact in_time19] > I helped him to pick up his bag. When I'd finished helping, it was in there.
+  @ close rag
+  rag (warm): I'm obliged to you, miss. ...Ah. There you are.
+  @ sound paper
+  @ close rag
+  @ feel rag calm
+  > He took his cap off, and he put it on again straight. He walked up the step as if he'd never been there before.
+  rag (calm): Good morning, madam. I'm looking for a family by the name of Aalto.
+  @ close impi
+  @ feel impi worried
+  @ wait 1
+  > It was very quiet. Bao had stopped stirring.
+  impi (crying): Yes. That's me.
+  @ close rag
+  @ feel rag shocked
+  @ sound heart
+  > He'd asked her that two thousand times. I don't think that he'd got anything ready for it.
+  rag (happy): Then I've got some post for you!
+  @ put mail mail_step19
+  @ close impi
+  @ sound paper
+  impi (doubt): "Dear Aalto family. You asked if you should wait, or walk. We think walk. We're class three. Did you get there?"
+  @ close impi
+  @ feel impi shocked
+  impi (crying): "We're sorry that nobody wrote. What did you have for lunch instead? Best wishes from Otto and all the others."
+  @ wait 1
+  impi (happy): Rice. We had rice.
+  @ close you
+  @ feel you crying
+  > She laughed. She had to hold on to the counter. Bao had never heard her laugh, and he's had her at his washing-up for thirty years.
+  @ gone mail
+  > She read it again. Then she went in and got a cloth, and she wiped the step, and it wasn't dirty.
+  @ close rag
+  @ feel rag warm
+  > He'd got his notebook out, and a pencil. He crossed out the last line. He looked at the whole page, from the top to the bottom.
+  rag (warm): That's all of them, miss. Forty-one.
+  ! fact forty_one
+  ! fact down_there
+  ! xp 60 Forty-one of forty-one
+  @ gone impi
+
+scene his_hour with rag
+  day: soup
+  if: fact down_there
+  @ film
+  @ put table table_step19
+  @ put rag rag_table19
+  @ put hilda hilda_table19
+  @ put you you_table19
+  @ face rag you
+  @ face you rag
+  @ face hilda rag
+  @ shot 138.4 2.2 8 look 134.2 0.9 2.8
+  > Bao gave him the big bowl. And while he ate it he sat up, a bit at a time. It was like when somebody goes through a house and puts the lights on.
+  @ close rag
+  rag (thinking): You're the girl from Road 11. Aatos's girl. You leave your boots on the stairs.
+  @ close you
+  you (shocked): Yes!
+  @ close hilda
+  @ feel hilda shocked
+  > Hilda didn't move at all. She'd told me about these. They don't last, she said, and you mustn't jump.
+  @ two you rag
+  * Why don't you go home, Ragnar?
+    @ close rag
+    @ feel rag sad
+    > He put his spoon down. He put it straight.
+  * What happened on the nineteenth of January?
+    @ close rag
+    @ feel rag sad
+    > "Ah," he said. As if he'd been waiting for somebody to ask it properly.
+  @ close rag
+  rag (sad): There was rice, you know. There was enough. For Onni, and for all the others. It was in a letter, in a sack. I'd carried it up to the sorting room myself.
+  rag (sad): Five of us sat there and voted, and one of us cried. And it was three metres away. We only had to open it.
+  @ close you
+  you (sad): Did you ever tell anybody?
+  @ close rag
+  rag (tired): How? "It needn't have happened." Who would you say that to? The ones who went hungry? Bram? He's slept badly for forty years as it is.
+  @ close hilda
+  hilda (crying): You could have said it to ME.
+  @ close rag
+  @ feel rag shocked
+  @ wait 1
+  > He looked at her. He really looked. It went on for a long time.
+  rag (worried): Hilda? ...You've cut your hair.
+  @ close hilda
+  hilda (warm): In 1994.
+  @ close rag
+  rag (shy): It suits you. I've been meaning to write.
+  @ two rag hilda
+  @ wait 1
+  > She'd put her hand on the table, flat, next to his. She was holding her breath. So was I. So was Bao.
+  @ close rag
+  @ feel rag doubt
+  > And then he looked down, and there was the soup. And he looked at the lady across the table, and he smiled at her, politely.
+  rag (calm): Excuse me. Has the cart been yet?
+  @ close hilda
+  @ feel hilda sad
+  ! fact why_not_home
+  ! xp 60 His good hour
+  @ wait 1
+
+scene soup_dusk at dusk
+  day: soup
+  @ film
+  @ light 0.9
+  @ put rag rag_table19
+  @ put hilda hilda_table19
+  @ put you you_table19
+  @ put table table_step19
+  @ gone impi
+  @ gone bao
+  @ face rag you
+  @ face you rag
+  @ face hilda rag
+  @ close rag
+  rag (thinking): What's the next one, miss?
+  @ close you
+  you (doubt): The next what?
+  @ close rag
+  @ feel rag worried
+  > He turned the page of his notebook. It was empty. He turned it back, and then he turned it again.
+  @ close hilda
+  hilda (tired): Four minutes. I counted. That's more than I had last week.
+  @ close you
+  @ feel you sad
+  > For forty years he'd got up in the morning because there was one left. And I'd run as fast as I could.
+  @ black on
+  @ gone rag
+  @ gone table
+  @ light 0.98
+  @ put hilda cellar_hilda16
+  @ put you cellar_you16
+  @ put lantern lamp_top20
+  @ wait 0.6
+  @ black off
+  @ shot 330 9.4 3 look 346 8 -2
+  @ sound bell
+  > In the night Lan rang her bell. His bed was empty. There was a lantern right at the top of the pass, and it was snowing hard.
+  @ gone lantern

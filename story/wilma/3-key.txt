@@ -1,0 +1,320 @@
+# ---- Part 3, the Skerries. Day 5, Monday: Sune's cousin. Day 6, Tuesday: the key. ----
+flag cousin
+flag key_falls
+flag key_got
+flag key_drip
+flag key_rowed
+flag sune_off
+flag sune_near
+flag sune_far
+flag note_read
+
+stand key_you_w 1.2 0 131 180: the pier
+stand sune_pier_w 0.4 0 128.6 20: the pier
+stand rowboat_w -4 -0.35 124 90: the pier
+
+day bell_day climb: Monday: a cousin with a key
+  elsewhere skerries: the Skerries
+  task: none
+  recap: They came. Forty ewes, nine children and your grandmother stood at the old gate for seven hours, and nobody opened. Liisa was on the other side, with her half in her hand. The key was gone. In the parish book it says who the gatekeeper was: "a lad from the Skerries, 20 years old".
+  start: sk_pier
+  place ilse: ilse_door
+  place gunnar: gunnar_work
+  place sune: sune_loft
+  place siv: siv_door
+  place brynja: meet_brynja12
+  goal: Ask about a gatekeeper from the Skerries. Ilse lives in the first house.
+  goal if seen bell_ilse: Go and ask Sune himself. He lives in the net loft.
+  goal if fact cousin: Siv lives beside the chapel. She can't stand that bell.
+  goal if fact key_falls, not fact key_got, not fact key_drip: IT'S FALLING IN THE SEA! Run along the chapel roof and JUMP!
+  goal if fact key_got or fact key_drip: Finish the day.
+  until: fact key_got or fact key_drip
+
+scene bell_dawn at dawn
+  day: bell_day
+  @ film
+  @ put you sk_pier
+  @ put boat sk_boat
+  @ shot 8 3.4 134 look 1 1 127
+  > Pippa didn't think much of the Skerries. The ground's got gaps in it, and there's fish at the bottom.
+  @ close you
+  you (calm): I know, girl. It's only like a cattle grid. Pick your feet up.
+  @ feel you thinking
+  > I'd been angry since Friday. I don't do it often. It's like having a strange dog in the kitchen.
+
+scene bell_ilse with ilse
+  day: bell_day
+  ilse (shy): A gatekeeper? I don't like to gossip. It'll have been Sune's cousin, I expect. Everything's always Sune's cousin.
+  * What did he do?
+    ilse (thinking): He came home one night in January. He'd rowed the whole way. Eleven hours, and his hands were stuck to the oars. My mother thawed them off with tea.
+  * What was he called?
+    ilse (doubt): Isn't that funny. I don't think that anybody's ever asked. We just say "Sune's cousin".
+  ! xp 10 His hands were stuck to the oars
+
+scene bell_gunnar with gunnar
+  day: bell_day
+  gunnar (calm): The bell? It's got a crack in it. No, it hasn't. I've measured it. It's two centimetres thick all the way round, and it still goes "clonk".
+  you (thinking): Since when?
+  gunnar (thinking): Forty years. The clapper's too light. And it's too long. And it isn't a clapper. I've said so. Nobody lets me up there.
+
+scene bell_sune with sune
+  day: bell_day
+  if: seen bell_ilse
+  @ film
+  @ put sune sune_bed14
+  @ put you you_loft14
+  @ face sune you
+  @ face you sune
+  @ two you sune
+  sune (warm): Is that a corgi? I had a cousin with a corgi. It was a seal, but he was very fond of it.
+  @ close you
+  you (calm): Was he a gatekeeper, your cousin?
+  @ close sune
+  @ feel sune worried
+  > He'd got a net in his lap. He went on tying. He tied the same knot four times.
+  sune (hides, calm): For a while. Over in Onni. He was very young, my cousin. He'd been told to keep it shut, whoever came. It was a sort of a rule.
+  @ close you
+  you (thinking): And who came?
+  @ close sune
+  sune (hides, tired): I don't believe that he ever said. He took it hard, whatever it was. He's dead, I'm sorry to say. A thing fell on him. Off a shelf.
+  > Pippa had got up. She went over to him, and she lay down on his feet. She does that. It's for when a lamb's cold.
+  ! fact cousin
+  ! xp 20 She lay down on his feet
+  @ close you
+  @ feel you doubt
+  you (doubt): And what became of the key?
+  @ close sune
+  sune (hides, sad): He'll have thrown it in the sea, I should think. Wouldn't you?
+
+scene bell_siv with siv
+  day: bell_day
+  if: fact cousin
+  priority: 2
+  @ film
+  @ put siv siv_door
+  @ put you siv_you12
+  @ face siv you
+  @ face you siv
+  @ two you siv
+  siv (stern): If you're here about the leg, it's the left one. If you've come to stop that bell, you're the first person I've liked since Easter.
+  @ sound catch
+  > It rang. It didn't ring, it went "clonk". It sounded like somebody dropping a spade down some stairs.
+  @ close siv
+  siv (sly): Two hundred kilos of bronze, and it sounds like a saucepan. Sune hung the clapper himself. He won't let anybody touch it. He says that it was his cousin's.
+  @ close you
+  @ feel you shocked
+  > It's too light. And it's too long. And it isn't a clapper.
+  you (shocked): Siv? Have you got a ladder?
+  @ close siv
+  siv (calm): I've got one leg and a roof. Go round the back.
+  @ black on
+  @ sound bell
+  @ wait 0.8
+  ! then bell_top
+
+scene bell_top at call
+  day: bell_day
+  @ film
+  @ put you roof_you12
+  @ shot 9 13 212 look 0 9.6 224
+  > It hung there on a bit of net cord, inside the bell. It was as long as my arm. You could see the teeth on it.
+  @ close you
+  you (thinking): He never threw it in the sea. He hung it up where he'd have to HEAR it.
+  > It had been tied with a sleeping gull. That's a knot that you can undo with one finger, if you're the one who tied it. If you're not, it just lets go.
+  @ sound catch
+  @ feel you shocked
+  > It just let go.
+  @ shot 11 7 250 look 3 7 230
+  > It went down the roof on its back, like a boy on a tray. And there's only sea at the end of that roof.
+  ! fact key_falls
+  ! run key
+
+run key like plop
+  day: bell_day
+  if: fact key_falls
+  late: key_late
+  go: THE KEY'S SLIDING OFF! Along the roof, and JUMP after it!
+  then: key_caught
+
+scene key_caught at call
+  day: bell_day
+  ! fact key_got
+  ! then key_after
+
+scene key_late at call
+  day: bell_day
+  ! fact key_drip
+  ! then key_after
+
+scene key_after at call
+  day: bell_day
+  @ film
+  @ put you you_shore15
+  @ put siv chapel_ilse
+  @ face you siv
+  @ face siv you
+  @ shot 8 2.6 242 look 1.6 0.9 234
+  [if fact key_got] > I got it in the air, with both arms. I've never been so wet and so pleased. Pippa went round me three times, in case there were more of me.
+  [if fact key_drip] > It went in with a plop. And Pippa, who doesn't like the sea, went in after it, and she came up with it crossways, and she couldn't get between the rocks.
+  @ close siv
+  siv (thinking): So it's a key. I've been woken up by a KEY, every day for forty years.
+  @ close you
+  @ feel you thinking
+  > There was a label on it, in brass. "OLD GATE. RIVER SIDE."
+  ! xp 40 It isn't a clapper
+
+scene bell_dusk at dusk
+  day: bell_day
+  @ film
+  @ light 0.92
+  @ put you siv_you12
+  @ put siv siv_door
+  @ face you siv
+  @ face siv you
+  @ shot 3 2.6 211 look 8.6 1 218
+  > Nobody rang the bell that evening. It was so quiet that people came out of their houses to see what was wrong.
+  @ close siv
+  siv (calm): He hasn't got a cousin, you know. He was an only child. So was his mother.
+
+# ---- Day 6 ----
+
+day key_day question: Tuesday: nobody's cousin
+  elsewhere skerries: the Skerries
+  recap: The key to the old gate has hung in the chapel for forty years, where the clapper should be. Sune hung it there. He says that the gatekeeper was his cousin. Siv says that Sune hasn't got a cousin.
+  start: siv_you12
+  place siv: siv_door
+  place ilse: meet_ilse12
+  place gunnar: meet_gunnar12
+  place brynja: brynja_far14
+  place sune: nowhere
+  goal: Sune isn't in the net loft. Ask Ilse, in front of the chapel: she counts everybody.
+  goal if fact sune_off, not fact sune_near, not fact sune_far: SUNE'S ROWING AWAY! Along the boards, all the way to the pier!
+  goal if fact key_rowed: Finish the day.
+  until: fact key_rowed
+
+scene key_dawn at dawn
+  day: key_day
+  @ film
+  @ put you siv_you12
+  @ put siv siv_door
+  @ face you siv
+  @ face siv you
+  @ two you siv
+  siv (thinking): So what are you going to do with him, when you've got him?
+  @ close you
+  @ feel you angry
+  > I didn't know. I'd thought of a few things. Pippa had her back to me.
+  @ close siv
+  siv (calm): He mended my roof. I'm just saying. He's mended everybody's roof. We used to wonder what he owed us.
+
+scene key_gunnar with gunnar
+  day: key_day
+  gunnar (calm): I made him a proper clapper once. Oak and iron, nine kilos. He thanked me. He keeps his door open with it.
+
+scene key_ilse with ilse
+  day: key_day
+  @ film
+  @ put ilse meet_ilse12
+  @ put gunnar meet_gunnar12
+  @ put you meet_you12
+  @ face ilse you
+  @ face you ilse
+  @ two you ilse
+  ilse (worried): I do count. I don't mean to. There were twenty-three of us last night. This morning there are twenty-two and a boat.
+  @ close you
+  you (doubt): Which boat?
+  @ close ilse
+  ilse (worried): The one that he came in.
+  @ shot 10 6 190 look 1 0 140
+  > You could see him from there, down at the pier. He'd got a bag with him. He was untying a knot that he could've undone with one finger, and he couldn't do it.
+  @ close you
+  @ feel you angry
+  you (angry): Oh no. You don't row away from it TWICE.
+  ! fact sune_off
+  ! run oars
+
+run oars like bell
+  day: key_day
+  if: fact sune_off
+  late: oars_late
+  pace: 1.12
+  go: SUNE'S GETTING INTO THE BOAT! Along the boards to the first post!
+  leg: ON TO THE NEXT ISLAND! He's got one oar out!
+  leg: PAST GUNNAR'S! Mind the gaps!
+  leg: THE PIER! He's pushing off!
+  then: oars_done
+
+scene oars_done at call
+  day: key_day
+  ! fact sune_near
+  ! then key_sune
+
+scene oars_late at call
+  day: key_day
+  ! fact sune_far
+  ! then key_sune
+
+scene key_sune at call
+  day: key_day
+  @ film
+  @ put rowboat rowboat_w
+  @ put sune sune_pier_w
+  @ put you key_you_w
+  @ face sune you
+  @ face you sune
+  @ shot 7 3 135 look 1 1 129.4
+  [if fact sune_near] > Pippa was in the boat before I'd got there. She'd sat down on the bag. You can't row with a corgi who doesn't want to.
+  [if fact sune_far] > He'd got about ten metres out. He looked at Pippa, sitting on the end of the pier. He put the oars down. Then the wind blew him back in, very slowly, and none of us said anything.
+  @ close you
+  > I held out the key.
+  @ close sune
+  @ feel sune sad
+  sune (sad): I had a... My cousin...
+  > I waited.
+  sune (crying): I was twenty.
+  @ close you
+  @ feel you calm
+  > There. It's always very quiet when it comes, the real one.
+  @ close sune
+  sune (sad): They told me, keep it shut. Whoever it is. There isn't enough for us. And I said yes, because I'd got a cap. And then one night there was somebody singing.
+  sune (sad): I went and I looked through the hole. And there were children. In a row. She held up a bit of paper. She said, "It says here."
+  @ close you
+  you (sad): And you'd got the key in your hand.
+  @ close sune
+  sune (crying): I couldn't open it. And I couldn't say no. So I went down to the boat, and I thought, if there isn't a key, then it isn't me.
+  sune (tired): I could hear them for about a mile. She'd got a good voice.
+  ! fact key_rowed
+  ! xp 50 I was twenty
+  @ close you
+  @ feel you sad
+  > I'd had something ready. I'd been polishing it since Friday. It was gone.
+  > But I'm not my grandmother. It isn't me that he's got to say it to.
+  * [big sune=come] You'll have to come. You'll have to say it to them.
+    @ close sune
+    sune (worried): To who? ...Are there some left?
+    @ close you
+    you (calm): I'm going to find out.
+  * [big sune=stay] I'm only taking the key, Sune. You can go home.
+    @ close sune
+    @ feel sune sad
+    sune (sad): Yes. Thank you. That's what I did last time, too.
+
+scene key_dusk at dusk
+  day: key_day
+  @ film
+  @ light 0.92
+  @ put you you_loft14
+  @ put sune sune_bed14
+  @ face you sune
+  @ face sune you
+  @ shot -9 2.6 171 look -14.8 1 176.4
+  > He'd got one more thing. It was in the bag. He'd been taking it with him.
+  @ sound paper
+  @ close you
+  > It had been pushed through the hole in the gate, after he'd gone. Liisa found it, and she sent it after him. It was in Grandmother's writing.
+  > "We are nine and me. The small one is hot. If you're there, only say so. We'll go up over the pass. H."
+  ! fact note_read
+  @ feel you thinking
+  you (doubt): Nine. I've got eight uncles and aunts, Pippa, if you count Father. I've been to all their birthdays.
+  @ title What became of the ninth child?
+  @ wait 1.6

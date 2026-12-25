@@ -1,0 +1,416 @@
+# ---- Part 3, the Skerries, number eleven. Day 5, Monday: a sock. Day 6, Tuesday: a board with one word on it. ----
+flag shoes_out
+flag sock_goes
+flag sock_dry
+flag sock_wet
+flag red_wool
+
+flag he_goes
+flag near_him
+flag far_him
+flag its_lind
+
+stand gunnar_you_b -8.4 0 161.8 -45: the boardwalk
+stand sune_rags 0.4 0 128.6 20: the pier
+stand you_rags 1.6 0 131 -160: the pier
+stand rag_boat -4 -0.35 124 90: the pier
+stand rag_sack 1.6 0 128.2 0: the pier
+stand board_loft_b -15.6 0 178.4 180: the net loft
+stand lind_last_b -1.6 0.15 286.6 60: the last island
+stand lamp_last_b 0.6 0.75 289.6 0: the last island
+stand you_last_b 1.2 0 291 -140: the last island
+
+day sock climb: Monday: number eleven
+  elsewhere skerries: the Skerries
+  task: none
+  recap: The green boards were for people who hoped for a letter. Somebody unscrewed them, one by one, the night before you came to empty the place. Afterwards he lit the stove, and he sat there. Number eleven was in the Skerries, beside the chapel. It was the last one, and people out here notice things.
+  start: sk_pier
+  place ilse: ilse_door
+  place gunnar: gunnar_work
+  place sune: sune_loft
+  place siv: siv_door
+  place brynja: meet_brynja12
+  goal: Who was here the night before you came? Ask Ilse, in the first house.
+  goal if fact shoes_out: Gunnar went in there the next morning. He's on the boardwalk.
+  goal if seen sock_gunnar: Siv sews for everybody out here. Ask her about a man in his socks. She lives beside the chapel.
+  goal if fact sock_goes, not fact sock_dry, not fact sock_wet: THE SOCK'S LEAVING WITH THE RAGS! Over the bridges, all the way back to the pier!
+  goal if fact red_wool: Finish the day.
+  until: fact red_wool
+
+scene sock_dawn at dawn
+  day: sock
+  @ film
+  @ put you sk_pier
+  @ put boat sk_boat
+  @ shot 8 3.4 134 look 1 1 127
+  > Number eleven. Last autumn. Stove, counter, clock, one stool. It went out by rowing boat. The stove had a boat to itself.
+  @ close you
+  [if chose torsti wall] > I came with the mail boat. We passed the lighthouse. TORSTI, it said, a metre high, with a line through it. You could read it from the sea.
+  [if chose torsti hand] > I came with the mail boat. I had TORSTI on my hand. The captain asked if I was sure.
+  @ feel you thinking
+  > Somebody was always here before me. I'd like to know what he looks like.
+
+scene sock_ilse with ilse
+  day: sock
+  if: not fact shoes_out
+  @ film
+  @ put ilse ilse_door
+  @ put you ilse_you_b
+  @ face ilse you
+  @ face you ilse
+  @ two you ilse
+  ilse (shy): I don't like to say. I did see something. It was the night before you came. There was a pair of shoes on the post office step.
+  @ close you
+  you (doubt): Shoes?
+  @ close ilse
+  @ feel ilse thinking
+  ilse (thinking): Black ones. Polished. Side by side, with the laces tucked in. It was raining, and he'd left them out so that he wouldn't mark the floor.
+  @ close you
+  @ feel you thinking
+  > I've been in and out of eleven of them in my boots.
+  @ close ilse
+  ilse (shy): I put a saucepan over them. I didn't know what else you do.
+  ! fact shoes_out
+  ! xp 20 A pair of shoes on the step
+
+stand ilse_you_b 4.8 0 139.8 40: the first house
+
+scene sock_gunnar with gunnar
+  day: sock
+  if: fact shoes_out
+  priority: 2
+  @ film
+  @ put gunnar gunnar_work
+  @ put you gunnar_you_b
+  @ face gunnar you
+  @ face you gunnar
+  @ two you gunnar
+  gunnar (calm): I went in at seven, to see to the hinge. It didn't squeak any more. Somebody had oiled it.
+  @ close you
+  you (doubt): On the last day?
+  @ close gunnar
+  gunnar (thinking): He'd swept as well. And there were four brass screws on the sill. In a row. The slots all pointed the same way. I've never met anybody else who does that.
+  @ close you
+  @ feel you thinking
+  > I thought about that. You unscrew four screws, and there's nobody there to see, and you turn them so that they lie straight.
+  @ close gunnar
+  gunnar (calm): He'd hung a sock over the stove, to dry. Just the one. I gave it to Siv.
+  ! xp 20 Four screws in a row
+
+scene sock_sune with sune
+  day: sock
+  sune (warm): You're the one who took the stove in my boat! I had a cousin who was as big as you. He was a wardrobe, my cousin. People hung things on him.
+  * Did you see who came the night before?
+    sune (thinking): I saw a lamp. It went from the last island to the chapel, and it went back again. It was going very slowly, coming back. He was carrying something flat.
+  * What are you packing?
+    sune (calm): Rags. Eleven sacks. They go to the paper mill today. If you write on it, I expect that some of it's been my trousers.
+    ! trust sune +1
+
+scene sock_siv with siv
+  day: sock
+  if: seen sock_gunnar
+  priority: 2
+  @ film
+  @ put siv siv_door
+  @ put you siv_you12
+  @ face siv you
+  @ face you siv
+  @ two you siv
+  siv (stern): If you're here about the leg, it's the left one. If you've come to carry something out, there's nothing left.
+  @ close you
+  you (calm): The sock.
+  @ close siv
+  siv (sly): Oh, THAT. Grey. Good wool. And the heel was darned in RED. I've never seen worse. It went all the way round and up the other side. Whoever did that was in a hurry, or six.
+  @ close you
+  you (thinking): Where is it?
+  @ close siv
+  @ feel siv doubt
+  siv (doubt): I couldn't mend it. It was more hole than sock. I put it in the rag sack. For Sune. For the...
+  @ sound horn
+  @ feel siv shocked
+  siv (shocked): For the BOAT!
+  @ shot -1 6 214 look 2 1 130
+  > You could see it from her step. There was a boat down at the pier, low in the water, and there was a man throwing sacks into it.
+  ! fact sock_goes
+  ! then sock_go
+
+scene sock_go at call
+  day: sock
+  @ film
+  @ put you meet_you12
+  @ shot -6 3 206 look -1 1.2 210.6
+  > Six islands. I'm not fast. But when I've got going, I'm hard to stop.
+  ! run sock_run
+
+run sock_run like bell
+  day: sock
+  if: fact sock_goes
+  late: sock_late
+  go: THE SOCK! Along the boards, over the crate!
+  leg: NEXT ISLAND! Keep going!
+  leg: OVER THE BOARDS! He's got two sacks left!
+  leg: THE PIER! He's casting off!
+  then: sock_there
+
+scene sock_there at call
+  day: sock
+  ! fact sock_dry
+  ! then sock_found
+
+scene sock_late at call
+  day: sock
+  ! fact sock_wet
+  ! then sock_found
+
+scene sock_found at call
+  day: sock
+  @ film
+  @ put sune sune_rags
+  @ put you you_rags
+  @ put rowboat rag_boat
+  @ put sack rag_sack
+  @ face sune you
+  @ face you sune
+  @ shot 8 3.4 135 look 1 1 129
+  [if fact sock_dry] > I couldn't stop. I took the pier's last bollard with me. Sune had the eleventh sack over his head, and I took that too.
+  [if fact sock_wet] > He'd gone. I went in up to the neck and I took hold of the rope, and I pulled the boat back. Sune went on rowing for quite a while.
+  @ close you
+  @ feel you thinking
+  > It was at the bottom. It always is. One sock, forty-five. Grey. The heel was red.
+  > It wasn't bad darning. It was careful. It had just been done by somebody who didn't know how, and who'd been told that it matters.
+  @ close sune
+  @ feel sune thinking
+  sune (thinking): You can wear that. It's only got the one wall missing.
+  @ close you
+  you (doubt): He came all the way out here. He'll come again, if there's something to fetch.
+  ! fact red_wool
+  ! xp 40 One sock, forty-five
+
+scene sock_dusk at dusk
+  day: sock
+  @ film
+  @ light 0.9
+  @ put you gunnar_you_b
+  @ put gunnar gunnar_work
+  @ put brynja brynja_b
+  @ face you gunnar
+  @ face gunnar you
+  @ face brynja you
+  @ shot -4 2.8 156 look -9.4 1 162.4
+  you (calm): I need a board. A hundred and twenty by eighty.
+  @ close gunnar
+  gunnar (doubt): For what?
+  @ close you
+  @ feel you sly
+  you (calm): There was one left. Behind the organ. Nobody knew about it. I've just found it.
+  @ close gunnar
+  @ feel gunnar thinking
+  gunnar (thinking): There isn't an organ.
+  @ close brynja
+  @ feel brynja sly
+  brynja (sly): I'll mention it in Onni tonight. I'm rowing in anyway. It'll be all over the place by the time they've put the kettle on.
+
+stand brynja_b -9.4 0 160.6 0: the boardwalk
+
+# ---- Day 6 ----
+
+day trap quiet: Tuesday: one board left
+  elsewhere skerries: the Skerries
+  recap: The man takes off his shoes, so as not to dirty the floor. He puts his screws in a row. His sock is darned with red wool. You've told everybody that there's one waiting board left, here in the Skerries. There isn't. You're making it now.
+  start: gunnar_you_b
+  place gunnar: gunnar_work
+  place siv: siv_door
+  place ilse: ilse_door
+  place sune: sune_bed14
+  place brynja: nowhere
+  place lindqvist: nowhere
+  place np: nowhere
+  goal: Gunnar has made the board. Fetch it from him, on the boardwalk.
+  goal if seen trap_gunnar: Hang it up in the net loft. Sune's in there.
+  goal if fact he_goes, not fact near_him, not fact far_him: FOLLOW THE LANTERN! Over the islands, to the last one!
+  goal if fact its_lind: Finish the day.
+  until: fact its_lind
+
+scene trap_dawn at dawn
+  day: trap
+  @ film
+  @ put you gunnar_you_b
+  @ put gunnar gunnar_work
+  @ face you gunnar
+  @ face gunnar you
+  @ shot -4 2.8 156 look -9.4 1 162.4
+  > Brynja came back at five. She'd told two people. That was forty by midnight, she said. She'd had to row past some of them.
+
+scene trap_gunnar with gunnar
+  day: trap
+  @ film
+  @ put you gunnar_you_b
+  @ put gunnar gunnar_work
+  @ put board board_g_b
+  @ face you gunnar
+  @ face gunnar you
+  @ shot -4.6 2.2 158 look -9.6 1 163
+  gunnar (calm): Pine. Eighteen millimetres. Green. It's got a nice edge. It ought to have something on it, or he'll see that it's new.
+  @ close you
+  @ feel you worried
+  > He gave me the chalk. It's four grams. I've never held anything so heavy.
+  @ close gunnar
+  gunnar (thinking): I can do it.
+  @ close you
+  you (brave): No.
+  > I wrote one word. I leaned on it. It took a while, and Gunnar looked at the sea.
+  @ sound paper
+  @ close gunnar
+  @ feel gunnar warm
+  gunnar (warm): That's a good straight W.
+  ! xp 20 One word
+
+stand board_g_b -9.6 0 164.4 150: the boardwalk
+
+scene trap_ilse with ilse
+  day: trap
+  ilse (worried): Is it dangerous, do you think? A man who takes his shoes off?
+  * No.
+    ilse (warm): No. I didn't think so either. I've got the saucepan ready.
+  * What would you do if you met him?
+    ilse (thinking): I'd ask him if he'd like his shoes back.
+
+scene trap_siv with siv
+  day: trap
+  siv (sly): I've darned it. Properly. In grey. I left a bit of the red, in the middle. You don't take out somebody's first go.
+  you (calm): Thank you.
+  siv (stern): You carried my stool out. I'd sat on that stool every Thursday since 1961. You carried it as if there was somebody on it.
+  * Was there?
+    siv (thinking): Yes. Me.
+    ! trust siv +1
+  * It was three kilos.
+    siv (calm): It wasn't, you know.
+
+scene trap_sune with sune
+  day: trap
+  if: seen trap_gunnar
+  priority: 2
+  @ film
+  @ put sune sune_bed14
+  @ put you you_loft14
+  @ put board board_loft_b
+  @ face you sune
+  @ face sune you
+  @ shot -10 2.6 172 look -15 1 177
+  > We hung it on the end wall. Then we lay down behind the nets. Sune's good at lying still. He does it for a living.
+  @ light 0.8
+  @ black on
+  @ sound bell
+  @ wait 0.8
+  @ black off
+  @ close you
+  @ feel you thinking
+  > Ten. Eleven. Twelve. I'm a big man, and I've got a loud stomach.
+  @ close sune
+  sune (calm): Your cousin's hungry.
+  @ sound catch
+  @ close you
+  @ feel you shocked
+  > The door. It didn't squeak. There was a light, and it came in quite low. And there was no sound of feet at all.
+  @ shot -9.4 2 180 look -15.6 1.2 178
+  @ put np loft_np_b
+  @ put lantern loft_lamp_b
+  > He stood in front of the board. He held up the lamp. There was one word on it, and he stood there for a long time.
+  > Then he got out his screwdriver. He did the first one, and he put it on the sill. He turned it straight.
+  @ wait 0.6
+  @ close sune
+  @ feel sune wince
+  > And Sune sneezed.
+  @ gone np
+  @ gone lantern
+  @ gone board
+  @ sound catch
+  @ close you
+  @ feel you brave
+  > The light went out through the door. It didn't run. It walked quickly, in its socks, with my board under its arm.
+  ! fact he_goes
+  ! run lamp_run
+
+stand loft_np_b -14.4 0 178.6 -60: the net loft
+stand loft_lamp_b -14.9 0.75 179 0: the net loft
+
+run lamp_run like siv
+  day: trap
+  if: fact he_goes
+  late: lamp_late
+  pace: 0.95
+  go: THE LANTERN! Over the boards, past the chapel!
+  leg: ON TO THE NEXT ISLAND! Don't lose the light!
+  leg: THE LAST ISLAND! He's got a boat there!
+  then: lamp_there
+
+scene lamp_there at call
+  day: trap
+  ! fact near_him
+  ! then trap_lind
+
+scene lamp_late at call
+  day: trap
+  ! fact far_him
+  ! then trap_lind
+
+scene trap_lind at call
+  day: trap
+  @ film
+  @ light 0.8
+  @ put rowboat boat_last11
+  @ put lindqvist lind_last_b
+  @ put lantern lamp_last_b
+  @ put you you_last_b
+  @ face lindqvist you
+  @ face you lindqvist
+  @ shot 6 2.8 285 look -0.4 1 290
+  [if fact near_him] > He'd got one leg in the boat. He heard me. Everybody hears me. He put the other leg in, and he sat down, and he waited.
+  [if fact far_him] > The boat was ten metres out when I got there. It stopped. It turned round, and it came back. He rows very neatly.
+  @ close lindqvist
+  lindqvist (calm): Good evening, Bruno. You must be cold. I heard that there was one left.
+  @ close you
+  @ feel you shocked
+  > Lindqvist. From the company. He used to give me the list. He used to say "thank you, Bruno", every time, and he'd shake my hand.
+  @ shot 4.6 2.2 287.6 look -1.2 0.9 287.6
+  > His shoes were standing beside him on the seat. The laces were in. He had the board on his knees, with both arms round it.
+  @ close lindqvist
+  @ feel lindqvist thinking
+  lindqvist (thinking): You've left out the H.
+  ! fact its_lind
+  ! xp 40 In his socks
+  @ close you
+  @ feel you worried
+  > I'd got it all planned. I was going to be angry. I'm a hundred and four kilos. And he sat there and shivered, and he'd got one bare foot.
+  > I took the sock out of my pocket. He put it on. He looked at the heel for a bit.
+  * [big sat=ask] Why do you take them?
+    @ close lindqvist
+    @ feel lindqvist sad
+    lindqvist (tired): They were on the wall.
+    > It wasn't an answer. He knew it wasn't. He took up the oars, and then he put down his screwdriver on the seat, as if he'd forgotten it.
+  * [big sat=still] Move over.
+    @ close lindqvist
+    @ feel lindqvist doubt
+    > The boat went down a lot at my end. We sat there. He'd got half a flask of tea. It was the best tea that I've ever had, and I've no idea what it was.
+  @ close lindqvist
+  @ feel lindqvist sad
+  lindqvist (sad): I should be obliged if you'd let me go home now. I wind them on Sundays. I'm behind.
+  @ close you
+  @ feel you doubt
+  you (doubt): Wind WHAT?
+
+scene trap_dusk at dusk
+  day: trap
+  @ film
+  @ light 0.2
+  @ put you brynja_far14
+  @ gone rowboat
+  @ gone lindqvist
+  @ gone lantern
+  @ shot 5 2.6 298 look 0 1 293
+  > He'd rowed off before it got light. He went north. There's nothing up there but the mountains.
+  @ close you
+  @ feel you thinking
+  > "I wind them." I've carried eleven clocks. I wrapped them in blankets. I'd wondered, sometimes.
+  @ title What is there at number twelve?
+  @ wait 1.6

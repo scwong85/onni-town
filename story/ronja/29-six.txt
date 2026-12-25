@@ -1,0 +1,293 @@
+# ---- Day 29, Wednesday: a hand-over. The vote ----
+# The run: Mei is walking in with the pass's envelope, and has stopped at the school with a bad foot. In the box before it strikes six.
+# The big choice: what Ronja asks for in her two minutes. Then the envelopes, one at a time.
+
+flag mei_run
+flag pass_in
+flag pass_late
+flag counted
+flag owe_paid
+
+day six handover: Wednesday: at six
+  task: none
+  recap: The boy who wrote "Is anybody there?" was Lindqvist. Nobody ever answered him, and so he made a company that answers everybody. Tonight at six it's the vote. He has two minutes. So have you. One envelope is still on its way.
+  start: door_you28
+  place halla: halla_29
+  place ilmari: tower_foot22
+  place hilda: hilda_29
+  place rag: rag_29
+  place aatos: aatos_29
+  place lindqvist: lind_29
+  place olli: olli_29
+  place mei: mei_far29
+  place bram: boat_bram8
+  place pip: pip_door24
+  place vesa: vesa_school22
+  place np: nowhere
+  block crate: -9 1.2 -62 6 1.2 1.4
+  block raft: -3.4 0.1 -31.8 2.6 0.5 2.6
+  block skiff: 0.4 0.5 -27.6 2.4 1 4
+  goal: The pass's envelope hasn't come. Mei is carrying it herself. Go and meet her, in the school street. (Talk to Lindqvist first, he's by the box.)
+  goal if fact mei_run, not fact pass_in, not fact pass_late: IT'S NEARLY SIX! The envelope! Down the street, and over the boats!
+  goal if fact pass_in or fact pass_late: Finish the day. They're all waiting.
+  until: fact pass_in or fact pass_late
+
+scene six_dawn at dawn
+  day: six
+  @ film
+  @ light 0.4
+  @ put table table29
+  @ put urn urn29
+  @ put halla halla_29
+  @ put lindqvist lind_29
+  @ put aatos aatos_29
+  @ put you you_29
+  @ gone hilda
+  @ gone rag
+  @ gone olli
+  @ face you aatos
+  @ face aatos you
+  @ face lindqvist urn
+  @ face halla urn
+  @ shot 20 4.6 0.4 look 11 1 -10
+  > The box had stood there since eight. Halla on one side, and Lindqvist on the other. He'd got his own suit back. It had shrunk a bit.
+  @ close aatos
+  aatos (calm): Two minutes, have you? That's from fourteen to sixteen. Don't run it.
+  @ close you
+  you (worried): What do I SAY?
+  @ close aatos
+  aatos (thinking): What's in the bag. And who it's for.
+
+scene six_olli with olli
+  day: six
+  olli (thinking): The Island's a small place. We don't mind who carries it. What we'd like to know is if you're fair.
+  [if fact owe_lindqvist] olli (doubt): We've heard that you owe him two minutes. For the company. We're all wondering what you'll do about it.
+  olli (calm): We've put it in the box. You'll see.
+
+scene six_lind with lindqvist
+  day: six
+  lindqvist (calm): Good afternoon, Ronja. How's your grandfather's knee?
+  > He said it. "Ronja." So he was all right again. Or he'd decided to be.
+  you (doubt): Are you going to say it tonight? That it was you?
+  lindqvist (thinking): No. It would work, you see. They'd vote for a boy of nine. I want them to vote for a post that comes.
+  * [big owed=kept] [if fact owe_lindqvist] I owe you two minutes. I'll keep my word.
+    lindqvist (warm): I know. I've never been in any doubt about it. Say what's true. That's all I ask.
+    ! fact owe_paid
+    ! xp 40 You keep your word
+  * [big owed=broken] [if fact owe_lindqvist] I'm not going to speak for you tonight.
+    lindqvist (thinking): No. I see. ...I'd written it down as a certainty.
+  * [if not fact owe_lindqvist] I hope that you lose.
+    lindqvist (warm): So you should. Stand up straight when you say it.
+
+scene six_mei with mei
+  day: six
+  @ film
+  @ put mei mei_far29
+  @ put you mei_you29
+  @ face you mei
+  @ face mei you
+  @ light 0.8
+  @ two you mei
+  mei (tired): Nineteen thousand four hundred steps. And then the heel came off. I do NOT sit down in the street.
+  @ close you
+  you (worried): You should've sent somebody!
+  @ close mei
+  mei (stern): I'm retired. I'm not dead. It's from the pass. It's sealed. And it's four minutes to.
+  @ close you
+  @ feel you brave
+  > And Ilmari had promised not to touch the clock. Not tonight.
+  ! fact mei_run
+  ! timer 10 struck29: THE ENVELOPE! Down the street, to the canal!
+
+scene six_1 at spot -5 0 -38 beacon
+  day: six
+  if: fact mei_run, not fact pass_in, not fact pass_late
+  priority: 5
+  ! xp 10 Three minutes to
+  ! timer 10 struck29: Over the boats! The box is at the post office!
+
+scene six_2 at spot 11 0 -8.6 beacon
+  day: six
+  if: seen six_1, not fact pass_in, not fact pass_late
+  priority: 6
+  ! timer off
+  ! fact pass_in
+  ! xp 80 In the box
+  ! end day
+
+scene struck29 at call
+  day: six
+  @ sound bell
+  ! fact pass_late
+  ! end day
+
+scene six_dusk at dusk
+  day: six
+  @ film
+  @ black on
+  @ light 0.88
+  ! timer off
+  [if not fact pass_in] ! fact pass_late
+  @ put table table29
+  @ put urn urn29
+  @ put halla halla_29
+  @ put ilmari ilmari_29
+  @ put lindqvist lind_29
+  @ put aatos aatos_29
+  @ put rag rag_29
+  @ put hilda hilda_29
+  @ put greta greta_29
+  @ put brynja brynja_29
+  @ put mei mei_29
+  @ put olli olli_29
+  @ put liisa liisa_29
+  @ put pip pip_29
+  @ put bram bram_29
+  @ put vesa vesa_29
+  @ put eino eino_29
+  @ put you you_29
+  @ face you halla
+  @ wait 0.6
+  @ black off
+  @ shot 20 4.6 0.4 look 11 1 -10
+  [if fact pass_in] > It went in while it was striking. On the fourth one, Ilmari says. And he ought to know.
+  [if not fact pass_in] > It had struck. I had it in my hand. Halla looked at the clock, and at Lindqvist, and at me. "It is one minute past," she said. "I am sorry."
+  @ close halla
+  halla (calm): There are two of you. You have two minutes each. I shall ring.
+  @ close lindqvist
+  lindqvist (calm): Good evening. I only have one thing to say. A letter ought to get there. In three days, whoever you are, and whatever you've done.
+  lindqvist (calm): We don't know you. We wouldn't look at the name. We'd never be too ashamed to answer. That's the best thing about us, and I think it's enough.
+  [if fact owe_paid] @ close you
+  [if fact owe_paid] you (thinking): I promised him two minutes. So this is his. He's never lied to me. And if they'd carried it, that winter, then somebody would've got a yes.
+  [if fact owe_paid] @ close lindqvist
+  [if fact owe_paid] @ feel lindqvist shocked
+  [if fact owe_paid] > You could have heard a stamp drop. He looked at me as if I'd given him his coat.
+  @ sound bell
+  @ close halla
+  halla (calm): Ronja. Two minutes.
+  @ close you
+  @ feel you worried
+  @ sound heart
+  > What's in the bag. And who it's for.
+  @ shot 20 4.6 0.4 look 11 1 -10
+  > I told them what we'd found. I didn't run it. And then I had to say what I wanted.
+  * [big ask=onni] One post office. Ours. We owe it to them.
+    @ close you
+    you (brave): Onni stopped it, so Onni carries it. All nine. Every day, in every weather, till we've paid.
+  * [big ask=league] Nine posts. And we meet halfway.
+    @ close you
+    you (brave): Everybody carries their own. And where one road stops, there's somebody there from the next one. So nobody can ever stop it again.
+  * [big ask=quiet] [if chose ledger burn] Our own post. And let it be quiet about that winter.
+    @ close you
+    you (sad): We carry it, and we don't ask any more who did what. They're old. It's in the stove. Let them have their bread in peace.
+    @ close ilmari
+    @ feel ilmari sad
+    > Ilmari looked at his watch.
+  ! then six_count
+
+# One at a time. The clock `votes` counts the envelopes for the post.
+scene six_count at call
+  day: six
+  @ film
+  @ close halla
+  halla (calm): I shall open them in the order that they came.
+  @ sound paper
+  [if not chose ledger burn] ! clock votes +1
+  [if not chose ledger burn] halla (calm): The Harbour. "The post."
+  [if chose ledger burn] halla (calm): The Harbour. "Coast Line. Not those five."
+  [if chose bramrice told] ! clock votes +1
+  [if chose bramrice told] @ close bram
+  [if chose bramrice told] > "Old Town. The post." Bram let his breath out. He must have been holding it since Saturday.
+  [if chose bramrice kept] @ close bram
+  [if chose bramrice kept] @ feel bram sad
+  [if chose bramrice kept] > "Old Town. Coast Line." Bram looked at a rope. There wasn't one.
+  @ close liisa
+  [if fact goat_caught] ! clock votes +1
+  [if fact goat_caught] > "The Hill. The post." There was a corner missing. "That's only Mrs Lindgren," Liisa said.
+  [if not fact goat_caught] > "The Hill," said Halla. "Eaten." Liisa nodded. She thought that it was fair.
+  @ close halla
+  [if not chose lamp you] ! clock votes +1
+  [if not chose lamp you] halla (calm): The cliffs. "The post. Wind light. 18.04."
+  [if chose lamp you] halla (calm): The cliffs. "Coast Line. We'd have liked to be asked."
+  @ close olli
+  [if fact owe_paid] ! clock votes +1
+  [if fact owe_paid] > "The Island. The post." Olli put his thumb up. "She kept her word to HIM," he said to the man next to him.
+  [if not fact owe_lindqvist] ! clock votes +1
+  [if not fact owe_lindqvist] > "The Island. The post." Olli shrugged. "She wouldn't sell him two minutes," he said. "I like that in a person."
+  [if fact owe_lindqvist, not fact owe_paid] > "The Island. Coast Line." Olli looked at his feet. "We'd heard that she owed him something," he said. "Nobody would say what."
+  @ close greta
+  [if chose five named or chose visit fogpoint] ! clock votes +1
+  [if chose five named or chose visit fogpoint] greta (brave): That's OURS! That's a YES! Read it LOUDER!
+  [if chose five left, not chose visit fogpoint] greta (stern): Coast Line. I asked you for NAMES. I'm not sorry. I'm a bit sorry.
+  @ close brynja
+  [if chose map burn or chose visit skerries] ! clock votes +1
+  [if chose map burn or chose visit skerries] brynja (sly): The post. By daylight or without it.
+  [if chose map doctor, not chose visit skerries] brynja (tired): Coast Line, Road 11. Sune's cousin had a baby on Thursday. A real cousin. The doctor was there.
+  @ close mei
+  [if fact pass_in, chose plaque names] ! clock votes +1
+  [if fact pass_in, chose plaque names] mei (warm): The post. All twenty-three of us.
+  [if fact pass_in, not chose plaque names, chose visit pass] ! clock votes +1
+  [if fact pass_in, not chose plaque names, chose visit pass] mei (calm): The post. You came to every door. I counted.
+  [if fact pass_in, not chose plaque names, not chose visit pass] mei (stern): Coast Line. "The names can come later." We thought that the post could, too.
+  [if not fact pass_in] mei (tired): One minute past. I've stood outside a shut door before. ...No. It's right. Rules are rules.
+  ! then six_last
+
+scene six_last at call
+  day: six
+  @ film
+  @ close aatos
+  @ feel aatos calm
+  > The last one was Road 11. Halla turned it over. You could see where he'd held it up to the light.
+  [if not chose boots unsaid] ! clock votes +1
+  [if not chose boots unsaid] halla (warm): "The post. She's a good girl. She shuts the gate." ...It's not supposed to have reasons on it.
+  [if not chose boots unsaid] @ close you
+  [if not chose boots unsaid] @ feel you crying
+  [if chose boots unsaid] halla (doubt): It's empty. There is only a sheet of paper that has been folded. It's the back of a receipt for a pair of boots.
+  [if chose boots unsaid] @ close you
+  [if chose boots unsaid] @ feel you sad
+  [if chose boots unsaid] > I looked at Grandpa. He looked at the boats.
+  ! then six_result
+
+scene six_result at call
+  day: six
+  @ film
+  @ sound bell
+  @ shot 20 4.6 0.4 look 11 1 -10
+  > Halla counted them twice. She made two piles, and she straightened both.
+  [if clock votes at least 5] @ close halla
+  [if clock votes at least 5] @ feel halla happy
+  [if clock votes at least 5] halla (happy): It's the post. It's us.
+  [if clock votes at least 5] @ shot 20 4.6 0.4 look 11 1 -10
+  [if clock votes at least 5] > I don't know who began it. I think it was Greta. It was the kind of noise that you hear in your feet.
+  [if clock votes at least 5] @ close lindqvist
+  [if clock votes at least 5] @ feel lindqvist calm
+  [if clock votes at least 5] > He was the first one to clap. He did it properly. Then he got his hat, and he looked round for his pen, and he hadn't got one.
+  [if clock votes under 5] @ close halla
+  [if clock votes under 5] @ feel halla sad
+  [if clock votes under 5] halla (sad): It's Coast Line.
+  [if clock votes under 5] @ close you
+  [if clock votes under 5] @ feel you crying
+  [if clock votes under 5] > Nobody cheered. They'd voted for it, and they still didn't cheer.
+  [if clock votes under 5] @ close lindqvist
+  [if clock votes under 5] @ feel lindqvist sad
+  [if clock votes under 5] lindqvist (sad): Three days. I promise you. ...I'd thought that it would feel different.
+  ! fact counted
+  @ black on
+
+deed if fact pass_in: You got the pass's envelope into the box while it was striking six.
+  so: Mei has had the heel put back on. She did it herself.
+deed if fact pass_late: The pass's envelope was one minute late.
+  so: It wasn't counted. Mei says that rules are rules.
+deed if chose owed kept: You kept your word, and spoke two minutes for the company.
+  so: The Island gave you their envelope for it.
+deed if chose owed broken: You didn't speak for Lindqvist, though you'd promised.
+  so: The Island had heard about it. They voted for Coast Line.
+deed if chose ask onni: You asked for one post, and for Onni to carry all of it.
+  so if clock votes at least 5: That's what they voted for.
+  so if clock votes under 5: There weren't enough envelopes for it.
+deed if chose ask league: You asked for nine posts that meet halfway.
+  so if clock votes at least 5: That's what they voted for.
+  so if clock votes under 5: There weren't enough envelopes for it.
+deed if chose ask quiet: You asked for a post of our own, and for quiet about that winter.
+  so if clock votes at least 5: That's what they voted for.
+  so if clock votes under 5: There weren't enough envelopes for it.

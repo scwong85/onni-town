@@ -1,0 +1,337 @@
+# ---- Part 4, over the pass. Day 7, Thursday: the way they went. Day 8, Friday: number nine. ----
+flag eight_home
+flag storm_on
+flag inn_made
+flag inn_slow
+flag mitten
+flag jar_said
+flag last_lamp
+flag lamp_lit
+flag lamp_out
+flag its_wei
+flag veli_heard
+
+stand pond_you_w 239.4 3.6 3.6 60: the bench by the pond
+stand lan_in_w 247.6 3.6 -8.8 -150: the tea house
+stand you_in_w 246 3.6 -7.2 20: the tea house
+stand wei_shop_w 161.6 0 8.2 160: the lantern maker's
+stand you_shop_w 161 0 6.4 0: the lantern maker's
+stand wei_gate_w 133 0 7.4 90: the noodle stall
+stand you_wgate_w 134.6 0 6.8 -80: the noodle stall
+stand mei_wgate_w 131.4 0 5.6 60: the noodle stall
+stand lamp_wgate_w 132.2 0.75 6.2 0: the noodle stall
+
+day pass storm: Thursday: the way they went
+  elsewhere fell: Over the pass
+  task: none
+  weather: snow
+  recap: Sune was the gatekeeper. He couldn't open, and he couldn't say no, so he rowed off with the key. Your grandmother took the children up over the pass instead, in the snow. Her note says that there were nine of them. Your family has only ever counted eight.
+  start: gate_you16
+  place mei: mei_gate18
+  place bao: bao_stall17
+  place impi: impi_step19
+  place lan: lan_door16
+  place wei: wei_door17
+  goal: Mei has been postwoman up here since before you were born. She's at the gate.
+  goal if fact storm_on, not fact inn_made, not fact inn_slow: THE SNOW'S COMING! Up to Lan's tea house, before you can't see it!
+  goal if fact mitten: Finish the day.
+  until: fact mitten
+
+scene pass_dawn at dawn
+  day: pass
+  @ film
+  @ put you gate_you16
+  @ put mei mei_gate18
+  @ shot 118 2.8 11.6 look 112.8 1 7
+  > I'd rung Aili from the post office. I'd asked her what was wrong with Grandmother's counting.
+  @ sound paper
+  > "Eight, you goose! Everybody knows that there were eight. Only there are nine notches on the crook. Father says that she slipped with the knife. Is it cold there? AILI."
+  @ close you
+  > I felt along the handle. One, two, three. They're small and neat. And then there's the ninth. It's so deep that you can put your finger in it.
+  @ feel you doubt
+  you (doubt): She didn't slip, did she, Pippa?
+  ! fact eight_home
+
+scene pass_mei with mei
+  day: pass
+  if: not fact storm_on
+  @ film
+  @ put mei mei_gate18
+  @ put you mei_gate_you18
+  @ face mei you
+  @ face you mei
+  @ two you mei
+  mei (stern): The third of January. I remember it. I was coming down, and they were going up. I counted them, because I thought that I was dreaming.
+  @ close you
+  you (thinking): How many children, Mei?
+  @ close mei
+  mei (calm): Eight walking. One on her back.
+  mei (thinking): She said to me, "Is there a door up there?" I said, "There is Lan's." I gave her my gloves. It's four thousand steps. I have thought of it as rather a small present.
+  @ sound gull
+  @ close mei
+  @ feel mei worried
+  > The light had gone a funny colour. Pippa sat down on my foot.
+  mei (worried): That is snow. In half a minute you will not be able to see your dog. Go where they went. GO!
+  ! fact storm_on
+  ! run snow
+
+run snow like inn
+  day: pass
+  if: fact storm_on
+  late: snow_late
+  pace: 1.12
+  go: UP THE STREET! To the lantern maker's!
+  leg: UP THE STEPS! Before you can't see them!
+  leg: LAN'S DOOR! Past the pond, on the terrace!
+  then: snow_in
+
+scene snow_in at call
+  day: pass
+  ! fact inn_made
+  ! then pass_lan
+
+scene snow_late at call
+  day: pass
+  ! fact inn_slow
+  ! then pass_lan
+
+scene pass_lan at call
+  day: pass
+  @ film
+  @ light 0.8
+  @ put lan lan_in_w
+  @ put you you_in_w
+  @ face lan you
+  @ face you lan
+  @ shot 252 6.4 -2 look 246.6 4.6 -8
+  [if fact inn_made] > I fell in at Lan's door with the snow right behind me. It hit the wall like a cow.
+  [if fact inn_slow] > I couldn't see my own hand. It was Pippa who found the door. She's so low down that she gets under the weather.
+  @ two you lan
+  lan (warm): In, in, IN! I'm not one to fuss. Take that off. And that. Is that a dog or a cushion?
+  @ close you
+  you (thinking): Lan? Has anybody ever come to this door in the snow, with children?
+  @ close lan
+  @ feel lan shocked
+  > She'd got the teapot in her hand. She went on pouring for a while after the cup was full.
+  lan (thinking): I'm not one to talk.
+  * That's all right. I'm not either. I'll just get warm.
+    > So we were quiet. She held out for about as long as it takes to boil an egg.
+  * [if skill talk] You've been waiting for somebody to ask you that.
+    @ close lan
+    lan (sad): For forty years. I'd nearly stopped putting the kettle on for it.
+    ! xp 20 Forty years of kettles
+  @ close lan
+  @ feel lan sad
+  lan (sad): I was twenty-two. I'd had this house a week. There was a woman at the door with a stick, and she said, "I've got forty sheep. You can have them all. I need nine beds."
+  lan (warm): I said, "I've got four beds. Bring in the sheep. They're warmer."
+  @ sound paper
+  > She took something down from the shelf over the stove. It was a mitten, for a hand about as big as an egg. It was grey. Two plain, two purl.
+  ! fact mitten
+  ! xp 40 Bring in the sheep
+  @ close you
+  @ feel you sad
+  you (sad): Whose is it?
+  @ close lan
+  lan (worried): Is that the time? You'll be wanting your bed. I'll tell you... I'll tell you tomorrow. I'd have to ask somebody first.
+
+scene pass_bao with bao
+  day: pass
+  bao (happy): For the dog? For the dog it's free. For you it's four. If you want to know why, ask the dog.
+
+scene pass_impi with impi
+  day: pass
+  impi (thinking): We came later. In March. By then there was a bench by Lan's door, in case. Anyway. I always wondered who it was that had made her think of it.
+
+scene pass_wei with wei
+  day: pass
+  wei (shy): Is that a corgi? I've never seen a real one. I've drawn one. The legs came out wrong. ...Oh. No. They came out right.
+  > Pippa doesn't like strangers. She put both her paws up on his knee, and she smelled his hands for a very long time.
+  you (doubt): Pippa. Manners.
+  wei (warm): It's the glue. I'm sorry. It's got sheep in it.
+
+scene pass_dusk at dusk
+  day: pass
+  @ film
+  @ light 0.95
+  @ put you pond_you_w
+  @ put lantern mei_bench16
+  @ shot 233.6 5.4 7 look 239 4.4 2.6
+  > It stopped snowing at about ten. I went out with Pippa. There are forty-one lanterns along that street, and somebody lights every one of them, every night.
+  @ close you
+  @ feel you thinking
+  > On the last one, right by the gate, there was a little picture. It was a sheep. It'd got two cuts in its ear, and a hole.
+
+# ---- Day 8 ----
+
+day brother quiet: Friday: number nine
+  elsewhere fell: Over the pass
+  recap: Lan let them all in, forty years ago: your grandmother, forty sheep and nine children. She has kept one small mitten. She wouldn't say whose it is till she'd asked somebody. And on the last lantern by the gate somebody has painted a sheep with your family's mark in its ear.
+  start: you_in_w
+  place lan: lan_in_w
+  place mei: mei_bench16
+  place wei: nowhere
+  place bao: bao_stall17
+  place impi: impi_step19
+  goal: Lan has made up her mind. Talk to her.
+  goal if fact jar_said: Mei is on the bench by the pond. She has got something to say about letters.
+  goal if fact last_lamp, not fact lamp_lit, not fact lamp_out: HE'S PUTTING OUT THE LANTERNS, and going home! Down to the lantern maker's!
+  goal if fact its_wei: Finish the day.
+  until: fact its_wei
+
+scene brother_dawn at dawn
+  day: brother
+  @ film
+  @ put you you_in_w
+  @ put lan lan_in_w
+  @ face you lan
+  @ face lan you
+  @ shot 252 6.4 -2 look 246.6 4.6 -8
+  > It was a beautiful morning. You'd have thought that the mountain had never done anybody any harm.
+  @ close you
+  you (calm): Did you get to ask them?
+  @ close lan
+  lan (worried): I've been up since four. I've washed all my cups. I've washed some that weren't mine.
+
+scene brother_lan with lan
+  day: brother
+  if: not fact jar_said
+  @ film
+  @ put lan lan_in_w
+  @ put you you_in_w
+  @ face lan you
+  @ face you lan
+  @ two you lan
+  lan (sad): He was five. He was so hot that the snow melted on him. She sat with him for six days. And on the seventh day the wind dropped.
+  @ close you
+  you (thinking): And she'd got eight others.
+  @ close lan
+  lan (sad): If she'd waited, the pass would've shut again. And there were eight mothers down there. She said, "I'll be back for him when it's green." And I said, "He'll be fat."
+  @ close you
+  @ feel you doubt
+  you (doubt): But she never came.
+  @ close lan
+  lan (shocked): I WROTE! Every month! "He's well. He's got a tooth. He's had the measles. He's asking when it's green." I never got one single answer!
+  > She got the jar down. It says SUGAR on it.
+  @ sound paper
+  lan (crying): And then one day they all came back. They hadn't even been opened. I'm not one to talk. I never told him. I said, "The post is slow."
+  ! fact jar_said
+  ! xp 30 He'll be fat
+
+scene brother_mei with mei
+  day: brother
+  if: fact jar_said
+  priority: 2
+  @ film
+  @ put mei mei_bench16
+  @ put you pond_you_w
+  @ face mei you
+  @ face you mei
+  @ two you mei
+  mei (stern): I carried them down myself. To the old gate. It was the only way over the river. It was shut, so I put them through the hole.
+  @ close you
+  you (sad): There was nobody on the other side, Mei. There wasn't any post, that winter.
+  @ close mei
+  mei (sad): I know that now. In the spring they were still lying there. I had to carry them up again. It was forty-one thousand steps.
+  > She was sitting very straight. A tear ran down, and she looked at it as if it had come to the wrong address.
+  @ close you
+  @ feel you thinking
+  you (thinking): What was he called, the boy?
+  @ close mei
+  mei (thinking): Nobody knew. He was too hot to say. He only said one thing, all night long, and then he held out his hand. Lan thought that it was his name. So that is what he was called.
+  @ sound bell
+  mei (calm): That is him now. He puts them out in the mornings. When he has done the last one he goes home, and he won't open till Monday. He's very shy.
+  ! fact last_lamp
+  ! run down
+
+run down like soup
+  day: brother
+  if: fact last_lamp
+  late: down_late
+  go: DOWN THE STEPS! Follow him, he's putting out the lanterns!
+  leg: ALL THE WAY DOWN! He's at the last one, by the noodle stall!
+  then: down_done
+
+scene down_done at call
+  day: brother
+  ! fact lamp_lit
+  ! then brother_wei
+
+scene down_late at call
+  day: brother
+  ! fact lamp_out
+  ! then brother_wei
+
+scene brother_wei at call
+  day: brother
+  @ film
+  @ put wei wei_gate_w
+  @ put lantern lamp_wgate_w
+  @ put you you_wgate_w
+  @ face wei you
+  @ face you wei
+  @ shot 140 3 9.4 look 133.4 1 7
+  [if fact lamp_lit] > It was still burning, the last one. He'd got his cheeks full of air. He saw us, and he let it out again, sideways.
+  [if fact lamp_out] > He'd blown it out. He looked at me, and he looked at Pippa, and he struck a match and he lit it again, so that we'd have something to stand by.
+  @ two you wei
+  wei (shy): Oh. Hello. It isn't one of my best. The legs are wrong.
+  @ close you
+  you (thinking): It's a good sheep. Where did you see that mark?
+  @ close wei
+  @ feel wei thinking
+  wei (doubt): I don't know. I've always put it on the last one. I think that it's so they can find the way. ...I don't know who I mean by "they".
+  @ close you
+  @ feel you worried
+  > I got out the mitten. I didn't say anything. I couldn't find Pippa's name, even.
+  @ close wei
+  @ feel wei shocked
+  > He put two fingers in it. It's all that would go in.
+  wei (sad): There was somebody who held on to this hand. The whole way up. He told me about a dog. I used to call and call for him.
+  @ close you
+  you (sad): What did you call?
+  @ close wei
+  @ feel wei thinking
+  wei (sad): Just my own name. Isn't that silly? "Wei, Wei, Wei."
+  @ sound heart
+  @ close you
+  @ feel you crying
+  > You'd say it a bit differently, over the river. We say "veli". Lan's got a cold most of the winter.
+  > It isn't a name. It's what you say to your brother.
+  ! fact veli_heard
+  ! fact its_wei
+  ! xp 60 It isn't a name
+  @ close you
+  @ feel you sad
+  > He was looking at me with my father's ears.
+  * [big wei=tell] Wei. I think that you're my uncle.
+    @ close wei
+    @ feel wei shocked
+    wei (shocked): But I've only got the one chair.
+    > And then he sat down on the ground, and Pippa got into his lap. He laughed and he cried, and he said that he was sorry about the state of the lantern.
+    ! trust wei +2
+  * [big wei=wait] It's a good name. Would you make me a lantern?
+    @ close wei
+    @ feel wei warm
+    wei (warm): Of course. Who's it for?
+    @ close you
+    you (warm): For my father. He's got your... he likes sheep.
+    > He looked at me for quite a long time. "Has he got a dog?" he said.
+    ! trust wei +1
+
+scene brother_dusk at dusk
+  day: brother
+  @ film
+  @ light 0.94
+  @ put you mei_gate_you18
+  @ put mei mei_gate18
+  @ face you mei
+  @ face mei you
+  @ shot 118 2.8 11.6 look 112.6 1 7.6
+  > I sent a telegram. I'd never sent one before. You pay by the word. "WE'VE FOUND NUMBER NINE. TELL FATHER."
+  @ close mei
+  mei (calm): I waited for the answer. I waited till the wire was cold. It has come.
+  @ sound paper
+  @ close you
+  @ feel you doubt
+  > "TOLD HIM. HE WENT OUT TO THE BARN. HE'S STILL IN THE BARN. AILI."
+  @ title Why won't Father answer?
+  @ wait 1.6

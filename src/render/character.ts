@@ -205,6 +205,7 @@ export class Character {
     this.nod += ((m?.nod ?? 0) - this.nod) * Math.min(1, dt * 6);
     this.rig.head.rotation.x += this.nod;
     this.animator.moodTilt = m?.tilt ?? 0;
+    this.animator.moodStill = !!mood && ['sad', 'crying', 'worried', 'shocked', 'wince', 'angry'].includes(mood);
     if (!mood && this.faceMap) { this.wear(''); return; } // a courier's own atlas blinks by itself (tickFace)
     if (!this.faceMap) {
       this.nextBlink -= dt;

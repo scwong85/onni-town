@@ -1,0 +1,68 @@
+# Wilma's story: six parts of two days. Spoilers from here on. The plan: docs/plans/S3-four-couriers-SPOILERS.md
+story: The Far Side of the River
+courier: wilma
+blurb: Half a letter, torn down the middle. Who has the other half?
+use: ronja
+animal: corgi
+
+person aili: Aili, who stayed at home
+  look: tove_skier
+  coat: 7a8f5a
+person father: Father, who talks to the dog
+  look: arvo_weather
+  coat: 5a4a3a
+  size: 1.06
+cast kaisu = kaisu_knit
+cast elsa = elsa_bees
+
+# Part 1.
+question by liisa_day sunset if fact half, not fact two_halves: Who has the other half?
+trail if fact half_read: WHAT does it say? = "Whoever shows ... is to be let in." Grandmother had one half. Somebody on this side of the river had the other.
+trail if fact wool: WHERE is it from? = From the Hill. The paper has been wrapped round a hank of Hill wool.
+trail if fact two_halves: So WHO has the other half? = Liisa, up on the Hill. She was fourteen, and she's kept it for forty years.
+# Part 2.
+question by tide sunset if fact two_halves, not fact they_came: Did they ever come?
+trail if fact nine_lights: WHAT did the lighthouse see that winter? = Nine small lights down at the old gate. They were there all night.
+trail if fact ewe: WHO was it? = Our people. A ewe with our mark in her ear walked into Fog Point that week, all by herself.
+trail if fact they_came: So DID they come? = Yes. Forty ewes, nine children and my grandmother. And nobody opened.
+# Part 3.
+question by key_day sunset if fact they_came, not fact key_rowed: Why did nobody open?
+trail if fact liisa_went: DID Liisa go to the gate? = She did, with her half of the letter in her hand. It was locked, and the key was gone.
+trail if fact cousin: WHO had the key? = A lad of twenty. Everybody out here says that he's Sune's cousin.
+trail if fact key_rowed: So WHY did nobody open? = There isn't any cousin. Sune took the key and rowed away with it, so that he wouldn't have to say no.
+# Part 4.
+question by brother sunset if fact key_rowed, not fact its_wei: What became of the ninth child?
+trail if fact eight_home: HOW many came home? = Eight. There are nine notches on Grandmother's crook, and one of them is very deep.
+trail if fact mitten: WHERE did they go from the gate? = Up over the pass, in the snow. Lan let them in. One of them had a fever.
+trail if fact its_wei: So WHAT became of him? = He's Wei, who makes the lanterns. He is my uncle.
+# Part 5.
+question by father_day sunset if fact its_wei, not fact father_told: Why won't Father answer?
+trail if fact no_answer: WHAT does he say about it? = Nothing. He has told the dog that the weather's bad.
+trail if fact eighth: WHO was he, that night? = Number eight. He was ten years old, and he was the last in the line but one.
+trail if fact father_told: So WHY won't he answer? = He held his brother's hand the whole way up. And then he let go of it.
+# Part 6.
+question by river midday if fact father_told, not fact gate_open: Who opens the gate?
+trail if fact all_asked: WHO has to be there? = Liisa with her half, and Sune with the key. Wei. And Father, on the other side.
+trail if fact key_turns: DOES it still open? = It does. It wanted oil, and it wanted somebody to lean on it.
+trail if fact gate_open: So WHO opens it? = I do. It's nobody else's turn.
+
+deed if chose liisa push: You asked Liisa straight out what happened.
+  so if seen cliff_dawn: She didn't put the light on that night. In the morning there was a cheese on your step.
+deed if chose liisa wait: You let Liisa keep it to herself till she was ready.
+  so if seen cliff_dawn: She came by herself, at six in the morning, with a cheese.
+deed if fact lambs_ok: You got above the lambs before they reached the edge.
+  so: Liisa gave the smallest one your name.
+deed if fact lambs_down: One of the lambs went over the edge of the terrace.
+  so: It landed in the hay. Liisa gave it your name anyway.
+deed if chose sune come: You told Sune that he'd have to come and say it himself.
+  so if seen sune_gate: He rowed to Onni. It took him forty years and four hours.
+deed if chose sune stay: You told Sune that he could stay where he was, and took the key.
+  so if seen sune_gate: He came anyway. He'd borrowed a hat, so that he wouldn't be recognised.
+deed if chose wei tell: You told Wei who he is, that same evening.
+  so if seen round_dawn: He made a lantern for each of you, that night. Ten of them.
+deed if chose wei wait: You let Wei work it out for himself.
+  so if seen round_dawn: He'd worked it out. He sent down a lantern with a ram's horn on it.
+deed if chose write come: You wrote to Father: "Come."
+  so if seen father_there: He came. He said that he'd only come to look at the fence.
+deed if chose write him: You wrote to Father: "He's alive. He makes lanterns."
+  so if seen father_there: He came. He'd got the letter in his cap, and he'd read it to pieces.

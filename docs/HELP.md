@@ -986,9 +986,9 @@ Every key and button can be rebound in **Settings → Controls**. Touch controls
 Up to four couriers share a town over WebRTC peer-to-peer (Trystero). The host runs the sim; guests send *InputFrames* and receive snapshots. Open the game, share the room link, and friends join. Co-op verbs: hand a parcel to a friend, pass a two-person parcel, stack carry, point out a recipient (ping). Mail volume scales with player count (12, 15, 18 parcels per day for 2, 3, 4 players).
 
 
-## Story mode (`?story=ronja`)
+## Story mode
 
-**Story** on the title screen opens Ronja's story: one day at a time, ten days so far (parts 1 and 2). It is for one courier. Each day begins with a recap and ends on *Call it a day*; the story is saved between days, so leaving in the middle of one starts that day again. The title button then says which day you go on with. The *Story* button in the day's corner opens the page with the question, what you know and the skills; replies marked 📌 are remembered. It has skills of its own and touches nothing in rounds or free play.
+**Story** on the title screen asks whose story: Ronja's is thirty days in six parts, and Kai, Wilma, Bruno and Siri have one of their own each, twelve days in six parts. Any of them can be first, but Ronja's is the best to begin with: the others happen in the same weeks and speak of things from it. A story is for one courier, one day at a time, and each is saved by itself, so several can be under way. Each day begins with a recap and ends on *Call it a day*; the story is saved between days, so leaving in the middle of one starts that day again. The title button then says whose story and which day you go on with. How a story ends depends on what you chose. The *Story* button in the day's corner opens the page with the question, what you know and the skills; replies marked 📌 are remembered. Each courier has a skill tree of their own there. A story touches nothing in rounds or free play.
 
 ## Free play (`?mode=endless`)
 

@@ -4,6 +4,29 @@ import type { StageProp } from '../sim/stage';
 import type { Kit } from './kit';
 import { paintSculpt, sculptGeometry, type Prim, type V3 } from './petsculpt';
 
+type Part = (geo: THREE.BufferGeometry, hex: string, x: number, y: number, z: number, rot?: number) => unknown;
+/** A small black post office stove, one leg shorter than the others and half a slate under it. */
+function stoveAt(part: Part, x: number, z: number): void {
+  const iron = '#33323a';
+  part(new THREE.BoxGeometry(0.52, 0.62, 0.46), iron, x, 0.52, z);
+  part(new THREE.BoxGeometry(0.6, 0.07, 0.54), '#45444d', x, 0.86, z);
+  part(new THREE.BoxGeometry(0.28, 0.24, 0.03), '#e8894a', x, 0.5, z + 0.24);
+  part(new THREE.CylinderGeometry(0.07, 0.07, 0.9, 10), iron, x, 1.32, z - 0.1);
+  for (const sx of [-0.2, 0.2]) for (const sz of [-0.17, 0.17]) part(new THREE.BoxGeometry(0.07, 0.24, 0.07), iron, x + sx, 0.12, z + sz);
+  part(new THREE.BoxGeometry(0.2, 0.04, 0.16), '#7d8894', x + 0.2, 0.03, z + 0.17);
+}
+/** The waiting board of a post office: a painted board with names on it in chalk, some of them crossed out. */
+function boardAt(part: Part, x: number, y: number, z: number, size: number): void {
+  const box = (w: number, h: number, d: number) => new THREE.BoxGeometry(w * size, h * size, d * size);
+  part(box(1.2, 0.92, 0.05), '#8a5a34', x, y, z);
+  part(box(1.08, 0.8, 0.03), '#2f4a40', x, y, z + 0.03 * size);
+  for (let k = 0; k < 6; k++) {
+    const w = 0.5 + ((k * 7) % 4) * 0.1, ly = y + (0.28 - k * 0.115) * size;
+    part(box(w, 0.04, 0.012), '#f4efe2', x - (0.46 - w / 2) * size, ly, z + 0.05 * size);
+    if (k % 3 !== 2) part(box(w + 0.08, 0.014, 0.012), '#e0a060', x - (0.46 - w / 2) * size, ly, z + 0.06 * size);
+  }
+}
+
 /** The things of a cut scene: the company's little red van, the mail boat that takes back what was not delivered, a small white box, a gull, an old envelope, a new letter (`mail`), a lantern, a lighthouse lamp (`flash`), its lens,
  * and a doorway that was bricked up, its little iron door shut (`wall`) or open (`hole`). They face +z. */
 export function makeStageProp(kit: Kit, id: StageProp): THREE.Group {
@@ -69,6 +92,98 @@ export function makeStageProp(kit: Kit, id: StageProp): THREE.Group {
     part(new THREE.SphereGeometry(0.33, 18, 12).scale(1, 0.3, 0.92), '#a8506a', 0, 0.54, 0.01);
     for (const x of [-0.27, 0.27]) { part(box(0.07, 0.44, 0.07), '#7a4f30', x, 0.22, 0.25); part(box(0.07, 1.16, 0.07), '#7a4f30', x, 0.58, -0.27); }
     for (const y of [0.76, 1.04]) part(box(0.5, 0.12, 0.05), '#8a5c38', 0, y, -0.27);
+  } else if (id === 'rowboat') {
+    // A small open boat, tarred outside: two benches, a pair of oars, and a number burned into the side.
+    part(new THREE.CylinderGeometry(0.8, 0.52, 0.72, 22, 1).scale(1, 1, 2.6), '#4a3a30', 0, 0.36, 0);
+    part(new THREE.TorusGeometry(0.8, 0.055, 8, 30).rotateX(Math.PI / 2).scale(1, 1, 2.6), '#d9b27c', 0, 0.74, 0);
+    part(new THREE.CylinderGeometry(0.72, 0.72, 0.03, 22).scale(1, 1, 2.6), '#a97f50', 0, 0.725, 0);
+    for (const z of [-0.75, 0.55]) part(box(1.36, 0.07, 0.32), '#c9a06a', 0, 0.86, z);
+    for (const x of [-1, 1]) {
+      const oar = new THREE.CylinderGeometry(0.035, 0.035, 2.2, 8).rotateZ(Math.PI / 2 - x * 0.28);
+      part(oar, '#d9b27c', x * 1.35, 0.72, 0.1);
+      part(box(0.42, 0.04, 0.17), '#d9b27c', x * 2.35, 0.42, 0.1);
+      part(box(0.03, 0.26, 0.07), '#ffe9a8', x * 0.72, 0.5, 0.5);
+    }
+  } else if (id === 'ledger') {
+    // A big account book, open, with a red ribbon.
+    part(box(1.02, 0.06, 0.7), '#6b2f2a', 0, 0.03, 0);
+    for (const x of [-0.24, 0.24]) part(box(0.46, 0.07, 0.62), '#f7edd2', x, 0.09, 0);
+    for (const x of [-0.24, 0.24]) for (let k = 0; k < 5; k++) part(box(0.34, 0.006, 0.02), '#8a7a66', x, 0.128, -0.2 + k * 0.1);
+    part(box(0.04, 0.012, 0.86), '#c8402f', 0.02, 0.13, 0.08);
+  } else if (id === 'urn') {
+    // The box they vote in: oak, with a slot, and a brass lock.
+    part(box(0.84, 0.62, 0.62), '#8a5c38', 0, 0.31, 0);
+    part(box(0.92, 0.09, 0.7), '#6e4526', 0, 0.66, 0);
+    part(box(0.36, 0.012, 0.06), '#14121a', 0, 0.71, 0);
+    part(box(0.16, 0.2, 0.03), '#d9a441', 0, 0.46, 0.325);
+  } else if (id === 'plaque') {
+    part(box(1.3, 1.5, 0.46), '#9a958c', 0, 0.75, 0);
+    part(box(1.02, 0.86, 0.05), '#d9a441', 0, 0.88, 0.24);
+    for (let k = 0; k < 5; k++) part(box(0.72 - (k % 2) * 0.16, 0.045, 0.02), '#6e4a1c', 0, 1.18 - k * 0.14, 0.27);
+  } else if (id === 'goat') {
+    // Mrs Lindgren: white, a brown patch, a beard, horns, a bell, and something white in her mouth.
+    part(box(0.42, 0.44, 0.86), '#f2ece0', 0, 0.66, 0);
+    part(box(0.44, 0.2, 0.34), '#8a5c38', 0, 0.79, -0.18);
+    for (const x of [-0.14, 0.14]) for (const z of [-0.32, 0.32]) { part(box(0.1, 0.46, 0.1), '#f2ece0', x, 0.25, z); part(box(0.11, 0.08, 0.11), '#3a3030', x, 0.04, z); }
+    part(box(0.24, 0.42, 0.24).rotateX(0.5), '#f2ece0', 0, 0.98, 0.48);
+    part(box(0.26, 0.24, 0.42), '#f2ece0', 0, 1.2, 0.68);
+    part(box(0.2, 0.12, 0.1), '#d8a89a', 0, 1.15, 0.92);
+    part(box(0.1, 0.2, 0.05), '#d9d0c0', 0, 1, 0.82);
+    for (const x of [-1, 1]) {
+      part(new THREE.ConeGeometry(0.05, 0.3, 8).rotateX(-0.6), '#6a5a4a', x * 0.08, 1.44, 0.54);
+      part(box(0.2, 0.05, 0.1).rotateZ(x * -0.3), '#f2ece0', x * 0.22, 1.26, 0.56);
+      part(new THREE.SphereGeometry(0.035, 10, 8), '#14121a', x * 0.13, 1.25, 0.74);
+    }
+    part(box(0.08, 0.16, 0.06).rotateX(-0.5), '#f2ece0', 0, 0.94, -0.46);
+    part(new THREE.CylinderGeometry(0.04, 0.08, 0.12, 12), '#d9a441', 0, 0.84, 0.64);
+    part(box(0.26, 0.015, 0.16), '#ffffff', 0.12, 1.09, 0.98);
+  } else if (id === 'gate' || id === 'opengate') {
+    // The old gate by the river: two stone posts, iron bars, a lock with a big keyhole, and a birch that has grown up through it.
+    for (const x of [-2.4, 2.4]) { part(box(0.7, 3, 0.7), '#8d877e', x, 1.5, 0); part(box(0.9, 0.22, 0.9), '#a59e92', x, 3.1, 0); }
+    for (const s of [-1, 1]) {
+      const wing = new THREE.Group();
+      wing.position.set(s * 2.05, 0, 0);
+      if (id === 'opengate') wing.rotation.y = s * 1.25;
+      g.add(wing);
+      const bar = (w: number, h: number, d: number, x: number, y: number, hex = '#4c5a63') => wing.add(part(box(w, h, d), hex, x, y, 0));
+      for (const y of [0.35, 1.45, 2.35]) bar(1.98, 0.12, 0.1, -s * 1.02, y);
+      for (let k = 0; k < 7; k++) bar(0.07, 2.35, 0.07, -s * (0.12 + k * 0.3), 1.35);
+      if (s > 0) { bar(0.34, 0.42, 0.16, -1.86, 1.42, '#37424a'); bar(0.07, 0.14, 0.18, -1.86, 1.4, '#14121a'); }
+    }
+    part(new THREE.CylinderGeometry(0.07, 0.11, 3.6, 10), '#eee8dc', -1.5, 1.8, 0.24);
+    for (const [y, r] of [[0.7, 0.3], [1.3, 1.9], [2.1, 0.9], [2.7, 2.6]] as const) part(box(0.12, 0.05, 0.2), '#3a3030', -1.5, y, 0.26, r);
+    for (const [x, y, z, r] of [[-1.5, 3.7, 0.24, 0.7], [-1.95, 3.3, 0.4, 0.46], [-1.05, 3.4, 0.1, 0.5]] as const) part(new THREE.IcosahedronGeometry(r, 1), '#8fae5a', x, y, z);
+  } else if (id === 'stove') {
+    stoveAt(part, 0, 0);
+  } else if (id === 'board') {
+    for (const x of [-0.5, 0.5]) part(box(0.08, 1.5, 0.08), '#6e4a2c', x, 0.75, 0);
+    boardAt(part, 0, 1.25, 0.06, 1);
+  } else if (id === 'barn' || id === 'fullbarn') {
+    // An old sledge barn with the roof gone, and in it the insides of post offices, side by side: stove, counter, clock and waiting board. The twelfth bay is empty (`barn`) or not (`fullbarn`).
+    part(box(18.6, 3.4, 0.16), '#7a5636', 0, 1.7, -1.9);
+    for (const x of [-9.3, 9.3]) part(box(0.16, 3.4, 3.8), '#7a5636', x, 1.7, 0);
+    part(box(18.8, 0.2, 0.24), '#5a3f28', 0, 3.45, -1.85);
+    part(box(18.4, 0.06, 3.7), '#a5845c', 0, 0.03, 0);
+    for (let k = 0; k < 12; k++) {
+      const x = -8.52 + k * 1.55;
+      if (k) part(box(0.1, 2.6, 1.6), '#5a3f28', x - 0.775, 1.3, -1.1);
+      if (k === 11 && id === 'barn') continue;
+      part(box(1.4, 2.5, 0.04), ['#d9cba6', '#a9bfae', '#c9a58e', '#b4bccb'][k % 4]!, x, 1.3, -1.78);
+      stoveAt(part, x - 0.36, -1.3);
+      part(box(0.72, 0.8, 0.5), '#8a5a34', x + 0.3, 0.46, -0.75);
+      part(box(0.8, 0.07, 0.58), '#c08a54', x + 0.3, 0.9, -0.75);
+      part(new THREE.CylinderGeometry(0.17, 0.17, 0.06, 18).rotateX(Math.PI / 2), '#fffaf0', x - 0.36, 2.3, -1.7);
+      part(box(0.025, 0.12, 0.02), '#2a2622', x - 0.36, 2.35, -1.66);
+      boardAt(part, x + 0.25, 1.75, -1.7, 0.72);
+    }
+  } else if (id === 'suitcase') {
+    // An old brown suitcase with two straps, brass corners, and a label tied to the handle.
+    part(box(0.96, 0.62, 0.3), '#8a5a34', 0, 0.31, 0);
+    for (const x of [-0.27, 0.27]) { part(box(0.08, 0.65, 0.33), '#4a2f1c', x, 0.32, 0); part(box(0.1, 0.07, 0.03), '#d9a441', x, 0.4, 0.17); }
+    for (const x of [-0.45, 0.45]) for (const y of [0.05, 0.57]) part(box(0.1, 0.1, 0.33), '#d9a441', x, y, 0);
+    part(box(0.26, 0.05, 0.06), '#4a2f1c', 0, 0.72, 0);
+    for (const x of [-0.12, 0.12]) part(box(0.04, 0.1, 0.05), '#4a2f1c', x, 0.66, 0);
+    part(box(0.24, 0.15, 0.015), '#f7edd2', 0.02, 0.52, 0.17);
   } else if (id === 'wall' || id === 'hole') {
     for (const x of [-0.95, 0.95]) part(box(0.34, 2.4, 0.36), '#8d877e', x, 1.2, 0);
     part(box(2.4, 0.36, 0.4), '#8d877e', 0, 2.5, 0);

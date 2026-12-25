@@ -1,0 +1,387 @@
+# ---- Part 3, the Skerries. Day 5, Monday: one question. Day 6, Tuesday: nobody. ----
+flag one_question
+flag moves_on
+flag boat_leaves
+flag boat_made
+flag boat_missed
+flag two_girls
+flag lamp_goes
+flag lamp_got
+flag lamp_far
+flag place_known
+
+stand ada_pier_s 2 0 128.6 -20: the pier
+stand ilse_you_s 4.8 0 139.8 40: the first house
+stand ada_ilse_s 3.6 0 141 60: the first house
+stand brynja_s -4 0.15 124 60: the pier
+stand brow_s -4 -0.35 124 90: the pier
+stand you_pier_s 1 0 128.2 -140: the pier
+stand ada_last_s 0.4 0 293 -160: the last island
+stand brynja_l -1.4 0 291.4 40: the last island
+stand you_last_s 1.2 0 291 -100: the last island
+
+day nobody climb: Monday: one question
+  elsewhere skerries: the Skerries
+  task: none
+  recap: Noa's wrist healed wrong. She'll never jump again, and she's told nobody. She's going from place to place, and in every one she asks the same thing: "Have you ever heard of Siri?" When they say yes, she leaves. From Fog Point she took a boat to the Skerries. So have you, and so has Ada.
+  start: sk_pier
+  place ada: ada_pier_s
+  place ilse: ilse_door
+  place gunnar: gunnar_work
+  place sune: sune_loft
+  place siv: siv_door
+  place brynja: nowhere
+  goal: Ask Ilse, in the first house, if Noa has been here.
+  goal if fact one_question: Siv rents out her attic. She lives in the house beside the chapel.
+  goal if fact boat_leaves, not fact boat_made, not fact boat_missed: BRYNJA'S BOAT IS LEAVING! Over the bridges, all the way back to the pier!
+  goal if fact boat_made or fact boat_missed: Finish the day.
+  until: fact boat_made or fact boat_missed
+
+scene nobody_dawn at dawn
+  day: nobody
+  @ film
+  @ put you sk_pier
+  @ put ada ada_pier_s
+  @ face you ada
+  @ face ada you
+  @ shot 8 3.4 134 look 1 1 127.6
+  > Monday. The Skerries. There's one roof here worth the name, and it's got a bell on it. The rest is gaps.
+  @ close ada
+  [if chose truth tell] ada (thinking): Does it hurt her? When it rains? My gran's knee does.
+  [if chose truth wait] ada (thinking): I've got eleven questions for her. I've put the bad one last.
+  @ close you
+  @ feel you thinking
+  > She's not writing in her list any more. She's stopped asking me if things are true.
+
+scene nobody_ilse with ilse
+  day: nobody
+  if: not fact one_question
+  priority: 2
+  @ film
+  @ put ilse ilse_door
+  @ put you ilse_you_s
+  @ put ada ada_ilse_s
+  @ face ilse you
+  @ face you ilse
+  @ face ada ilse
+  @ two you ilse
+  ilse (shy): I don't like to gossip. She had short hair and one glove. She stood just there. She'd hardly put her bag down, and she said, "Have you ever heard of somebody called Siri?"
+  @ close you
+  you (calm): What did you say?
+  @ close ilse
+  @ feel ilse warm
+  ilse (warm): Well, I hadn't! So I said no! And her whole face came down, like a, like when you undo a button. She said, "Oh, GOOD."
+  ! fact one_question
+  @ close ada
+  @ feel ada shocked
+  ada (shocked): GOOD?
+  @ close ilse
+  ilse (thinking): She was here for nine days. She hung out my washing. She sang. She was no trouble at all. And then Sune came home, and he had a story.
+  ilse (doubt): Is it you? The one who jumps? He does it with two chairs. It's ever so exciting.
+  @ close you
+  @ feel you worried
+  > She was happy here. She was happy for nine days, and then I turned up, in a story, with two chairs.
+  * [big brag=no] No. I'm just the post.
+    @ close ilse
+    @ feel ilse sly
+    ilse (sly): Oh. ...Oh! I see. I shan't say a word.
+  * [big brag=both] There were two of us. Tell it with two in it.
+    @ close ilse
+    @ feel ilse thinking
+    ilse (thinking): What did the other one do?
+    you (warm): She counted.
+  ! xp 20 Oh, good
+
+scene nobody_sune with sune
+  day: nobody
+  if: fact one_question
+  priority: 2
+  sune (happy): It's a wonderful story! She's four metres tall, and it's raining! I had it from a cousin!
+  you (calm): What happens to the other one?
+  sune (doubt): What other one?
+  * There were two on the tower.
+    sune (thinking): Nobody's ever told me that. What was she doing?
+    you (sad): Holding my coat.
+    ! fact two_girls
+    ! trust sune +1
+  * Leave it. It's a good story.
+    sune (thinking): It's got a hole in it now. I can hear it.
+    ! fact two_girls
+
+scene nobody_gunnar with gunnar
+  day: nobody
+  gunnar (calm): She put her foot on every plank before she stood on it. I thought, there's somebody who's learned something. Most people have to go through one first.
+
+scene nobody_siv with siv
+  day: nobody
+  if: fact one_question, not fact boat_leaves
+  priority: 2
+  @ film
+  @ put siv siv_door
+  @ put you siv_you12
+  @ face siv you
+  @ face you siv
+  @ two you siv
+  siv (stern): If you're here about the leg, it's the left one. If you're here about the wrist, you're too late.
+  @ close you
+  you (doubt): You knew?
+  @ close siv
+  siv (calm): I've had one leg for thirty years. I can hear when somebody's putting a cup down carefully. She asked me how I stand it. I said that I sit.
+  @ close you
+  @ feel you thinking
+  you (thinking): What did she say?
+  @ close siv
+  @ feel siv thinking
+  siv (thinking): "They still think that I can do it. All of them. I'm so tired of being somebody who used to." And then Sune came in and did you with two chairs. She was up before the gulls.
+  ! fact moves_on
+  @ close you
+  you (calm): Where to?
+  @ close siv
+  siv (doubt): Ask Brynja. She rowed her. She's down at the pier, and she never stays for... What's that?
+  @ sound horn
+  @ close siv
+  @ feel siv sly
+  siv (sly): That's Brynja, not staying.
+  ! fact boat_leaves
+  ! then nobody_go
+
+scene nobody_go at call
+  day: nobody
+  @ film
+  @ put you meet_you12
+  @ shot -6 3 206 look -1 1.2 210.6
+  > Six islands. Bridges, planks, one crate. I look. I've got it. Go.
+  ! run boat_b
+
+run boat_b like bell
+  day: nobody
+  if: fact boat_leaves
+  late: boat_b_late
+  pace: 1.06
+  go: BRYNJA'S BOAT! Along the boards, over the crate!
+  leg: NEXT ISLAND! Don't stop!
+  leg: OVER THE BOARDS! She's got the oars out!
+  leg: THE PIER! She's casting off!
+  then: boat_b_there
+
+scene boat_b_there at call
+  day: nobody
+  ! fact boat_made
+  ! then nobody_brynja
+
+scene boat_b_late at call
+  day: nobody
+  ! fact boat_missed
+  ! then nobody_brynja
+
+scene nobody_brynja at call
+  day: nobody
+  @ film
+  @ put rowboat brow_s
+  @ put brynja brynja_s
+  @ put you you_pier_s
+  @ put ada ada_pier_s
+  @ face brynja you
+  @ face you brynja
+  @ face ada brynja
+  @ shot 8 3.4 135 look -0.6 1 127
+  [if fact boat_made] > I stop at the last plank. My toes are over the edge. Brynja has got one oar in the water, and she's grinning.
+  [if fact boat_missed] > She's thirty metres out. I don't call. Ada does. I've never heard anything like it. The boat turns round. So do some of the birds.
+  @ close brynja
+  brynja (sly): The quiet one? Yes. I had her for a night. She doesn't talk, and she rows on one side, so you go in circles. I liked her.
+  @ close you
+  you (calm): Where did you put her down?
+  @ close brynja
+  @ feel brynja thinking
+  brynja (thinking): I'm not a gossip. I'm a boat. ...But I'll row you round by the last island tonight, if you like. She left something there. She said that it was only for somebody who looks.
+  ! xp 30 Only for somebody who looks
+
+scene nobody_dusk at dusk
+  day: nobody
+  @ film
+  @ light 0.9
+  @ put you gunnar_you_s
+  @ put ada ada_g_s
+  @ gone gunnar
+  @ face you ada
+  @ face ada you
+  @ shot -4 2.8 156 look -9 1 162
+  ada (doubt): Did you hold hands? On the tower?
+  @ close you
+  @ feel you thinking
+  you (thinking): No. She counted. "One, two." She'd been up there before me, and swept the water off the edge with her sleeve.
+  @ close ada
+  @ feel ada thinking
+  ada (thinking): Nobody ever says that bit.
+  @ close you
+  @ feel you sad
+  > No. I don't, either.
+
+stand gunnar_you_s -8.4 0 161.8 -45: the boardwalk
+stand ada_g_s -10 0 162.8 110: the boardwalk
+
+# ---- Day 6 ----
+
+day last_isle quiet: Tuesday: only for somebody who looks
+  elsewhere skerries: the Skerries
+  recap: In every new place Noa asks if they've heard of Siri. When they say yes, she goes. In the Skerries she was happy for nine days, until Sune told the story about the water tower. She left something on the last island. It's for somebody who looks.
+  start: gunnar_you_s
+  place ada: ada_g_s
+  place gunnar: gunnar_work
+  place siv: siv_door
+  place ilse: ilse_door
+  place sune: sune_loft
+  place brynja: nowhere
+  goal: You're going out tonight. Talk to Ada first.
+  goal if seen isle_ada: Sune mends nets in the loft, across the boards. He wants to ask you something.
+  goal if fact lamp_goes, not fact lamp_got, not fact lamp_far: ADA'S GONE WITHOUT YOU! After the lantern, over the islands to the last one!
+  goal if fact place_known: Finish the day.
+  until: fact place_known
+
+scene isle_dawn at dawn
+  day: last_isle
+  @ film
+  @ put you gunnar_you_s
+  @ put ada ada_g_s
+  @ gone gunnar
+  @ face you ada
+  @ face ada you
+  @ shot -4 2.8 156 look -9 1 162
+  > Tuesday. No wind at all. Ada's looking at the chapel roof.
+  @ close ada
+  ada (thinking): Is that a big one?
+  @ close you
+  you (calm): It's a six. If you go in the water.
+
+scene isle_ada with ada
+  day: last_isle
+  priority: 2
+  ada (doubt): If I fell, and it went wrong, like hers. Would you still talk to me?
+  you (shocked): What?
+  ada (sad): Nobody talked to her about it. We only asked when she'd be doing the big ones again. We asked her every DAY.
+  * You didn't know.
+    ada (sad): No. But she did.
+  * I'd talk to you more.
+    ada (doubt): You don't talk to anybody. You've got five letters in your hat, and you talk about them as if they were soup.
+    you (wince): ...Yes. Thank you.
+    ada (stern): Polite!
+    ! trust ada +1
+  ! xp 20 We asked her every day
+
+scene isle_siv with siv
+  day: last_isle
+  siv (calm): You're going to say something kind to her when you find her. Don't. I had thirty people being kind to me. I'd have given a good shoe for somebody rude.
+  * What should I say?
+    siv (sly): I don't know. I've only got the one shoe.
+  * Were you never angry?
+    siv (thinking): I'm always angry. It's very good for the circulation.
+
+scene isle_ilse with ilse
+  day: last_isle
+  [if chose brag no] ilse (sly): Good morning, "just the post". I haven't told a soul. I've told Sune.
+  [if chose brag both] ilse (happy): I told it with two in it! Down at the pier! They all wanted to know what the counting one was called!
+
+scene isle_sune with sune
+  day: last_isle
+  if: seen isle_ada, not fact lamp_goes
+  priority: 2
+  @ film
+  @ put sune sune_bed14
+  @ put you you_loft14
+  @ face sune you
+  @ face you sune
+  @ two you sune
+  sune (worried): I can't tell it any more. I got to the tower last night, and I had two chairs, and I'd nobody to put on the other one. What was she called?
+  @ close you
+  you (sad): Noa.
+  @ close sune
+  @ feel sune shocked
+  sune (sad): With the glove? She was HERE? I told it to her FACE? ...She laughed in all the right places. My cousin always said that I...
+  sune (shy): I haven't got a cousin. I'd like to have had one, just then.
+  @ light 0.82
+  @ black on
+  @ wait 0.8
+  @ black off
+  @ sound bell
+  @ close you
+  > It's dark. Ten o'clock. We'd said ten o'clock. Ada isn't at the boardwalk.
+  @ shot -9 7 190 look 0 1 260
+  @ feel you worried
+  > There's a light. It's going very fast, and it's going the wrong way. It's going to the last island. It stops at every gap. She's looking first.
+  ! fact lamp_goes
+  ! run lamp_s
+
+run lamp_s like siv
+  day: last_isle
+  if: fact lamp_goes
+  late: lamp_s_late
+  go: ADA'S LANTERN! Over the boards, past the chapel!
+  leg: ON TO THE NEXT ISLAND! She's quick!
+  leg: THE LAST ISLAND! It's right at the end!
+  then: lamp_s_there
+
+scene lamp_s_there at call
+  day: last_isle
+  ! fact lamp_got
+  ! then isle_found
+
+scene lamp_s_late at call
+  day: last_isle
+  ! fact lamp_far
+  ! then isle_found
+
+scene isle_found at call
+  day: last_isle
+  @ film
+  @ light 0.82
+  @ put ada ada_last_s
+  @ put you you_last_s
+  @ put brynja brynja_l
+  @ put lantern lamp_l_s
+  @ face ada you
+  @ face you ada
+  @ face brynja ada
+  @ shot 7 2.8 285.4 look 0 1 292
+  [if fact lamp_got] > We get there together. She holds up the lantern. "Nine," she says. "You were behind me the whole way. You could have shouted."
+  [if fact lamp_far] > She's sitting there with the lantern in her lap. She's been there for a while. "I got here by myself," she says. "I looked at every one."
+  @ close ada
+  ada (thinking): It's on the back of the stone. Where you can't see it from the boat.
+  @ close you
+  @ sound paper
+  @ feel you thinking
+  > Chalk. The left hand's still learning. It's the code. It's a bed. It's a cup. And it's a ring round nothing at all.
+  > "A place to sleep. Something hot. And nobody."
+  @ feel you shocked
+  > A ring's "don't". But a ring round nothing isn't "don't". We only used that once. We put it on the hatch the day before the tower. "Nobody knows we're here."
+  ! fact place_known
+  ! xp 40 A ring round nothing
+  @ close you
+  @ feel you sad
+  > She isn't looking for me. She's looking for a place where there never was any water tower. She'd like to be somebody who can't jump, and who never could.
+  @ close brynja
+  brynja (thinking): She asked me where the road stops. I said, over the pass. Nobody up there has heard of anybody.
+  @ close ada
+  @ feel ada worried
+  ada (worried): If we go there, we'll be the ones who've heard of her.
+  @ close you
+  @ feel you doubt
+  > She's eleven. I hadn't thought of that.
+
+stand lamp_l_s 0.9 0.1 293.8 0: the last island
+
+scene isle_dusk at dusk
+  day: last_isle
+  @ film
+  @ light 0.85
+  @ put you siv_you12
+  @ gone brynja
+  @ gone lantern
+  @ gone ada
+  @ shot 3 2.6 211 look 8 1 217.6
+  > There's a letter in my hat. It isn't one of the five.
+  @ close you
+  @ feel you worried
+  > It came just before the one about the bins. I saw the N on it. I thought: that'll be her, being angry. I'll take that one tomorrow.
+  > It's been tomorrow for a year and a half.
+  @ title What's in the letter?
+  @ wait 1.6

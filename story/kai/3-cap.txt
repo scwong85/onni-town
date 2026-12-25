@@ -1,0 +1,316 @@
+# ---- Part 3, the Skerries. Day 5, Monday: the cap on the roof. Day 6, Tuesday: how he talks. ----
+flag driver_gone
+flag cap_flies
+flag cap_got
+flag cap_sea
+flag driver_talks
+flag its_halme
+flag brynja_goes
+flag board_seen
+
+day boards climb: Monday: a cap on a chapel
+  elsewhere skerries: the Skerries
+  task: none
+  recap: Your throw broke the front window of bus 9, and it went into the ditch. The driver sat there till after nine, and nobody came for the ball. After that he asked for a boat to the Skerries. Nobody in Fog Point ever knew his name.
+  start: sk_pier
+  place gunnar: gunnar_work
+  place ilse: ilse_door
+  place sune: sune_loft
+  place siv: siv_door
+  place brynja: meet_brynja12
+  goal: Somebody out here must remember a bus driver. Start with Ilse, in the first house.
+  goal if seen boards_ilse: Gunnar mends the boardwalk. Ask him about the man who helped him.
+  goal if fact driver_gone: Siv lives beside the chapel. She sewed something for the driver.
+  goal if fact cap_flies, not fact cap_got, not fact cap_sea: THE CAP! Up the crates and the planks, to the chapel roof!
+  goal if fact cap_got or fact cap_sea: Finish the day.
+  until: fact cap_got or fact cap_sea
+
+scene boards_dawn at dawn
+  day: boards
+  @ film
+  @ put you sk_pier
+  @ put boat sk_boat
+  @ shot 8 3.4 134 look 1 1 127
+  > The Skerries. Forty islands, and every one of them's wet. The boards bend when you walk on them. It's like throwing from a mattress.
+  @ close you
+  you (sly): Ten metres, twelve on a dry day. They've never had a dry day.
+  @ feel you thinking
+  > I'd been looking for him for four days, and I still didn't know what I'd do with him.
+
+scene boards_ilse with ilse
+  day: boards
+  ilse (shy): A driver? I don't really like to talk about people. He was tall. He was here for a whole winter. He used to stop at my corner and look both ways.
+  you (doubt): There aren't any cars.
+  ilse (warm): No. I thought that it was so polite.
+  * Where did he live?
+    ilse (thinking): In the net loft. With the nets. Gunnar gave him a hammer, so that he'd have something to hold.
+  * Did he say why he'd come?
+    ilse (thinking): He started to. Gunnar gave him a hammer. It was easier for everybody.
+  ! xp 10 He looked both ways
+
+scene boards_gunnar with gunnar
+  day: boards
+  if: seen boards_ilse
+  priority: 2
+  @ film
+  @ put gunnar gunnar_work
+  @ put you gunnar_you_k
+  @ face gunnar you
+  @ face you gunnar
+  @ two you gunnar
+  gunnar (calm): Board's twenty-two millimetres. You're standing on one of his. You can tell. He puts in one nail too many.
+  @ close you
+  you (thinking): The driver. What was he like?
+  @ close gunnar
+  gunnar (thinking): Careful. He'd measure it, and he'd measure it again, and then he'd ask me if I thought that it would hold. I'd say yes. He'd put in a nail.
+  gunnar (doubt): He'd wake up at night. He'd say "brake". That was all.
+  @ close you
+  @ feel you sad
+  > I looked at the board. Five nails. There should be four.
+  @ close gunnar
+  gunnar (calm): A hundred and sixty boards. He never sent a bill. There was something that he wanted to have paid for, I think. It wasn't boards.
+  ! fact driver_gone
+  ! xp 20 One nail too many
+
+stand gunnar_you_k -8.4 0 161.8 -45: the boardwalk
+
+scene boards_sune with sune
+  day: boards
+  sune (warm): I've got the bed that he had. It's a good bed. It's got a hollow in it, in the shape of a man who's lying very still.
+  * Did you know what he was called?
+    sune (thinking): We called him Nine. It was on his jacket. He never said that it was wrong.
+  * Was he happy here?
+    sune (thinking): He was dry. That's what I'd have asked, at my age.
+
+scene boards_siv with siv
+  day: boards
+  if: fact driver_gone
+  priority: 2
+  @ film
+  @ put siv siv_door
+  @ put you siv_you12
+  @ face siv you
+  @ face you siv
+  @ two you siv
+  siv (stern): If you're here about the leg, it's the left one.
+  @ close you
+  you (sly): I'm here about a cap. Everybody says that he'd got a cap.
+  @ close siv
+  siv (sly): Oh, that. I sewed the lining for him. It had blood on. It wasn't a lot. It was glass.
+  @ close you
+  @ feel you wince
+  > That one went straight in. No glove.
+  @ close siv
+  siv (calm): He left it. The day that he went home, he hung it up on the chapel, on the bell post. He said that he was finished with it.
+  @ sound gull
+  @ shot 11 3 212 look 1 10 224
+  > I looked up. There it was: a green cap, on the roof. There was a gull next to it. It had one end in its beak, and it was thinking it over.
+  @ close siv
+  @ feel siv shocked
+  siv (angry): That's MY sewing!
+  ! fact cap_flies
+  ! then cap_go
+
+scene cap_go at call
+  day: boards
+  @ film
+  @ put you chapel_you
+  @ face you chapel_ilse
+  @ shot 9 2.4 240 look 3.6 1.2 233
+  > There's no way up at the front. There's a way at the back.
+  ! run cap
+
+run cap like chapel
+  day: boards
+  if: fact cap_flies
+  late: cap_late
+  go: THE GULL HAS GOT THE CAP! Up the crate and the planks, on the side!
+  leg: AND ROUND! On to the roof!
+  then: cap_catch
+
+scene cap_catch at call
+  day: boards
+  ! fact cap_got
+  ! then cap_look
+
+scene cap_late at call
+  day: boards
+  ! fact cap_sea
+  ! then cap_look
+
+scene cap_look at call
+  day: boards
+  @ film
+  @ put you roof_you12
+  @ shot 9 13 212 look 0 9.6 224
+  [if fact cap_got] > I got it by the peak. The gull had the other end. We both pulled, and I've got the better grip.
+  [if fact cap_sea] > It let go of it over the water. Brynja got it out with an oar. She threw it up to me, and it hit me in the face, and that was only fair.
+  @ close you
+  @ sound paper
+  > It's green. There's a number inside, in ink: "Driver 14". The rest of it's been sewn over. It smells of diesel and of herring.
+  @ feel you thinking
+  > You'd think that it would be light, an old cap.
+
+scene boards_dusk at dusk
+  day: boards
+  @ film
+  @ light 0.9
+  @ put you gunnar_you_k
+  @ put gunnar gunnar_work
+  @ face you gunnar
+  @ face gunnar you
+  @ two you gunnar
+  gunnar (thinking): There's one that he never finished. It's under the net loft, on the inside. I left it as it was.
+  @ close you
+  > It was a board, like all the others. Somebody had started to cut letters into it, with a small knife. They were very even.
+  @ sound paper
+  > "TO WHOEVER THREW IT. IT'S SORT OF"
+  @ feel you sad
+  > And then there was only wood.
+  ! fact board_seen
+
+# ---- Day 6 ----
+
+day cap question: Tuesday: he never got to the end
+  elsewhere skerries: the Skerries
+  recap: The driver spent a whole winter out here, mending Gunnar's boards. They called him Nine. You've got his cap: it says "Driver 14", and the name is sewn over. He'd started to cut a message into a board. "To whoever threw it. It's sort of". It stops there.
+  start: siv_you12
+  place siv: siv_door
+  place ilse: ilse_door
+  place gunnar: gunnar_work
+  place sune: sune_loft
+  place brynja: brynja_far14
+  goal: Siv sewed the lining of the cap. Ask her what's under it.
+  goal if seen cap_siv: Brynja rowed him home. Sune, in the net loft, knows where she is.
+  goal if fact brynja_goes, not seen cap_brynja: BRYNJA IS CASTING OFF! Past the chapel, to the last island!
+  goal if fact its_halme: Finish the day.
+  until: fact its_halme
+
+scene cap_dawn at dawn
+  day: cap
+  @ film
+  @ put you siv_you12
+  @ put siv siv_door
+  @ face you siv
+  @ face siv you
+  @ shot 3 2.6 211 look 8.6 1 218
+  > I'd slept in his bed. It's got a hollow in it, and I didn't fit.
+  @ close you
+  you (thinking): "It's sort of." It's sort of WHAT?
+  @ close siv
+  siv (sly): You've been saying that since five o'clock. My wall's thin.
+
+scene cap_siv with siv
+  day: cap
+  siv (thinking): I can unpick it. It'll take me till tonight. I sew so that it stays sewn.
+  * What did he talk about, while you sewed?
+    siv (sly): Nothing. He started eleven things.
+  * Did he tell you his name?
+    siv (thinking): He started to.
+  siv (calm): "It's... there was a sort of..." And then he'd wipe his hand on his trousers, and he'd look at the floor. He'd have been a nice man to talk to, if you'd had a week.
+  @ feel you shocked
+  > I'd heard that. I'd heard exactly that. I couldn't think where.
+  ! fact driver_talks
+  ! xp 20 A sort of
+
+scene cap_ilse with ilse
+  day: cap
+  ilse (warm): Did you find him? You've got his way of standing. As if you're waiting for somebody to say that you can go.
+  you (sly): I'm just tall.
+  ilse (shy): So was he.
+
+scene cap_sune with sune
+  day: cap
+  if: seen cap_siv
+  priority: 2
+  @ film
+  @ put sune sune_bed14
+  @ put you you_loft14
+  @ face sune you
+  @ face you sune
+  @ two you sune
+  sune (warm): Brynja? She rowed him home. It was the day that his letter came. A company letter. It had a window in it.
+  @ close you
+  you (doubt): What was in it?
+  @ close sune
+  sune (thinking): A job. He read it eleven times. He didn't look like a man who's got a job. He looked like a man who's got a bill.
+  @ sound horn
+  @ close sune
+  sune (calm): That's her, now. She goes from the last island at slack water. She'll be gone till Friday.
+  @ close you
+  you (shocked): You could have STARTED with that!
+  ! fact brynja_goes
+  ! run far
+
+run far like siv
+  day: cap
+  if: fact brynja_goes
+  late: far_late
+  go: BRYNJA'S CASTING OFF! Along the boards to the chapel!
+  leg: PAST THE CHAPEL! On to the next island!
+  leg: THE LAST ONE! She's got the rope in her hand!
+  then: cap_brynja
+
+scene far_late at call
+  day: cap
+  ! then cap_brynja
+
+scene cap_brynja at call
+  day: cap
+  @ film
+  @ put brynja brynja_far14
+  @ put you you_far14
+  @ put rowboat boat_last11
+  @ face brynja you
+  @ face you brynja
+  @ shot 6 2.8 285 look -0.4 1 292
+  [if not seen far_late] > I came over the last island so fast that I couldn't stop, and I had to hold on to her.
+  [if seen far_late] > She'd cast off. She looked at me, bent double on her pier, and she rowed back, with one oar, to show how little trouble it was.
+  @ two you brynja
+  brynja (sly): You'll be the one with the ball.
+  @ close you
+  you (shocked): How do you...
+  @ close brynja
+  brynja (calm): He sat there, in the stern, the whole way in. He had a newspaper on his knee. There was a picture in it. There were nine lads, and one of them had a ring round him.
+  brynja (thinking): He says to me, "He's nineteen." I say, "Who is?" He says, "It's... I've sort of gone and..." And then he wiped his hand on his trousers.
+  @ close you
+  @ feel you thinking
+  > It came in at the back. It's a nice... You should be a bit careful with... um.
+  @ sound heart
+  @ feel you shocked
+  > He'd held it as if it was an egg. He'd read all the names, and he'd got to mine, and he'd looked up.
+  you (shocked): He drives the van. He drives the VAN! He says good morning to me every single day!
+  @ close brynja
+  brynja (warm): Then he's got one sentence that he can finish.
+  ! fact its_halme
+  ! xp 40 Good morning
+  @ close you
+  @ feel you sad
+  > Halme.
+
+scene cap_dusk at dusk
+  day: cap
+  @ film
+  @ light 0.9
+  @ put you siv_you12
+  @ put siv siv_door
+  @ face you siv
+  @ face siv you
+  @ two you siv
+  siv (calm): There. I've unpicked it.
+  @ sound paper
+  @ close you
+  > "T. HALME. IF FOUND, PLEASE". It hadn't got any further than that either.
+  @ close siv
+  siv (thinking): So what'll you do with it?
+  * [big cap=give] Give it back to him.
+    @ close siv
+    siv (calm): Good. Don't say that I sent you. I'd only have to be polite.
+  * [big cap=keep] I don't know. Keep it. For now.
+    @ close siv
+    siv (sly): "For now." I've known people who've said that for forty years.
+  @ close you
+  @ feel you worried
+  > He's known who I am since the first day. He must have. So why has he never SAID?
+  @ title Why did he never say so?
+  @ wait 1.6

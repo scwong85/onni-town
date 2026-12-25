@@ -29,7 +29,7 @@ import { describeStop, npcAt, NPC_WALK_SPEED, type NpcPose } from '../sim/routin
 import type { Vec3 } from '../sim/types';
 import type { ViewState } from '../sim/view';
 import type { Assets } from './assets';
-import { eyeOf, FollowCamera, talkShot } from './camera';
+import { closeShot, eyeOf, FollowCamera, LENS, talkShot } from './camera';
 import { makeStageProp } from './stageprops';
 import { actorPose, isProp, type Actor, type Mood, type View } from '../sim/stage';
 import { Character, type Outfit } from './character';
@@ -190,7 +190,8 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
       hold: null as { x: number; y: number; z: number } | null, last: null as { x: number; y: number; z: number } | null,
     };
   });
-  // M22 (Ronja's post slot): a letterbox on a post beside each townsperson's home spot.
+  // M22 (Ronja's post slot): a letterbox on a post beside each townsperson's home spot. (Not in films: they'd stand in front of faces.)
+  const letterboxes: THREE.Object3D[] = [];
   {
     const spots = level.npcs.map((n) => ({ at: letterboxOf(level, n.id)!, yaw: n.yaw ?? 0 })).filter((q) => q.at);
     const post = new THREE.InstancedMesh(new THREE.BoxGeometry(0.08, 1, 0.08), new THREE.MeshLambertMaterial({ color: '#6b4a32' }), spots.length);
@@ -204,7 +205,7 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
       const f = new THREE.Vector3(Math.sin(yaw) * 0.115, 0.04, Math.cos(yaw) * 0.115);
       slot.setMatrixAt(i, m.compose(new THREE.Vector3(at.x + f.x, at.y + f.y, at.z + f.z), q, one));
     });
-    for (const mesh of [post, box, slot]) { mesh.castShadow = true; scene.add(mesh); }
+    for (const mesh of [post, box, slot]) { mesh.castShadow = true; scene.add(mesh); letterboxes.push(mesh); }
   }
   const labels = new Labels(scene);
   const meter = new BalanceMeter(scene);
@@ -699,13 +700,16 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
             const turn = 'a' in v ? (cast?.who === v.a ? true : cast?.who === v.b || cut ? false : turned) : false;
             if (cut || turn !== turned) {
               filmShot = stage!.shot; turned = turn;
-              const viewOf = (view: View, back = false) => filmView(view, (who) => {
+              const where = (who: string) => {
                 if (who === 'you') return { x: pos.x, y: pos.y - CAPSULE_CENTER_Y, z: pos.z, yaw: p.facing };
                 const a = stage!.actors[who];
                 if (a) return actorPose(a, tickNow);
                 const n = npcs.find((m) => m.def.id === who);
                 return n?.pose ?? { x: 0, y: 0, z: 0, yaw: 0 };
-              }, inView, back);
+              };
+              const folk = new Set(['you', ...Object.keys(stage!.actors).filter((id) => !isProp(id)), ...npcs.filter((m) => m.pose && !stage!.gone.includes(m.def.id)).map((m) => m.def.id)]);
+              const others = (who: string) => [...folk].filter((id) => id !== who).map(where);
+              const viewOf = (view: View, back = false) => filmView(view, where, inView, others, back);
               const over = reduceMotion ? 0 : stage!.over;
               if (over && stage!.prev) follow.setFilm({ ...viewOf(stage!.prev), over: 0 });
               follow.setFilm({ ...viewOf(v, turn), over });
@@ -817,7 +821,13 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
         v.group.visible = true;
         const loaded = state.parcels.some((x) => x.pet && !x.delivered && x.petOf === pet.owner && (x.petSlot ?? 0) === slot);
         v.setBond(state.plan?.pets.find((x) => x.owner === pet.owner && x.kind === pet.kind)?.bond ?? 0);
-        v.update(pet.pos, pet.facing, pet.moving, loaded, dt, time);
+        // In a film the animal keeps to its courier's side, wherever the film has put them.
+        const lead = filming && pet.owner === localId ? stage!.actors.you : undefined;
+        if (filming && pet.owner === localId && stage!.gone.includes('you')) v.group.visible = false;
+        if (lead) {
+          const q = actorPose(lead, tickNow), side = 0.75 + slot * 0.5;
+          v.update({ x: q.x - Math.cos(q.yaw) * side - Math.sin(q.yaw) * 0.1, y: q.y, z: q.z + Math.sin(q.yaw) * side - Math.cos(q.yaw) * 0.1 }, q.yaw, q.moving, loaded, dt, time);
+        } else v.update(pet.pos, pet.facing, pet.moving, loaded, dt, time);
         const dark = getPetDef(pet.kind).sees && (state.plan?.weather === 'fog' || isGoldenHour(dayFraction(state.tick, state.day.dayLength), state.plan?.goldenFraction));
         if ((pet.kind === 'corgi' || dark) && pet.owner === localId) {
           // The corgi's own parcel; for an owl, the one in its courier's hands (a secret letter stays a riddle).
@@ -1055,7 +1065,7 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
       for (const gi of gallery) labels.show(gi.id, gi.pos, gi.name, gi.id.slice(8), 'plain');
       labels.end(filming || Boolean(talkWith)); // (nobody's name hangs in the picture of a film or a conversation)
       if (filming) { // whoever stands at the lens is left out of the picture
-        const eye = follow.camera.position, near = (g: THREE.Object3D) => Math.hypot(g.position.x - eye.x, g.position.z - eye.z) < 1.25 && Math.abs(g.position.y - eye.y) < 2.5;
+        const eye = follow.camera.position, near = (g: THREE.Object3D) => Math.hypot(g.position.x - eye.x, g.position.z - eye.z) < LENS && Math.abs(g.position.y - eye.y) < 2.5;
         for (const n of npcs) if (near(n.character.group)) n.character.group.visible = false;
         for (const c of characters.values()) if (near(c.group)) c.group.visible = false;
       }
@@ -1245,6 +1255,7 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
       });
       renderer.info.reset();
       if (filming) for (const b of beacons.values()) b.visible = false;
+      for (const m of letterboxes) m.visible = !filming;
       if (post) post.render(time); else renderer.render(scene, follow.camera);
     },
   };
@@ -1266,7 +1277,7 @@ const tmpStage = new THREE.Vector3();
 const stagePose = (a: Actor, tick: number): NpcPose => { const q = actorPose(a, tick); return { x: q.x, y: q.y, z: q.z, yaw: q.yaw, walking: q.moving, stop: null }; };
 
 /** Where the camera of a film goes: as written, close on somebody's face, or over one shoulder at another. */
-function filmView(v: View, where: (who: string) => { x: number; y: number; z: number; yaw: number }, clear: (a: Vec3, b: Vec3) => boolean, back = false): { from: Vec3; look: Vec3 } {
+function filmView(v: View, where: (who: string) => { x: number; y: number; z: number; yaw: number }, clear: (a: Vec3, b: Vec3) => boolean, others: (who: string) => Vec3[], back = false): { from: Vec3; look: Vec3 } {
   const v3 = (a: readonly number[]): Vec3 => ({ x: a[0]!, y: a[1]!, z: a[2]! });
   if ('from' in v) return { from: v3(v.from), look: v3(v.look) };
   if ('a' in v) {
@@ -1275,14 +1286,15 @@ function filmView(v: View, where: (who: string) => { x: number; y: number; z: nu
     if (back) s = talkShot(up(where(v.b)), up(where(v.a)), s.yaw, clear);
     return { from: eyeOf(s), look: s.at };
   }
-  const p = where(v.who), thing = isProp(v.who), high = thing ? 1.2 : 1.12, far = thing ? 7 : 2.5;
+  const p = where(v.who), high = 1.2, far = 7;
+  if (!isProp(v.who)) return closeShot(p, others(v.who), clear);
   const look = { x: p.x, y: p.y + high, z: p.z };
   let from = look;
   for (const turn of [0.5, -0.5, 1, -1, 0]) {
-    from = { x: p.x + Math.sin(p.yaw + turn) * far, y: p.y + high + (thing ? 1.4 : 0.22), z: p.z + Math.cos(p.yaw + turn) * far };
+    from = { x: p.x + Math.sin(p.yaw + turn) * far, y: p.y + high + 1.4, z: p.z + Math.cos(p.yaw + turn) * far };
     if (clear(from, look)) break;
   }
-  return { from, look: { ...look, y: look.y - (thing ? 0 : 0.12) } };
+  return { from, look };
 }
 
 /** Story mode: how far the sun is once a scene has turned the day to evening. */

@@ -1,0 +1,354 @@
+# ---- Part 1, Onni's roofs. Day 1, Monday: arrows. Day 2, Tuesday: a girl who wants proof. ----
+flag arrows
+flag bag_blows
+flag got_bag
+flag wet_bag
+flag small_hand
+flag boat_goes
+flag boat_got
+flag boat_wet
+flag ada_told
+
+stand roof_s 36.6 8.4 -18 -90: the roofs
+stand aino_s 17 0 -7.6 -60: the post office
+stand hilda_book_s -18.5 0 -51.4 40: Hilda's front door
+stand you_hil_s -16.6 0 -50 -130: Hilda's front door
+stand ada_boat_s 40.4 0.15 -31.6 -120: the canal boat
+stand boat_s 40.4 -0.35 -31.6 60: the canal boat
+stand you_quay_s 38.6 0 -29 140: the quay
+stand ada_can 6.3 0 -21.6 -90: the canal
+stand you_can 4.4 0 -21.6 90: the canal
+
+day chalk_day round: Monday: arrows
+  recap: You're Siri. You take the post over the roofs. It's quicker, and up here you can see everybody before they see you. You came to Onni from a big town, and you've never really said why. Your rule's the same as always: look first.
+  start: you_desk11
+  place halla: halla_desk11
+  place aino: aino_s
+  place rasmus: rasmus_door
+  place hilda: hilda_book_s
+  place pip: pip_front
+  place eino: eino_net
+  goal: Somebody has been drawing on the roofs. Ask Aino, the baker. She's outside the post office.
+  goal if fact bag_blows, not fact got_bag, not fact wet_bag: IT'S BLOWING AWAY! Over the canal, to Hilda's front door!
+  goal if fact small_hand: Do your round: three parcels. Then finish the day.
+  until: fact small_hand, mail 3
+
+scene chalk_dawn at dawn
+  day: chalk_day
+  @ film
+  @ put you roof_s
+  @ shot 42 11 -11 look 36 9 -18.6
+  > Monday. Dry tiles. A light wind, from the left. Nobody's up yet. The whole town's lying there with its lid on.
+  @ close you
+  @ feel you warm
+  > This is my bit. Downstairs there's a street. Up here there's just me, and the gulls, and we've got an agreement.
+  @ feel you thinking
+  > And then there's an arrow.
+  @ shot 38 12 -13.4 look 35.6 8.4 -18.4
+  @ sound paper
+  > It's in chalk. It's right on the edge. It's got a small foot at the end of it. "Jump here. Left foot."
+  @ close you
+  @ feel you shocked
+  > Nobody can read that. There are two people in the whole world who can read that. We made it up when we were nine.
+  > I'm one of them.
+  ! fact arrows
+  @ title Who draws on my roofs?
+  @ wait 1.6
+
+scene chalk_halla with halla
+  day: chalk_day
+  halla (calm): There are eleven arrows, one ring and a thing with dots. Rasmus has counted. It is not forbidden to draw on a roof. I have looked.
+  you (thinking): When did they come?
+  halla (thinking): In the night. I thought that it was you.
+  * It's not my writing.
+    halla (doubt): I did not know that an arrow had writing.
+    you (calm): They do.
+  * I use a map, like everybody else.
+    halla (calm): You have never used a map. You have used my map as a hat.
+
+scene chalk_aino with aino
+  day: chalk_day
+  if: not fact bag_blows
+  priority: 2
+  @ film
+  @ put aino aino_s
+  @ put you lind_front21
+  @ face aino you
+  @ face you aino
+  @ two you aino
+  aino (happy): Good morning, Queen of the Skies! There's flour on my roof! And it isn't flour! And it isn't mine!
+  @ close you
+  you (calm): Chalk. Did you see who?
+  @ close aino
+  @ feel aino thinking
+  aino (thinking): I start at three. I heard feet. They were small. They went pit-pit-pit, and then they stopped for a very long time. And then it said "One, two, two and a half".
+  @ close you
+  @ feel you thinking
+  > That's how you count when you don't want to jump.
+  @ sound catch
+  @ shot 6 9 -16 look -10 5 -44
+  > Something moves. Over there, behind the canal. A small bag on a string, on Hilda's roof. Somebody has just let go of it, and the wind hasn't.
+  @ close you
+  @ feel you brave
+  > There'll be a name in it. There's always a name.
+  ! fact bag_blows
+  ! run bag_run
+
+run bag_run like door
+  day: chalk_day
+  if: fact bag_blows
+  late: bag_late
+  go: THE CHALK BAG! Down to the canal, and over the raft!
+  leg: HILDA'S DOOR! It's rolling off the roof!
+  then: bag_got
+
+scene bag_got at call
+  day: chalk_day
+  ! fact got_bag
+  ! then bag_open
+
+scene bag_late at call
+  day: chalk_day
+  ! fact wet_bag
+  ! then bag_open
+
+scene bag_open at call
+  day: chalk_day
+  @ film
+  @ put hilda hilda_book_s
+  @ put you you_hil_s
+  @ face hilda you
+  @ face you hilda
+  @ shot -10 2.8 -43.6 look -17 1 -50.8
+  [if fact got_bag] > It comes off the gutter. I've got it before it knows. Hilda puts down her cup. She doesn't clap, but she does put down her cup.
+  [if fact wet_bag] > It goes over the gutter, and over me, and into the canal. I get it out with Hilda's umbrella. It drips white.
+  @ close hilda
+  hilda (stern): First: that's my gutter. Second: that was a child. Third: she said "sorry" to my chimney.
+  @ close you
+  you (doubt): She?
+  @ close hilda
+  hilda (calm): Plaits. About so high. She stood up there and looked at the gap for eleven minutes. Then she went round by the stairs. I thought that was very sensible.
+  @ close you
+  @ sound paper
+  @ feel you thinking
+  > An old sock with chalk in it. And on the side there's a print. Somebody's wiped a hand there. It's the size of a bun.
+  > Noa's got long fingers. So it isn't Noa. And there's an N on the bag.
+  ! fact small_hand
+  ! xp 40 A hand as big as a bun
+  @ close hilda
+  @ feel hilda thinking
+  hilda (thinking): Is that somebody you know, N?
+  @ close you
+  @ feel you worried
+  you (calm): That's very kind of you, to ask.
+  > I hear it myself. I only talk like that when I'm about to fall off something.
+
+scene chalk_rasmus with rasmus
+  day: chalk_day
+  rasmus (happy): Okay, so I tried one! The arrow by the sail loft! It says "jump", doesn't it?
+  you (shocked): Did you jump?
+  rasmus (shy): I stepped. Quite firmly.
+  * That one means "don't".
+    rasmus (shocked): It's got an ARROW on it!
+    you (calm): And a ring. A ring's "don't".
+    ! trust rasmus +1
+  * How far did you get?
+    rasmus (warm): Down! I got all the way down!
+
+scene chalk_pip with pip
+  day: chalk_day
+  pip (warm): You came to my window this morning, dear. You were a good deal shorter, and you wanted to know if I'd ever seen you jump.
+  you (doubt): What did you say?
+  pip (happy): I said that I'd seen you land, dear. It's the part I like.
+
+scene chalk_dusk at dusk
+  day: chalk_day
+  @ film
+  @ light 0.9
+  @ put you roof_s
+  @ shot 42 11 -11 look 36 9 -18.6
+  > Three parcels. No girl. I've looked under every roof hatch in Onni.
+  @ close you
+  @ feel you thinking
+  > I sit on the edge. There's something new here. It's been drawn since this morning. A thing with three dots.
+  > Three dots is "wait for me".
+  @ feel you worried
+  > We used to put that one up on the water tower. Noa always drew it. I never did wait very well.
+
+# ---- Day 2 ----
+
+day kid_day question: Tuesday: proof
+  recap: Somebody's chalking arrows on the roofs, in a code that only you and Noa know. It isn't Noa. It's a girl with plaits and small hands, and she's got Noa's chalk bag. She drew three dots by your feet last night. It means "wait for me".
+  start: you_desk11
+  place halla: halla_desk11
+  place rasmus: rasmus_door
+  place eino: eino_net
+  place juho: juho_home
+  place hilda: hilda_book_s
+  place aino: aino_s
+  place pip: nowhere
+  place ada: nowhere
+  goal: The girl has got to sleep somewhere. Ask Juho. He counts everything that goes past his door.
+  goal if seen kid_juho: Eino has got a boat on the east quay, at the end of the canal. Ask him.
+  goal if fact boat_goes, not fact boat_got, not fact boat_wet: SHE'S IN THE BOAT! Down to the canal, and over the boats after her!
+  goal if fact ada_told: Finish the day.
+  until: fact ada_told
+
+scene kid_dawn at dawn
+  day: kid_day
+  @ film
+  @ put you you_desk11
+  @ put halla halla_desk11
+  @ face you halla
+  @ face halla you
+  @ shot 9 2.4 -5 look 13.4 1 -10.4
+  > Tuesday. Wet tiles. So I'm downstairs, with everybody else.
+  @ close halla
+  halla (thinking): Aino is missing six buns. There is eleven öre on the plate, and a note. "This is all I've got. True." It is signed with an arrow.
+  @ close you
+  @ feel you thinking
+  > She pays. She says sorry to chimneys. What does somebody like that want on a roof?
+
+scene kid_juho with juho
+  day: kid_day
+  juho (thinking): One girl. Plaits. Six buns. She passed at 2110, and she asked me how high a person can fall from without it mattering. I worked it out for her.
+  you (worried): You did WHAT?
+  juho (worried): It depends on the bins!
+  * Where did she go?
+    juho (thinking): East, along the quay. She was counting the boats. She counted them aloud, and she got it right. I noticed that.
+  * It always matters, Juho.
+    juho (shy): That's what I said at the end. I said, "Forty centimetres. And even then."
+    ! trust juho +1
+
+scene kid_eino with eino
+  day: kid_day
+  if: seen kid_juho, not fact boat_goes
+  priority: 2
+  eino (doubt): Hm. A girl? There's one asleep under the tarpaulin. In the grey boat. I gave her a herring.
+  you (warm): Which grey boat?
+  eino (thinking): The one that goes at ten.
+  > It's ten.
+  eino (calm): Hm. That one there. That's going.
+  ! fact boat_goes
+  ! then kid_go
+
+scene kid_go at call
+  day: kid_day
+  @ film
+  @ put boat boat_s
+  @ put you aatos_go30
+  @ sound horn
+  @ shot 30 6 -24 look 40 0.6 -31.6
+  > It's cast off. There's a bit of a plait sticking out. She hasn't woken up.
+  @ close you
+  @ feel you brave
+  > Next stop's the open sea.
+  ! run boat_run
+
+run boat_run like pencil
+  day: kid_day
+  if: fact boat_goes
+  late: boat_late
+  pace: 1.12
+  go: THE GREY BOAT! Down to the canal!
+  leg: OVER THE BOATS! Before it's past the quay!
+  then: boat_there
+
+scene boat_there at call
+  day: kid_day
+  ! fact boat_got
+  ! then ada_talks
+
+scene boat_late at call
+  day: kid_day
+  ! fact boat_wet
+  ! then ada_talks
+
+scene ada_talks at call
+  day: kid_day
+  @ film
+  @ put ada ada_can
+  @ put you you_can
+  @ face ada you
+  @ face you ada
+  @ shot -3 2 -20.6 look 4.8 0.8 -22.4
+  [if fact boat_got] > I land in a heap of nets. The tarpaulin sits up. It says "THAT was a seven."
+  [if fact boat_wet] > I'm short by a hand. It's a cold canal. When I come up there's a face looking at me over the side. "THAT was a two," it says.
+  @ close ada
+  @ feel ada doubt
+  ada (stern): Are you her? You don't look like her. She's taller. Everybody says so.
+  @ close you
+  you (calm): Who's everybody?
+  @ close ada
+  ada (thinking): The next block. They say she jumped the water tower, in the rain. I say it's not possible. I've measured it. I've come for proof. Did you? True or not?
+  @ close you
+  @ feel you thinking
+  > It's a hundred and ten kilometres from the next block. She's walked half of it. You can see it on the shoes.
+  you (warm): True. It was a very stupid thing to do.
+  @ close ada
+  @ feel ada shocked
+  ada (shocked): Noa said that you'd say that!
+  @ close you
+  @ feel you worried
+  you (doubt): Did she teach you the arrows?
+  @ close ada
+  @ feel ada sad
+  > She pulls her plait. She does it hard, as if there was a bell on it.
+  ada (sad): She teaches all of us. How to land. She gives us points. And then on Monday she didn't come. There wasn't a note, or anything. Her shoes were gone from the roof hatch.
+  ada (doubt): So I thought she'd be with you. I drew where she'd see it. ...She isn't here. Is she?
+  @ close you
+  @ feel you shocked
+  > No note. Shoes gone from the hatch.
+  > That isn't how Noa leaves. That's how I leave. I did it three years ago. I did it exactly like that.
+  ! fact ada_told
+  ! xp 40 Shoes gone from the hatch
+  @ close ada
+  @ feel ada thinking
+  ada (thinking): Did you get her letters? She writes to you. She does it on the hatch, with her tongue out.
+  @ close you
+  @ feel you wince
+  you (calm): Yes, thank you. They were very nice.
+  > There were six. I've read five of them.
+  @ close ada
+  ada (brave): I'm not going home before I've found her. You can't make me. I've got two buns left.
+  * [big ada=stay] Then you'll need a bed.
+    @ close ada
+    @ feel ada warm
+    ada (doubt): Just like that? ...Is that a trick?
+  * [big ada=write] Write to your mother first. Now.
+    @ close ada
+    @ feel ada stern
+    ada (stern): You didn't write to anybody.
+    you (sad): No. So write.
+
+scene kid_aino with aino
+  day: kid_day
+  aino (warm): Six buns! She can have six more! Tell her that the eleven öre's going in a frame!
+
+scene kid_dusk at dusk
+  day: kid_day
+  @ film
+  @ light 0.92
+  @ put you table_you9
+  @ put ada table_halla8
+  @ put pip table_pip8
+  @ face you ada
+  @ face ada pip
+  @ face pip ada
+  @ shot 8.4 2.6 -42.6 look 2.4 1 -48.6
+  > Four bowls of soup. She eats like somebody who's jumping over something.
+  @ close ada
+  ada (thinking): Why did YOU go?
+  @ close pip
+  > Mrs Pip finds that she's got something to do with the bread.
+  @ close you
+  @ feel you worried
+  you (calm): What a good question.
+  @ close ada
+  @ feel ada doubt
+  ada (doubt): That isn't an answer. True or not?
+  @ close you
+  @ feel you sad
+  > True.
+  @ title Why did Noa go?
+  @ wait 1.6

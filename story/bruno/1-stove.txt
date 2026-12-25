@@ -1,0 +1,409 @@
+# ---- Part 1, Onni. Day 1, Monday: ninety kilos. Day 2, Tuesday: address 12. ----
+flag asked_where
+flag book_going
+flag book_dry
+flag book_wet
+flag not_sold
+flag address12
+flag map_seen
+flag lorry_leaves
+flag lorry_met
+flag lorry_gone
+flag corner_cut
+
+stand you_told_b 13.2 0 -8.6 90: the post office
+stand gerda_in 15.6 0 -8 -110: the post office
+stand gerda_case 16.4 0 -8.6 20: the post office
+stand hild_van 10 0 -51 -90: Hilda's street
+stand halme_book_b -14.6 0 -50.6 -100: Hilda's front door
+stand you_book_b -16.4 0 -49.8 80: Hilda's front door
+stand van_book_b -13 0 -47.6 -90: Hilda's front door
+stand gerda_night -4 0 -21.6 60: the canal
+
+day stove_day round: Monday: ninety kilos
+  recap: You're Bruno. You carry things. You did it for the company for nine years, and now you do it for the post. When somebody has a piano, the company still borrows you. You only ever ask one question: "Where do you want it?" It has always been enough.
+  start: you_desk11
+  place halla: halla_desk11
+  place gerda: gerda_in
+  place hilda: hilda_sit8
+  place halme: lind_halla
+  place pip: pip_front
+  place rasmus: rasmus_door
+  place eino: eino_net
+  goal: Halme drives for the company. He's outside the post office. Ask him about the old waybills.
+  goal if fact book_going, not fact book_dry, not fact book_wet: THE WAYBILLS ARE GOING! Over the canal, to Hilda's front door!
+  goal if fact address12: Do your round: three parcels. Then finish the day.
+  until: fact address12, mail 3
+
+scene stove_dawn at dawn
+  day: stove_day
+  @ film
+  @ put halla halla_desk11
+  @ put you you_desk11
+  @ put gerda gerda_in
+  @ put suitcase gerda_case
+  @ face you halla
+  @ face halla you
+  @ face gerda you
+  @ shot 9 2.4 -5 look 13.4 1 -10.4
+  > Monday. Fourteen parcels. One armchair. One lady, on a suitcase.
+  @ two you halla
+  halla (calm): There are fourteen parcels. The lady is not one of them. She has been here since six o'clock.
+  @ close gerda
+  @ face you gerda
+  gerda (stern): You're him. You've got the same hands. You took my stove.
+  @ close you
+  @ feel you thinking
+  > I've taken a lot of stoves.
+  you (calm): Which?
+  @ close gerda
+  gerda (stern): Black. One leg's shorter than the others. It stood on half a slate.
+  @ close you
+  you (calm): Number seven. Sandvik. Ninety kilos. And a slate.
+  @ close gerda
+  @ feel gerda doubt
+  > She hadn't thought that I'd know.
+  gerda (sad): Thirty-one years, I had that post office. You folded my tablecloth. You did it very nicely. And then you carried it all out, and you were done by eleven.
+  @ close you
+  you (calm): Four trips.
+  @ close gerda
+  gerda (brave): I've got a new kitchen. It's cold. I've come for my stove. So where did you put it?
+  @ close you
+  @ feel you doubt
+  > That's my question. I'm the one who asks that.
+  you (doubt): Carried it.
+  @ close gerda
+  gerda (stern): Where TO?
+  @ close you
+  @ feel you worried
+  > The van. I carried it to the van. I shut the door. I went home and ate.
+  ! fact asked_where
+  @ title Where did the stove go?
+  @ wait 1.6
+
+scene stove_gerda with gerda
+  day: stove_day
+  gerda (calm): You put the clock in a blanket. I saw you. You wound the string round it twice. You don't do that with rubbish.
+  * It was going. You don't stop a clock.
+    gerda (warm): No. You don't, do you?
+    ! trust gerda +1
+  * It was on the list. "Clock, one."
+    gerda (doubt): Was I on the list?
+    you (calm): No.
+    gerda (tired): No. I sat on the stairs. You walked round me. Four trips.
+
+scene stove_halme with halme
+  day: stove_day
+  if: not fact book_going
+  @ film
+  @ put halme lind_halla
+  @ put van van_d8
+  @ put you stove_you28
+  @ face halme you
+  @ face you halme
+  @ two you halme
+  you (calm): Stove. Sandvik. Two years ago. Where did it go?
+  @ close halme
+  halme (doubt): That'd be before my... I only do letters. There's a book. With all the waybills in. It says where everything... um.
+  @ close you
+  you (calm): Where's the book?
+  @ close halme
+  @ feel halme worried
+  halme (worried): It's in the van. It's old paper. I'm to drop it at Hilda's, and she sort of... she lights her fire with it. At ten.
+  @ close you
+  > It was four minutes to.
+  @ close halme
+  halme (shy): I'm not supposed to be late.
+  @ sound van
+  @ go van van_gone8
+  @ close you
+  @ feel you shocked
+  > He's a nice man. He'd left while I was still nodding.
+  ! fact book_going
+  ! run book_run
+
+stand van_d8 6 0 -7 180: the post office
+stand van_gone8 6 0 14 0: the post office
+
+run book_run like door
+  day: stove_day
+  if: fact book_going
+  late: book_late
+  go: THE BOOK! Down to the canal, and over the raft!
+  leg: HILDA'S DOOR! Up the street, before she lights it!
+  then: book_got
+
+scene book_got at call
+  day: stove_day
+  ! fact book_dry
+  ! then book_read
+
+scene book_late at call
+  day: stove_day
+  ! fact book_wet
+  ! then book_read
+
+scene book_read at call
+  day: stove_day
+  @ film
+  @ put van van_book_b
+  @ put halme halme_book_b
+  @ put you you_book_b
+  @ put hilda hilda_sit8
+  @ put ledger rag_ledge21
+  @ face halme you
+  @ face you halme
+  @ shot -10 2.8 -43.6 look -16.8 1 -50.6
+  [if fact book_dry] > Hilda had the match in her hand. I took the book. She blew the match out, and she looked at me as if I was a letter with too many stamps on.
+  [if fact book_wet] > The first page was gone. Hilda had put it out with her tea. The rest was brown, and you could read it.
+  @ close hilda
+  @ feel hilda thinking
+  hilda (thinking): First: that isn't kindling. Second: you're out of breath, and I've never seen that. So what's in it?
+  @ close you
+  @ sound paper
+  > My own crosses. I don't write. I put a cross. Eleven pages, and eleven crosses.
+  > Number one. Stove, counter, clock, chair. Number two. Stove, counter, clock, bench.
+  @ close hilda
+  hilda (calm): There's a column for the price. It's empty. Nobody has paid for any of this, and nobody has been paid. What does that tell you?
+  @ close you
+  you (thinking): Not sold.
+  ! fact not_sold
+  > And at the bottom, where it says TO. It was the same on all eleven. I'd put my cross right next to it.
+  @ feel you worried
+  you (doubt): "Address 12."
+  @ close hilda
+  @ feel hilda stern
+  hilda (stern): That isn't an address. An address has a street. I've sorted for sixty-one years. There isn't one.
+  ! fact address12
+  ! xp 40 Eleven crosses
+  @ close you
+  @ feel you thinking
+  > Nine years. I'd never read past "Stove, one".
+
+scene stove_pip with pip
+  day: stove_day
+  pip (warm): You will take care on the step, dear? The last strong man I had went straight through it. He was very nice about it.
+  * Which step?
+    pip (happy): That one, dear. Oh. Yes. That one.
+  * I'll carry the step in too.
+    pip (warm): Put it anywhere, dear. Not on the cat.
+    ! trust pip +1
+
+scene stove_rasmus with rasmus
+  day: stove_day
+  rasmus (happy): Okay, so she's from SANDVIK! That's two boats and a bus! She's asked me eleven times if I'm eating! Is it true that you carried a piano up a lighthouse?
+  you (calm): No.
+  rasmus (thinking): Halfway?
+  you (calm): Organ.
+
+scene stove_dusk at dusk
+  day: stove_day
+  @ film
+  @ light 0.88
+  @ put you night_you
+  @ put gerda gerda_night
+  @ face you gerda
+  @ face gerda you
+  @ shot -3 2 -20.6 look 4 0.8 -22.6
+  > Three parcels, delivered. One question, not delivered.
+  @ go gerda canal_g
+  @ wait 1.2
+  @ shot 8 2.2 -23.6 look 2.6 1 -22
+  gerda (thinking): There's nothing wrong with my new one. It's electric. It's got a light on it that says when it's hot. But you can't sit with it.
+  @ close you
+  you (thinking): What did you do? When it was cold, and there wasn't any post?
+  @ close gerda
+  @ feel gerda warm
+  gerda (warm): People came anyway. I put the coffee on. They'd stand there and look at the wall for a bit, and then they'd go home.
+  @ close you
+  @ feel you doubt
+  > The wall. I tried to remember the wall. I've got it all in my head, kilo by kilo. I hadn't got anything for the wall.
+
+stand canal_g 1.6 0 -21.8 -100: the canal
+
+# ---- Day 2 ----
+
+day address question: Tuesday: address 12
+  recap: Gerda wants her stove back. You carried it, and you never asked where it went. It wasn't sold. On all eleven waybills it says "Address 12", with your cross beside it. Hilda says that there's no such address.
+  start: you_desk11
+  place halla: halla_desk11
+  place gerda: gerda_in
+  place hilda: hilda_desk11
+  place vesa: vesa_school22
+  place juho: juho_home
+  place ilmari: tower_foot22
+  place eino: eino_net
+  goal: Ask Halla about address 12. She's at the post office.
+  goal if seen address_halla: The school has an old map of the post road. Vesa is in the school yard, behind the clock tower.
+  goal if fact lorry_leaves, not fact lorry_met, not fact lorry_gone: GERDA'S GOING HOME! Catch her at the post office before the lorry leaves!
+  goal if fact corner_cut: Finish the day.
+  until: fact corner_cut
+
+scene address_dawn at dawn
+  day: address
+  @ film
+  @ put halla halla_desk11
+  @ put you you_desk11
+  @ put gerda gerda_in
+  @ face halla you
+  @ face you halla
+  @ face gerda you
+  @ shot 9 2.4 -5 look 13.4 1 -10.4
+  > Tuesday. I'd slept badly. I'd slept like somebody who's put something down, and can't remember where.
+  @ close gerda
+  gerda (calm): The milk lorry goes at noon. I'll be on it, I should think. I only came to ask.
+
+scene address_halla with halla
+  day: address
+  halla (thinking): Address 12. I do not have it. I have a street 12, a road 12, and a Mr Twelve in the Harbour.
+  you (doubt): Eleven post offices. Were they numbered?
+  halla (calm): Yes. By the road. It was one post road, from the cliffs to the mountains. Number one, number two, and so on. It was before my time.
+  * So number twelve is a post office?
+    halla (doubt): There were eleven. You closed them.
+    you (sad): Carried them.
+  * Where does the road end?
+    halla (thinking): I do not know. That is not an answer that I like to give.
+  halla (calm): There is a map at the school. The children draw ships on it. Ask Vesa.
+  ! xp 20 One post road
+
+scene address_gerda with gerda
+  day: address
+  if: not fact map_seen
+  gerda (calm): You've got a grandmother. I can tell. You wipe your feet.
+  you (calm): Hedvig.
+  gerda (warm): Do you write to her?
+  * I send money.
+    gerda (thinking): What does she write back?
+    you (sad): "Eat something."
+  * Can't spell.
+    gerda (calm): Nor could half of Sandvik. I did it for them. You'd be surprised how short they are, the good ones.
+
+scene address_vesa with vesa
+  day: address
+  if: seen address_halla, not fact map_seen
+  priority: 2
+  @ film
+  @ put vesa vesa_school22
+  @ put you you_v_b
+  @ face vesa you
+  @ face you vesa
+  @ two you vesa
+  vesa (happy): The post road? Yes! It's on the wall, we use it for, hands, Otto, both hands, we use it for sums! If a letter walks eleven miles!
+  @ shot -10 2.8 -74 look -5.4 1.2 -79.6
+  @ sound paper
+  > It's a big map. It's got a red line on it, along the whole coast and up into the mountains. There's a small horn at every stop, and a number.
+  @ close you
+  > One, at the cliffs. Nine, ten, eleven. I put my finger on every one. I've been in all of them. I've had all of them on my back.
+  @ feel you doubt
+  > The line went on after eleven. It went up. And then there wasn't any map.
+  @ close vesa
+  @ feel vesa doubt
+  vesa (doubt): Oh. That corner. That's been, that isn't Otto. That's scissors. That was very straight scissors.
+  ! fact map_seen
+  @ close you
+  you (thinking): Who's had it?
+  @ close vesa
+  vesa (thinking): The company borrowed it, for the, down, please, for an exhibition. It came back in a tube. With a thank-you note!
+  @ close you
+  @ feel you shocked
+  > So there IS a twelve. Everything I'd carried had gone there. And somebody had cut it out, and said thank you.
+  @ sound bell
+  @ close vesa
+  vesa (calm): That's a quarter to twelve. It's a minute fast. Children! Milk lorry! Stand BACK from the road!
+  @ close you
+  @ feel you shocked
+  > The lorry. Gerda was going home without her stove. And I had something to tell her, for once.
+  ! fact lorry_leaves
+  ! run lorry
+
+stand you_v_b -7.6 0 -77.4 130: the school yard
+
+run lorry like six
+  day: address
+  if: fact lorry_leaves
+  late: lorry_late
+  go: THE MILK LORRY! Down the street to the canal!
+  leg: OVER THE BOATS! It's outside the post office!
+  then: lorry_there
+
+scene lorry_there at call
+  day: address
+  ! fact lorry_met
+  ! then gerda_told
+
+scene lorry_late at call
+  day: address
+  ! fact lorry_gone
+  ! then gerda_told
+
+scene gerda_told at call
+  day: address
+  @ film
+  @ put gerda gerda_in
+  @ put you you_told_b
+  @ put suitcase gerda_case
+  @ face gerda you
+  @ face you gerda
+  @ shot 10 2.4 -3.4 look 14.6 1 -8
+  [if fact lorry_met] > She'd got one foot on the step of the lorry. I lifted her down. I asked first.
+  [if fact lorry_gone] > The lorry had gone. She was standing there with her umbrella. "I'd forgotten it," she said. She'd got two in her suitcase already.
+  @ two you gerda
+  you (brave): Number twelve. It's real. It's at the end of the road.
+  @ close gerda
+  @ feel gerda doubt
+  gerda (doubt): There wasn't a twelve. There was the horn on the map. We used to say it when somebody was late. "He's been to number twelve."
+  @ close you
+  you (calm): Somebody took your stove there. They took all of them there.
+  @ close gerda
+  @ feel gerda thinking
+  gerda (thinking): Whatever for?
+  @ close you
+  @ feel you thinking
+  > Nobody drives ninety kilos over a mountain, eleven times, if he doesn't want it.
+  ! fact corner_cut
+  * [big gerda=find] I'll find it. Stay here.
+    @ close gerda
+    gerda (warm): At my age? On a clerk's pay? ...Is there cake?
+  * [big gerda=home] Go home. I'll write to you.
+    @ close gerda
+    gerda (sly): You put a cross.
+    you (calm): I'll write a cross.
+  ! xp 30 There is a number twelve
+
+scene address_juho with juho
+  day: address
+  juho (thinking): If you carry ninety kilos for forty metres, and you do it for nine years, you've lifted a ferry. I've worked it out. Twice. Do you FEEL that you've lifted a ferry?
+  you (calm): Tuesdays.
+
+scene address_ilmari with ilmari
+  day: address
+  ilmari (shy): You didn't... no. You wouldn't know. Number seven had a very fine clock. It was one of my father's. I do wonder, sometimes, if anybody winds it.
+  * I put it in a blanket.
+    ilmari (warm): Did you? Oh, that's... Thank you. Nobody told me about the blanket.
+    ! trust ilmari +1
+  * I'll look for it.
+    ilmari (thinking): Eight days. It goes for eight days, if you're gentle with it. After that it's only furniture.
+
+scene address_dusk at dusk
+  day: address
+  @ film
+  @ light 0.92
+  @ put you you_desk11
+  @ put halla halla_desk11
+  @ put gerda gerda_in
+  @ face you gerda
+  @ face gerda you
+  @ face halla gerda
+  @ shot 17 2.4 -4.4 look 12.4 1 -10
+  gerda (thinking): You did take everything. I'll say that for you. Every cup. But it was gone when you came, the thing on the wall.
+  @ close you
+  @ feel you doubt
+  you (doubt): What thing?
+  @ close halla
+  @ feel halla thinking
+  halla (thinking): I would also like to know. We have a pale patch on ours. It was there when I came. I have a calendar over it.
+  @ close you
+  @ feel you worried
+  > And then I saw them. All eleven walls. There was a pale patch on every one, and four small holes. I'd walked past it every time.
+  @ title What hung on the wall?
+  @ wait 1.6

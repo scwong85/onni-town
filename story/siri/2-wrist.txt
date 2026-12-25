@@ -1,0 +1,357 @@
+# ---- Part 2. Day 3, Thursday: a cup in the left hand. Day 4, Friday: Fog Point. ----
+flag sat_there
+flag left_hand
+flag cup_goes
+flag cup_got
+flag cup_swim
+flag used_to
+flag ada_out
+flag ada_dry
+flag ada_wet
+flag wrist_known
+
+stand ada_pip_s 2.6 0 -46.6 160: Mrs Pip's front door
+stand aarne_s -84.6 7.5 -60.8 -130: the lighthouse in Onni
+stand meri_s -106 0.72 -71.2 -60: the boat
+stand you_boat_s -107.2 0.72 -70.4 100: the boat
+stand ada_rock_s -89.4 0 -374.8 40: the lighthouse rock
+stand torsti_s4 -86.4 0 -374.6 -60: the lighthouse rock
+stand you_rock_s -88 0 -373.2 -150: the lighthouse rock
+stand ada_smoke -30.4 0 -309.8 100: the smokehouse
+
+day path climb: Thursday: the left hand
+  task: none
+  recap: The girl's called Ada, and she's come a hundred and ten kilometres to ask if you're real. Noa taught her the code. And Noa has gone, without a note, just the way that you once left Noa. She wrote to you once that she'd been here, and that she sat on the lighthouse path and watched you.
+  start: pip_you24
+  place pip: pip_door24
+  place ada: ada_pip_s
+  place henrik: henrik_s
+  place aarne: nowhere
+  place aino: aino_s
+  place meri: nowhere
+  goal: Noa once sat on the lighthouse path. Ask Henrik, at the foot of the cliffs. Everybody has to go past him.
+  goal if fact sat_there: Mrs Pip lent somebody a cup that day. She's at her front door, behind the canal.
+  goal if fact cup_goes, not fact cup_got, not fact cup_swim: MERI'S SAILING WITH THE CUP! Up the cliffs, past the lighthouse, and down to her boat!
+  goal if fact left_hand: Finish the day.
+  until: fact left_hand
+
+stand henrik_s -60.8 0 -43.4 60: the rope walk
+
+scene path_dawn at dawn
+  day: path
+  @ film
+  @ put you pip_you24
+  @ put ada ada_pip_s
+  @ put pip pip_door24
+  @ face ada you
+  @ face you ada
+  @ shot 9.6 2.6 -41.6 look 3 1 -48
+  > Thursday. Dry. Ada's been up since five. She's asked the milkman for proof of the milk.
+  @ close ada
+  ada (stern): You said that she'd been here. When? Did you talk to her?
+  @ close you
+  @ feel you worried
+  > "I came. You didn't see me." That was the last letter. I read it standing up, in the hall. I thought: I'll answer that when I've got time.
+  you (sad): I didn't see her.
+  @ close ada
+  @ feel ada doubt
+  ada (doubt): But you're the one who looks.
+
+scene path_henrik with henrik
+  day: path
+  if: not fact sat_there
+  priority: 2
+  henrik (calm): A girl with short hair? In the autumn. She went up at one. Stop there. She came down when the lamps were lit.
+  you (thinking): What did she do up there?
+  henrik (thinking): Sat. Her chin went from one side to the other. I looked where she was looking. It was you.
+  you (doubt): For how long?
+  henrik (calm): Five hours and a half. I've got rope that hasn't been looked at as long as that.
+  * Did she say anything?
+    henrik (thinking): "She's got better." That's all. She sounded as if somebody had handed her a bill.
+  * Why didn't she call to me?
+    henrik (thinking): I asked her that. She said that you'd have waved. And then you'd have jumped.
+  ! fact sat_there
+  ! xp 20 Five hours and a half
+
+scene path_ada with ada
+  day: path
+  ada (thinking): I've got a list. Things about you that are true, and things that aren't. "Can walk on a gutter." True. "Isn't afraid of anything." I haven't got anywhere to put that one.
+  * I'm afraid of stairs.
+    ada (doubt): Nobody's afraid of stairs.
+    you (calm): You never know who's coming up them.
+  * Put it under "not".
+    ada (thinking): What are you afraid of?
+    you (calm): Thank you for asking.
+    ada (stern): You do that. When it's something real, you go all polite.
+    ! trust ada +1
+
+scene path_pip with pip
+  day: path
+  if: fact sat_there, not fact cup_goes
+  priority: 2
+  @ film
+  @ put pip pip_door24
+  @ put you pip_you24
+  @ put ada ada_pip_s
+  @ face pip you
+  @ face you pip
+  @ two you pip
+  pip (warm): Oh yes, dear. Noa. She was cold. I lent her the blue cup, the one with two ears. She asked for it specially. Most people only want the one.
+  @ close you
+  @ feel you thinking
+  you (doubt): Two handles?
+  @ close pip
+  pip (thinking): So that you can take it with either hand, dear. She took it with the left. She did spill a bit. And she brought it back washed, with something in it.
+  @ close ada
+  @ feel ada shocked
+  ada (shocked): What was IN it?
+  @ close pip
+  pip (doubt): A bit of paper. I never read other people's cups, dear. I put it on the shelf. And this morning I gave the cup to Meri. She wanted something blue to look at.
+  @ sound horn
+  @ shot -96 12 -57 look -107 1 -71
+  > There's a sail below the cliffs. It's going up.
+  ! fact cup_goes
+  ! run cup_run
+
+run cup_run like answers
+  day: path
+  if: fact cup_goes
+  late: cup_late
+  go: THE BLUE CUP! Along the canal, to the foot of the cliffs!
+  leg: UP THE CRATES! To the top of the cliff!
+  leg: PAST THE LIGHTHOUSE, AND JUMP! She's casting off!
+  then: cup_there
+
+scene cup_there at call
+  day: path
+  ! fact cup_got
+  ! then cup_read
+
+scene cup_late at call
+  day: path
+  ! fact cup_swim
+  ! then cup_read
+
+scene cup_read at call
+  day: path
+  @ film
+  @ put boat boat_near9
+  @ put meri meri_s
+  @ put you you_boat_s
+  @ face meri you
+  @ face you meri
+  @ shot -96 14 -58 look -107 1 -71
+  [if fact cup_got] > Look. Wind. Rope, boom, bucket. Then jump. Meri doesn't turn round. She says that I've changed the light.
+  [if fact cup_swim] > I look too long. I go in a metre behind her. She throws me a rope. She does it without stopping her brush.
+  @ close meri
+  meri (thinking): Your friend with the wrong hand. Yes. I drew her. She sat so still that I got both ears. There.
+  @ close you
+  @ sound paper
+  @ feel you thinking
+  > It's Noa. It's the back of her head, mostly. She's got the cup in her left hand. The right one's in her lap, like something she's looking after for somebody.
+  > She's right-handed. She used to throw me things without looking.
+  ! fact left_hand
+  @ close you
+  > The paper's still in the cup. It isn't to me. It isn't to anybody. It's a jump with points. "Kerb. 15 cm. Four out of ten."
+  @ feel you worried
+  > Fifteen centimetres. She used to do the roofs with a bag of oranges.
+  ! xp 40 Four out of ten
+
+scene path_aino with aino
+  day: path
+  aino (warm): The quiet one with the short hair? I told her all about you! The dive past the bell tower! I did it with a bun! She laughed, and she bought the bun.
+  you (sad): What did you call me?
+  aino (happy): What I always call you! Queen of the Skies!
+
+scene path_dusk at dusk
+  day: path
+  @ film
+  @ light 0.9
+  @ put you roof_s
+  @ shot 42 11 -11 look 36 9 -18.6
+  > I went over the whole town that day. I did the dive. I did it twice, because it was a nice evening.
+  @ close you
+  @ feel you sad
+  > She sat over there, with a cup. And I was showing off for a gull.
+
+# ---- Day 4 ----
+
+day wrist question: Friday: I used to
+  elsewhere fogpoint: Fog Point
+  recap: Noa sat on the lighthouse path for a whole afternoon and watched you. She held her cup in her left hand, and she's right-handed. She'd given herself four out of ten, for a kerb. The mail boat remembers her: from Onni she went on to Fog Point. Ada's come with you.
+  start: greta_you
+  place greta: greta_door
+  place ada: ada_smoke
+  place maja: maja_stall
+  place timo: timo_you
+  place sanna: sanna_door
+  place saari: saari_door
+  place torsti: nowhere
+  goal: Noa slept here for a week. Ask Greta, at the smokehouse.
+  goal if seen wrist_greta: Timo's mum looks at everybody's knees and elbows. Ask Sanna. She lives in the second house from the lighthouse.
+  goal if fact ada_out, not fact ada_dry, not fact ada_wet: ADA'S OUT AT THE LIGHTHOUSE! Along the shore, before the tide takes the path!
+  goal if fact wrist_known: Finish the day.
+  until: fact wrist_known
+
+scene wrist_dawn at dawn
+  day: wrist
+  @ film
+  @ put greta greta_door
+  @ put you greta_you
+  @ put ada ada_smoke
+  @ face greta you
+  @ face you greta
+  @ face ada greta
+  @ shot -22 2.4 -316 look -28.6 1 -311.8
+  > Friday. Fog Point. Low roofs. They've got moss on, and they're all one jump apart. It's a village for beginners.
+  @ close ada
+  ada (thinking): She'd like it here. Everything's a two.
+
+scene wrist_greta with greta
+  day: wrist
+  if: not seen wrist_sanna
+  priority: 2
+  greta (happy): Noa! Yes! She slept with the haddock! She carried for me! She carried on her HEAD, like in a picture!
+  you (doubt): Why on her head?
+  greta (thinking): That's what I said! I said, "You've got two hands, girl." And she said, "One and a half."
+  ada (doubt): That's a joke. True or not?
+  greta (sad): She did laugh. I gave her a second plate.
+  * What did she do in the evenings?
+    greta (thinking): She sat on my step and looked at the roofs. The way I look at cake, now that I'm not allowed it.
+  * Why did she leave?
+    greta (doubt): There was a sailor here. He'd been in Onni, and he told us about YOU. The dive and all. I thought that she'd be pleased! In the morning she'd folded the blanket.
+  ! xp 20 One and a half
+
+scene wrist_timo with timo
+  day: wrist
+  timo (brave): Noa taught me to land and you do it like a cat and not like a potato and I asked her to do the big one from the smokehouse and she said "I used to".
+  you (sad): What else did she say?
+  timo (thinking): She said "Look first" and I looked and she said "What do you see?" and I said a barrel and she said "Good, that's the whole thing".
+  ! fact used_to
+
+scene wrist_maja with maja
+  day: wrist
+  maja (calm): Eight days. She paid for nine. One question, one herring.
+  * What did she ask you?
+    maja (thinking): If I'd heard of a Siri. I said yes. She put the herring back.
+  * Did you see her hand?
+    maja (doubt): She can count to five on the left. On the right she stopped at three. I counted.
+
+scene wrist_sanna with sanna
+  day: wrist
+  if: seen wrist_greta, not fact ada_out
+  priority: 2
+  @ film
+  @ put sanna sanna_door
+  @ put you sanna_near
+  @ face sanna you
+  @ face you sanna
+  @ two you sanna
+  sanna (calm): I know. You've come about her wrist.
+  @ close you
+  @ feel you worried
+  you (doubt): It got better. She wrote and said so. "Plaster's off."
+  @ close sanna
+  @ feel sanna sad
+  sanna (sad): I know. It has healed. It's just healed wrong. It'll hold a spoon. It won't hold HER. She can't hang on to an edge, or put it down when she lands.
+  @ close you
+  you (calm): For how long?
+  @ close sanna
+  sanna (sad): I asked her that. I said, "What does the doctor say?" She said, "He says that I should take up reading."
+  @ close you
+  @ feel you shocked
+  > For ever. It's for ever, then. There's no word for that in the code.
+  @ close sanna
+  @ feel sanna worried
+  sanna (worried): Nobody was to know. I promised her. And then your little girl asked me, just now, and I'm no good at... I said that Noa won't be jumping again. She went white. She ran.
+  @ close you
+  you (shocked): Where?
+  @ sound splash
+  @ shot -78 5 -352 look -89 2 -376
+  > There's a small person on the lighthouse rock. She's standing on the edge of it, with her arms out. And behind her the path's going under.
+  ! fact ada_out
+  ! run rock_run
+
+run rock_run like shore
+  day: wrist
+  if: fact ada_out
+  late: rock_late
+  pace: 1.05
+  go: ADA! Along the road, over the boxes!
+  leg: DOWN TO THE SHORE! The path's getting narrow!
+  leg: OVER THE CRATES! The water's coming in behind her!
+  then: rock_there
+
+scene rock_there at call
+  day: wrist
+  ! fact ada_dry
+  ! then wrist_ada
+
+scene rock_late at call
+  day: wrist
+  ! fact ada_wet
+  ! then wrist_ada
+
+scene wrist_ada at call
+  day: wrist
+  @ film
+  @ put ada ada_rock_s
+  @ put you you_rock_s
+  @ put torsti torsti_s4
+  @ face ada you
+  @ face you ada
+  @ face torsti ada
+  @ shot -80 3 -366 look -88.4 1 -374.6
+  [if fact ada_dry] > I've got her by the collar, and we're both dry. She doesn't look at me. She's looking at the gap between two rocks. It's a metre and a half.
+  [if fact ada_wet] > I've got her by the collar, and a wave's got us both. She spits out some sea. She points at the gap that she was going to jump. It's a metre and a half.
+  @ two you ada
+  ada (angry): I was going to do a big one! For her! Somebody's got to!
+  @ close you
+  you (calm): Did you look first?
+  @ close ada
+  @ feel ada crying
+  ada (crying): There wasn't TIME to look!
+  @ close you
+  @ feel you thinking
+  > I know. There never is.
+  @ close ada
+  ada (sad): Sanna says that she won't ever jump. But she SAID that it was better. She told us. She did a handstand to show us, and she did it against the wall, and she did it on one... Oh.
+  ! fact wrist_known
+  ! xp 40 On one hand
+  @ close you
+  @ feel you sad
+  > She'd been teaching eleven kids to fly. And every evening she went home and wrote down how it went with a kerb.
+  * [big truth=tell] It's true. It healed wrong. It won't get better.
+    @ close ada
+    ada (crying): Why didn't she SAY?
+    you (sad): Because then it's true.
+  * [big truth=wait] That's Noa's to tell. Ask her, when we find her.
+    @ close ada
+    ada (sad): You said "when".
+    you (warm): I said when.
+  @ close torsti
+  torsti (shy): GOOD EVENING. ...I've got a towel. It's got tar on. It's a good towel otherwise.
+
+scene wrist_dusk at dusk
+  day: wrist
+  @ film
+  @ light 0.92
+  @ put you pier_you
+  @ put ada pier_ada_s
+  @ gone torsti
+  @ face you ada
+  @ face ada you
+  @ shot 3 3.4 -300 look 8 1 -311
+  ada (thinking): Maja says that she asks everybody the same thing. Everywhere. And if they say yes, she goes.
+  @ close you
+  you (doubt): What does she ask?
+  @ close ada
+  @ feel ada doubt
+  ada (doubt): If they've heard of you.
+  @ close you
+  @ feel you worried
+  > That isn't somebody who's looking for me. You don't pack your bag when you've found what you were looking for.
+  @ title What is she looking for?
+  @ wait 1.6
+
+stand pier_ada_s 9.6 0 -311.4 -60: the pier

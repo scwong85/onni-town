@@ -1,0 +1,454 @@
+# ---- Part 6. Day 11, Friday: the team. Day 12, Saturday: the last inning. ----
+flag ran_away
+flag waited
+flag said_it
+flag eetu_told
+flag bus_part
+flag part_in
+flag part_late
+flag played
+flag halme_goes
+flag there_first
+flag there_late
+flag stay_done
+
+stand bus_k 17.6 0 -5.4 -100: the post office
+stand halme_bus_k 15.6 0 -8.2 100: the post office
+stand eetu_k 11.6 0 -7.2 60: the post office
+stand coach_team_k 9.6 0 -9.4 80: the post office
+stand kai_team_k 12.8 0 -9 160: the post office
+stand sanna_team_k 16 0 -9.8 -120: the post office
+stand timo_team_k 17 0 -9 -120: the post office
+stand vesa_part_k -9 0 -72 0: the school street
+stand kai_part_k -7.6 0 -70.8 -130: the school street
+stand field_kai -13 0 -73 180: the school field
+stand field_eetu -13 0 -78 0: the school field
+stand field_coach -15.6 0 -75.4 90: the school field
+stand field_vesa -18 0 -74 100: the school field
+stand field_sanna -17.8 0 -76.2 90: the school field
+stand field_timo -16.6 0 -77.4 70: the school field
+stand field_juho -10 0 -77 -60: the school field
+stand van_road_k -37.4 0 -112 90: the coast road
+stand halme_road_k -30.6 0 -107.4 20: the coast road
+stand kai_road_k -29.6 0 -105 -170: the coast road
+
+day team handover: Friday: forty-four seats
+  task: none
+  recap: The company closed bus 9 on the third of July. That was five weeks before you threw the ball. So you didn't close it. But Marjatta asked if you'd told the driver that you're sorry, and you haven't got an answer to that. Tomorrow it's the final.
+  start: kai_team_k
+  place marjatta: coach_team_k
+  place eetu: eetu_k
+  place halme: halme_bus_k
+  place halla: halla_home
+  place vesa: vesa_part_k
+  goal: The team has come. Talk to Eetu, who used to catch what you threw.
+  goal if fact eetu_told: Halme has got something to show you. He's standing by the van.
+  goal if fact waited: The school has got the last part of bus 9. Fetch it from Vesa, in the school street.
+  goal if fact bus_part, not fact part_in, not fact part_late: THE PART! Back to the post office before Halme has to ring off!
+  goal if fact part_in or fact part_late: Finish the day.
+  until: fact part_in or fact part_late
+
+scene team_dawn at dawn
+  day: team
+  @ film
+  @ put marjatta coach_team_k
+  @ put eetu eetu_k
+  @ put you kai_team_k
+  @ face marjatta you
+  @ face eetu you
+  @ face you marjatta
+  @ shot 17 2.4 -4.4 look 11.6 1 -9.4
+  > They'd come on the milk lorry. Eight of them, and a bag of bats, and a smell that I'd have known anywhere.
+  @ close marjatta
+  [if chose coach yes] marjatta (happy): Number nine! You've been on the list since the second. I'd have looked very silly.
+  [if chose coach no] marjatta (thinking): I've got you down in pencil. I've brought a rubber as well. It's up to you.
+  @ close you
+  [if chose page post] > Halla's got a new list up beside page four. People who'd like a bus on Tuesdays. There are eleven names on it.
+  [if chose page halme] > Halme's had page four framed. It's hanging behind his seat, where nobody can see it. He's shown it to everybody.
+  [if chose page keep] > Lindqvist lifted his hat to me yesterday. He said "Thank you, Kai." He sounded as if he was trying it on.
+  @ close eetu
+  @ feel eetu thinking
+  > And then there was Eetu. He'd got a hat with a bobble on. It didn't suit him. He was looking at my hands.
+
+scene team_eetu with eetu
+  day: team
+  @ film
+  @ put eetu eetu_k
+  @ put you kai_team_k
+  @ face eetu you
+  @ face you eetu
+  @ two you eetu
+  you (sly): Nice hat. Did you lose a bet?
+  @ close eetu
+  eetu (calm): I wrote to you eleven times.
+  @ close you
+  @ feel you worried
+  you (sly): The post's terrible round here.
+  @ close eetu
+  @ feel eetu angry
+  eetu (angry): Don't.
+  > He used to put up his glove when he said that. There was no glove.
+  eetu (stern): I don't care about the match, Kai. We were nine runs down. I'd have got a hand to it, if you'd been looking at me. But you were looking at the fence. And then you WENT.
+  @ close you
+  @ feel you sad
+  you (doubt): I heard the glass.
+  @ close eetu
+  eetu (doubt): What glass?
+  @ close you
+  > He hadn't heard it. Nobody had. I'd thought that they all knew. I'd thought that that was why they wrote.
+  you (sad): There was somebody behind there. And I heard it, and I ran. I didn't even look over the fence.
+  ! fact ran_away
+  ! fact eetu_told
+  @ close eetu
+  @ feel eetu shocked
+  > It took him a while. He's a catcher. He takes the pace off things.
+  eetu (warm): Two years, you've had that? You absolute turnip.
+  ! xp 30 I heard the glass
+
+scene team_halme with halme
+  day: team
+  if: fact eetu_told
+  priority: 2
+  @ film
+  @ put halme halme_bus_k
+  @ put you kai_team_k
+  @ face halme you
+  @ face you halme
+  @ two you halme
+  halme (happy): She's in the yard! The nine! They never sold her, she was only sort of... And Lindqvist says that I can have her for tomorrow. To fetch people.
+  @ close you
+  you (shocked): From Fog Point?
+  @ close halme
+  halme (shy): Forty-four seats. There's one with a hole in.
+  @ close you
+  @ feel you thinking
+  you (thinking): Halme? That night. Why did you sit there for so long?
+  @ close halme
+  @ feel halme thinking
+  halme (thinking): I'd got the ball. I thought, somebody'll come for their ball.
+  > He wiped his hand on his trousers.
+  halme (doubt): I wasn't... I'd just sort of have liked to say that I was all right.
+  ! fact waited
+  @ close you
+  @ feel you sad
+  > Now. Say it NOW, you turnip.
+  @ close halme
+  halme (worried): Only she won't start. There's a... the starter handle. Vesa's got it. They use it for ringing in the children. And the man from the garage goes home at five!
+  @ close you
+  you (brave): I'll get it.
+  > Saved by the bell. I've never been so ashamed of being so quick.
+  ! xp 20 Somebody'll come for their ball
+
+scene team_vesa with vesa
+  day: team
+  if: fact waited
+  priority: 2
+  @ film
+  @ put vesa vesa_part_k
+  @ put you kai_part_k
+  @ face vesa you
+  @ face you vesa
+  @ two you vesa
+  vesa (happy): The handle? Take it! Take it, it's been a, Otto, that is the man's LEG, it's been a dreadful bell!
+  @ close you
+  you (doubt): What'll you ring them in with?
+  @ close vesa
+  vesa (tired): I'll whisper. It frightens them.
+  @ sound bell
+  @ close you
+  > It weighs four kilos. It's got a good balance. I could have thrown it from there. I thought about it. And then I thought about windows.
+  ! fact bus_part
+  ! run handle
+
+run handle like six
+  day: team
+  if: fact bus_part
+  late: handle_late
+  go: DON'T THROW IT, RUN! Down the street, to the canal!
+  leg: OVER THE BOATS! And up to the post office!
+  then: handle_in
+
+scene handle_in at call
+  day: team
+  ! fact part_in
+  ! then handle_after
+
+scene handle_late at call
+  day: team
+  ! fact part_late
+  ! then handle_after
+
+scene handle_after at call
+  day: team
+  @ film
+  @ put halme halme_bus_k
+  @ put halla halla_home
+  @ put you kai_team_k
+  @ face halme you
+  @ face you halme
+  @ shot 10 2.4 -4.6 look 14 1 -8.8
+  [if fact part_in] > I put it in his hands. I didn't throw it. The man from the garage already had one arm in his coat.
+  [if fact part_late] > The man from the garage had gone home. Halme looked at the handle. Then he rolled up his sleeves. It took him till midnight, and it turned out that he'd always known how.
+  @ sound van
+  @ close halme
+  @ feel halme happy
+  halme (happy): There! Do you hear that? The tick? In third?
+  > I could hear it. I'd have known it anywhere. It's the last thing you hear before the glass.
+
+scene team_marjatta with marjatta
+  day: team
+  marjatta (thinking): They've got a big lad batting fourth. He likes it high. So where do you put it?
+  * Low.
+    marjatta (happy): Low! He CAN learn!
+  * In his ear.
+    marjatta (stern): That's a joke. I can tell, because you've dropped your elbow.
+
+scene team_dusk at dusk
+  day: team
+  @ film
+  @ light 0.94
+  @ put you night_you
+  @ put eetu env_night_k
+  @ face you eetu
+  @ face eetu you
+  @ shot -3 2 -20.6 look 4 0.8 -22.6
+  > We threw stones, Eetu and me. He told me about his job. He sells carpets. He says it's all in the wrist.
+  @ close eetu
+  eetu (thinking): What are you going to say to him?
+  @ close you
+  @ feel you thinking
+  you (doubt): I've got four speeches.
+  @ close eetu
+  eetu (sly): Oh, no.
+
+stand env_night_k 2.4 0 -22 60: the canal
+
+# ---- Day 12 ----
+
+day final quiet: Saturday: the last inning
+  recap: It's the final. Bus 9 has fetched half of Fog Point, and Halme drove it himself. You know now what you did wrong. It wasn't the throw. You heard the glass, and you ran. He sat there till it was dark, because he thought that somebody would come for their ball. You still haven't said it.
+  start: field_kai
+  place marjatta: field_coach
+  place eetu: field_eetu
+  place vesa: field_vesa
+  place sanna: field_sanna
+  place timo: field_timo
+  place juho: field_juho
+  place halla: halla_home
+  place halme: nowhere
+  goal: It's the ninth inning. Talk to Eetu when you're ready to throw.
+  goal if fact played: Halme isn't here any more. Ask Halla, at the post office. She's got his keys.
+  goal if fact halme_goes, not fact there_first, not fact there_late: HE'S LEAVING! Through the whole town, to the coast road!
+  goal if fact stay_done: Finish the day.
+  until: fact stay_done
+
+scene final_dawn at dawn
+  day: final
+  @ film
+  @ put marjatta field_coach
+  @ put eetu field_eetu
+  @ put sanna field_sanna
+  @ put timo field_timo
+  @ put vesa field_vesa
+  @ put juho field_juho
+  @ put you field_kai
+  @ face you eetu
+  @ shot -7 3.6 -69.4 look -14 1 -76
+  > The school field, on a dry day, with a light wind from the hill. The crowd is ninety, and a goat.
+  @ close timo
+  @ feel timo happy
+  timo (happy): It CAME and it was at ten to nine and not ten to seven but it CAME and I sat on the hole!
+  @ close sanna
+  sanna (happy): I know. I know! I'm shouting! I never shout!
+  @ close marjatta
+  marjatta (stern): Eight each. Last inning. Two out, and there's a man on third. I didn't arrange it. I'd like that to be quite clear.
+  @ close you
+  @ feel you worried
+  > Behind the fence there's a road. I could see the roof of a van.
+
+scene final_vesa with vesa
+  day: final
+  vesa (happy): They're all sitting still! Look at them! Eleven children, and not a, OTTO, he isn't a horse.
+
+scene final_juho with juho
+  day: final
+  juho (thinking): Eighteen metres and forty centimetres. No wind to speak of. You can't miss.
+  * That's what I'm afraid of.
+    juho (doubt): That doesn't add up.
+  * Everybody can miss, Juho.
+    juho (thinking): I'll put in a margin.
+
+scene final_eetu with eetu
+  day: final
+  @ film
+  @ put eetu field_eetu
+  @ put you field_kai
+  @ put marjatta field_coach
+  @ face you eetu
+  @ face eetu you
+  @ two you eetu
+  eetu (calm): Look at me. Not at the fence. Me.
+  @ close you
+  > Two fingers over the seam. It's the same ball. She'd had it washed.
+  @ feel you brave
+  > It's the bottom of the ninth. That's when it's late, and you're... Oh, just THROW it.
+  @ sound catch
+  @ wait 0.8
+  @ close eetu
+  @ feel eetu happy
+  > It went in. It made that sound. There's nothing like it. It's like a door that shuts properly.
+  @ shot -7 3.6 -69.4 look -14 1 -76
+  > I don't know who picked me up. There were a lot of arms. Marjatta was hitting me with a clipboard.
+  @ close you
+  @ feel you happy
+  > And I looked for him. Over all the heads. I wanted him to have seen where it went.
+  @ sound van
+  @ feel you worried
+  > There wasn't any van behind the fence.
+  ! fact played
+  ! xp 40 It went in
+
+scene final_halla with halla
+  day: final
+  if: fact played
+  priority: 2
+  @ film
+  @ put halla halla_home
+  @ put you kai_team_k
+  @ face halla you
+  @ face you halla
+  @ two you halla
+  halla (calm): You won. I heard it. The clock stopped.
+  @ close you
+  you (worried): Where's Halme?
+  @ close halla
+  @ feel halla thinking
+  halla (thinking): He has handed in his keys. All but one. He is driving the van back to the city, and then he's finished with them. He said that I should tell you... He did not say what.
+  @ close you
+  you (shocked): When?
+  @ close halla
+  @ feel halla shocked
+  halla (worried): He's at the coast road. He's putting in petrol. Kai, he's only just...
+  @ close you
+  > He won't come back this way. Nobody does.
+  ! fact halme_goes
+  ! run road
+
+run road like aatos
+  day: final
+  if: fact halme_goes
+  late: road_late
+  go: STOP HIM! Down to the canal, and over the boats!
+  leg: UP THE STREET! Past the school!
+  leg: THE COAST ROAD! He's getting in!
+  then: road_there
+
+scene road_there at call
+  day: final
+  ! fact there_first
+  ! then halme_said
+
+scene road_late at call
+  day: final
+  ! fact there_late
+  ! then halme_said
+
+scene halme_said at call
+  day: final
+  @ film
+  @ put van van_road_k
+  @ put halme halme_road_k
+  @ put you kai_road_k
+  @ face halme you
+  @ face you halme
+  @ shot -25.4 2.4 -102.4 look -30 1 -107
+  [if fact there_first] > He'd got one foot in the van. I couldn't breathe. I had four speeches, and I hadn't got the air for any of them.
+  [if fact there_late] > The van was already rolling. I ran beside it. He looked at me through the window, and he turned off the engine.
+  @ two you halme
+  @ feel halme worried
+  @ close you
+  @ feel you worried
+  you (sad): It was me.
+  you (sad): I heard it. I heard the glass, and I knew that there was somebody there. And I ran away. I'm sorry that I didn't come.
+  @ wait 1
+  @ close halme
+  @ feel halme shocked
+  > He stood there. His mouth was open. I thought: now he'll say "It's sort of".
+  @ feel halme crying
+  halme (crying): Thank you. I was all right. I'd have liked you to know that. I was all right the whole time.
+  > It was four sentences. He counted them himself, I think. He looked quite dizzy.
+  ! fact said_it
+  ! xp 80 It was me
+  @ close you
+  @ feel you warm
+  > I put the ball in his hand. He held it as if it was a ball.
+  @ close halme
+  @ feel halme shy
+  halme (shy): They're giving us the nine. For Tuesdays. Me and Fog Point. I'm not finished, I'm only... I was going to fetch my other jacket.
+  @ close you
+  you (shocked): You're coming BACK?
+  @ close halme
+  halme (happy): Tonight! I told Halla! Didn't she... I sort of started to tell her.
+  @ close you
+  @ feel you happy
+  > I laughed so much that I had to sit down in the ditch. It's a good ditch. He came and sat there too.
+  @ close halme
+  @ feel halme thinking
+  halme (thinking): You'll be going with them, I suppose? The team?
+  @ close you
+  @ feel you thinking
+  > They'd got a place for me. Number nine. And there's a round on Monday. And there's a bus with forty-four seats, and it could do with somebody to lift the prams.
+  * [big stay=team] Yes. I'd like to see how it ends, this time.
+    ! fact stay_done
+  * [big stay=bus] You'll need somebody on the back step. On Tuesdays.
+    ! fact stay_done
+    ! trust halme +1
+  * [big stay=post] No. I've got the baker on Monday. From twelve metres.
+    ! fact stay_done
+
+scene final_dusk at dusk
+  day: final
+  @ film
+  @ light 0.88
+  @ put halme halme_road_k
+  @ put marjatta aatos_k_road
+  @ put eetu eetu_k_road
+  @ put you kai_road_k
+  @ face you halme
+  @ face halme you
+  @ face marjatta you
+  @ face eetu you
+  @ shot -25 2.6 -101.6 look -29.6 1 -107
+  > They all came down to the road in the end. Eetu had the cup on his head.
+  @ close marjatta
+  marjatta (warm): Elbow.
+  @ close you
+  @ feel you happy
+  > I put it up.
+  ! end story
+
+stand aatos_k_road -27.6 0 -106.8 -100: the coast road
+stand eetu_k_road -28 0 -108.4 -60: the coast road
+
+ending pitcher: Number nine
+  if: chose stay team
+  > You went home on the milk lorry, with eight people singing. You pitched for the whole season. You looked where every one of them landed.
+  > You write to Halla on Sundays. She writes back with the times and the counts. The baker has asked if there's a left-handed one.
+  [if chose page post] > Page four is still on the post office door. There are forty names on the list next to it now.
+  [if chose sanna yes] > Sanna sent you the timetable, with a ring round ten to seven. "In case you're passing."
+  > In August you sent a parcel to Onni, with no sender on it. Four hundred grams. Halme signed for it. He wrote his whole name.
+
+ending bus: The 9
+  if: chose stay bus
+  > Every Tuesday, at ten to seven, bus 9 stops in the lane at Fog Point. A tall lad stands on the back step and throws the parcels to the doors.
+  > Halme drives. He stops for cows. He talks the whole way there and the whole way back, and he gets to the end of nearly all of it.
+  [if chose sanna yes] > Sanna sits in the seat behind him, with her apron on. She says that you're bigger than she thought.
+  [if chose cap give] > He wears the cap. He says that it's a bit warm. He hasn't taken it off yet.
+  > Timo can do eleven strokes. He sits on the hole.
+
+ending post: Twelve metres
+  > You stayed. On Monday the baker got hers from twelve metres, and she didn't drop a crumb. Somebody clapped. It wasn't a seal.
+  > There's a van that goes past at ten past nine. It says "9" on it now, on a piece of cardboard. You say good morning. That takes about ten minutes, these days.
+  [if fact fish_hot] > Torsti has begun to scrape the paint off his door. He'd like to see if it opens.
+  [if chose coach no] > Marjatta has rubbed you out, and put you in again. She sends you the list every spring.
+  > You've got the ball on the windowsill. It's got nine names on it, and one more. He got to the end of it. T. Halme.

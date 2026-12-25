@@ -6,7 +6,7 @@ import type { Vec3 } from './types';
  * Cut scenes of story mode: the `@` lines of a story (docs/story-writing.md). A cue moves someone, the camera or the
  * light; what stands on the stage is a pure function of its clock, so the picture never has to be saved or sent.
  */
-export const STAGE_PROPS = ['van', 'boat', 'box', 'gull', 'envelope', 'lantern', 'wall', 'hole', 'mail', 'flash', 'lens', 'sack', 'table', 'chair'] as const;
+export const STAGE_PROPS = ['van', 'boat', 'box', 'gull', 'envelope', 'lantern', 'wall', 'hole', 'mail', 'flash', 'lens', 'sack', 'table', 'chair', 'rowboat', 'ledger', 'urn', 'plaque', 'suitcase', 'goat', 'gate', 'opengate', 'stove', 'board', 'barn', 'fullbarn'] as const;
 export type StageProp = (typeof STAGE_PROPS)[number];
 export const isProp = (id: string): id is StageProp => (STAGE_PROPS as readonly string[]).includes(id);
 export type StageSound = 'van' | 'horn' | 'bell' | 'catch' | 'paper' | 'heart' | 'gull' | 'splash';
@@ -20,6 +20,8 @@ export interface Cast { moods: Record<string, Mood>; who: string; n: number; sec
 export type Cue =
   /** The film begins (bars, captions that read on by themselves), and ends. */
   | { c: 'film' } | { c: 'live' }
+  /** From one film straight to the next: people and light stay, the camera and the black screen start afresh. */
+  | { c: 'cut' }
   /** The camera: from a place to a place; without `over` it is a cut, with it a glide of that many seconds. */
   | { c: 'shot'; from: At; look: At; over?: number }
   | { c: 'close'; who: string } | { c: 'two'; a: string; b: string }
@@ -104,6 +106,7 @@ export function cueStage(s: Stage, cue: Cue, where: (who: string) => ActorPose, 
   const view = (v: View, over = 0): Stage => ({ ...s, shot: s.shot + 1, prev: s.view, view: v, over });
   switch (cue.c) {
     case 'film': return { ...s, film: true };
+    case 'cut': return { ...s, view: null, black: false };
     case 'live': return { ...s, film: false, view: null, black: false, light: null };
     case 'shot': return view({ from: cue.from, look: cue.look }, cue.over);
     case 'close': return view({ who: cue.who });

@@ -1,0 +1,281 @@
+# ---- Day 12, Sunday: a climb. Why do they go at night? ----
+# Up the outside of the chapel to the bell. The thirteen come in and vote on whether to tell; one hand stays down: Siv's.
+# The run: Lindqvist's boat is coming to count lanterns. Put them out ahead of him.
+
+flag rung
+flag dark_in_time
+flag lamps_out
+flag why_night
+
+day bell climb: Sunday: thirteen hands
+  elsewhere skerries: the Skerries
+  task: none
+  recap: Brynja put Ragnar's letter in the bag. She knows where he is, and she has promised him not to say. But if all thirteen boats of the Night Post agree, she'll tell you. Hilda goes to look for him on Wednesday.
+  start: meet_you12
+  place brynja: meet_brynja12
+  place ilse: ilse_door
+  place gunnar: gunnar_work
+  place sune: sune_loft
+  place siv: siv_door
+  place bram: nowhere
+  place hilda: nowhere
+  place halla: nowhere
+  place lindqvist: nowhere
+  block crate: 5.2 1.7 229 2.2 1.7 2.2
+  block plank: 5.2 3.4 225.4 2.2 0.5 2.2
+  block plank: 5.2 5.1 221.8 2.2 0.5 2.2
+  block plank: 1.8 6.8 218.8 2.2 0.5 2.2
+  block plank: -2 8.2 218.8 2.6 0.5 2.2
+  block crate: 16 1.2 202 3 1.2 1.4
+  block crate: 14 1.2 160 3 1.2 1.4
+  goal: Ring the bell on the chapel roof! There are crates on its right-hand side. Climb from plank to plank.
+  goal if fact rung, not fact lamps_out: PUT THE LANTERNS OUT! From the chapel over the boards, all the way to the pier!
+  goal if fact lamps_out: One hand stayed down: Siv's. She lives beside the chapel. Ask her why.
+  goal if fact why_night: Finish the day.
+  until: fact why_night
+
+scene bell_dawn at dawn
+  day: bell
+  @ film
+  @ light 0.05
+  @ put brynja meet_brynja12
+  @ put you meet_you12
+  @ face you brynja
+  @ face brynja you
+  @ shot -6 2.4 206 look 0 1.6 214
+  > On Sunday I found out where the bell was. It was on the roof. The stairs were inside, and the door was locked, and Aava who has the key was in the bath.
+  @ close brynja
+  brynja (happy): You can wait for her. She takes till noon. Or you can go up the way that Tuva does.
+  @ shot 11 3 214 look 3 5.4 224
+  > There were some crates, and then some planks, and then there was mostly air.
+  @ close you
+  you (doubt): Does Tuva ever fall off?
+  @ close brynja
+  brynja (sly): Every Sunday.
+
+scene brynja_wait12 with brynja
+  day: bell
+  if: not fact rung
+  brynja (happy): Still down here? I'll have a bet with you, Road 11. One bun that you're up there before my pipe's out.
+  * Do they have to say yes, all thirteen?
+    brynja (calm): All thirteen. We've never done a thing any other way. It takes for ever.
+  * And if they don't?
+    brynja (warm): Then you've had some nice fresh air, and I'll owe you a bun.
+  * [if skill talk] You WANT me to ask them.
+    brynja (shocked): Do I?
+    > She lights the pipe again. It hadn't gone out.
+    ! xp 20 She wants somebody to know
+
+scene siv_before with siv
+  day: bell
+  if: not fact lamps_out
+  siv (stern): If you're here about the leg, it's the left one. If you're here about the bell, it's that way.
+  you (shy): I wasn't going to say anything about the leg.
+  siv (sly): No. You went red instead. It's quicker if people just look.
+
+# Up there.
+scene bell_ring at spot 0 9 223.6 mark
+  day: bell
+  @ film
+  @ put you roof_you12
+  @ shot 9 13 212 look 0 9.6 224
+  > It was a small bell. It was green, and somebody had wrapped an old sock round the inside of it, so that it wouldn't ring by mistake.
+  @ close you
+  @ feel you brave
+  > I took off the sock.
+  @ sound bell
+  @ wait 0.8
+  @ sound bell
+  ! xp 50 You rang them in
+  ! evening
+  @ light 0.9
+  @ black on
+  @ put rowboat boat_n1
+  @ put lantern lamp_n1
+  @ put brynja meet_brynja12
+  @ put siv meet_siv12
+  @ put gunnar meet_gunnar12
+  @ put sune meet_sune12
+  @ put ilse meet_ilse12
+  @ put you meet_you12
+  @ face brynja you
+  @ face siv you
+  @ face gunnar you
+  @ face sune you
+  @ face ilse you
+  @ face you brynja
+  @ wait 0.6
+  @ black off
+  @ shot 0.6 2.8 203.4 look 0 1 213
+  > They came when it got dark. I'd thought that there would be thirteen strangers. It was the people who had been selling me herring.
+  @ close ilse
+  ilse (shy): There you are. I'm number six. I'm sorry about the scales.
+  @ close sune
+  sune (warm): Number two. My cousin's very well, thank you. He's asleep.
+  @ close you
+  you (brave): I only want to know where he IS. It's for Hilda. She has written to him nine hundred and four times.
+  @ close brynja
+  brynja (calm): He carried us, and he asked us to keep quiet. Who says that we tell?
+  @ shot 0.6 2.8 203.4 look 0 1 213
+  > They put up their hands, one after the other. Gunnar measured his first. I counted. I counted again.
+  @ close you
+  you (doubt): Twelve.
+  @ close siv
+  @ feel siv stern
+  > There was one left. She'd got both of her hands on her stick.
+  siv (stern): No.
+  @ sound horn
+  @ close gunnar
+  @ feel gunnar worried
+  > And then we heard an engine. Nobody has an engine out here.
+  gunnar (worried): That's the company's boat.
+  @ close brynja
+  @ feel brynja worried
+  brynja (worried): He's coming to count. If he can see thirteen lanterns, then it's thirteen fines, and there's no more Night Post. PUT THEM OUT!
+  @ close ilse
+  ilse (shocked): There's four of them hung up on the boards! All the way down to the pier!
+  @ close you
+  you (brave): I'm the fastest!
+  @ gone rowboat
+  @ gone lantern
+  ! fact rung
+  ! timer 9 lamps_late: PUT THE LANTERNS OUT! The first is behind you, on the boards to the right!
+
+scene lamp_1 at spot 16 0 199.6 beacon
+  day: bell
+  if: fact rung, not fact lamps_out
+  priority: 5
+  ! xp 10 One out
+  ! timer 9 lamps_late: Next! On the island with the high house!
+
+scene lamp_2 at spot 20 0 176 beacon
+  day: bell
+  if: seen lamp_1, not fact lamps_out
+  priority: 6
+  ! xp 10 Two out
+  ! timer 9 lamps_late: Next! Over the boards!
+
+scene lamp_3 at spot 12.4 0 150 beacon
+  day: bell
+  if: seen lamp_2, not fact lamps_out
+  priority: 7
+  ! xp 10 Three out
+  ! timer 9 lamps_late: THE LAST ONE! On the pier!
+
+scene lamp_4 at spot 1.4 0 129 beacon
+  day: bell
+  if: seen lamp_3, not fact lamps_out
+  priority: 8
+  ! timer off
+  ! fact dark_in_time
+  ! xp 60 All of them out
+  ! then lind_counts
+
+scene lamps_late at call
+  day: bell
+  ! then lind_counts
+
+scene lind_counts at call
+  day: bell
+  @ film
+  @ light 0.92
+  @ put boat lind_boat12
+  @ put lindqvist lind_pier12
+  @ put you you_pier12
+  @ face lindqvist you
+  @ face you lindqvist
+  @ shot 5.4 2.2 134.4 look 0.4 1 129.6
+  [if fact dark_in_time] > I got to the last one as his boat bumped into the pier. I sat down on it. It was still hot.
+  [if not fact dark_in_time] > I was too late for the last one. It was hanging on its nail, over my head, and it was swinging.
+  @ close lindqvist
+  [if fact dark_in_time] lindqvist (calm): Good evening, Ronja. I was told that there would be thirteen lanterns. I can see none. Thank you.
+  [if fact dark_in_time] > He wrote down a nought. He writes down what he sees. That's the terrible thing about him.
+  [if not fact dark_in_time] lindqvist (calm): Good evening, Ronja. I was told that there would be thirteen lanterns. I can see one. Thank you.
+  [if not fact dark_in_time] > He wrote down a one. He writes down what he sees. That's the terrible thing about him.
+  @ close you
+  you (doubt): Who TOLD you?
+  @ close lindqvist
+  lindqvist (thinking): I pay for it. A crown for every light that somebody sees. It adds up quite quickly, for a person with a good window.
+  @ close you
+  @ feel you shocked
+  > I only knew one person who counted lights at night, and couldn't keep it to himself.
+  @ close lindqvist
+  lindqvist (warm): If anybody here is ill, do say. I'm not their enemy. I could have a doctor out here on Thursday. In daylight.
+  @ close you
+  > And then he went home. He'd brought his own sandwiches.
+  @ black on
+  @ gone boat
+  @ gone lindqvist
+  @ put siv siv_door
+  @ put brynja meet_brynja12
+  @ gone gunnar
+  @ gone sune
+  @ gone ilse
+  @ put you meet_you12
+  @ black off
+  ! fact lamps_out
+
+scene siv_why with siv
+  day: bell
+  if: fact lamps_out
+  priority: 3
+  @ film
+  @ put siv siv_door
+  @ put you siv_you12
+  @ face siv you
+  @ face you siv
+  @ two you siv
+  > She was sitting on her step in the dark. She moved over a bit. It wasn't a lot, but it was enough for me.
+  siv (calm): Ask, then.
+  @ close you
+  you (thinking): Why at night? Why don't you just... post things?
+  @ close siv
+  siv (tired): Carrying post without a stamp is against the law. And there's nobody who'll sell us the stamp. The post stopped, and nobody ever told us that it had started again.
+  @ sound paper
+  > She'd got a little brown bottle in her pocket. She let me read it.
+  siv (calm): Sune's heart. Ilse's eyes. The baby at the far end. It comes from four days away, and it comes at night, or else it doesn't come.
+  ! fact why_night
+  @ close you
+  you (doubt): But then he's GOOD. Ragnar. He carries it. Why did you say no?
+  @ close siv
+  @ feel siv sad
+  > She stretched out the left leg. She did it with both hands.
+  siv (stern): I didn't say that he isn't good. I said no.
+  * I'm sorry.
+    @ close siv
+    siv (sly): Don't be. You're about minus twenty, in that story.
+    ! trust siv +1
+  * Did he do something to you?
+    @ close siv
+    siv (thinking): No. He didn't do something.
+    > I thought that she'd got it the wrong way round. She hadn't.
+  * What would make you say yes?
+    @ close siv
+    siv (thinking): He's written to Hilda. Good. He's had something of mine for forty years. I'd like to know if he's read it.
+    ! trust siv +1
+  @ put siv siv_door
+  ! xp 30 One hand stayed down
+
+scene bell_dusk at dusk
+  day: bell
+  @ film
+  @ light 0.95
+  @ put brynja meet_brynja12
+  @ put you meet_you12
+  @ face you brynja
+  @ face brynja you
+  @ two you brynja
+  @ feel brynja tired
+  brynja (tired): Twelve isn't thirteen. I'm sorry, Road 11.
+  @ close you
+  you (thinking): She says that he's got something of hers. From that winter.
+  @ close brynja
+  @ feel brynja thinking
+  > She stopped with her pipe half way.
+  brynja (doubt): We wrote. That winter. We all wrote on the one day, there was only one stamp between us. I was nine. I was allowed to lick it.
+  @ close you
+  @ feel you shocked
+  > Then there had to be a sack. And I knew where it was. I'd SEEN it. Hilda was sitting on it!
+  @ sound bell
+  @ shot -9 4 119 look 6 1 140
+  > I went home with number seven, under a blanket, with some cheese. I tried to think of a nice way to ask Rasmus if he'd become a spy.

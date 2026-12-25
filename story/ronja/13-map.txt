@@ -1,0 +1,230 @@
+# ---- Day 13, Monday: a round. Who has told on them? ----
+# Rasmus has counted lights from his window for a crown each. The run: over the boats after Lindqvist and the map.
+# The offer is fair again: the map, for a doctor in the Skerries, every Thursday, by daylight.
+
+flag map_run
+flag map_caught
+flag three_fined
+flag map_done
+flag rasmus_crowns
+flag got_sack3
+flag number_one
+
+day map round: Monday: a crown for every light
+  recap: Twelve of the thirteen want to tell you where Ragnar is. Siv said no. That winter the Skerries wrote to Onni too, and their sack is under Hilda's chair. And somebody in Onni is paid to count the Night Post's lanterns.
+  start: you_post13
+  place rasmus: rasmus_post13
+  place halla: halla_home
+  place hilda: hilda_quay13
+  place bram: boat_bram8
+  place lindqvist: nowhere
+  place np: nowhere
+  place brynja: nowhere
+  place siv: nowhere
+  block raft: -6 0.1 -26.8 3 0.5 3
+  block skiff: -10.4 0.5 -28.6 4 1 2.4
+  block raft: -16 0.1 -30.6 3 0.5 3
+  block crate: -23 1.3 -42 1.6 1.3 4
+  goal: Who counts lights at night, and can't keep it to himself? Rasmus, at the post office. And hand over 3 parcels for Halla.
+  goal if seen rasmus_spy, not fact map_done: AFTER LINDQVIST! Over the canal by the boats, to his van behind the school!
+  goal if fact map_done: Now the sack. Hilda is on the quay by the big bridge. And 3 parcels for Halla.
+  goal if fact got_sack3, not fact number_one: Ask Captain Bram about boat number 1, by the canal. And 3 parcels for Halla.
+  goal if fact got_sack3, fact number_one: Hand over 3 parcels for Halla, and finish the day.
+  goal if fact got_sack3, fact number_one, mail 3: You've got the Skerries' sack. Finish the day.
+  until: fact got_sack3, fact number_one, mail 3
+
+scene map_dawn at dawn
+  day: map
+  @ film
+  @ light 0.03
+  @ put halla vote_halla
+  @ put rasmus rasmus_post13
+  @ put you you_post13
+  @ gone hilda
+  @ face you rasmus
+  @ face rasmus you
+  @ face halla you
+  @ shot 17.6 2.2 -5.4 look 13.4 1 -10.4
+  > He had bought a telescope. It was standing in the post office, with a price on it.
+  @ close rasmus
+  rasmus (happy): Okay, so! You're back! Did you see any? I saw thirteen on Friday, and then eleven, and then it was cloudy, but I put twelve!
+  @ close halla
+  halla (calm): There are four parcels. The post office opens in nine minutes. Whatever this is, it has nine minutes.
+
+scene rasmus_spy with rasmus
+  day: map
+  @ film
+  @ put rasmus rasmus_post13
+  @ put you you_post13
+  @ face you rasmus
+  @ face rasmus you
+  @ two you rasmus
+  you (angry): Rasmus. Who gives you a crown for every light?
+  @ close rasmus
+  rasmus (happy): Lindqvist! He's ever so interested in stars. I said, they're not stars, they're much too low. And he said, "Thank you, Rasmus."
+  @ close you
+  you (sad): They're BOATS. They're people. They've got medicine in them, and now they'll be fined.
+  @ close rasmus
+  @ feel rasmus shocked
+  > He opened his mouth. Nothing came out of it. I'd known him for two weeks, and I had never heard that before.
+  @ close you
+  @ feel you worried
+  you (worried): What did you give him?
+  @ close rasmus
+  rasmus (worried): Only the numbers. And the map. I drew a map. It's really good. It shows where they all go in. He took it off the wall just now. He said that he had to get to his van.
+  @ close you
+  you (shocked): JUST now?
+  ! fact map_run
+  ! timer 12 map_late: AFTER HIM! Over the canal, by the boats!
+
+scene map_1 at spot -16 0.1 -30.6 beacon
+  day: map
+  if: fact map_run, not fact map_done
+  priority: 5
+  ! xp 10 A short cut
+  ! timer 8 map_late: The van! Behind the school!
+
+scene map_2 at spot -36.4 0 -44.2 beacon
+  day: map
+  if: seen map_1, not fact map_done
+  priority: 6
+  ! timer off
+  ! fact map_caught
+  ! xp 60 You got there before him
+  ! then lind_doctor
+
+scene map_late at call
+  day: map
+  ! then lind_doctor
+
+scene lind_doctor at call
+  day: map
+  @ film
+  @ put van van_map13
+  @ put lindqvist lind_map13
+  @ put you you_map13
+  @ face you lindqvist
+  @ face lindqvist you
+  @ shot -32.6 2.2 -40.4 look -37 1 -45
+  [if fact map_caught] > I stood in front of the van. He came round the corner with the map under his arm, and he didn't even look surprised.
+  [if not fact map_caught] > He was sitting in the van with the map on his knees, and he'd got a pencil out. He wound the window down for me.
+  @ close lindqvist
+  lindqvist (calm): Good morning, Ronja. It's a very good map. I'll tell you what I'm going to do with it, as you'll ask.
+  lindqvist (calm): Thirteen boats that carry post without a stamp. That's thirteen fines. They can't pay them, so they'll stop.
+  @ close you
+  you (angry): And then nobody gets their MEDICINE!
+  @ close lindqvist
+  @ feel lindqvist thinking
+  > He turned his pen round. He does that when it's something that he has thought about before.
+  lindqvist (thinking): I grew up in a place like that. It was at the end of a road that closed. My sister was ill in the wrong month. So I do know, thank you.
+  @ close you
+  @ feel you shy
+  > I hadn't got anything to say to that. I'd had three things ready.
+  @ close lindqvist
+  lindqvist (warm): Let me have the map. No fines. In return there'll be a doctor in the Skerries every Thursday, by daylight, in a proper boat. I'll sign it.
+  @ close you
+  you (doubt): And the Night Post?
+  @ close lindqvist
+  lindqvist (calm): Stops.
+  @ two you lindqvist
+  > He never lies. That was what was so awful. There'd be a doctor. I could see her. She had a bag.
+  * [big map=doctor] Take the map. Send the doctor.
+    @ close lindqvist
+    @ sound paper
+    > He signed it on the bonnet. He gave me the paper, and he gave me the pen as well.
+    lindqvist (calm): It's the right thing. You won't be thanked for it.
+    > He hadn't used my name.
+  * [big map=burn] No. Give me the map.
+    [if fact map_caught] @ sound paper
+    [if fact map_caught] > And I took it. It was under his arm, and then it wasn't. I put it in the canal in eleven pieces.
+    [if not fact map_caught] > "Certainly," he said. He gave it to me at once. He'd copied out three of them already. I could see it on his knee.
+    [if not fact map_caught] ! fact three_fined
+    @ close lindqvist
+    lindqvist (tired): Then there won't be a doctor. I'd like you to remember that I offered.
+  ! fact map_done
+  @ gone van
+  @ gone lindqvist
+
+scene rasmus_crown with rasmus
+  day: map
+  if: fact map_done
+  priority: 3
+  > He has put the telescope back in its box. There are nineteen crowns on the counter, in a row.
+  rasmus (sad): I can't give them to him. He says that I've earned them. I don't want to have earned them.
+  * Give them to somebody who needs them.
+    rasmus (thinking): There's Sune. He's got a heart. I mean, everybody has. He's got a bad one.
+    ! fact rasmus_crowns
+    ! trust rasmus +1
+  * You didn't know.
+    rasmus (sad): I did a bit. I thought, why's he paying me? And then I thought, a TELESCOPE!
+    ! trust rasmus +1
+  * You never stop to THINK!
+    rasmus (shy): No. It's more afterwards, with me.
+
+scene hilda_sack13 with hilda
+  day: map
+  if: fact map_done
+  [if chose hilda told] > She's standing on the quay with her coat on. She has had it on since Saturday. She's got a rope over her shoulder that Henrik has lent her.
+  [if chose hilda told] hilda (brave): First: somebody there knows him. Second: you may not say who. I've filed that. I don't like where I had to put it.
+  [if chose hilda kept] > She's standing on the quay. She doesn't turn round.
+  [if chose hilda kept] hilda (stern): Bram said "Right you are." Bram has never in his life said three words. So what has he been told not to tell me?
+  [if chose hilda kept] you (shy): ...Somebody there knows Ragnar. I promised that I wouldn't say who.
+  [if chose hilda kept] hilda (sad): Then say THAT, girl. I've had forty years of people being kind to me.
+  [if chose hilda kept] ! trust hilda -1
+  you (brave): I need the sack. The one under your chair. It's theirs, from that winter. I think there's something in it about Ragnar.
+  hilda (thinking): It's addressed to the council of Onni. There isn't a council now. So who is it that may open it?
+  * The people who wrote it.
+    hilda (warm): Correct.
+    ! xp 20 The people who wrote it
+  * You?
+    hilda (doubt): No. I sat on it for forty years. That's enough for one sorter.
+  > It's lighter than Fog Point's. You can feel every single envelope through the cloth.
+  hilda (calm): I've had a lesson in rowing. From Eino. He said four words. Do you know that they go backwards?
+  ! fact got_sack3
+  ! xp 30 The Skerries' sack
+
+scene bram_one with bram
+  day: map
+  if: fact map_done
+  you (doubt): Bram? The boats in the Skerries go from 2 to 13. Where's number 1?
+  bram (happy): Number 1? Ha! She was OURS! Stolen, she was! By pirates! Twelve of them! Twenty!
+  * [if skill ear] That isn't how it was.
+    bram (sad): ...No.
+    ! xp 20 He gave it up at once
+  * Really?
+    bram (doubt): Well. One.
+  * Did you see who it was?
+    bram (sad): I did, yes.
+  bram (sad): It was Ragnar. It was that same January. I'd tied up the mail boat.
+  bram: He looked at me, and he took the smallest one that we had, and he went out in it. By himself. With a doctor's bag.
+  @ feel you shocked
+  bram (tired): He'd left a crown on the post for it. I've still got the crown.
+  ! fact number_one
+  ! xp 30 Boat number 1
+
+scene map_dusk at dusk
+  day: map
+  @ film
+  @ light 0.9
+  @ put bram boat_bram8
+  @ put sack sack_quay13
+  @ put you you_steps13
+  @ face you bram
+  @ face bram you
+  @ shot 2.6 2 -25.6 look -3 0.9 -22
+  > So it was Ragnar who had started the Night Post. He'd voted to stop the post in December, and in January he'd stolen a boat.
+  @ close you
+  you (thinking): What was in that winter, for them? They didn't ask for flour.
+  @ close bram
+  @ feel bram worried
+  bram (worried): It'll blow on Wednesday. I've told Hilda. I said that no boat of mine goes out on Wednesday.
+  @ close you
+  you (doubt): What did she say?
+  @ close bram
+  bram (shocked): She said, "Did I say that it was one of yours?"
+
+deed if chose map doctor: You gave Lindqvist the map of the Night Post. There'll be a doctor in the Skerries on Thursdays, and no fines.
+  so: The Night Post has to stop.
+deed if chose map burn: You wouldn't let Lindqvist have the map, so there won't be a doctor.
+  so if fact three_fined: He had copied some of it already. Three boats were fined.
+  so if not fact three_fined: The Night Post is safe.

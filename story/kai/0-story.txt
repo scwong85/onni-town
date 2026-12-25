@@ -1,0 +1,84 @@
+# Kai's story: six parts of two days. Spoilers from here on. The plan: docs/plans/S3-four-couriers-SPOILERS.md
+story: The Long Throw
+courier: kai
+blurb: One bad throw, two years ago. What did it hit?
+use: ronja
+
+person marjatta: Marjatta, who coaches
+  look: anneli_chalet
+  coat: 2f6fb6
+person eetu: Eetu, who used to catch
+  look: matti_sled
+  coat: 2f6fb6
+person ronja: Ronja, who runs
+  look: ronja
+person lempi: Lempi, who has rules
+  look: hilda_sorter
+  coat: 9a3a5a
+  size: 1.08
+
+# Part 1.
+question by glass sunset if fact ball_seen, not fact coach_sent: Who sent the ball?
+trail if fact in_onni: WHERE was it posted? = Here in Onni, over the counter. Whoever sent it could have given it to me by hand.
+trail if fact whistle: WHAT did they look like? = A woman with a whistle round her neck. She paid in coins, and she counted to nine out loud.
+trail if fact coach_sent: So WHO sent it? = Marjatta, my old coach. She got it back from the bus company's lost property.
+# Part 2.
+question by greta_bus sunset if fact bus_label, not fact bus_hit: What did the ball hit?
+trail if fact bus_label: WHERE has the ball been for two years? = On the floor of bus 9, and then on a shelf. There's glass in the seam.
+trail if fact last_day: WHEN did bus 9 stop coming? = On the ninth of August, two years ago. It's the day that we played the final.
+trail if fact bus_hit: So WHAT did it hit? = The front window of bus 9. It went into the ditch by the smokehouse road, and it never drove again.
+# Part 3.
+question by cap sunset if fact bus_hit, not fact its_halme: Who was driving?
+trail if fact driver_gone: WHERE did the driver go? = Out to the Skerries, for a whole winter. He mended Gunnar's boards and he never said why he'd come.
+trail if fact driver_talks: WHAT do they remember about him? = That he never got to the end of a sentence.
+trail if fact its_halme: So WHO was it? = Halme. He drives the company's van now. He has said good morning to me every day for a year.
+# Part 4.
+question by hut sunset if fact its_halme, not fact halme_told: Why did Halme never say so?
+trail if fact he_knew: DID he know that it was me? = Yes. He's known since my first day in Onni. There was a picture in the paper.
+trail if fact signed: WHAT did he sign? = A paper for the company. "Route 9 closed owing to an accident: a ball." They gave him the van the same week.
+trail if fact halme_told: So WHY did he never say? = He was ashamed. He'd put it on a boy of nineteen, because he needed a job.
+# Part 5.
+question by tower_page six o'clock if fact halme_told, not fact page_four: What really closed bus 9?
+trail if fact two_men: WHO saw the bus afterwards? = Henrik towed it out. There was a new window in it by the Friday, and it ran like a clock.
+trail if fact drawer: WHERE does it say why it was closed? = In the company's minutes. They're kept up in the clock tower, where it's dry.
+trail if fact page_four: So WHAT closed it? = Nobody took the bus on a Tuesday. It was decided on the third of July, five weeks before I threw anything.
+# Part 6.
+question by final the last inning if fact page_four, not fact said_it: What do I say to Halme?
+trail if fact ran_away: WHAT did I do wrong, then? = I heard the glass, and I ran. I didn't look over the fence.
+trail if fact waited: WHAT did he do? = He sat by the ditch till it was dark. He thought that somebody would come for their ball.
+trail if fact said_it: So WHAT do I say? = "It was me. I heard it. I'm sorry that I didn't come."
+
+deed if chose coach yes: You told Marjatta that you'd pitch.
+  so if seen team_dawn: She had your name on the list before you'd finished the sentence.
+deed if chose coach no: You told Marjatta to find somebody else.
+  so if seen team_dawn: She wrote your name on the list all the same, in pencil.
+deed if chose sanna yes: You told Sanna whose ball it was.
+  so if seen greta_dusk: She didn't shout. She asked if you'd like to see the timetable.
+deed if chose sanna no: You didn't tell Sanna whose ball it was.
+  so if seen greta_dusk: She thanked you for asking about the bus. Nobody else had.
+deed if fact fish_hot: You got Greta's fish out to the lighthouse while it was warm.
+  so: Torsti ate it standing up, and then he told you about his lamp.
+deed if fact fish_cold: Torsti's fish was cold when you got there.
+  so: He ate it anyway, and then he told you about his lamp.
+deed if chose cap give: You brought the driver's cap home to him.
+  so if seen van_dawn: He put it in the glove box. He has looked in there eleven times.
+deed if chose cap keep: You kept the driver's cap, and said nothing.
+  so if seen van_dawn: He saw it in your bag. He drove for an hour without a word.
+deed if chose halme angry: You shouted at Halme in the snow.
+  so if seen tower_dawn: He told you about the minutes. He said that he owed you that.
+deed if chose halme quiet: You sat with Halme until he'd got to the end of the sentence.
+  so if seen tower_dawn: He told you about the minutes, in one go.
+deed if fact page_first: You got to the minutes before they were locked up.
+  so if seen page_read: You read page four up there, by the light of the clock.
+deed if fact page_late: You were too late for the minutes, and had to ask Lindqvist.
+  so if seen page_read: He turned up the page himself. "Nobody has ever asked."
+deed if chose page post: You hung page four on the post office door.
+  so if seen team_dawn: Eleven people have asked for a bus on Tuesdays.
+deed if chose page halme: You gave page four to Halme, and to nobody else.
+  so if seen team_dawn: He's had it framed. It's behind the seat, where nobody can see it.
+deed if chose page keep: You put page four back in the binder.
+  so if seen team_dawn: Lindqvist said thank you. He sounded surprised.
+deed if fact there_first: You got to Halme before he drove off.
+  so if seen halme_said: You had to say it out of breath, so it was short.
+deed if fact there_late: Halme had started the engine when you got there.
+  so if seen halme_said: He turned it off again.

@@ -1,0 +1,555 @@
+# ---- Part 6. Day 11, Friday: everybody comes. Day 12, Saturday: before noon. ----
+flag hedvig_told
+flag rule
+flag van_rolls
+flag van_held
+flag van_wet
+flag post_goes
+flag before_noon
+flag after_noon
+flag asked_them
+
+stand greta_s 9.8 0 -7.2 80: the post office
+stand torsti_s 8.8 0 -8.8 70: the post office
+stand saari_s 10.6 0 -5.6 100: the post office
+stand sune_s 8.2 0 -6 80: the post office
+stand hedvig_s 15.2 0 -6.6 -90: the post office
+stand halla_s 14.2 0 -9.6 -90: the post office
+stand you_s 13 0 -7.4 -80: the post office
+stand van_gate_b 97.6 0 7.4 100: the old gate
+stand hedvig_gate 96 0 3 -120: the old gate
+stand you_gate_b 94 0 4.4 60: the old gate
+stand halme_gate_b 93 0 6.2 90: the old gate
+
+stand halla_f 115.4 0 5.4 -80: the gate
+stand mei_f 111.6 0 7.6 100: the gate
+stand ronja_f 112.4 0 9.2 140: the gate
+stand hedvig_t 340 7.2 -5.4 40: number twelve
+stand you_t 341.4 7.2 -3.8 -140: number twelve
+stand board_t 338 7.2 -4.6 20: number twelve
+stand lind_t 336.4 7.2 -4.8 60: number twelve
+stand halme_t 343.8 7.2 -5.4 -90: number twelve
+stand gerda_t 334.6 7.2 -3.8 70: number twelve
+stand greta_t 333 7.2 -5 60: number twelve
+stand torsti_t 331.6 7.2 -3.6 70: number twelve
+stand saari_t 335.4 7.2 -1.8 20: number twelve
+stand sune_t 333.4 7.2 -1.6 40: number twelve
+
+day sorry handover: Friday: everybody comes
+  task: none
+  recap: Number twelve was Lindqvist's own post office. He was nine, and he wrote his name on the board, and he waited there. He couldn't cross himself out, so he couldn't close it. The auction's tomorrow at noon. You've sent for all the people whose things you carried away.
+  start: you_desk11
+  place halla: halla_s
+  place gerda: gerda_l
+  place greta: greta_s
+  place torsti: torsti_s
+  place saari: saari_s
+  place sune: sune_s
+  place hedvig: hedvig_s
+  place henrik: nowhere
+  place pip: pip_front
+  place lindqvist: nowhere
+  place halme: nowhere
+  goal: Your grandmother has come. She's outside the post office, and she's brought a cake.
+  goal if fact hedvig_told: Halla has been reading all night. Ask her how you stop an auction.
+  goal if fact rule: Greta, Torsti, Saari and Sune have come a long way. Go and talk to Greta.
+  goal if fact van_rolls, not fact van_held, not fact van_wet: THE VAN'S ROLLING! Along the road to the old gate, and get behind it!
+  goal if fact van_held or fact van_wet: Finish the day.
+  until: fact van_held or fact van_wet
+
+scene sorry_dawn at dawn
+  day: sorry
+  @ film
+  @ put halla halla_s
+  @ put greta greta_s
+  @ put torsti torsti_s
+  @ put saari saari_s
+  @ put sune sune_s
+  @ put hedvig hedvig_s
+  @ put gerda nowhere
+  @ put you you_desk11
+  @ face greta you
+  @ face torsti you
+  @ face saari you
+  @ face sune you
+  @ face hedvig you
+  @ face you greta
+  @ shot 17.4 3 -1.6 look 10.6 1 -7.8
+  > I'd sent eleven cards. Halla wrote them. "Come on Friday. B." I'd thought that perhaps two would come.
+  @ close greta
+  greta (happy): Ha! There he is! He's got thinner AGAIN! I've brought eleven herrings! TWELVE!
+  @ close saari
+  saari (stern): I've been on a boat with Torsti. He shouts. Don't stand there. You're in my light.
+  @ close you
+  @ feel you worried
+  > I know what all of them had. I know what it weighed. I'd never stood in front of them with nothing in my hands.
+  @ close hedvig
+  @ feel hedvig warm
+  > And there, behind them, was a hat that I knew. And under it was a tin.
+
+scene sorry_hedvig with hedvig
+  day: sorry
+  if: not fact hedvig_told
+  priority: 2
+  @ film
+  @ put hedvig hedvig_s
+  @ put you you_desk11
+  @ face hedvig you
+  @ face you hedvig
+  @ two you hedvig
+  hedvig (happy): Look at you! You're blocking the door, you always did! Have you eaten? It's the almond one. I had to bake it lying down, the lift's so small.
+  @ close you
+  you (doubt): How would that...
+  @ close hedvig
+  hedvig (calm): I had to lie down after. I'm eighty, love.
+  @ close you
+  @ feel you sad
+  > I've got a question. I've asked it ten thousand times. It wasn't that one that I needed.
+  you (sad): There was a board. In Holm. You were on it.
+  @ close hedvig
+  @ feel hedvig shy
+  > She opened the tin. She shut it. She wiped the lid with her glove.
+  hedvig (shy): Well, everybody was on it. I didn't want to be the only one who wasn't.
+  @ close you
+  you (sad): Nine years.
+  @ close hedvig
+  @ feel hedvig sad
+  hedvig (warm): You sent the money every month, on the first. I used to look on the back. In case there was a word. ...It's silly. They haven't got a back, those.
+  @ close you
+  @ feel you crying
+  you (sad): I can't spell. I thought that you'd be ashamed.
+  @ close hedvig
+  @ feel hedvig shocked
+  hedvig (shocked): Of WHAT? I can't either! Why do you think I only ever write "Eat something"?
+  ! fact hedvig_told
+  ! xp 60 They haven't got a back
+  @ close you
+  > I carried the tin. She wouldn't let go of the other side of it. So we carried it both of us.
+
+scene sorry_halla with halla
+  day: sorry
+  if: fact hedvig_told, not fact rule
+  priority: 2
+  @ film
+  @ put halla halla_s
+  @ put you you_s
+  @ face halla you
+  @ face you halla
+  @ two you halla
+  halla (calm): I have read all the rules. There are nine hundred and four. This is number thirty-one. Nobody has used it.
+  @ sound paper
+  halla (calm): "An office is not closed as long as its board hangs, and somebody is handed a letter there."
+  @ close you
+  you (doubt): Number twelve?
+  @ close halla
+  @ feel halla brave
+  [if fact form_whole] halla (brave): The form is in my drawer. It is not signed. The board is still up. If a letter comes there before noon tomorrow, it is a post office.
+  [if fact form_burnt] halla (brave): I have the corner. It is not signed. The board is still up. If a letter comes there before noon tomorrow, it is a post office.
+  @ close you
+  @ feel you thinking
+  you (doubt): And the barn?
+  @ close halla
+  @ feel halla sly
+  halla (sly): It is the sledge barn. It belongs to number twelve. One cannot hold an auction in a post office. That is rule four.
+  ! fact rule
+  ! xp 40 Rule thirty-one
+  @ close you
+  > So there has to be a letter. A real one. To somebody who's standing there. And somebody has to have written it.
+  @ feel you worried
+  > They all looked at me.
+
+scene sorry_greta with greta
+  day: sorry
+  if: fact rule, not fact van_rolls
+  priority: 2
+  @ film
+  @ put greta greta_s
+  @ put torsti torsti_s
+  @ put saari saari_s
+  @ put sune sune_s
+  @ put gerda gerda_t2
+  @ put you you_s
+  @ face greta you
+  @ face torsti you
+  @ face saari you
+  @ face sune you
+  @ face you greta
+  @ shot 17.4 3 -1.6 look 10.6 1 -7.8
+  > They'd gone quiet. Even Torsti.
+  @ close greta
+  @ feel greta thinking
+  greta (thinking): You sent for us. So what was it that you wanted to say?
+  @ close you
+  @ feel you worried
+  > It was my door that they'd all been carried out of.
+  * [big sorry=said] I'm sorry. I took it, and I never asked.
+    @ close greta
+    @ feel greta crying
+    greta (crying): Ha. ...Ha! Eat something!
+    > It was very quiet otherwise. Saari got hold of my sleeve again. She knew it this time.
+  * [big sorry=carried] What can I carry?
+    @ close saari
+    @ feel saari thinking
+    saari (thinking): That's how he says it. Listen to him. That's a man saying it.
+    > And then everybody had something. Baskets. A bell. Torsti's pot of white. I took all of it.
+  @ close sune
+  sune (warm): I had a cousin who couldn't say it either. He used to mend people's gates. They could never work out why.
+  @ sound van
+  @ sound horn
+  @ shot 40 6 2 look 94 1 6
+  > Halme had gone ahead with the van. It was full of baskets, and it was standing on the slope at the old gate. And it had started to move.
+  @ close halla
+  @ feel halla shocked
+  halla (shocked): It's going backwards! It's going to the RIVER! Bruno, your grandmother's in the front seat! With the CAKE!
+  ! fact van_rolls
+  ! run van_run
+
+stand gerda_t2 11.6 0 -9 90: the post office
+
+run van_run like river
+  day: sorry
+  if: fact van_rolls
+  late: van_late
+  go: GRANDMOTHER! Along the road, over the crates!
+  leg: THE OLD GATE! Get behind it and push!
+  then: van_there
+
+scene van_there at call
+  day: sorry
+  ! fact van_held
+  ! then van_after
+
+scene van_late at call
+  day: sorry
+  ! fact van_wet
+  ! then van_after
+
+scene van_after at call
+  day: sorry
+  @ film
+  @ put van van_gate_b
+  @ put you you_gate_b
+  @ put hedvig hedvig_gate
+  @ put halme halme_gate_b
+  @ face you hedvig
+  @ face hedvig you
+  @ face halme you
+  @ shot 87 3 -1.6 look 95.6 1 5.4
+  [if fact van_held] > Two tonnes and a grandmother. I got my back against it, a metre from the water. I've never carried anything that I wanted so much to put down gently.
+  [if fact van_wet] > It had got its back wheels in. I went in under it and stood up. I had the river up to my chin, and two tonnes and a grandmother on top.
+  @ close hedvig
+  hedvig (happy): Is that you, love? I thought that we were off! I'd just got the lid open!
+  @ close halme
+  @ feel halme crying
+  halme (crying): I put the brake on! I sort of put it ON! It's a very old brake!
+  @ close you
+  @ feel you warm
+  you (calm): Where do you want it?
+  @ close hedvig
+  @ feel hedvig thinking
+  hedvig (thinking): The van? Up there, by the tree. And me, I'd like to go out on the near side. ...Nobody's ever asked me that, you know. They just lift.
+  ! xp 40 Two tonnes and a grandmother
+
+scene sorry_torsti with torsti
+  day: sorry
+  [if chose torsti wall] torsti (happy): You can see it from the MAINLAND! A captain wrote to me! He asked who Torsti was, and if he was all right!
+  [if chose torsti hand] torsti (shy): Has it come off? ...Good. I've got it on my own wall now. Very small. Behind the door.
+  torsti (thinking): He's coming at Christmas. My brother. He's bringing the boat.
+
+scene sorry_saari with saari
+  day: sorry
+  saari (calm): Every one of us had a stove that was warm that morning. I've been thinking about it. I'd like to know if he had anything to eat.
+
+scene sorry_sune with sune
+  day: sorry
+  sune (thinking): There's fourteen of us in Mrs Pip's kitchen. My cousin's in there. I'm sorry. I mean me.
+
+scene sorry_dusk at dusk
+  day: sorry
+  @ film
+  @ light 0.94
+  @ put you canal_you_b
+  @ put lindqvist canal_l
+  @ gone halla
+  @ face you lindqvist
+  @ face lindqvist you
+  @ shot -3 2 -20.6 look 4 0.8 -22.6
+  > He'd got his shoes on. They were tied. It was the first time that I'd seen him outdoors like a person who's going to stay there.
+  @ close lindqvist
+  @ feel lindqvist doubt
+  lindqvist (doubt): Eleven of them came. I closed the door on every one. The lady from Fog Point gave me a herring.
+  @ close you
+  you (calm): Did you eat it?
+  @ close lindqvist
+  @ feel lindqvist thinking
+  lindqvist (thinking): I've had it in my pocket since two o'clock. I didn't know if I was allowed.
+  @ close you
+  @ feel you thinking
+  > I sat up. Halla had given me one sheet, one envelope and one stamp. I'd moved a piano for every year that I hadn't done this.
+
+stand canal_l 1.8 0 -21.8 -100: the canal
+stand canal_you_b 3.8 0 -21.2 -90: the canal
+
+# ---- Day 12 ----
+
+day twelve quiet: Saturday: where do you want it?
+  elsewhere fell: Over the pass
+  recap: An office isn't closed as long as its board hangs, and somebody is handed a letter there. The board of number twelve still hangs. At noon a man with a hammer will sell everything in the barn. So you've got to do the only thing that you've never been able to lift: you've got to write a letter.
+  start: you_b_gate
+  place halla: halla_f
+  place mei: mei_f
+  place ronja: ronja_f
+  place lan: lan_door16
+  place bao: bao_stall17
+  place hedvig: hedvig_t
+  place lindqvist: lind_t
+  place gerda: gerda_t
+  place greta: greta_t
+  place torsti: torsti_t
+  place saari: saari_t
+  place sune: sune_t
+  place halme: halme_t
+  goal: Halla has come to the gate with a stamp. Give her the letter.
+  goal if fact post_goes, not fact before_noon, not fact after_noon: BEFORE NOON! Up the whole valley with the letter, to the top of the pass!
+  goal if fact asked_them: Finish the day.
+  until: fact asked_them
+
+scene twelve_dawn at dawn
+  day: twelve
+  @ film
+  @ put you you_b_gate
+  @ put halla halla_f
+  @ put mei mei_f
+  @ put ronja ronja_f
+  @ face halla you
+  @ face mei you
+  @ face ronja you
+  @ face you halla
+  @ shot 118 2.8 11.6 look 113 1 7
+  > I'd broken three pencils. I'd used both sides, and then I'd started again. It was light when I licked it.
+  @ close ronja
+  @ feel ronja happy
+  ronja (happy): I can take it up. I can be there in four minutes. Three, if nobody says "mind the step".
+  @ close you
+  you (calm): No.
+  @ close ronja
+  @ feel ronja warm
+  ronja (warm): No. I wouldn't either.
+
+scene twelve_halla with halla
+  day: twelve
+  if: not fact post_goes
+  priority: 2
+  @ film
+  @ put you you_b_gate
+  @ put halla halla_f
+  @ put mei mei_f
+  @ face halla you
+  @ face you halla
+  @ two you halla
+  halla (calm): I must see the address. I do not read the rest.
+  @ close you
+  @ sound paper
+  @ feel you worried
+  > "HEDVIG. NUMBER 12. AT THE END OF THE ROAD." It sloped a bit.
+  @ close halla
+  @ feel halla thinking
+  halla (thinking): That is a complete address.
+  > She stamped it. She did it very straight. She blew on it.
+  @ sound bell
+  @ close mei
+  @ feel mei shocked
+  mei (stern): That is a quarter to. It's four thousand and twelve steps. I have never done it in under the hour. You'd better not count.
+  @ close you
+  @ feel you brave
+  > It weighed nineteen grams.
+  ! fact post_goes
+  ! run up
+
+run up like cart
+  day: twelve
+  if: fact post_goes
+  late: up_late
+  go: BEFORE NOON! Through the lanes, over the stalls!
+  leg: PAST THE TEA HOUSE! Keep to the wall!
+  leg: LEMPI'S DOOR! She's holding it open!
+  leg: THE TOP! He's lifting the hammer!
+  then: up_there
+
+scene up_there at call
+  day: twelve
+  ! fact before_noon
+  ! then twelve_letter
+
+scene up_late at call
+  day: twelve
+  ! fact after_noon
+  ! then twelve_letter
+
+scene twelve_letter at call
+  day: twelve
+  @ film
+  @ put fullbarn barn_b
+  @ put board board_t
+  @ put hedvig hedvig_t
+  @ put lindqvist lind_t
+  @ put halme halme_t
+  @ put gerda gerda_t
+  @ put greta greta_t
+  @ put torsti torsti_t
+  @ put saari saari_t
+  @ put sune sune_t
+  @ put you you_t
+  @ face hedvig you
+  @ face lindqvist you
+  @ face halme you
+  @ face gerda you
+  @ face you hedvig
+  @ shot 341 10.4 7 look 337 8.2 -7
+  [if fact before_noon] > Halme had got the hammer. Nobody else had wanted to. He was holding it up, and he was holding it up very slowly, and he'd been doing it for five minutes.
+  [if fact after_noon] > Eleven clocks were striking when I came over the top. All eleven of them were four minutes slow. Lindqvist was looking at his shoes.
+  @ close you
+  > They'd set up the board from number twelve, out in the sun. It's green. I couldn't talk. I'd run the whole valley.
+  @ two you hedvig
+  you (brave): Post.
+  @ close hedvig
+  @ feel hedvig shocked
+  > She took off her gloves for it. She looked at the front. She looked at the back. Then she opened it, and I'd have liked to be somewhere else.
+  @ sound paper
+  hedvig (thinking): "Dear Grandmother. I am well. I carry things. I didn't rite because I can't. It's cold hear. I have eaten. Bruno."
+  @ wait 0.8
+  @ feel hedvig crying
+  hedvig (crying): "I have EATEN"!
+  @ close you
+  @ feel you crying
+  > She read it out three times. The second time she did it for the people at the back.
+  @ close halme
+  @ feel halme happy
+  halme (happy): Then it's, that's a post office! I can't sell a thing! Oh, I'm so sort of GLAD!
+  @ shot 344 9.6 1.6 look 338 8.4 -4.8
+  > She went up to the board. It wasn't her board. But she wrote "Hedvig" on it, in chalk. And then she crossed it out, right across, and she put the chalk in my hand to hold.
+  ! xp 80 Nineteen grams
+  ! then twelve_name
+
+scene twelve_name at call
+  day: twelve
+  @ film
+  @ put fullbarn barn_b
+  @ put board board_t
+  @ put lindqvist lind_t
+  @ put you you_t2
+  @ face lindqvist board_t
+  @ face you lindqvist
+  @ shot 342 9.4 -1 look 337 8.3 -5
+  > There was one more name on it. It was low down. It was at about the height of a boy who's nine.
+  @ close lindqvist
+  @ feel lindqvist doubt
+  > I held out the chalk. He looked at it. He looked for quite a long time.
+  lindqvist (sad): No. Thank you, Bruno. Not yet.
+  @ close you
+  @ feel you thinking
+  > I nearly asked. Then I remembered what it's for. You don't ask.
+  @ close saari
+  @ feel saari warm
+  > Saari walked round him, to get to the barn. She held the door for him while she was at it. She didn't look at him at all. And I saw his shoulders come down.
+  @ close you
+  @ feel you worried
+  > And there it all stood. Eleven stoves. Eleven clocks. Everybody was looking at me. They were waiting for me to pick something up.
+  @ feel you brave
+  you (brave): Where do you want it?
+  @ close gerda
+  @ feel gerda shocked
+  gerda (shocked): ...Me?
+  @ close greta
+  @ feel greta thinking
+  greta (thinking): I want the counter in the smokehouse. No. I want to LEAN on it. I don't care where it is!
+  @ close torsti
+  torsti (warm): I should like the clock at home. But then who'd I listen to it with?
+  @ close gerda
+  @ feel gerda warm
+  gerda (warm): I came for my stove. I've sat by it since ten o'clock this morning. There were five of us round it. I haven't had five in my kitchen since it was a post office.
+  ! fact asked_them
+  @ close lindqvist
+  @ feel lindqvist worried
+  lindqvist (worried): I have the keys. Twelve. I ought never to have had them. I should be obliged if somebody would tell me what to do with them.
+  @ close you
+  @ feel you thinking
+  > It took one breath to ask it. I'd carried for nine years, and I'd never tried. And now it was my turn to say something.
+  * [big want=back] Home. I'll carry every single one back.
+    @ close gerda
+    gerda (sly): Ninety kilos.
+    you (warm): And a slate.
+  * [big want=museum] Here. All together. And the door open.
+    @ close lindqvist
+    @ feel lindqvist shocked
+    lindqvist (shocked): Open? On a weekday?
+  * [big want=keys] Give everybody their key. Let them say.
+    @ close lindqvist
+    @ feel lindqvist thinking
+    > He went from one to the next. He had to say every name. He knew them all.
+  ! xp 80 It took one breath
+
+stand you_t2 338.8 7.2 -2.6 -150: number twelve
+
+scene twelve_dusk at dusk
+  day: twelve
+  @ film
+  @ light 0.95
+  @ put fullbarn barn_b
+  @ gone board
+  @ put lantern barn_lamp
+  @ put you you_e
+  @ put hedvig hedvig_e
+  @ gone halme
+  @ gone gerda
+  @ gone greta
+  @ gone torsti
+  @ gone saari
+  @ gone sune
+  @ gone lindqvist
+  @ face you barn_mid
+  @ face hedvig barn_mid
+  @ shot 330 10.2 5 look 337 8.2 -7
+  > They'd lit all eleven. You could smell it down at Lempi's. She came up to complain about it, and she stayed till ten.
+  @ close hedvig
+  @ feel hedvig warm
+  hedvig (warm): It's "here", love. H, E, R, E. You wrote "hear".
+  @ close you
+  @ feel you doubt
+  you (doubt): Is it bad?
+  @ close hedvig
+  hedvig (thinking): No. I did both.
+  @ close you
+  @ feel you warm
+  > Stove, eleven. Clock, eleven. Counter. Chair, with a mended leg. One grandmother.
+  > Put down.
+  ! end story
+
+stand you_e 337.2 7.2 -2.8 180: number twelve
+stand hedvig_e 339.4 7.2 -3.4 180: number twelve
+
+ending back: The Long Way Back
+  if: chose want back
+  > It took me eleven weeks. I did one office a week. I went in by every door that I'd gone out of, and I wiped my feet.
+  > I asked every time. "Where do you want it?" Greta changed her mind four times. I didn't mind. She'd got soup on.
+  > Gerda's stove was the last one. It took four trips. She walked round it, and she kicked the slate a bit to the left. Then she lit it, and she put the coffee on.
+  > There were nine people in the kitchen by four o'clock. They looked at the wall. She'd hung it back up.
+  > The barn's empty now. Lindqvist still goes up there on Sundays. There's one stove, and one board, and a clock. Somebody always turns out to be passing. I think that Lempi has made a list.
+  > I write on the first of every month. It's a short letter. It's got a back.
+
+ending museum: The Warm Side
+  if: chose want museum
+  > It says "POST" over the door. Halla painted it, and she used a ruler. It's open every day but Sunday, and on Sundays it's open too.
+  > There's a bus that goes as far as Lempi's. She says that it's dreadful, all those people. She's bought eleven more cups.
+  > You can sit by any stove you like. Gerda's there on Thursdays. She does letters for people who can't spell. There's a queue, and I'm in it.
+  > There's one board now, and it's a big one. Anybody can write on it. Some of the names get crossed out. The rest don't, and people hold the door.
+  > Lindqvist winds the clocks. He's got it on a badge. He takes off his shoes when he comes in, and one day I noticed that everybody else had started doing it too.
+  > I made a shelf for them. Forty-one pairs. Hedvig's are at the end. She's writing a book, she says. It's called "Eat Something".
+
+ending keys: Eleven Keys
+  > Lindqvist gave them out himself. He said "I'm obliged to you" eleven times. The eleventh time you could nearly hear it.
+  > Greta took her counter home. Torsti left his clock where it was, and he comes and listens to it. Sune has lent his stool to Siv. She says that it's hers. It is.
+  > Gerda had her key for three days, and then she moved in. "I've got a kitchen," she said. "It's this one." She's got the stove, the slate, and the end of the road.
+  > So there were four doors with smoke again that winter. Well, there was one. And then Lempi came to borrow sugar, and there were two.
+  > The twelfth key was left. He held it out to me. I asked him where he wanted it. He thought about it. Then he put it back in his own pocket.
+  > I've stopped working for the company. They rang up about a piano. I said that I'd have to ask it first.

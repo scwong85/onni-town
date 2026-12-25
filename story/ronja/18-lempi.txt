@@ -1,0 +1,252 @@
+# ---- Day 18, Saturday: a quiet day. What did they write to Onni? ----
+# Lempi, Mrs Pip's sister, bossy, who says her punctuation out loud. She wrote the letter that offered rice.
+# The run: the copy is in the loft of the rice store. You've got until her kettle boils.
+
+flag kettle
+flag copy_got
+flag boiled
+flag rice
+flag gate_locked
+flag lempi_done
+
+day lempi quiet: Saturday: Lempi. Full stop
+  elsewhere fell: Over the pass
+  weather: snow
+  recap: Impi, who does the washing-up, is the last of the Aaltos. She'll take the letter from Ragnar and from nobody else, tomorrow, when he comes for his soup. She remembers a store full of rice, and nobody would say who it was for. And high up lives a woman whom you owe a visit: Mrs Pip's sister.
+  start: lempi_you18
+  place lemp: lempi_door18
+  place hilda: lempi_hilda18
+  place mei: mei_gate18
+  place lan: lan_door16
+  place impi: impi_back17
+  place wei: wei_door17
+  place np: nowhere
+  place lindqvist: nowhere
+  place halla: nowhere
+  block crate: 318 8.5 0 1.6 1.3 4
+  block plank: 333.4 8.9 15.4 2.4 0.5 2.4
+  block plank: 333.4 10.6 11.8 2.4 0.5 2.4
+  block plank: 333.4 12.4 8 2.4 0.5 2.4
+  block plank: 337.2 13.9 7.2 2.4 0.5 2.4
+  block plank: 340.4 15 7.2 2.4 0.5 2.4
+  goal: Mrs Pip's sister lives here. She's standing right in front of you. Talk to Lempi.
+  goal if fact kettle, not fact copy_got, not fact boiled: BEFORE THE KETTLE BOILS! To the rice store at the end, and up to the hatch in the roof!
+  goal if fact copy_got, not fact rice, not fact boiled: Back to Lempi! Off the roof, and glide!
+  goal if fact rice, not fact lempi_done: Lempi is sitting down. That isn't like her. Talk to her.
+  goal if fact lempi_done, not fact gate_locked: Mei locked the gate that winter. She's down there now, by herself. Ask her what happened.
+  goal if fact lempi_done, fact gate_locked: Finish the day.
+  until: fact lempi_done, fact gate_locked
+
+scene lempi_dawn at dawn
+  day: lempi
+  @ film
+  @ light 0.06
+  @ put lemp lempi_door18
+  @ put you lempi_you18
+  @ put hilda lempi_hilda18
+  @ put table lempi_table18
+  @ face lemp you
+  @ face you lemp
+  @ face hilda lemp
+  @ shot 305 9.6 0.6 look 299.6 8.2 -4.6
+  > I knew who it was before she'd said a word. It was Mrs Pip, but longer, and with the dear taken out.
+  @ close lemp
+  lemp (stern): You're from Onni, comma, you're late, comma, and you're standing on my thyme. Full stop.
+  @ close you
+  @ feel you shocked
+  > I got off the thyme.
+  @ close hilda
+  @ feel hilda warm
+  hilda (sly): First: it is thyme. Second: I like her.
+
+scene lempi_kettle with lemp
+  day: lempi
+  @ film
+  @ put lemp lempi_door18
+  @ put you lempi_you18
+  @ put hilda lempi_hilda18
+  @ put table lempi_table18
+  @ face lemp you
+  @ face you lemp
+  @ two you lemp
+  [if letter old delivered] lemp (shy): There was a card. From HER. It says "Sorry". One word, after fifty-four years, and she's spelled it right. I've had it on the shelf since, and I walk round it.
+  [if not letter old delivered] lemp (stern): I wrote to my sister in 1974, comma, and she never answered. So I know what she's like. New paragraph.
+  [if not letter old delivered] you (sad): She sent it back. She wrote "Moved away" on it. She's still sorry. She's got the dish in a cupboard, and she's never made a pudding in it.
+  [if not letter old delivered] @ close lemp
+  [if not letter old delivered] @ feel lemp shocked
+  [if not letter old delivered] > Lempi moved a flowerpot. She moved it back again. "NEVER?" she said.
+  @ close you
+  you (doubt): Did you write to Onni, too? That winter? Somebody told me there was rice.
+  @ close lemp
+  lemp (angry): I did. Underlined. And she never answered THAT either, so I've nothing more to say to anybody about rice. Full stop.
+  @ close hilda
+  hilda (thinking): You'll have kept a copy. A person who says her commas keeps a copy. Where?
+  @ close lemp
+  @ feel lemp doubt
+  > They looked at each other for a bit. It was like two people who've got the same umbrella.
+  lemp (sly): In the rice store, comma, in the loft. You go in by the roof. I'm putting the kettle on. If it's boiled before you're back, I'll have changed my mind. I generally do.
+  ! fact kettle
+  ! timer 16 kettle_boils: THE KETTLE'S ON! To the end of the street, and up the planks to the roof!
+
+scene kettle_1 at spot 338 15.7 12 beacon
+  day: lempi
+  if: fact kettle, not fact rice, not fact boiled
+  priority: 5
+  ! fact copy_got
+  ! xp 20 A tin box with a red ribbon
+  ! timer 12 kettle_boils: BACK! Off the roof, hold jump, and run! It's singing already!
+
+scene kettle_2 at spot 302 7.2 -3 beacon
+  day: lempi
+  if: fact copy_got, not fact rice, not fact boiled
+  priority: 6
+  ! timer off
+  ! xp 60 It hadn't boiled
+  ! then rice_letter
+
+scene kettle_boils at call
+  day: lempi
+  ! fact boiled
+  ! then rice_letter
+
+scene rice_letter at call
+  day: lempi
+  @ film
+  @ put lemp lempi_door18
+  @ put you lempi_you18
+  @ put hilda lempi_hilda18
+  @ put table lempi_table18
+  @ put mail lempi_mail18
+  @ face lemp you
+  @ face you lemp
+  @ face hilda you
+  @ shot 303.4 9 1 look 299 8 -4.4
+  [if not fact boiled] > I put the box down on the table. The kettle hadn't made a sound yet. She looked quite cross about it.
+  [if fact boiled] > The kettle was screaming when I got back. She'd changed her mind. Then she looked at what I was carrying, and she changed it again.
+  @ close lemp
+  @ sound paper
+  lemp (stern): "To the council of Onni. We hear that it's a bad winter down there. We've got sixty sacks of rice too many, and it won't keep."
+  lemp (stern): "Send a cart. Send TWO. It costs nothing. And tell Helmi, comma, that I'm not doing this for her. Second of December. L. Pip."
+  @ close you
+  @ feel you shocked
+  @ sound heart
+  @ wait 1
+  @ close hilda
+  @ feel hilda shocked
+  > Nobody said anything. Hilda had put her hand on the edge of the table.
+  @ close hilda
+  hilda (worried): What day did the council vote?
+  @ close you
+  you (sad): The ninth.
+  @ two you hilda
+  > It was in the sorting room already. It was in a sack, three metres from the table where they were sitting. They were voting on who they'd have to say no to.
+  @ close lemp
+  @ feel lemp doubt
+  lemp (doubt): What vote?
+  ! fact rice
+  ! xp 60 Send a cart
+  @ gone mail
+
+scene lempi_choice with lemp
+  day: lempi
+  if: fact rice
+  priority: 3
+  @ film
+  @ put lemp lempi_door18
+  @ put you lempi_you18
+  @ put table lempi_table18
+  @ gone hilda
+  @ face lemp you
+  @ face you lemp
+  @ close lemp
+  > I told her. She didn't say one comma the whole time.
+  lemp (tired): They never opened it.
+  @ close you
+  you (sad): Nobody in Onni did. They stopped the post, so that they wouldn't have to read any more letters like Fog Point's.
+  @ close lemp
+  lemp (sad): I thought that she'd seen my name on it. I thought, she'd rather let them all go hungry than take it from me. I've thought that about my own sister for forty years.
+  @ close you
+  you (doubt): What happened to the rice?
+  @ close lemp
+  lemp (tired): We ate it. It took four years. I can't look at it now.
+  @ two you lemp
+  @ feel lemp worried
+  > She got a pen out, and she put it down. She looked at the hook where her coat was.
+  lemp (doubt): I could write to her. Or I could go down there and say it to her face. Which does one do? I've only ever written.
+  * [big lempi=letter] Write to her. Then she can read it twice.
+    @ close lemp
+    lemp (calm): Quite right. In a letter nobody can interrupt.
+    > She filled four pages. She didn't underline a single word. She read it through, and then she underlined "Helmi".
+  * [big lempi=visit] Go. She's eighty-four.
+    @ close lemp
+    lemp (shocked): She's NOT. She was thirty.
+    > She stood there. Then she put her coat on, and she took it off again to iron it.
+  ! fact lempi_done
+  ! xp 30 Fifty-four years and a dish
+
+scene mei_gate with mei
+  day: lempi
+  if: fact lempi_done
+  @ film
+  @ put mei mei_gate18
+  @ put you mei_gate_you18
+  @ face mei you
+  @ face you mei
+  @ shot 118 2.2 11.6 look 112 1.4 7
+  > She was walking up and down in front of the gate. She'd made a path in the snow. It was fourteen steps long.
+  @ close you
+  you (sad): You got a letter from Onni. "Lock the gate." Who had signed it?
+  @ close mei
+  mei (stern): "R., Postmaster." The ninth of December. "Lock the gate. No post after today. Open to nobody from Onni until you hear from me."
+  @ close you
+  you (doubt): And did you? Hear from him?
+  @ close mei
+  @ feel mei doubt
+  > She'd stopped walking.
+  mei (sad): It was the night of the nineteenth of January, and there was so much snow. Somebody was knocking on the other side.
+  mei (sad): He said, "It's Ragnar. It's me. Open up, there's rice."
+  mei (tired): I'd got it in writing. "Nobody from Onni." I thought that he was testing me. I was very good at my job.
+  @ close you
+  @ feel you shocked
+  mei (sad): He knocked till it was light. Then he went back down. He lost two toes. That's why there's a patch on the boot. I did that.
+  * HE wrote the letter, Mei. Not you.
+    @ close mei
+    mei (doubt): He says that, too. He thanks me for doing as I was told. I wish he'd shout.
+    ! trust mei +1
+  * But you opened it for the Aaltos.
+    @ close mei
+    mei (angry): In March. With an axe. I heard a child on the other side. I'd have liked to have heard it in January.
+    ! xp 20 With an axe
+  @ close mei
+  mei (tired): I don't forgive myself, and I don't forgive him. I carry his soup up when he's ill. It's a hundred and ninety steps.
+  ! fact gate_locked
+  ! xp 30 The night at the gate
+
+scene lempi_dusk at dusk
+  day: lempi
+  @ film
+  @ light 0.92
+  @ put hilda cellar_hilda16
+  @ put you cellar_you16
+  @ put lantern cellar_lamp16
+  @ gone lan
+  @ face you hilda
+  @ face hilda you
+  @ shot 238.8 5.4 -9 look 235.8 4.4 -14
+  > I told Hilda in the cellar, under his calendar. The nineteenth of January.
+  @ close hilda
+  hilda (thinking): First: that's the day he opened the sack from up here. Second: that night he came home and stood in my kitchen in his coat. I asked him what the matter was. What did he say?
+  @ close you
+  you (sad): What?
+  @ close hilda
+  hilda (sad): "Have we got any rice?" ...We'd never had rice. I laughed. I thought it was a joke, girl. In the morning he'd gone.
+  @ close you
+  @ feel you crying
+  @ wait 1.5
+  @ close hilda
+  hilda (tired): I've wondered for forty years what I'd said.
+
+deed if chose lempi letter: You told Lempi to write to her sister.
+  so: She filled four pages, and she underlined one word.
+deed if chose lempi visit: You told Lempi to go and see her sister.
+  so: She's ironing her coat.

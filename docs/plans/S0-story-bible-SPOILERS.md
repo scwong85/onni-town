@@ -217,3 +217,7 @@ Play test: the player never guessed the answer (good), but could not tell which 
 - **The trail** (`0-story.txt`): when (9 December) → what broke (nothing) → what was there to hide (the full granary) → why (nobody could say no) → who is M. Part 2 needs a trail of its own for its question.
 - **Deeds**: every big choice, the two old letters, Lindqvist's offer on day 3, the sheet, the coffee and the two rescues, each with what came of it by Friday night. A new choice needs a deed.
 - **Why Ronja isn't home on Friday**: she must be in Onni at noon, it is two hours by road, and Halme's van left before light. She rings Grandpa instead. With `leaving promise` he rubs FRIDAY off the door.
+
+## 18. As built after day 5
+
+Days 6 to 10 are in `S1-part-2-SPOILERS.md`, days 11 to 30 in `S2-all-parts-SPOILERS.md`, and the four other couriers' stories in `S3-four-couriers-SPOILERS.md`. Where section 4 (the origins) or 7 (the Moot) differs from those, those are right.

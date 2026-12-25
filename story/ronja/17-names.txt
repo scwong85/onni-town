@@ -1,0 +1,253 @@
+# ---- Day 17, Friday: a question. Where are the Aaltos? ----
+# The run: three bowls of soup over the stall tops before they're cold. That is the price of a word with Impi, who washes up.
+# And Lindqvist has a plaque with nobody's name on it but the company's.
+
+flag soup
+flag soup_hot
+flag soup_done
+flag impi_no
+flag plaque_done
+
+day names question: Friday: three bowls of soup
+  elsewhere fell: Over the pass
+  weather: snow
+  recap: Ragnar sleeps in Lan's cellar, and he has done for forty years. On Sunday he comes down for his soup. On Monday the snow shuts the pass. Before that you want to know two things: where the Aalto family is, and why he can't go home.
+  start: gate_you17
+  place lindqvist: gate_lind17
+  place mei: gate_mei17
+  place bao: bao_stall17
+  place impi: impi_back17
+  place wei: wei_door17
+  place lan: lan_door16
+  place hilda: nowhere
+  place np: nowhere
+  place halla: nowhere
+  block crate: 171 1.3 4 2 1.3 3
+  block plank: 176 2.6 4 3 0.5 2.6
+  block plank: 181 2.6 6 3 0.5 2.6
+  block plank: 186.4 3.4 5 3 0.5 2.6
+  goal: Ask at the noodle stall about the Aaltos. Bao knows everybody who eats.
+  goal if fact soup, not fact soup_done: THE SOUP! To Wei, and then over the stall tops, up to Lan! It gets cold!
+  goal if fact soup_done, not fact impi_no: Bao says you can talk to the washing-up. That's Impi, behind the stall.
+  goal if fact impi_no, not fact aalto_found: Impi doesn't know any Aaltos. What was she sitting on?
+  goal if fact aalto_found, not fact plaque_done: Mei and Lindqvist are arguing at the gate. They both want to ask you something.
+  goal if fact aalto_found, fact plaque_done: Finish the day.
+  until: fact aalto_found, fact plaque_done
+
+scene names_dawn at dawn
+  day: names
+  @ film
+  @ light 0.05
+  @ put plaque gate_plaque17
+  @ put you gate_you17
+  @ put lindqvist gate_lind17
+  @ put mei gate_mei17
+  @ face you plaque
+  @ face lindqvist you
+  @ face mei plaque
+  @ shot 113.4 1.5 5.4 look 113 0.7 2.8
+  > There was a brass plate at the gate, on a stone. It was so new that you could see yourself in it.
+  @ close lindqvist
+  lindqvist (calm): Good morning, Ronja. "This bridge was opened again by Coast Line." It's correct. We paid for the boards.
+  @ close mei
+  mei (angry): And who paid for the bridge? Twenty-three people built that, with their hands. It took them four years. I can walk you past every one of their front doors.
+  @ close lindqvist
+  lindqvist (thinking): Four years. Do you have that in writing?
+  @ close mei
+  mei (stern): I've got it in my FEET.
+
+scene bao_soup with bao
+  day: names
+  @ film
+  @ put bao bao_stall17
+  @ put you bao_you17
+  @ face you bao
+  @ face bao you
+  @ two you bao
+  bao (happy): Sit! Eat! It's getting cold!
+  @ close you
+  you (brave): I'm looking for some people called Aalto. They came over the pass forty years ago, in March.
+  @ close bao
+  bao (doubt): Aalto. No. I'd have fed them. Ask the washing-up, she's from down there somewhere. But she won't talk to anybody who's just talking.
+  @ close you
+  you (doubt): So what do I have to do?
+  @ close bao
+  @ feel bao worried
+  > He looked at the pan, and at the clock, and up the street. His boy had a cold. There were two bowls on the counter, and there was steam coming off them.
+  bao (worried): Wei, the lantern man. And Lan, at the top. Soup's soup for less than a minute. After that it's an insult!
+  @ close you
+  you (happy): I'm the POST!
+  ! fact soup
+  ! timer 9 soup_cold: SOUP FOR WEI! Down the street, on the right!
+
+scene soup_1 at spot 161 0 7.4 beacon
+  day: names
+  if: fact soup, not fact soup_done
+  priority: 5
+  ! xp 10 Hot
+  ! timer 23 soup_cold: NOW LAN! Over the stall tops, and up to the tea house!
+
+scene soup_2 at spot 247.4 3.6 -7.2 beacon
+  day: names
+  if: seen soup_1, not fact soup_done
+  priority: 6
+  ! timer off
+  ! fact soup_hot
+  ! fact soup_done
+  ! xp 60 Still steaming
+  ! then soup_lan
+
+scene soup_cold at call
+  day: names
+  ! fact soup_done
+  ! then soup_lan
+
+scene soup_lan at call
+  day: names
+  @ film
+  @ put you lan_you16
+  @ put lan lan_door16
+  @ face you lan
+  @ face lan you
+  @ two you lan
+  [if fact soup_hot] lan (happy): It's HOT! In all the years I've lived up here, I've never had it hot. I'm not one to talk, but I'll be talking about this.
+  [if not fact soup_hot] lan (doubt): It's got a skin on it. It always has. I thought that was how he makes it.
+  @ close lan
+  lan (sly): You were asking about a family. I wouldn't know. I'd only say that some people sit on their suitcase for forty years, and nobody ever asks them why.
+
+scene wei_lamps with wei
+  day: names
+  if: fact soup_done
+  > There are paper lanterns all the way up to the ceiling. Every one is perfect. He's scowling at them.
+  wei (doubt): That one's crooked. So's that one. Don't look at the red one, it's ashamed.
+  you (warm): Did you make forty for Ragnar?
+  wei (thinking): Forty, that January. He never said what for. I said, what do you want written on them? He said, "Just the number of the house."
+  * [if skill eyes] There's a new one missing from that hook.
+    wei (shocked): You've got eyes. That's number forty-one. He fetched it last week. He said that he'd counted wrong.
+    ! xp 20 Number forty-one
+  * One for every letter. He puts a light out for them.
+    wei (sad): For who? ...People? I thought that it was a party. I put tassels on.
+    ! trust wei +1
+  * They're beautiful.
+    wei (shy): The third one's all right.
+
+scene impi_first with impi
+  day: names
+  if: fact soup_done
+  > She's up to her elbows in hot water. She doesn't stop when she sees your cap. She stops a moment later.
+  impi (hides, calm): Aalto? No. I'm sorry. There's nobody of that name. Anyway.
+  @ feel impi worried
+  > She's washing a bowl that's already clean. There's a suitcase behind her, with a cushion on it.
+  you (doubt): They came from Fog Point. The last house. They'd got a boy with them, I think.
+  impi (tired): A lot of people came that March. Anyway. Mind the floor, it's wet.
+  ! fact impi_no
+
+scene impi_case at spot 125.4 0 19.2 mark
+  day: names
+  if: fact impi_no
+  @ film
+  @ put impi impi_back17
+  @ put you impi_you17
+  @ put suitcase impi_case17
+  @ face impi you
+  @ face you impi
+  @ shot 126.2 1.2 20.4 look 126 0.35 18.2
+  > It was packed. You could tell from the straps. There was a label on the handle, and it had been written very carefully, so that it could be sent on.
+  > "AALTO. The last house, Fog Point. At present: over the pass."
+  @ gone suitcase
+  @ close you
+  you (sad): It's you.
+  @ close impi
+  @ feel impi shocked
+  > She dried her hands. It took a long time. She did each finger.
+  impi (sad): We wrote to Onni in December. We didn't ask for any grain. I only asked, shall we wait, or shall we walk? A postcard would've done.
+  @ close you
+  @ feel you worried
+  > I knew what the answer was. It was in my pocket.
+  impi (tired): So we walked. In March, with the boy on Heikki's back. The gate was locked. And a woman came and broke it open with an axe, and she never said a word about it. Anyway.
+  @ close impi
+  impi (shy): There's an old man who has his soup here. In a cap from Onni. The first time he came, he asked me, do you know a family called Aalto? And I saw the cap. And I said no.
+  @ two you impi
+  you (shocked): But he's been looking for you for forty YEARS!
+  @ close impi
+  impi (crying): He's asked me every single Sunday. And I'd said no the first time. How do you change that? On which Sunday?
+  ! fact aalto_found
+  ! xp 60 The last of the forty-one
+  @ sound paper
+  @ close you
+  > I got the letter out. She looked at it, and she put both of her hands behind her back.
+  @ close impi
+  impi (brave): Not from you. I'm sorry. You're very kind. If that comes to my door, it's him who's going to bring it.
+  * On Sunday, then. For his soup.
+    impi (worried): I'll make him a clean table. I'll... What does one say?
+    ! trust impi +1
+  * What if he has forgotten?
+    impi (sad): He's never forgotten yet. That's what's been so terrible.
+
+scene plaque_ask with mei
+  day: names
+  if: fact aalto_found
+  priority: 2
+  @ film
+  @ put plaque gate_plaque17
+  @ put you gate_you17
+  @ put mei gate_mei17
+  @ put lindqvist gate_lind17
+  @ face mei you
+  @ face lindqvist you
+  @ face you mei
+  @ shot 118.6 2 7.6 look 113.8 0.9 3
+  > They were still at it. Neither of them had sat down. Mei doesn't, and he'd have had to brush the wall first.
+  @ close lindqvist
+  lindqvist (warm): Ronja. You write clearly, and you've got no cousins here. It opens on Monday, with a van each way, every day. There are forty families here with something to sell.
+  @ close mei
+  mei (stern): Or it says who built it first. Twenty-three names. My father's the seventh.
+  @ close lindqvist
+  lindqvist (calm): That can be done. But each one has to be proved, and engraved. That's a week. I can't open a bridge without a plaque. It's in the contract. They wrote it, I didn't.
+  @ close mei
+  mei (doubt): "We'll put them on later." They said that in 1961.
+  @ two you mei
+  > They both looked at me. I'd got soup on my sleeve.
+  * [big plaque=names] The names first. Then it opens in a week.
+    @ close mei
+    @ feel mei warm
+    > Mei nodded, once. She'd already got a list. It was in her coat, and it was very old, and she'd kept it dry.
+    @ close lindqvist
+    lindqvist (tired): As you like. Then there's no van over this bridge on Monday. Whatever the weather does.
+  * [big plaque=trade] Open it on Monday. The names can come later.
+    @ close lindqvist
+    lindqvist (warm): Thank you, Ronja. At eight o'clock, then.
+    @ close mei
+    @ feel mei sad
+    > Mei folded up a piece of paper that I hadn't seen that she was holding. She put it back in her coat.
+    mei (tired): Later. Yes.
+    ! trust mei -1
+  ! fact plaque_done
+
+scene names_dusk at dusk
+  day: names
+  @ film
+  @ light 0.9
+  @ put impi impi_back17
+  @ put you impi_you17
+  @ put suitcase impi_case17
+  @ gone bao
+  @ face impi you
+  @ face you impi
+  @ shot 131 2 21.6 look 127.6 0.8 18
+  > She'd taken the cushion off the suitcase. She was sitting next to it, on the ground.
+  @ close impi
+  impi (thinking): That one who opened the gate for us. She'd got a bag. Like yours, but green. I've always wondered. If she was the post, why was it locked?
+  @ close you
+  @ feel you thinking
+  > "Lock the gate. No post after today." It was very well spelled, Mei said.
+  @ close impi
+  impi (calm): There was rice. That's what I remember. We'd come from nothing at all, and there was a store up there, full of rice.
+  impi (calm): Nobody would tell us who it was for. Anyway.
+
+deed if chose plaque names: You wanted the names on the plaque at the gate before the bridge opens.
+  so if seen cart_dusk: So on Monday there was no van over it. The families whose names they are came up with lanterns instead.
+deed if chose plaque trade: You wanted the bridge to open on Monday, with the names on it later.
+  so if seen cart_dusk: The van got up there through the snow, and it had a heater. Mei walked home.
+deed if fact soup_hot: You got two bowls of soup through the town while they were hot.
+  so: Lan talks about it. She isn't one to talk.

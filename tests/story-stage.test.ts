@@ -7,7 +7,7 @@ import { TICK_RATE } from '../src/sim/constants';
 import { Button } from '../src/sim/input';
 import { CAPSULE_CENTER_Y, initPhysics } from '../src/sim/physics';
 import { actorPose, arrived, cueStage, newStage, readTime, travel, type Stage } from '../src/sim/stage';
-import { newStory, openBook, planStoryDay, skillKit, skillTree, storyDayLength, type StoryContent } from '../src/sim/story';
+import { advance, newRun, newStory, openBook, openScene, planStoryDay, skillKit, skillTree, storyDayLength, type StoryContent, type StoryEnv } from '../src/sim/story';
 import { playStory, type StoryPlay } from '../src/sim/storyworld';
 import { createWorld, setCourier, teleportPlayer, townNow, type World } from '../src/sim/world';
 import { frame, run } from './helpers';
@@ -85,6 +85,23 @@ const press = (w: World, buttons: number) => { run(w, 1, frame({ buttons })); ru
 const stage = (w: World): Stage => w.state.plan.story!.stage!;
 const where = (w: World) => townNow(w.level, w.state.plan, w.state.tick / TICK_RATE, w.state.day.dayLength).posOf('film_guest');
 
+it('a film that leads straight into another keeps the light and the people; into anything else it does not', () => {
+  const cues = (next: string) => {
+    const film: StoryContent = { ...c, scenes: [
+      { id: 'one', at: 'call', body: [{ steps: [{ cue: { c: 'film' } }, { cue: { c: 'light', at: 0.9 } }, { do: { k: 'then', id: next } }, { who: '', text: 'One.' }] }] },
+      { id: 'two', at: 'call', body: [{ steps: [{ cue: { c: 'film' } }, { who: '', text: 'Two.' }] }] },
+      { id: 'talk', at: 'call', body: [{ steps: [{ who: '', text: 'Hello.' }] }] },
+    ] as unknown as StoryContent['scenes'] };
+    const r = newRun(newStory(film, 1)), e = { weather: 'clear', fraction: 0, mail: 0 } as unknown as StoryEnv;
+    openScene(film, r, e, 'one');
+    advance(film, r, e);
+    return r.cues.map((q) => q.c);
+  };
+  expect(cues('two')).toEqual(['film', 'light', 'cut', 'film']);
+  expect(cues('talk')).toEqual(['film', 'light', 'live']);
+  const s = cueStage({ ...newStage(), film: true, light: 0.9, black: true }, { c: 'cut' }, () => ({ x: 0, y: 0, z: 0, yaw: 0, moving: false }));
+  expect(s).toMatchObject({ film: true, light: 0.9, black: false, view: null });
+});
 describe('the stage', () => {
   const nobody = () => ({ x: 0, y: 0, z: 0, yaw: 0, moving: false });
   it('people walk from where they are along their stands, face the way they go, and stop', () => {

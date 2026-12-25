@@ -56,7 +56,7 @@ describe('what was done, and what came of it', () => {
       expect(trailBefore(c, s)[0]!.steps.every((x) => x.told), 'the first question is answered in full').toBe(true);
       // So is the second one, on its last day: then there is nothing left to ask.
       expect(trailNow(c, s).every((x) => x.told), 'the second question is answered in full').toBe(true);
-      expect(trailNow(c, s)).toHaveLength(6);
+      expect(trailNow(c, s)).toHaveLength(c.questions!.at(-1)!.trail.length);
       expect(questionNow(c, s)).toBeUndefined();
     }
   }, 60_000); // a thousand combinations of choices, played to the end (the checker's test plays four times as many)

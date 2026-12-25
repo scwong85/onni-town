@@ -1,0 +1,199 @@
+# ---- Day 23, Thursday: a climb. What is in the clock tower? ----
+# The run is a race: Lindqvist takes the stairs with a contract, Ronja takes the scaffolding.
+# Ilmari admits that he hung up the paper. He has the granary's ledger up there: 211 names. Everybody fetched grain.
+
+flag race_on
+flag first_up
+flag at_clock
+flag two_hundred
+flag lind_first
+
+day clock climb: Thursday: the outside of the clock
+  task: none
+  recap: Ilmari, who winds the clocks, had the fifth vote. He was nineteen, and he was only there to write it down. He's got a key to Halla's drawer, too. Last night he stopped the big clock, and he won't come down.
+  start: you_foot23
+  place rasmus: rasmus_foot23
+  place lindqvist: lind_foot23
+  place ilmari: ilmari_top23
+  place vesa: vesa_school22
+  place halla: halla_home
+  place hilda: nowhere
+  place rag: nowhere
+  place bram: boat_bram8
+  place np: nowhere
+  block plank: 5.6 1.7 -90.8 2.4 0.5 2.4
+  block plank: 6 3.4 -94.4 2.2 0.5 2.4
+  block plank: 6 5.1 -98 2.2 0.5 2.4
+  block plank: 3.4 6.8 -101.2 2.4 0.5 2.4
+  block plank: -0.4 8.2 -101.4 2.4 0.5 2.4
+  block plank: -4.4 9 -100.6 2.4 0.5 2.4
+  block plank: -5.8 9.5 -96.6 2.2 0.5 2.6
+  block plank: -5.6 9.8 -92.8 2.4 0.5 2.4
+  block plank: -1.4 10 -90.8 5.4 0.5 2.2
+  goal: Lindqvist is at the foot of the clock tower with a case. Ask him what he wants.
+  goal if fact race_on, not fact at_clock: UP THE OUTSIDE! Round the tower by the scaffolding, before he's up the stairs!
+  goal if fact at_clock, not fact two_hundred: Talk to Ilmari, up at the clock.
+  goal if fact two_hundred: Finish the day when you're ready.
+  until: fact two_hundred
+
+scene clock_dawn at dawn
+  day: clock
+  @ film
+  @ light 0.05
+  @ put you you_foot23
+  @ put rasmus rasmus_foot23
+  @ put lindqvist lind_foot23
+  @ gone ilmari
+  @ face you rasmus
+  @ face rasmus you
+  @ face lindqvist rasmus
+  @ shot 7.6 2.6 -80.6 look 0.6 2.4 -90
+  > It still said a minute to six. The whole town was late for work, and nobody knew by how much.
+  @ close rasmus
+  rasmus (worried): Okay, so. The baker opened at four, and then again at seven. Mrs Pip's had two breakfasts. Eino says that it's Tuesday!
+
+scene lind_race with lindqvist
+  day: clock
+  @ film
+  @ put you you_foot23
+  @ put lindqvist lind_foot23
+  @ face you lindqvist
+  @ face lindqvist you
+  @ two you lindqvist
+  you (doubt): What's in the case?
+  @ close lindqvist
+  lindqvist (calm): Good morning, Ronja. A contract. Mr Ilmari has a book up there that I'd like to buy. The granary's ledger. He wrote to me about it once, and then he wrote that he hadn't.
+  @ close you
+  you (worried): What's in it?
+  @ close lindqvist
+  lindqvist (thinking): Who fetched the grain. I'd read it out on Wednesday. After that I don't think that anybody will want this town to carry their letters.
+  @ close you
+  you (angry): He'll never let you in!
+  @ close lindqvist
+  lindqvist (warm): He opened the bolts for me a minute ago. I knocked, and I said who I was. It's a hundred and twelve steps. I take them one at a time.
+  @ close you
+  @ feel you brave
+  > He raised his hat to me, and he went in. There was scaffolding round the outside.
+  ! fact race_on
+  @ gone lindqvist
+  ! timer 8 he_is_up: UP THE OUTSIDE! Round the back, plank by plank!
+
+scene clock_1 at spot 3.4 6.8 -101.2 beacon
+  day: clock
+  if: fact race_on, not fact at_clock
+  priority: 5
+  ! xp 10 Half way up
+  ! timer 7 he_is_up: He's on the last stairs! Round to the front!
+
+scene clock_2 at spot -2.4 10 -90.8 beacon
+  day: clock
+  if: seen clock_1, not fact at_clock
+  priority: 6
+  ! timer off
+  ! fact first_up
+  ! xp 80 A hundred and twelve steps
+  ! then clock_top
+
+scene he_is_up at call
+  day: clock
+  ! fact lind_first
+  ! then clock_top
+
+scene clock_top at call
+  day: clock
+  @ film
+  @ put ilmari ilmari_top23
+  @ put you you_top23
+  @ put ledger ledger_top23
+  @ face you ilmari
+  @ face ilmari you
+  @ shot 3.6 11.8 -84.6 look -1.8 10.9 -90.8
+  [if fact first_up] > I came over the edge on my stomach. There was a knock at the little door behind him. "Occupied," Ilmari said. He bolted it again.
+  [if fact first_up] lindqvist (thinking): ...I see. Thank you, Ronja. I'll wait at the bottom. It's a hundred and twelve again.
+  [if not fact first_up] > Lindqvist was already there. He'd read the first page, and he had taken his glasses off.
+  [if not fact first_up] lindqvist (thinking): I won't take this, Mr Ilmari. Not today. I want to think about it. I've a grandmother on page nine.
+  [if not fact first_up] > And he went down again. It's the only time that I've ever seen him forget his pen.
+  @ close ilmari
+  ilmari (calm): You're four minutes past nine. By me. I wouldn't know what it is by anybody else.
+  ! fact at_clock
+
+scene ilmari_owns with ilmari
+  day: clock
+  if: fact at_clock
+  @ film
+  @ put ilmari ilmari_top23
+  @ put you you_top23
+  @ put ledger ledger_top23
+  @ face you ilmari
+  @ face ilmari you
+  @ two you ilmari
+  you (brave): It was you who hung it up. You've got a key. And you put your own name on the door!
+  @ close ilmari
+  ilmari (warm): At two minutes past four in the morning. I hit my thumb. I'd like that to be mentioned.
+  @ close you
+  you (shocked): WHY?
+  @ close ilmari
+  @ feel ilmari doubt
+  > He took his watch out. He looked at it, and he put it away. I don't think that he'd seen what it said.
+  ilmari (hides, doubt): I'm not quite ready with that one. Could you come back at six? ...No. I've stopped it, haven't I?
+  @ shot -1.4 12 -87.4 look -3.2 10.3 -90.4
+  ilmari (calm): Look at this, then. It's what Vesa's class want. I was the clerk in the granary as well. I've kept it warm with the clock.
+  @ sound paper
+  > It was as big as a door. Every line was a sack, and a date, and somebody's name.
+  @ close you
+  @ feel you thinking
+  > "10 December. The baker, four sacks. The school, two. The doctor. The church. Juho's grandmother."
+  you (doubt): But that's the day AFTER the vote.
+  @ close ilmari
+  ilmari (sad): They'd heard that no more letters were coming. So it was all right, you see. Nobody would be asking. In nine days every house in Onni had been in for some.
+  @ close you
+  @ feel you shocked
+  you (shocked): They KNEW? They all KNEW that it was full?
+  @ close ilmari
+  ilmari (tired): Two hundred and eleven names. Everybody signed. And they went home, and they said to the children that it was a hard winter. By New Year I think they believed it.
+  @ close you
+  @ feel you worried
+  > I turned the pages. There was nobody in Onni who wasn't in it. On page nine there was a Lindqvist.
+  > One line was crossed out. "Eino's father, one sack. Brought back the same night. Would not say why."
+  @ two you ilmari
+  * They're all shouting at five people, and they ALL ate it!
+    @ close ilmari
+    ilmari (thinking): They don't know that. They were children, most of them. They only know what they were told. ...As I did.
+  * What are you going to do with it?
+    @ close ilmari
+    ilmari (shy): I'm nineteen in there, and I'm fifty-nine out here, and I've not found the minute to decide. You may have it. On Saturday.
+  ! fact two_hundred
+  ! xp 60 Two hundred and eleven names
+
+scene vesa_scaffold with vesa
+  day: clock
+  if: fact two_hundred
+  you (doubt): Vesa? If your class got to know who ate the grain. And it was somebody that they knew.
+  vesa (doubt): Then I'd say, I'd say, Otto, both FEET, I'd say, ask them.
+  vesa (tired): ...It's all of us, isn't it? I've gone and done the sum. Four hundred and twelve isn't a sum that you can do with five people.
+
+scene clock_dusk at dusk
+  day: clock
+  @ film
+  @ light 0.9
+  ! fact two_hundred
+  @ put you boat_look8
+  @ put bram boat_bram8
+  @ gone ilmari
+  @ gone ledger
+  @ face you bram
+  @ face bram you
+  @ shot -9.4 1.9 -20.4 look -3.6 0.9 -21.8
+  > I walked home by the canal. The windows were lit, and people were having supper. I could have told you what page they were on.
+  @ close bram
+  bram (happy): You've been up the clock, they say! Forty metres! FIFTY! Is he all right, the lad?
+  @ close you
+  @ feel you thinking
+  > Ilmari's fifty-nine. Bram was the oldest one at that table, and he still calls him the lad.
+  @ close bram
+  bram (sad): He cried, you know. When it was over. I gave him my handkerchief, and I went and tied up a boat.
+
+deed if fact first_up: You were up at the clock before Lindqvist was.
+  so: He never got to see the ledger.
+deed if fact lind_first: Lindqvist was up at the clock before you.
+  so: He read one page of the ledger. There was a Lindqvist on it. He left it there.

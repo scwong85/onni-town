@@ -1,0 +1,209 @@
+# ---- Day 22, Wednesday: a question. What's on the back? ----
+# Nobody has turned the paper over: there was a nail through it. Two for, two against, and the fifth in a boy's handwriting.
+# The run: Ilmari is winding the clocks, and he is always one clock ahead.
+
+flag on_the_back
+flag bells_run
+flag last_clock
+flag fifth_vote
+flag bram_no
+
+day back question: Wednesday: two against two
+  recap: Somebody took the council's paper out of Halla's drawer and nailed it up. Three people have a key. On Saturday the five have to answer for it in front of the whole town, and on Wednesday week eight districts vote about the post.
+  start: you_desk22
+  place halla: halla_desk22
+  place hilda: hilda_desk22
+  place bram: boat_bram8
+  place vesa: vesa_school22
+  place eino: eino_net
+  place ilmari: nowhere
+  place rag: nowhere
+  place lindqvist: nowhere
+  place rasmus: rasmus_door
+  place np: nowhere
+  block skiff: -3.4 0.5 -26.2 2.4 1 4
+  block raft: -3 0.1 -31.6 2.6 0.5 2.6
+  block crate: -9 1.2 -61 4.4 1.2 1.4
+  block crate: -7 1.2 -70 4.4 1.2 1.4
+  block plank: -1.4 10 -90.8 5.4 0.5 2.2
+  goal: The paper is on the counter. Ask Hilda about the handwriting.
+  goal if fact on_the_back, not fact bells_run: Who wrote on the back? It's the same hand as on the clocks! Look at the one on the post office wall.
+  goal if fact bells_run, not fact fifth_vote: AFTER THE CLOCKS! He's always one ahead! To the clock tower, by the school!
+  goal if fact fifth_vote, not fact bram_no: Bram voted against it. Ask him why he never said so. He's by the canal.
+  goal if fact fifth_vote, fact bram_no: Finish the day.
+  until: fact fifth_vote, fact bram_no
+
+scene back_dawn at dawn
+  day: back
+  @ film
+  @ light 0.05
+  @ put mail mail_desk22
+  @ put halla halla_desk22
+  @ put hilda hilda_desk22
+  @ put you you_desk22
+  @ face you mail
+  @ face hilda mail
+  @ face halla you
+  @ shot 16.6 2.2 -5 look 12.4 0.9 -10.4
+  > It was only one page. It had a hole through the top, where the nail had been. Halla had ironed it.
+  @ close halla
+  halla (sad): I have read it once a year. On the ninth. I know it by heart, and I've never understood it. They were not bad people.
+  @ close hilda
+  @ feel hilda thinking
+  > Hilda hadn't touched it. She'd put her glasses on, and then a second pair on top of those.
+
+scene back_hilda with hilda
+  day: back
+  @ film
+  @ put mail mail_desk22
+  @ put hilda hilda_desk22
+  @ put you you_desk22
+  @ face you hilda
+  @ face hilda you
+  @ close hilda
+  hilda (thinking): First: five signatures, five hands. That's as it should be. Second: something has come through from the other side. Has anybody turned it over?
+  @ close you
+  you (shocked): There was a NAIL through it!
+  @ close hilda
+  hilda (doubt): And before that? Eleven years?
+  @ close halla
+  @ feel halla shocked
+  > Halla straightened the stamp. The stamp was already straight. She'd never turned it over.
+  @ sound paper
+  @ close you
+  > "FOR: A. Pip. Ragnar. AGAINST: Bram. Aarne." There was a line under that. "The clerk: for." And then, "Six o'clock."
+  you (shocked): Two against two! Then it was the FIFTH one who decided it!
+  @ close hilda
+  hilda (stern): "The clerk." That isn't a signature, it's a boy's writing. He has learned it out of a book. He puts a little flag on his ones. Now where have I seen that?
+  @ close you
+  @ feel you thinking
+  > She knew. She always does. She was only waiting for me to get there.
+  ! fact on_the_back
+  ! xp 40 Two against two
+  @ gone mail
+
+scene clock_wall at spot 20.4 0 -12.4 mark
+  day: back
+  if: fact on_the_back
+  @ film
+  @ put you door_rasmus21
+  @ close you
+  @ feel you thinking
+  > There's a card in every clock in Onni, under the glass. It says when it was last wound. "Wednesday, 11.41." The ones had little flags on.
+  you (shocked): It's the clock man. It's ILMARI!
+  @ sound bell
+  > And just then a clock struck down by the canal. And then another one, on the other side.
+  @ close you
+  you (brave): He's winding them NOW!
+  ! fact bells_run
+  ! timer 11 clocks_gone: AFTER THE CLOCKS! The next one is at the canal steps!
+
+scene bell_1 at spot -3.4 0 -22 beacon
+  day: back
+  if: fact bells_run, not fact fifth_vote
+  priority: 5
+  @ sound bell
+  ! xp 10 11.52, and still warm
+  ! timer 14 clocks_gone: Over the canal, and up the street to the school!
+
+scene bell_2 at spot -9 0 -55 beacon
+  day: back
+  if: seen bell_1, not fact fifth_vote
+  priority: 6
+  @ sound bell
+  ! xp 10 11.55
+  ! timer 9 clocks_gone: THE CLOCK TOWER! There's somebody at the door!
+
+scene bell_3 at spot 0.4 0 -87.4 beacon
+  day: back
+  if: seen bell_2, not fact fifth_vote
+  priority: 7
+  ! timer off
+  ! fact last_clock
+  ! xp 60 One clock behind
+  ! then tower_door
+
+scene clocks_gone at call
+  day: back
+  ! then tower_door
+
+scene tower_door at call
+  day: back
+  @ film
+  @ put you tower_you22
+  @ gone vesa
+  @ shot 5 2.4 -80 look 0.4 3.4 -92
+  [if fact last_clock] > I saw his coat. It was purple. And then the door shut, and I heard a bolt go across, and a second bolt.
+  [if not fact last_clock] > When I got there the door was shut. There was a card in the glass: "Wednesday, 12.00." The ink came off on my thumb.
+  @ close you
+  you (brave): ILMARI! It's Ronja! From the POST!
+  @ wait 1
+  > Nothing. Then there was a voice, from very far up. It was a polite voice.
+  ilmari (hides, calm): I'm afraid I'm not in. I shall be in at six. One can generally rely on that.
+  @ close you
+  you (doubt): You were nineteen. You were only there to write it down. Is that right?
+  @ wait 1.5
+  @ feel you sad
+  > He didn't answer. But I heard something. All those wheels in there, and he'd stopped winding.
+  ! fact fifth_vote
+  ! xp 40 The fifth vote
+
+scene bram_against with bram
+  day: back
+  if: fact on_the_back
+  @ film
+  @ put bram boat_bram8
+  @ put you boat_look8
+  @ face you bram
+  @ face bram you
+  @ two you bram
+  you (shocked): You voted AGAINST it! Why have you never SAID so?
+  @ close bram
+  @ feel bram tired
+  > He looked at a rope.
+  bram (tired): I signed it.
+  @ close you
+  you (doubt): But first you said no!
+  @ close bram
+  bram (sad): I said no for a quarter of an hour. Then I said yes for forty years. Which would you put on the door?
+  * That's not the same. I'd want people to know.
+    @ close bram
+    bram (doubt): Aarne wouldn't. He's got it in his log. "Voted against. Obeyed." One line.
+    ! trust bram +1
+  * Why did you sign?
+    @ close bram
+    bram (sad): It was three to two. That's how it works, isn't it? That's what we'd said. So I went out, and I tied her up.
+  ! fact bram_no
+  ! xp 30 Bram said no
+
+scene vesa_ledger with vesa
+  day: back
+  if: fact on_the_back
+  vesa (thinking): They've made a list, no, on the PAPER, please. Who ate the grain? Four hundred and twelve sacks, and in spring there were ninety.
+  you (doubt): So somebody fetched them.
+  vesa (doubt): And in a granary somebody writes that down. There's always a ledger. So where's Otto? I mean, where's the ledger?
+
+scene back_dusk at dusk
+  day: back
+  @ film
+  @ light 0.9
+  ! fact fifth_vote
+  ! fact bram_no
+  @ put you tower_you22
+  @ put ilmari ilmari_up22
+  @ put lantern lamp_up22
+  @ gone bram
+  @ shot 7 3 -76 look 0 7 -92
+  > I went back at six. There was a light right up at the clock, and somebody small beside it.
+  @ shot 4 11.4 -84 look -1.2 10.8 -91
+  > He was standing in front of the big hand, looking at it. It said a minute to six. It always says that when it's two minutes to.
+  @ close you
+  @ feel you worried
+  > I waited for it to strike.
+  @ wait 2
+  @ light 0.94
+  > It didn't. It's been a minute fast for forty years, and it has never once stopped. And now it had stopped.
+  @ gone lantern
+
+deed if fact last_clock: You kept up with Ilmari's clocks, all the way to the tower.
+  so: You saw who it was. He bolted the door.

@@ -1,0 +1,341 @@
+# ---- Part 5, Onni. Day 9, Monday: a Tuesday bus. Day 10, Tuesday: page four. ----
+flag two_men
+flag drawer
+flag page_four
+flag page_first
+flag page_late
+flag race_k
+flag mitt_float
+flag mitt_ok
+flag mitt_wet
+
+stand ilmari_foot_k 3 0 -88 180: the clock tower
+stand lind_foot_k 6.4 0 -84.4 -140: the clock tower
+stand kai_foot_k 1.8 0 -86.8 180: the clock tower
+
+day road round: Monday: she ran like a clock
+  recap: Halme signed a paper: "Route 9 closed owing to an accident. Cause: a ball, thrown." He was ashamed, and he never told you. But the bus had a new window on the Friday, and it ran like a clock. So what did the company really close it for?
+  start: you_halla
+  place halla: halla_home
+  place hilda: hilda_desk11
+  place henrik: van_end8
+  place juho: juho_home
+  place marjatta: you_steps13
+  place eino: eino_net
+  place vesa: vesa_school
+  place pip: pip_front
+  goal: Henrik towed the bus out of the ditch. He's in the street behind the canal, to the right.
+  goal if fact two_men: Marjatta is at the canal steps, behind the post office. She's got something for you.
+  goal if fact mitt_float, not fact mitt_ok, not fact mitt_wet: YOUR OLD MITT IS IN THE CANAL! Along the quay and over whatever floats!
+  goal if fact drawer: Do your round: three parcels. Then finish the day.
+  until: fact drawer, mail 3
+
+scene road_dawn at dawn
+  day: road
+  @ film
+  @ put halla halla_home
+  @ put you you_halla
+  @ face you halla
+  @ face halla you
+  @ two you halla
+  halla (calm): You have been over the pass for two days with Halme. He has asked for a new form. He says that he would like to correct something. I did not have a form for that.
+  @ close you
+  you (thinking): Halla? Who decides if a bus stops running?
+  @ close halla
+  halla (stern): Not I. I would have asked who was sitting in it.
+
+scene road_henrik with henrik
+  day: road
+  henrik (calm): Rope round the back axle. Two men. Pull when I say. Out she came.
+  you (doubt): Was she badly damaged?
+  henrik (calm): One window. I've got the frame. I use it for coiling.
+  * Would she have run again?
+    henrik (calm): Thursday, new glass. Friday, she drove. I heard her. She's got a tick in third gear. She'd had it for years.
+  * Why did they stop her, then?
+    henrik (thinking): Ask a rope why it's been cut, and it'll show you the end. Ask a company, and you get a letter. She drove on the Friday. I heard her.
+  > He coiled up his rope. He did it twice.
+  henrik (doubt): Meri used to take the nine. For the light. ...That's enough of that.
+  ! fact two_men
+  ! xp 20 Friday, she drove
+
+scene road_marjatta with marjatta
+  day: road
+  if: fact two_men
+  priority: 2
+  @ film
+  @ put marjatta coach_quay_k
+  @ put you kai_quay_k
+  @ face marjatta you
+  @ face you marjatta
+  @ two you marjatta
+  marjatta (happy): There he is! Twelve days to go! Drop your shoulder. No, the other one.
+  @ close you
+  you (thinking): Coach. That letter from the company. Did it say anything else?
+  @ close marjatta
+  marjatta (thinking): It was in a big envelope. "Minutes and lost property." They'd put in half a page too much, and then they rang me up, and they wanted it back.
+  @ close you
+  you (shocked): Minutes?
+  @ close marjatta
+  marjatta (calm): It's what they decide things in. They've got them in binders. They keep them up in the clock tower here, because it's dry. I sent it back. I'm honest. It's a great nuisance.
+  ! fact drawer
+  marjatta (happy): But I didn't come for that. LOOK what I've got! I had it in the shed!
+  > It was my mitt. The old one, with the torn thumb. She held it out over the rail, so that I could see it better.
+  @ sound gull
+  @ feel you shocked
+  @ close marjatta
+  @ feel marjatta shocked
+  marjatta (shocked): GET OFF! That's not a FISH!
+  @ sound splash
+  @ shot 22 3 -22.6 look 31 0 -29
+  > The gull got forty metres with it, and then it found out that it was leather.
+  ! fact mitt_float
+  ! then mitt_go
+
+stand coach_quay_k 16.4 0 -9.6 -100: the post office
+stand kai_quay_k 13.4 0 -8.9 80: the post office
+
+scene mitt_go at call
+  day: road
+  @ film
+  @ put you kai_quay_k
+  @ close you
+  you (shocked): It's going under!
+  ! run mitt
+
+run mitt like pencil
+  day: road
+  if: fact mitt_float
+  late: mitt_late
+  go: THE MITT! Round the corner to the quay, and on to the first boat!
+  leg: OVER THE BOATS! It's sinking, by the last one!
+  then: mitt_done
+
+scene mitt_done at call
+  day: road
+  ! fact mitt_ok
+  ! then mitt_after
+
+scene mitt_late at call
+  day: road
+  ! fact mitt_wet
+  ! then mitt_after
+
+scene mitt_after at call
+  day: road
+  @ film
+  @ put marjatta coach_canal_k
+  @ put you kai_canal_k
+  @ face marjatta you
+  @ face you marjatta
+  @ shot -9.4 1.9 -20.4 look -3.6 0.9 -21.8
+  [if fact mitt_ok] > I caught it with one hand, off the last boat, with my feet in the air. It's the best catch I've made for two years, and it was a glove.
+  [if fact mitt_wet] > Eino fished it out with a net. It had a small crab in it. He took the crab out, and he shook its claw.
+  @ close marjatta
+  marjatta (sly): It still fits. I knew that it would. Your head's grown, but not your hands.
+  @ close you
+  you (thinking): If it turns out that I didn't close that bus... I still ran away.
+  @ close marjatta
+  @ feel marjatta calm
+  marjatta (calm): Yes.
+  > She didn't say anything else. She used to do that at half-time. It was worse than the shouting.
+
+stand coach_canal_k -4.4 0 -21.9 90: the canal
+stand kai_canal_k -3 0 -21.8 -90: the canal
+
+scene road_juho with juho
+  day: road
+  juho (thinking): Hang on. If a bus weighs nine tonnes and a ball weighs a hundred and forty grams, then the ball didn't stop the bus. Something else did.
+  * It was the ditch.
+    juho (doubt): And before the ditch?
+  * I'm beginning to think so too.
+    juho (happy): I'd like it in writing that I said it first.
+    ! trust juho +1
+
+scene road_pip with pip
+  day: road
+  pip (thinking): The nine, dear? I took it to the sea once a week. There were only the two of us on it, on a Tuesday. Me and the driver. He'd stop so that I could look at the cows.
+  > She thought about it. The kettle was shouting.
+  pip (calm): I don't suppose that they made much money on me.
+  ! xp 10 Two of them, on a Tuesday
+
+scene road_dusk at dusk
+  day: road
+  @ film
+  @ light 0.92
+  @ put you night_you
+  @ shot -3 2 -20.6 look 4 0.8 -22.6
+  > The minutes are in the clock tower. I can see it from my window. There's a light on, on the third floor.
+  @ close you
+  @ feel you thinking
+  > I threw a stone at the canal. It bounced nine times. I wasn't counting. I always count.
+
+# ---- Day 10 ----
+
+day tower_page climb: Tuesday: page four
+  task: none
+  recap: Henrik says that bus 9 was mended and running by the Friday. So it wasn't your ball that closed it. What did is written down in the company's minutes, and they're in a cupboard at the top of the clock tower. And today Lindqvist is moving his papers out.
+  start: kai_foot_k
+  place ilmari: ilmari_foot_k
+  place lindqvist: lind_foot_k
+  place halme: rasmus_foot23
+  place vesa: vesa_school22
+  place marjatta: nowhere
+  goal: Lindqvist is at the foot of the clock tower. Ask him about the minutes.
+  goal if fact race_k, not fact page_first, not fact page_late: THE CUPBOARD CLOSES! Up the outside of the clock tower, on the right!
+  goal if fact page_four: Finish the day.
+  until: fact page_four
+
+scene tower_dawn at dawn
+  day: tower_page
+  @ film
+  @ put halme rasmus_foot23
+  @ put you kai_foot_k
+  @ face halme you
+  @ face you halme
+  @ shot 8 3.4 -79 look 0 1.4 -88
+  @ close halme
+  [if chose halme angry] halme (doubt): You said a lot of... on Friday. You were sort of right. So I owe you one. They're clearing the cupboard at noon.
+  [if chose halme quiet] halme (brave): They're clearing the cupboard at noon. The minutes are on the top shelf. It's the blue binder. I've asked.
+  @ close you
+  you (happy): Halme! That was nearly a speech!
+  @ close halme
+  halme (shy): I practised it in the...
+
+scene tower_ilmari with ilmari
+  day: tower_page
+  ilmari (thinking): They rent my cupboard. Goodness. It was meant for mops. I've never looked in it. One doesn't like to.
+  * What's in it?
+    ilmari (doubt): Binders. And a smell of new pens. One doesn't like to look.
+  * Have you got a key?
+    ilmari (shy): I've got a key to most things, I'm afraid. But not to that. He has a lock of his own.
+
+scene tower_vesa with vesa
+  day: tower_page
+  vesa (tired): Swimming? We had a swimming class, on the nine, every single, put that down please, Otto, every single Tuesday. Until we hadn't.
+  you (doubt): On a Tuesday?
+  vesa (thinking): Eleven children and a rubber ring. Not on his HEAD, Otto. We asked them to keep it. We got a brochure.
+  ! xp 10 We got a brochure
+
+scene tower_lind with lindqvist
+  day: tower_page
+  if: not fact race_k
+  priority: 2
+  @ film
+  @ put lindqvist lind_foot_k
+  @ put ilmari ilmari_foot_k
+  @ put halme rasmus_foot23
+  @ put you kai_foot_k
+  @ face lindqvist you
+  @ face you lindqvist
+  @ two you lindqvist
+  lindqvist (warm): Good morning, Kai. You throw very well. I've had eleven complaints, and nine of them were about the noise of the clapping.
+  @ close you
+  you (thinking): I'd like to read your minutes. From two years ago.
+  @ close lindqvist
+  lindqvist (thinking): They're public. It says so on the cupboard. It's open until noon, and then it goes to the city. In the city there's a form.
+  @ close you
+  you (doubt): What's the time?
+  @ sound bell
+  @ close lindqvist
+  lindqvist (calm): It's three seconds to. I'm sorry. I did mean to lock it on my way.
+  @ close halme
+  @ feel halme brave
+  halme (brave): It's a minute fast! THE CLOCK! It's always been a MINUTE fast!
+  > Everybody turned round. He'd got all the way through it.
+  @ close lindqvist
+  @ feel lindqvist shocked
+  lindqvist (thinking): So it is. Then you have a minute, Kai. Or a little less.
+  ! fact race_k
+  ! run cupboard
+
+run cupboard like clock
+  day: tower_page
+  if: fact race_k
+  late: cupboard_late
+  go: UP THE CLOCK TOWER! The planks on the right, and round the back!
+  leg: ALL THE WAY ROUND! Up under the clock!
+  then: cupboard_got
+
+scene cupboard_got at call
+  day: tower_page
+  ! fact page_first
+  ! then page_read
+
+scene cupboard_late at call
+  day: tower_page
+  ! fact page_late
+  ! then page_read
+
+scene page_read at call
+  day: tower_page
+  @ film
+  @ put you you_top23
+  @ put lindqvist ilmari_top23
+  @ put ledger ledger_top23
+  @ face you lindqvist
+  @ face lindqvist you
+  @ shot 5 12.6 -84.6 look -1.6 10.8 -90.6
+  [if fact page_first] > I fell in over the rail and I got my foot in the cupboard. The blue binder. Top shelf.
+  [if fact page_late] > It was locked when I got there. I sat down on the floor. After a while I heard somebody on the stairs, and he'd got the key in his hand.
+  @ close lindqvist
+  [if fact page_first] lindqvist (calm): Page four. You'll have to hold it up to the light. I write small.
+  [if fact page_late] lindqvist (calm): It's on page four. Nobody has ever asked.
+  @ sound paper
+  @ close you
+  > "3 July. Route 9. On Tuesdays: 2 passengers. To be closed at the end of the summer. Agreed."
+  @ feel you shocked
+  > The third of JULY. I threw it on the ninth of August. I hadn't even been picked yet.
+  you (shocked): You'd already decided! And then you wrote down that it was ME!
+  @ close lindqvist
+  @ feel lindqvist thinking
+  lindqvist (thinking): We had two reasons. One of them was in the newspaper. People prefer a reason that they can picture.
+  lindqvist (calm): It isn't untrue. There was an accident. It says "owing to", and I should have written "at the time of". I did think about it. I thought about it for some while.
+  @ close you
+  @ feel you angry
+  * Halme has carried that for two years.
+    @ close lindqvist
+    lindqvist (doubt): Yes. I gave him the van because of it.
+    > He'd stopped saying my name.
+  * I have carried that for two years.
+    @ close lindqvist
+    lindqvist (doubt): I didn't know that there was anybody. It only said "a ball".
+    > He'd stopped saying my name.
+  @ close lindqvist
+  lindqvist (thinking): You may take the page. I have it by heart.
+  ! fact page_four
+  ! xp 50 The third of July
+  @ close you
+  @ feel you thinking
+  > So there I was, with a page in my hand, up under a clock that's wrong. What do you do with it?
+  * [big page=post] Hang it on the post office door.
+    > I used four pins. Halla came out and she put in a fifth. "It was not straight," she said.
+  * [big page=halme] Give it to Halme. It's his.
+    > He read it down there, at the foot of the tower. He read it to the end. Then he folded it up, and he shook my hand, and he forgot to let go.
+    ! trust halme +1
+  * [big page=keep] Put it back. I know now. That's enough.
+    > I put it back in the binder, on the top shelf. Lindqvist looked at me as if I'd given him something, and he couldn't find the form for it.
+    ! trust lindqvist +1
+
+scene tower_dusk at dusk
+  day: tower_page
+  @ film
+  @ light 0.9
+  @ put you kai_foot_k
+  @ put marjatta coach_kai
+  @ face you marjatta
+  @ face marjatta you
+  @ two you marjatta
+  you (happy): It wasn't me, Coach! It says so! With a DATE on!
+  @ close marjatta
+  marjatta (warm): I'm glad, lad.
+  > She clicked her stopwatch on, and she clicked it off.
+  marjatta (calm): So you'll have told him sorry, then. The driver.
+  @ close you
+  @ feel you doubt
+  you (doubt): What for? It wasn't my...
+  > She waited.
+  @ close you
+  @ feel you worried
+  > And I heard it again. That noise behind the fence. And my own feet, going the other way.
+  @ title What do I say to Halme?
+  @ wait 1.6

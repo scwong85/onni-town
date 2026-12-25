@@ -1,0 +1,444 @@
+# ---- Part 6, the river. Day 11, Friday: everybody who has to be there. Day 12, Saturday: the gate. ----
+flag all_asked
+flag liisa_yes
+flag sune_turns
+flag sune_landed
+flag sune_wet
+flag wei_there
+flag key_turns
+flag flood
+flag key_time
+flag key_late_w
+flag gate_open
+
+stand sune_quay_w -5.4 0 -21.4 60: the canal
+stand sune_you_w -3.8 0 -21.2 -80: the canal
+stand sune_boat_w 34.8 0.15 -30.2 -90: the canal
+stand sune_you_boat 32.4 0.1 -30 90: the canal
+stand sune_rowboat 35.2 -0.35 -30.2 90: the canal
+stand wei_onni_w 11.2 0 -9 60: the post office
+stand wei_onni_you 13 0 -8.6 -110: the post office
+stand key_table_w 14 0.05 -10 0: the post office
+stand henrik_w 24 0 -9 180: the post office
+stand river_liisa 92.6 0 6.4 60: the old gate
+stand river_sune 91.8 0 3.4 80: the old gate
+stand river_wei 93.4 0 2.2 60: the old gate
+stand river_you 94.4 0 4.6 60: the old gate
+stand river_aili 90.8 0 5 80: the old gate
+stand river_kaisu 90 0 7.2 80: the old gate
+stand river_father 98.4 0 5.4 -100: the river
+stand river_f1 100 0 7.4 -100: the river
+stand river_lamp1 97.6 0.75 6.4 0: the river
+stand river_lamp2 98.2 0.75 7.4 0: the river
+stand river_lamp3 98.8 0.75 8.4 0: the river
+stand river_lamp4 99.4 0.75 6.4 0: the river
+stand river_lamp9 94.2 0.75 3.2 0: the old gate
+
+day ask question: Friday: everybody who was there
+  recap: Father was number eight. He held his little brother's hand the whole way up, and then he undid the fingers and didn't wake him. Tomorrow all eight of them are coming down to the river, with the ewes, to the same gate. They're the ones outside. Somebody on this side has got to open it.
+  start: wei_onni_you
+  place halla: halla_desk11
+  place hilda: hilda_desk11
+  place aili: aili_w
+  place wei: wei_onni_w
+  place liisa: liisa_home
+  place kaisu: kaisu_w
+  place elsa: elsa_w
+  place henrik: henrik_w
+  place eino: eino_net
+  place sune: nowhere
+  goal: Wei has come down from the pass. He's at the post office, with a suitcase.
+  goal if fact wei_there: Go up on the Hill and ask Liisa.
+  goal if fact liisa_yes: Eino is on the east quay, at the end of the canal. He has seen a boat from the Skerries.
+  goal if fact sune_turns, not fact sune_landed, not fact sune_wet: SUNE'S TURNING ROUND! Down to the canal, and over the boats after him!
+  goal if fact all_asked: Finish the day.
+  until: fact all_asked
+
+scene ask_dawn at dawn
+  day: ask
+  @ film
+  @ put you wei_onni_you
+  @ put halla halla_desk11
+  @ put wei wei_onni_w
+  @ face you wei
+  @ face wei you
+  @ shot 17 2.4 -4.4 look 12 1 -9
+  > He'd walked. He'd never been this far down before. He'd got a suitcase, and there was a stool tied to it.
+  @ close wei
+  wei (shy): I didn't know if there'd be enough chairs.
+
+scene ask_wei with wei
+  day: ask
+  if: not fact wei_there
+  @ film
+  @ put wei wei_onni_w
+  @ put you wei_onni_you
+  @ face wei you
+  @ face you wei
+  @ two you wei
+  @ close you
+  [if chose wei wait] you (warm): You knew. You sent the lantern.
+  [if chose wei tell] you (warm): Did you sleep at all?
+  @ close wei
+  [if chose wei wait] wei (shy): Nobody orders a ram's horn for a stranger. And you've got Tauno's ears. I'm sorry. They're very nice ears.
+  [if chose wei tell] wei (shy): I made lanterns. I've made fifty-two. I'm sorry. I'd no idea where to put them.
+  wei (worried): What if I don't know him? What if he thinks that I'm wrong? One of my shoulders is higher than the other one.
+  @ close you
+  * So's his.
+    @ close wei
+    @ feel wei happy
+    wei (happy): Is it? Which one?
+  * He'll be thinking just the same.
+    @ close wei
+    @ feel wei thinking
+    wei (thinking): Then there'll be two of us. That's better.
+  @ close you
+  you (thinking): He let go of your hand, Wei. He'll want to tell you about it.
+  @ close wei
+  @ feel wei calm
+  wei (calm): I know. I was awake.
+  @ close you
+  @ feel you shocked
+  > He was smiling. He was holding on to the handle of his suitcase with both hands.
+  wei (warm): He was crying so hard. I thought that if I opened my eyes, he'd have to stay.
+  ! fact wei_there
+  ! xp 40 I was awake
+
+scene ask_liisa with liisa
+  day: ask
+  if: fact wei_there
+  priority: 2
+  @ film
+  @ put liisa liisa_out
+  @ put you liisa_you_w
+  @ face liisa you
+  @ face you liisa
+  @ two you liisa
+  you (calm): Tomorrow, Liisa. When it gets dark. At the gate.
+  @ close liisa
+  @ feel liisa worried
+  liisa (worried): What would I say? What do you say to them? "Have you EATEN?"
+  @ close you
+  @ feel you warm
+  you (warm): Yes. That. It's what it says on the letter.
+  @ close liisa
+  @ feel liisa crying
+  liisa (crying): It does, doesn't it? Soup. How many are they? Is forty litres enough?
+  ! fact liisa_yes
+
+scene ask_henrik with henrik
+  day: ask
+  henrik (calm): Let me see the key. Hm. Forty years as a clapper. It's bent. I can straighten it. Tomorrow, five o'clock. I don't do it faster.
+  you (doubt): It has to be there when it's dark.
+  henrik (calm): Then you'll have to run. I don't do that either.
+  ! xp 10 Tomorrow, five o'clock
+
+scene ask_eino with eino
+  day: ask
+  if: fact liisa_yes, not fact sune_turns
+  priority: 2
+  eino (calm): There's a rowing boat in the canal. He's been round it twice. He's got a hat on that isn't his.
+  you (thinking): White hair? Sits very low?
+  eino (doubt): He got as far as the steps. Then he looked at the town, and he put the oars in the other way round.
+  > Pippa had started off already. I didn't blame her. That man takes more herding than a sack of cats.
+  ! fact sune_turns
+  ! then ask_go
+
+stand door_go_w 13 0 -8.8 -120: the post office
+
+scene ask_go at call
+  day: ask
+  @ film
+  @ put you door_go_w
+  @ close you
+  you (brave): Not a third time. Pippa, away to me!
+  ! run hat
+
+run hat like pencil
+  day: ask
+  if: fact sune_turns
+  late: hat_late
+  pace: 1.12
+  go: SUNE'S TURNING ROUND! Round the corner to the quay, and on to the first boat!
+  leg: HE'S ROWING! Over the boats, after him!
+  then: hat_done
+
+scene hat_done at call
+  day: ask
+  ! fact sune_landed
+  ! then sune_gate
+
+scene hat_late at call
+  day: ask
+  ! fact sune_wet
+  ! then sune_gate
+
+scene sune_gate at call
+  day: ask
+  @ film
+  @ put rowboat sune_rowboat
+  @ put sune sune_boat_w
+  @ put you sune_you_boat
+  @ face sune you
+  @ face you sune
+  @ shot 33 2.4 -23.6 look 33.8 0.7 -30
+  [if fact sune_landed] > I got hold of his rope from the last boat, and I sat down on it. Pippa came over the planks behind me, one at a time, complaining.
+  [if fact sune_wet] > I missed his rope by about a dog's length, and I went in. He fished me out by the collar. He's had a lot of practice with nets.
+  @ two you sune
+  @ close you
+  you (calm): Nice hat.
+  @ close sune
+  [if chose sune come] sune (tired): You said that I'd have to say it myself. I've been practising. I got all the way here. I said it to a gull. And then I saw the clock, and I thought, they'll have had supper.
+  [if chose sune stay] sune (tired): You said that I could stay at home. So I did. For two days. And there wasn't any bell. I'd never noticed how much noise I've been making.
+  @ close you
+  @ feel you thinking
+  * They may not forgive you. I can't promise it.
+    @ close sune
+    sune (calm): No. I shouldn't, if I was them. My cousin always said that they would. ...I'd like to hear what they really say.
+  * Liisa's making soup. Sit by her.
+    @ close sune
+    @ feel sune crying
+    sune (crying): Liisa? With the plaits? She was fourteen. She hit me with a bucket.
+  ! fact all_asked
+  ! xp 30 She hit me with a bucket
+
+scene ask_dusk at dusk
+  day: ask
+  @ film
+  @ light 0.94
+  @ put you gate_you
+  @ put gate gate_w
+  @ put aili gate_np
+  @ face you aili
+  @ face aili you
+  @ shot 88 3 -2 look 94.6 1 5
+  > We cut the birch tree back, Aili and I, so that the gate can swing. We didn't cut it down. It had been there first.
+  @ close aili
+  aili (thinking): If it was me, I'd let them stand there. That Sune. Seven hours. And I'd sing.
+  @ close you
+  @ feel you thinking
+  > I've thought about that as well. I've thought about it with the words and everything.
+
+# ---- Day 12 ----
+
+day river quiet: Saturday: the far side
+  recap: Everybody is coming to the old gate when it gets dark. Liisa, with her half of the letter. Sune, in a borrowed hat. Wei, with a stool. And on the river side there's Father, with his brothers and sisters and forty ewes. It has been raining up on the fells since last night. Henrik has the key till five o'clock.
+  start: door_go_w
+  place henrik: henrik_w
+  place halla: halla_desk11
+  place hilda: hilda_desk11
+  place liisa: river_liisa
+  place wei: river_wei
+  place sune: river_sune
+  place aili: river_aili
+  place father: nowhere
+  goal: Henrik has straightened the key. He's at the post office.
+  goal if fact flood, not fact key_time, not fact key_late_w: THE RIVER'S RISING! Take the key to the old gate!
+  goal if fact gate_open: Finish the day.
+  until: fact gate_open
+
+scene river_dawn at dawn
+  day: river
+  @ film
+  @ light 0.75
+  @ put you door_go_w
+  @ put halla halla_desk11
+  @ put hilda hilda_desk11
+  @ face you hilda
+  @ face hilda you
+  @ shot 9 2.4 -5 look 13.4 1 -10.4
+  > It was nearly dark. I hadn't eaten all day. Pippa had, twice.
+  @ close hilda
+  hilda (calm): First: it's a gate. Second: anybody can open a gate. Third: it isn't the opening that people remember. It's who was standing there.
+
+scene river_henrik with henrik
+  day: river
+  if: not fact flood
+  @ film
+  @ light 0.8
+  @ put henrik henrik_w
+  @ put you rasmus_far_w
+  @ face henrik you
+  @ face you henrik
+  @ two you henrik
+  henrik (calm): There. It's got one bend left in it. I've left that. It's where he hit the bell.
+  @ close you
+  you (warm): What do I owe you?
+  @ sound horn
+  @ close henrik
+  @ feel henrik worried
+  henrik (worried): That's Aarne. One long, one long, one long. That's water.
+  @ close henrik
+  henrik (stern): The river's up. How many have you got standing on the low side?
+  @ close you
+  @ feel you shocked
+  > Eight. And forty ewes. The youngest of them's fifty.
+  ! fact flood
+  ! then river_go
+
+stand rasmus_far_w 22.4 0 -8 110: the post office
+
+scene river_go at call
+  day: river
+  @ film
+  @ light 0.8
+  @ put you door_go_w
+  @ close you
+  you (brave): Pippa. Come BY!
+  ! run flood_run
+
+run flood_run like river
+  day: river
+  if: fact flood
+  late: flood_late
+  go: THE RIVER'S RISING! With the key, along the road to the foot of the Hill!
+  leg: THE OLD GATE! Over the crates, straight on!
+  then: flood_done
+
+scene flood_done at call
+  day: river
+  ! fact key_time
+  ! then river_gate
+
+scene flood_late at call
+  day: river
+  ! fact key_late_w
+  ! then river_gate
+
+scene river_gate at call
+  day: river
+  @ film
+  @ light 0.94
+  @ put you river_you
+  @ put liisa river_liisa
+  @ put sune river_sune
+  @ put wei river_wei
+  @ put aili river_aili
+  @ put father river_father
+  @ put gate gate_w
+  @ put lantern river_lamp1
+  @ face you father
+  @ face liisa father
+  @ face wei father
+  @ face sune father
+  @ shot 86 4 -1 look 95 1 5
+  [if fact key_time] > I could see them through the bars. There was a row of lights. They'd got water round their boots, and they were singing.
+  [if fact key_late_w] > The water had got to their knees. They'd put the smallest ewes up on their shoulders. There was a row of lights, and they were singing.
+  > One, two, three. I counted. I couldn't help it. There were eight.
+  @ close wei
+  @ feel wei worried
+  > Wei had got his lantern out. His hands were shaking so much that he couldn't do the match.
+  @ gone lantern
+  @ put lantern river_lamp9
+  @ sound heart
+  > And then he could. Nine.
+  @ close sune
+  @ feel sune sad
+  > They'd stopped singing. It was very quiet. Sune took his hat off.
+  sune (sad): It was me. I had the key. I was there the whole time, and I heard you. I'm sorry. I haven't got a cousin.
+  @ close father
+  @ feel father thinking
+  > Nobody on the far side said anything. The river did. They looked at him, all eight of them, and then they looked at me.
+  @ close you
+  @ feel you worried
+  you (doubt): Why's everybody looking at ME?
+  @ close father
+  father (calm): You've got the key, Wilma.
+  > He used my name.
+  @ close you
+  @ feel you thinking
+  > It's cold in your hand, a thing like that. It's got one bend left in it. I put it in the lock. It wanted oil, and it wanted somebody to lean on it.
+  @ gone gate
+  @ put opengate gate_w
+  @ sound catch
+  ! fact key_turns
+  * [big gate=forgiven] It's open. Come in. All of it's over.
+    > I said it so that Sune could hear. I saw that he'd heard. He sat down, just where he was, in the mud.
+    ! fact gate_open
+  * [big gate=open] It's open. That's all that it is. Come in.
+    > Sune nodded. I think that he liked it better than if I'd been kind. He held the gate. He held it for every one of them, and for forty ewes, and it's heavy.
+    ! fact gate_open
+  * [big gate=home] It's open. And I'm coming out. I want to go home with you.
+    > Aili made a noise like a kettle. Father looked at the dog. "We've kept her basket," he said. He didn't say whose.
+    ! fact gate_open
+  ! xp 80 It wanted somebody to lean on it
+  ! then river_in
+
+scene river_in at call
+  day: river
+  @ film
+  @ light 0.95
+  @ put you gate_in_you
+  @ put father gate_in_father
+  @ put wei gate_in_wei
+  @ put opengate gate_w
+  @ put liisa river_liisa
+  @ put sune river_sune
+  @ put lantern river_lamp9
+  @ face father wei
+  @ face wei father
+  @ face you wei
+  @ face liisa father
+  @ shot 86 3 0 look 93 1 4.6
+  > They came in one by one. Liisa stood there with half a letter in one hand and a ladle in the other. "Have you eaten?" she said, eight times. "Have you eaten? Have YOU?"
+  @ two wei father
+  > Father came last. He stopped in front of Wei. They've got the same ears. One of his shoulders is higher than the other one.
+  @ close father
+  @ feel father crying
+  father (crying): I didn't wake you.
+  @ close wei
+  @ feel wei warm
+  wei (warm): No. That was kind.
+  > And he held out his hand. It was held rather low, as if he was five.
+  @ close father
+  @ feel father crying
+  > Father took it. He had to walk a bit bent.
+  @ close you
+  @ feel you crying
+  you (happy): Well, Pippa. ...Well.
+  > She was counting. She went round them twice, and then she lay down. They were all there.
+
+stand gate_in_you 91.2 0 3.6 60: the old gate
+stand gate_in_father 93.8 0 4.2 -130: the old gate
+stand gate_in_wei 92.6 0 3 50: the old gate
+
+scene river_dusk at dusk
+  day: river
+  @ film
+  @ light 0.96
+  @ put you river_kaisu
+  @ put opengate gate_w
+  @ put aili river_aili
+  @ put liisa river_liisa
+  @ put lantern river_lamp9
+  @ face you liisa
+  @ face aili you
+  @ shot 84 3 2 look 91.4 1 6
+  > It was forty litres, and it was all gone by ten. Sune did the washing-up. Nobody had asked him to, and nobody stopped him.
+  @ close you
+  @ feel you warm
+  > I'd put the two halves on the gatepost, with one nail. They fitted. You had to look twice to see that it was torn.
+  ! end story
+
+ending forgiven: All of it's over
+  if: chose gate forgiven
+  > You said it, and so it was. It took some of them longer than others. Your aunt Kerttu said good morning to Sune in June. In July she said it as if she meant it.
+  > Sune comes over with the herring on Fridays. He's stopped having cousins. He's got quite enough to do with yours.
+  [if chose write come] > "Come," you'd written. Father has got it on the wall. He says that it's a good letter. It doesn't go on.
+  > Wei has a peg in the hall. It's low down, and he has to bend. He won't have it moved.
+  > The gate's never locked. The key's back in the chapel. People had started to miss the "clonk".
+
+ending open: It's open. That's all that it is
+  if: chose gate open
+  > Nobody ever said that it was all right. It wasn't. But the gate was open, and people walked through it, and after a while there was a path.
+  > Sune looks after the hinges. He comes every Saturday with an oil can. Your father walks down, on the other side. They don't talk. They've started to bring two cups.
+  [if chose liisa wait] > Liisa asks everybody if they've eaten. Now somebody always asks her.
+  > Wei goes up and down between them. He says that he's got two homes and one chair. He's working on it.
+  > On the last lantern there's a sheep. The legs are right.
+
+ending home: The peg in the hall
+  > You went home. You stood at the gate and looked back, and Halla lifted her hand. It was perfectly straight. Then she had to look for something in her sleeve.
+  > There's a round on the far side now. It's twenty-six farms, and you do it with a crook and a corgi. Halla sends you the sacks every Monday, over the river.
+  [if chose sune come] > Sune rows them up. He's always on time. He stands at the gate and waits until somebody opens.
+  > You've got the peg next to Wei's. He's down for a week every month, and the house is so full of lanterns that the hens can't sleep.
+  > Father talks to you nearly every day. The dog's a bit hurt.

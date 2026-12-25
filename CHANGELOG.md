@@ -1,5 +1,17 @@
 # Changelog
 
+## 2026-12-25 — Story mode: all six parts, for all five couriers
+
+- **Ronja's story is complete**: parts 3 to 6, days 11 to 30. A story that stopped at day 10 goes straight on.
+- **Kai, Wilma, Bruno and Siri each have a story of their own**: six parts, twelve days, with their own question, people, choices and endings. Each has a skill tree of their own as well. The title's *Story* button now asks whose story, and says where each one is. Each is saved by itself.
+- **Every day has one run or task of its own to win.** A test plays each run without skills and has 2 to 6.5 seconds left.
+- Endings depend on what you chose. Ronja's story is the best one to start with; the others happen in the same weeks.
+- New places for a story: every district, by day, in snow and at night. New things in films: a rowing boat, a stove, a barn and more.
+- Close-ups in films look past other people's heads, not only past walls.
+- When one film led straight into another, the evening light jumped back to day and people turned away. They now stay as they were.
+- For writers: `use:`, `hair:`, `blurb:`, and `run … like …` with `pace:` (courses in `story/courses.json`), in `docs/story-writing.md`.
+- The checker plays every combination where it can and samples the rest. No save or protocol change.
+
 ## 2026-12-24 — Story mode: days 9 and 10, the end of part 2, and a button on the title
 
 - **Story button on the title.** It opens the story, or goes on with it, and says at which day. The link `?story=ronja` works as before.
