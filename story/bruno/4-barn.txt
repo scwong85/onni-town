@@ -1,0 +1,344 @@
+# ---- Part 4, over the pass. Day 7, Thursday: tracks in the snow. Day 8, Friday: number twelve. ----
+flag tracks_go
+flag tracks_kept
+flag tracks_lost
+flag four_doors
+flag dusted
+flag key_up
+flag key_got
+flag key_seen
+flag barn_seen
+
+stand mei_b 111.6 0 7.4 90: the gate
+stand you_b_gate 113.4 0 8.2 -100: the gate
+stand barn_b 336 7.2 -12 0: number twelve
+stand barn_you 333.4 7.2 -8.4 160: number twelve
+stand barn_mid 337.4 7.2 -8.4 180: number twelve
+stand barn_end 343 7.2 -8 160: number twelve
+stand barn_lamp 334.6 7.95 -8.6 0: number twelve
+stand barn_lamp2 343.8 7.95 -8.4 0: number twelve
+stand barn_lind 341.4 7.2 -8 90: number twelve
+stand lempi_b 335 7.2 -6 180: number twelve
+stand snow_you_b 245 3.6 -7 60: the tea house
+
+day snow_day storm: Thursday: the end of the road
+  elsewhere fell: Over the pass
+  task: none
+  weather: snow
+  recap: It's Lindqvist who takes the boards. He comes at night, in his socks. He says that he winds them on Sundays. The old post road ends somewhere over the pass, at number twelve. Mei was the postwoman up here, and it's snowing.
+  start: you_b_gate
+  place mei: mei_b
+  place bao: bao_stall17
+  place wei: wei_door17
+  place lan: lan_door16
+  place lempi: lempi_door18
+  goal: Ask Mei where the post road ended. She's at the gate.
+  goal if fact tracks_go, not fact tracks_kept, not fact tracks_lost: FOLLOW THE TRACKS, before the snow covers them! Through the market, and up to the tea house!
+  goal if fact dusted: Finish the day.
+  until: fact dusted
+
+scene snow_dawn at dawn
+  day: snow_day
+  @ film
+  @ put you you_b_gate
+  @ put mei mei_b
+  @ face you mei
+  @ face mei you
+  @ shot 118 2.8 11.6 look 112.6 1 7.4
+  [if chose sat ask] > I had his screwdriver in my pocket. It's got a wooden handle. There's a number burned into it, and it's a twelve.
+  [if chose sat still] > I still had the tea in me. I'd got the flask as well. There was a number scratched on the bottom, and it was a twelve.
+  @ close you
+  > Snow. Knee-deep. Mei's knees.
+  @ close mei
+  mei (stern): Four thousand and twelve steps to the top. You'll need fewer. Don't be proud of it.
+
+scene snow_mei with mei
+  day: snow_day
+  if: not fact tracks_go
+  @ film
+  @ put you you_b_gate
+  @ put mei mei_b
+  @ face you mei
+  @ face mei you
+  @ two you mei
+  you (calm): Number twelve.
+  @ close mei
+  @ feel mei doubt
+  mei (thinking): I haven't heard anybody say that for forty years. It was past Lempi's, where the road stops. There were four doors. Four doors, a post office, and a barn for the sledge.
+  ! fact four_doors
+  @ close you
+  you (calm): Who lives there?
+  @ close mei
+  mei (sad): Nobody. It was shut first of them all. One winter there was smoke from four doors. The next winter I had no letters for them, so I stopped.
+  @ close you
+  @ feel you doubt
+  > I've done eleven. Nobody ever told me that there'd been one before the first.
+  @ close mei
+  mei (sly): But there's been a van through here. Every Sunday. And last night. Look down.
+  @ shot 108 4 9.4 look 122 0.4 6
+  > There were two lines in the snow. They went in through the gate and up the street. They were already getting soft at the edges.
+  @ close mei
+  mei (stern): You've got ten minutes, I should say. Snow's very tidy.
+  ! fact tracks_go
+  ! run tracks_b
+
+run tracks_b like inn
+  day: snow_day
+  if: fact tracks_go
+  late: tracks_late
+  pace: 1.06
+  go: THE TRACKS! Up the street, to the lantern maker's!
+  leg: UP THE STEPS! They go on!
+  leg: THE TEA HOUSE! Past the pond, before they're gone!
+  then: tracks_end
+
+scene tracks_end at call
+  day: snow_day
+  ! fact tracks_kept
+  ! then snow_lan
+
+scene tracks_late at call
+  day: snow_day
+  ! fact tracks_lost
+  ! then snow_lan
+
+scene snow_lan at call
+  day: snow_day
+  @ film
+  @ light 0.9
+  @ put lan lan_in_b
+  @ put you you_in_b
+  @ face lan you
+  @ face you lan
+  @ shot 252 6.4 -2 look 246.6 4.6 -8
+  [if fact tracks_kept] > They stopped outside the tea house. Then they went on again. He'd been in. There were two square marks in the snow, where he'd knocked off his shoes.
+  [if fact tracks_lost] > The snow had won. I stood there. And then a door opened, and there was a smell of tea, and I knew it. It was the tea in the flask.
+  @ two you lan
+  lan (warm): Come in. Mind your head. Mind your shoulders. You've come about the quiet gentleman.
+  @ close you
+  you (doubt): Lindqvist?
+  @ close lan
+  lan (thinking): Is that what he's called? He's been coming on Sundays for twelve years. He has one pot of tea and he buys a duster.
+  @ close you
+  @ feel you shocked
+  you (doubt): A DUSTER?
+  @ close lan
+  lan (calm): A yellow one. Every week. He says that there's a great deal of glass.
+  ! fact dusted
+  ! xp 30 One pot of tea and a duster
+  @ close you
+  @ feel you thinking
+  > I've broken nothing in nine years. I've scratched four things. I never thought about who'd be cleaning them.
+
+stand lan_in_b 247.6 3.6 -8.8 -150: the tea house
+stand you_in_b 246 3.6 -7.2 20: the tea house
+
+scene snow_bao with bao
+  day: snow_day
+  bao (happy): You! Big bowl! No? BIGGER bowl! I haven't got a bigger bowl! Eat it out of the pot!
+  * What does the pot weigh?
+    bao (shocked): I don't know! Nobody's ever LIFTED it!
+    > Forty-one kilos. It was very good.
+    ! trust bao +1
+  * Have you seen a van?
+    bao (thinking): On Sundays. He always looks as if he's got somebody ill in the back.
+
+scene snow_wei with wei
+  day: snow_day
+  wei (shy): He bought eleven lanterns from me. Small ones. I asked him if they were for a party. He said that it was for people who were waiting.
+
+scene snow_dusk at dusk
+  day: snow_day
+  @ film
+  @ light 0.95
+  @ put you pond_b
+  @ shot 233.6 5.4 7 look 239.4 4.4 3.4
+  > Lan gave me a bed. My feet were in the next room.
+  @ close you
+  @ feel you thinking
+  > If somebody keeps a thing, and dusts it, and winds it, and nobody knows. What's that? I haven't got a box for that.
+
+stand pond_b 239.4 3.6 3.6 60: the bench by the pond
+
+# ---- Day 8 ----
+
+day barn quiet: Friday: number twelve
+  elsewhere fell: Over the pass
+  recap: Number twelve was a post office where the road stops, up past Lempi's house. Four doors, and a barn for the sledge. It was shut before all the others. Lindqvist has gone there every Sunday for twelve years, with a yellow duster.
+  start: lempi_you18
+  place lempi: lempi_door18
+  place lan: nowhere
+  place mei: nowhere
+  goal: Lempi lives nearest to the four doors. Ask her how you get into the barn.
+  goal if fact key_up, not fact key_got, not fact key_seen: THE KEY'S ON THE ROOF! Up the planks, and back down before his van comes!
+  goal if fact key_got or fact key_seen: The barn is up the road, on the left. Go in.
+  goal if fact barn_seen: Finish the day.
+  until: fact barn_seen
+
+scene barn_dawn at dawn
+  day: barn
+  @ film
+  @ put lempi lempi_door18
+  @ put you lempi_you18
+  @ face lempi you
+  @ face you lempi
+  @ shot 306 9.6 1 look 300.6 8.2 -4.6
+  > It had thawed in the night. The last house that's got smoke. The door's low. I've learned to say good morning to the doorframe first.
+  @ close lempi
+  lempi (stern): Boots. Mud. Mat. In that order. You're blocking the whole mountain.
+
+scene barn_lempi with lempi
+  day: barn
+  if: not fact key_up
+  @ film
+  @ put lempi lempi_door18
+  @ put you lempi_you18
+  @ face lempi you
+  @ face you lempi
+  @ two you lempi
+  you (calm): The barn. By the four doors.
+  @ close lempi
+  @ feel lempi doubt
+  lempi (stern): It's locked. It's NOT my business. I've never looked through the crack on the left side, at about this height.
+  @ close you
+  @ feel you thinking
+  you (doubt): What did you see?
+  @ close lempi
+  @ feel lempi thinking
+  lempi (thinking): Clocks. It's a barn, and it TICKS. I'm eighty-three. I thought that it was me.
+  @ close you
+  you (calm): Where's the key?
+  @ close lempi
+  lempi (sly): He hangs it on the roof of the old weather house, by the chimney. He thinks that nobody up here can climb. He's quite right. Nobody can.
+  @ sound van
+  @ close lempi
+  @ feel lempi shocked
+  lempi (shocked): That's HIM! It isn't even Sunday! He's down at the bend! Get up there and get DOWN again, and come in here, and I'll say that you're a cupboard!
+  ! fact key_up
+  ! run key_run_b
+
+run key_run_b like lempi
+  day: barn
+  if: fact key_up
+  late: key_late_b
+  go: UP TO THE ROOF! Round the house and up the planks!
+  leg: DOWN AGAIN! Back to Lempi's door, before he sees you!
+  then: key_down
+
+scene key_down at call
+  day: barn
+  ! fact key_got
+  ! then barn_wait
+
+scene key_late_b at call
+  day: barn
+  ! fact key_seen
+  ! then barn_wait
+
+scene barn_wait at call
+  day: barn
+  @ film
+  @ put lempi lempi_door18
+  @ put you lempi_you18
+  @ face lempi you
+  @ face you lempi
+  @ two you lempi
+  [if fact key_got] > The van went by. He looked at the house. Lempi waved. I stood in the hall with a coat on my head. He drove on, and he didn't stop.
+  [if fact key_seen] > He saw me. I was coming off the roof with the key in my teeth. He stopped. He looked. Then he turned the van round, and he drove down again.
+  @ close lempi
+  lempi (thinking): He'll have gone to look at the graves. He does that. ...Well? I'm coming too. I've waited twelve years to be asked.
+  ! xp 40 You've got the key
+
+scene barn_open at spot 330.6 7.2 -6.6 mark
+  day: barn
+  if: fact key_got or fact key_seen
+  @ film
+  @ light 0.85
+  @ put barn barn_b
+  @ put you lempi_b
+  @ put lempi lempi_b2
+  @ face lempi barn_mid
+  @ shot 336 9.4 3 look 336 8.4 -10
+  @ sound catch
+  > Two doors. Eight metres. They were oiled. I pushed with one finger.
+  @ wait 1
+  > I counted them. I didn't have to. I knew every one of them.
+  @ shot 326 9 -6 look 331.4 8.2 -11.4
+  > Number one, with the chair. The leg's been mended. Number two, with the bench. Number three. They stood side by side, as if it was a street.
+  @ close you
+  @ feel you shocked
+  > It was warm. It was ticking. All eleven clocks said ten past two, and it WAS ten past two.
+  @ close lempi
+  @ feel lempi shocked
+  lempi (shocked): There's not a speck of dust. I've got more dust than that. I've got more dust on my HAT.
+  @ put you barn_mid
+  @ put lantern barn_lamp2
+  @ shot 339.6 8.6 -5.6 look 336.6 8.1 -10.6
+  > Number seven. A black stove. One of the legs is shorter than the others. There was half a slate under it. He'd got the half slate.
+  @ close you
+  @ feel you sad
+  > And over it was the board. All eleven boards were up, with four screws each. The slots were straight.
+  ! fact barn_seen
+  ! xp 80 Eleven, side by side
+  ! then barn_names
+
+stand lempi_b2 338.6 7.2 -6.2 190: number twelve
+
+scene barn_names at call
+  day: barn
+  @ film
+  @ light 0.85
+  @ put barn barn_b
+  @ put you barn_mid
+  @ put lempi lempi_b2
+  @ shot 341.6 8.8 -5.4 look 338.4 8.4 -11
+  > I read them. It took me a long time, I'm slow. Greta. Torsti. "Me". Maja, with a full stop after it. Some of them had been there since before I was born.
+  @ close you
+  @ feel you thinking
+  > Number nine was Holm. I'd been in a hurry that day. It was the village where I grew up, and I'd wanted to be done.
+  > It was the last name on it. It hadn't been crossed out. It was in blue chalk, and I knew the H.
+  @ feel you shocked
+  > "Hedvig. From Bruno."
+  @ wait 1.2
+  @ close lempi
+  @ feel lempi doubt
+  lempi (doubt): Who's Hedvig?
+  @ close you
+  @ feel you crying
+  you (sad): My grandmother.
+  > Six kilos. I'd said six kilos, perhaps. I had to sit down on the floor.
+  @ close lempi
+  @ feel lempi warm
+  > She stood there for a bit. Then she put her hand on the top of my head. She had to reach down to do it. I don't think that happens to her often.
+  @ put you barn_end
+  @ face you barn_empty
+  @ shot 338.4 9 -4.6 look 343.6 8.2 -11
+  @ feel you thinking
+  > And then there was the last bay. It was swept. There were four screws on the floor, in a row. There was nothing else in it.
+  * [big tell=gerda] Write to Gerda. Now.
+    @ close lempi
+    lempi (stern): On WHAT? ...Here. It's the back of a recipe. Press on the table, not on me.
+    > It took me twenty minutes. "Found."
+  * [big tell=wait] Say nothing yet. I'll ask him first.
+    @ close lempi
+    lempi (thinking): You're the first one who's thought of that. I'll be a cupboard about it.
+
+stand barn_empty 344.5 7.2 -11 0: number twelve
+
+scene barn_dusk at dusk
+  day: barn
+  @ film
+  @ light 0.95
+  @ put barn barn_b
+  @ put you lempi_b
+  @ gone lempi
+  @ gone lantern
+  @ put lantern barn_lamp
+  @ face you barn_mid
+  @ shot 329 10.4 2 look 336 8.4 -9.6
+  > I dusted. It didn't need it. I did it from one to eleven, and I did number nine twice.
+  @ close you
+  @ feel you doubt
+  you (doubt): Who's the last one for?
+  @ title Why does he keep them?
+  @ wait 1.6

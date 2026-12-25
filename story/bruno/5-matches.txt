@@ -1,0 +1,392 @@
+# ---- Part 5, Onni and the Hill. Day 9, Tuesday: the list. Day 10, Wednesday: a box of matches. ----
+flag auction
+flag list_goes
+flag list_got
+flag list_soaked
+flag empty_bay
+flag form_gone
+flag up_there
+flag form_whole
+flag form_burnt
+flag lind_told
+
+stand gerda_l 10.4 0 -7.6 70: the post office
+stand halme_l 14.6 0 -11.8 -120: the post office
+stand list_boat 40.4 -0.35 -31.6 60: the canal boat
+stand list_halme 39.8 0.15 -31 -140: the canal boat
+stand list_you 38.6 0 -29 -10: the quay
+stand liisa_foot 59.4 0 -8.4 -130: the foot of the Hill
+stand you_foot 57.6 0 -9.8 50: the foot of the Hill
+stand lind_top 92.8 5.4 -51.4 -60: the top of the Hill
+stand you_top 91 5.4 -50 130: the top of the Hill
+stand lamp_top 93.6 6.15 -50.4 0: the top of the Hill
+
+day list round: Tuesday: everything must go
+  recap: Lindqvist took all eleven post offices to a barn at the end of the road. They stand there side by side, and he dusts them. On the ninth board you found your grandmother's name. She was waiting for a letter from you. And there's a twelfth bay, and it's empty.
+  start: you_desk11
+  place halla: halla_desk11
+  place gerda: gerda_l
+  place halme: halme_l
+  place juho: juho_home
+  place pip: pip_front
+  place eino: eino_net
+  place hilda: hilda_sit8
+  goal: Halme is standing outside the post office with a poster. He doesn't want to show it to you.
+  goal if fact list_goes, not fact list_got, not fact list_soaked: THE LIST'S LEAVING! Over the roofs by the canal, to the boat!
+  goal if fact empty_bay: Do your round: three parcels. Then finish the day.
+  until: fact empty_bay, mail 3
+
+scene list_dawn at dawn
+  day: list
+  @ film
+  @ put halla halla_desk11
+  @ put you you_desk11
+  @ put gerda gerda_l
+  @ put halme halme_l
+  @ face you gerda
+  @ face gerda you
+  @ shot 17 2.4 -4.4 look 12.4 1 -9.4
+  [if chose tell gerda] > Gerda had my letter in a frame. It's got one word in it. The frame was oak.
+  [if chose tell wait] > Gerda had been waiting on the step. She looked at my face. She didn't ask.
+  @ close gerda
+  @ feel gerda happy
+  [if chose tell gerda] gerda (happy): "Found"! I've read it eleven times. Is she all right? Is it the short leg that's at the back?
+  [if chose tell wait] gerda (happy): You've FOUND her! You've seen my stove! It's written all over you! Is she all right?
+  @ close you
+  you (warm): On her slate. Half of it.
+  @ close halme
+  @ feel halme worried
+  > Halme had got something behind his back. It was a metre long. He'd have had to be a much bigger man.
+
+scene list_halme with halme
+  day: list
+  if: not fact auction
+  priority: 2
+  @ film
+  @ put halme halme_l
+  @ put you aatos_go30
+  @ face halme you
+  @ face you halme
+  @ two you halme
+  halme (shy): You're not going to like it. I was only sort of told to put it up.
+  @ sound paper
+  @ close you
+  @ feel you worried
+  > "AUCTION. Saturday, noon. At the end of the road. Eleven stoves. Eleven counters. Eleven clocks, going. Everything must go."
+  ! fact auction
+  you (stern): Who found it?
+  @ close halme
+  halme (worried): It was the petrol. There's been a van going out every Sunday, and nobody had... and then somebody in the city wanted it added up.
+  @ close you
+  you (doubt): And Lindqvist?
+  @ close halme
+  @ feel halme sad
+  halme (sad): He's not been in. He's never not been in. His cup's still on the hook.
+  @ sound horn
+  @ close halme
+  @ feel halme shocked
+  halme (shocked): Oh! That's the boat! I've got to... it's got to go to the printer's, the list! With what everything is! I'm supposed to be ON it!
+  @ gone halme
+  @ close you
+  @ feel you thinking
+  > He'd run off with it under his arm. A list. Somebody had written down what every single thing in there was. And what it was for.
+  ! fact list_goes
+  ! run list_run
+
+run list_run like last
+  day: list
+  if: fact list_goes
+  late: list_late
+  go: THE LIST! Up on the roofs, along the canal!
+  leg: DOWN TO THE QUAY! Jump for the boat!
+  then: list_there
+
+scene list_there at call
+  day: list
+  ! fact list_got
+  ! then list_read
+
+scene list_late at call
+  day: list
+  ! fact list_soaked
+  ! then list_read
+
+scene list_read at call
+  day: list
+  @ film
+  @ put rowboat list_boat
+  @ put halme list_halme
+  @ put you list_you
+  @ face halme you
+  @ face you halme
+  @ shot 32 2.6 -25 look 39.4 0.8 -30.4
+  [if fact list_got] > I landed. The quay's new. It's got a dent in it now. Halme held out the list before I'd said a word.
+  [if fact list_soaked] > They'd cast off. Halme looked at me, and he looked at the list, and he dropped it in the canal. "Oh dear," he said. He's getting better at it.
+  @ close you
+  @ sound paper
+  > It was Lindqvist's writing. It's small and it stands up straight.
+  > "Lot 1, chair. Leg mended. Lot 7, stove, for Mrs Gerda Sandvik, who will want the slate." There was a name on every line.
+  @ feel you thinking
+  you (doubt): This isn't a list of what to sell.
+  @ close halme
+  @ feel halme thinking
+  halme (thinking): No. It's sort of... it's who to give it back to. Isn't it?
+  @ close you
+  > And on the last line: "Bay 12. Empty. Kept for number twelve."
+  @ close halme
+  halme (doubt): But he's never sent anybody to number twelve. There's a form for it. It's been in his drawer longer than he's had the drawer. He just moves it when he dusts.
+  ! fact empty_bay
+  ! xp 40 Kept for number twelve
+  @ close you
+  @ feel you worried
+  > It's the only one that he hasn't emptied. And it's a hundred metres from his barn.
+
+stand halme_none 15.4 0 -12.2 -120: the post office
+
+scene list_gerda with gerda
+  day: list
+  if: fact empty_bay
+  priority: 2
+  gerda (stern): "Who will want the slate." He wrote that? About MY slate?
+  you (calm): Yes.
+  gerda (doubt): I've called that man a great many things. I've got a whole drawer of letters that I never sent him.
+  * Keep them.
+    gerda (thinking): I might. There's some good spelling in them.
+    ! trust gerda +1
+  * Send one.
+    gerda (sly): Which? "You thief", or "You thief, with greetings"?
+
+scene list_juho with juho
+  day: list
+  if: fact auction
+  priority: 2
+  juho (sad): It was me. They sent me the petrol and I added it up. Twelve years of Sundays. Eleven thousand kilometres. I was so PLEASED with it.
+  you (calm): Was it right?
+  juho (crying): To the litre!
+  * Then you did your job.
+    juho (doubt): That's what I thought you'd say. It's not as nice as it sounds.
+    you (sad): No.
+  * I've carried worse for them.
+    juho (thinking): How much worse?
+    you (calm): Eleven post offices.
+    ! trust juho +1
+
+scene list_pip with pip
+  day: list
+  pip (warm): Gerda has the back room, dear. She's moved my stove. Twice. She says that it wasn't happy.
+
+scene list_dusk at dusk
+  day: list
+  @ film
+  @ light 0.9
+  @ put you night_you
+  @ put halla canal_h
+  @ face you halla
+  @ face halla you
+  @ shot -3 2 -20.6 look 4 0.8 -22.6
+  halla (thinking): Aarne has seen a lamp. In the lighthouse on the cliffs, and then on the coast road, and then by the school. It does not go in anywhere.
+  @ close you
+  @ feel you worried
+  > He's got nowhere to take his shoes off.
+  @ close halla
+  @ feel halla worried
+  halla (worried): And there's a thing that isn't in my cupboard. I don't know if I should say it.
+  @ close you
+  @ feel you doubt
+  > She said "isn't". She said "don't". It was going to be something bad.
+  @ close halla
+  halla (worried): It's the matches.
+  @ wait 1
+
+stand canal_h 1.8 0 -21.8 -100: the canal
+
+# ---- Day 10 ----
+
+day matches question: Wednesday: a box of matches
+  recap: On Saturday at noon, everything in the barn will be sold. Lindqvist has written down who each thing should go back to. He's never sent anybody to number twelve, though he's had the form for years. Now he's gone, and so has the form. And somebody has borrowed Halla's matches.
+  start: you_desk11
+  place halla: halla_desk11
+  place hilda: hilda_sit8
+  place liisa: liisa_foot
+  place gerda: gerda_l
+  place henrik: henrik_b
+  place pip: pip_front
+  place lindqvist: nowhere
+  goal: Hilda sorted the post for sixty-one years. Ask her about number twelve. She's at her front door, behind the canal.
+  goal if fact form_gone: He was seen this morning, on his way up. Ask Liisa, at the foot of the Hill.
+  goal if fact up_there, not fact form_whole, not fact form_burnt: HE'S GOT THE MATCHES OUT! Up the goat path, to the top of the Hill!
+  goal if fact lind_told: Finish the day.
+  until: fact lind_told
+
+scene matches_dawn at dawn
+  day: matches
+  @ film
+  @ put halla halla_desk11
+  @ put you you_desk11
+  @ face halla you
+  @ face you halla
+  @ shot 9 2.4 -5 look 13.4 1 -10.4
+  halla (calm): One box. Forty-eight matches. He has left a note where it stood. "Borrowed. L." He has put eleven öre under it.
+  @ close you
+  @ feel you worried
+  > I've carried a lot of men's things. When they pay you for the small ones, that's when you should look at them.
+
+scene matches_hilda with hilda
+  day: matches
+  if: not fact form_gone
+  priority: 2
+  hilda (thinking): Number twelve. First: I never saw it. Second: I saw its bag. It was the smallest one on the hook. Four doors.
+  you (calm): What came for them?
+  hilda (doubt): Seed catalogues. And then one winter it was shut. The road was shut, too. The bag hung there. I went on putting things in it, until March.
+  * What sort of things?
+    hilda (sad): Third. There was somebody up there who wrote to US. In pencil. He wanted to know if we'd got a letter for him. I had to write "no". I was twenty.
+  * Who shut it?
+    hilda (stern): The same as always. Somebody with a form. He'd never been there. He'll have had a very nice pen.
+  > She was turning a stamp over. She does that when she's not finished.
+  hilda (sad): He'd got lovely handwriting, for a child. It stood up quite straight.
+  ! fact form_gone
+  ! xp 30 In pencil
+
+scene matches_liisa with liisa
+  day: matches
+  if: fact form_gone, not fact up_there
+  priority: 2
+  @ film
+  @ put liisa liisa_foot
+  @ put you you_foot
+  @ face liisa you
+  @ face you liisa
+  @ two you liisa
+  you (calm): Lindqvist. Which way?
+  @ close liisa
+  @ feel liisa worried
+  liisa (worried): Up! He said good morning to the goats! He said it to EACH of them! He'd got his shoes in his hand, and it's wet up there!
+  @ close you
+  you (doubt): Did he say anything else?
+  @ close liisa
+  liisa (doubt): He asked if it was windy at the top. He said that he'd got something small to burn, and he didn't want it to blow about. Is it rubbish?
+  @ close you
+  @ feel you shocked
+  > It's one sheet of paper. It weighs five grams.
+  @ shot 70 10 -20 look 91 6 -50
+  > There was a small light up there. It went out. The wind had got it. And then there was another one.
+  @ close liisa
+  liisa (calm): The road's four bends. The goats go straight up.
+  @ close you
+  @ feel you brave
+  you (brave): I'm a goat.
+  ! fact up_there
+  ! run goat_run
+
+run goat_run like goat
+  day: matches
+  if: fact up_there
+  late: goat_late
+  go: STOP HIM! Up the goat path, over the boxes!
+  leg: UP THE LEDGES! He's lit another one!
+  leg: THE TOP! Forty-eight matches don't last for ever!
+  then: goat_top
+
+scene goat_top at call
+  day: matches
+  ! fact form_whole
+  ! then lind_says
+
+scene goat_late at call
+  day: matches
+  ! fact form_burnt
+  ! then lind_says
+
+scene lind_says at call
+  day: matches
+  @ film
+  @ put lindqvist lind_top
+  @ put you you_top
+  @ put lantern lamp_top
+  @ face lindqvist you
+  @ face you lindqvist
+  @ shot 86 8.2 -45.4 look 92.2 6.4 -51
+  [if fact form_whole] > There were forty-one dead matches in a row on a stone. All the heads pointed the same way. I put my hand round the forty-second.
+  [if fact form_burnt] > It was burning when I got there. He was holding it by the corner, and he didn't let go. I blew. I've got a lot of air.
+  @ close lindqvist
+  @ feel lindqvist tired
+  lindqvist (tired): Good morning, Bruno. Thank you. I'm afraid that I've used up your clerk's matches.
+  @ close you
+  @ sound paper
+  > It was a closing form. "Number twelve." The date was forty-six years old. There was one line at the bottom, and nobody had signed it.
+  @ close lindqvist
+  lindqvist (thinking): They closed it in one afternoon. They forgot the form. I found it in a box, on my first day at the company. It only wanted a name.
+  lindqvist (doubt): One is supposed to be tidy. I took it out every spring, and I sharpened a pencil. And then I would do one of the others instead.
+  @ close you
+  @ feel you worried
+  > Eleven springs. Eleven others.
+  you (doubt): Why not that one?
+  @ close lindqvist
+  @ feel lindqvist sad
+  > He'd begun to put his shoes on. He got one of them on the wrong foot.
+  lindqvist (sad): I was nine. I had chalk. I wrote my name on the board, and I stood there. It's a very good place to stand. It's warm on one side.
+  @ close you
+  @ feel you sad
+  > He'd never been crossed out. You have to do it yourself.
+  @ close lindqvist
+  lindqvist (tired): One can't close a place while somebody's waiting in it. It wouldn't be polite. So I fetched the others up there. I thought that they could all wait together.
+  ! fact lind_told
+  ! xp 80 It's warm on one side
+  @ close you
+  @ feel you thinking
+  > I've carried a hundred and four pianos. I've never been so afraid to pick a thing up.
+  * Who darned your sock?
+    @ close lindqvist
+    @ feel lindqvist thinking
+    lindqvist (thinking): I did. I had it from somebody who was six. She said that red was so you could see where it had been mended.
+    > He looked straight at me, for once. Then he looked at the goats.
+    ! trust lindqvist +1
+  * Come down. There's soup.
+    @ close lindqvist
+    @ feel lindqvist doubt
+    lindqvist (doubt): I shouldn't like to be a trouble.
+    you (calm): You're sixty-one kilos.
+    ! trust lindqvist +1
+
+scene matches_gerda with gerda
+  day: matches
+  if: not fact lind_told
+  gerda (stern): When you find him, tell him I want a word. I've got it ready. It's quite a short one.
+
+scene matches_henrik with henrik
+  day: matches
+  henrik (calm): Saturday. Do you need rope?
+  you (calm): Don't know yet.
+  henrik (thinking): Take the thick one. You can always do less with it.
+
+scene matches_dusk at dusk
+  day: matches
+  @ film
+  @ light 0.92
+  @ put you table_you9
+  @ put pip table_pip8
+  @ put gerda table_halla8
+  @ put lindqvist soup_lind
+  @ face you lindqvist
+  @ face gerda lindqvist
+  @ face pip lindqvist
+  @ face lindqvist gerda
+  @ shot 8.4 2.6 -42.6 look 2.4 1 -48.6
+  > Mrs Pip had laid for five. There were four of us. She said that you never know.
+  @ close gerda
+  @ feel gerda thinking
+  > Gerda had her word ready. She looked at him. He had soup on his cuff, and he'd turned it in, so that nobody should have to see it.
+  gerda (thinking): Which slate was it? Out of the two halves?
+  @ close lindqvist
+  @ feel lindqvist doubt
+  lindqvist (calm): The one with the chip. The other one rocked.
+  @ close gerda
+  @ feel gerda warm
+  gerda (warm): It does, doesn't it?
+  @ close you
+  @ feel you thinking
+  > And that was the whole word. But it's Saturday in three days, and there's a man coming with a hammer.
+  @ title What do you do with eleven post offices?
+  @ wait 1.6
+
+stand soup_lind 3.2 0 -46.4 -170: Mrs Pip's table

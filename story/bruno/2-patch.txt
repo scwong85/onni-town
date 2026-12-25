@@ -1,0 +1,433 @@
+# ---- Part 2. Day 3, Thursday: the cliffs, number one. Day 4, Friday: Fog Point, number ten. ----
+flag four_holes
+flag white_paint
+flag pic_whole
+flag pic_half
+flag in_picture
+flag before_me
+flag tide_on
+flag tide_beat
+flag tide_wet
+flag waiting_board
+flag night_before
+
+stand henrik_b -60.8 0 -43.4 60: the rope walk
+stand meri_boat_b -106 0.72 -71.2 -60: the boat
+stand you_boat_b -108.6 0.72 -71 90: the boat
+stand board_torsti -90.8 0 -376 60: the foot of the lighthouse
+stand torsti_b -89.4 0 -374.6 40: the foot of the lighthouse
+stand you_torsti_b -88 0 -373.6 -130: the foot of the lighthouse
+
+day wall climb: Thursday: number one
+  task: none
+  recap: Everything you carried went to number twelve, the last stop on the old post road. Somebody has cut it off the map. And in all eleven post offices there was a pale patch on the wall, and four small holes. Number one is here in Onni, under the cliffs. Henrik keeps his ropes in it.
+  start: ropewalk_you
+  place henrik: henrik_b
+  place pip: pip_door24
+  place meri: nowhere
+  place aarne: aarne_out
+  place vesa: vesa_school
+  place gerda: gerda_in
+  goal: Look at the wall in number one. Henrik keeps his ropes there.
+  goal if fact four_holes: Mrs Pip remembers every wall in Onni. She's at her front door, behind the canal.
+  goal if fact white_paint, not fact pic_whole, not fact pic_half: MERI'S PAINTING IT OVER! Up the cliffs, past the lighthouse, and down to her boat!
+  goal if fact in_picture: Finish the day.
+  until: fact in_picture
+
+scene wall_dawn at dawn
+  day: wall
+  @ film
+  @ put you ropewalk_you
+  @ put henrik henrik_b
+  @ face you henrik
+  @ face henrik you
+  @ shot -54 3 -37 look -60.4 1 -43
+  > Number one. Twelve years ago. My first. Stove, counter, clock, chair. I was twenty-two, and I dropped the chair.
+  @ close henrik
+  henrik (calm): Mind the coil. Step over. Don't step on.
+
+scene wall_henrik with henrik
+  day: wall
+  if: not fact four_holes
+  @ film
+  @ put you ropewalk_you
+  @ put henrik henrik_b
+  @ face you henrik
+  @ face henrik you
+  @ two you henrik
+  you (calm): The wall. Behind the counter.
+  @ close henrik
+  henrik (thinking): Take the rope down. Hang it there. No, there. Now look.
+  @ close you
+  @ feel you thinking
+  > It was a pale patch. A hundred and twenty by eighty. The rest of the wall's brown, from sixty years of stove. Something had hung there, all that time.
+  > Four holes. I put my finger in one of them. It was clean. Nobody had pulled that out. Somebody had unscrewed it.
+  @ close henrik
+  henrik (calm): I thought that was you.
+  @ close you
+  @ feel you doubt
+  you (doubt): I don't unscrew. I carry.
+  > It wasn't on the waybill. I'd have remembered. A hundred and twenty by eighty is awkward on the stairs.
+  ! fact four_holes
+  * What was it?
+    @ close henrik
+    henrik (thinking): I came for the ropes. Ask Mrs Pip. She came for the post.
+  * Did you see who took it?
+    @ close henrik
+    henrik (thinking): No. There was a lamp on, the night before you came. I thought that you were early.
+    @ close you
+    > I'm never early. I'm at eight.
+  ! xp 20 Four holes
+
+scene wall_pip with pip
+  day: wall
+  if: fact four_holes, not fact white_paint
+  priority: 2
+  @ film
+  @ put pip pip_door24
+  @ put you pip_you24
+  @ face pip you
+  @ face you pip
+  @ two you pip
+  you (calm): Number one. What hung on the wall?
+  @ close pip
+  @ feel pip doubt
+  > She'd got a watering can. She watered the geranium. Then she watered the step.
+  pip (tired): I don't look at walls.
+  @ close you
+  @ feel you thinking
+  > She hadn't said "dear".
+  @ close pip
+  @ feel pip warm
+  pip (warm): You could ask Meri, dear. She painted it once, the whole room, with the people in. She never got it sold. I expect she's painted something over it by now.
+  @ close you
+  you (doubt): Over it?
+  @ close pip
+  pip (calm): Canvas costs money, dear. She does it on Thursdays. She takes the old ones out in the boat with a big pot of white.
+  @ close you
+  @ feel you shocked
+  > It was Thursday.
+  @ shot -90 14 -50 look -107 1 -71
+  > There's a boat below the cliffs. There was somebody in it, standing up, with a very big brush.
+  ! fact white_paint
+  ! run white
+
+run white like answers
+  day: wall
+  if: fact white_paint
+  late: white_late
+  pace: 0.95
+  go: MERI'S GOT THE WHITE PAINT! Along the canal, to the foot of the cliffs!
+  leg: UP THE CRATES! To the top of the cliff!
+  leg: PAST THE LIGHTHOUSE, AND JUMP! Down into her boat!
+  then: white_made
+
+scene white_made at call
+  day: wall
+  ! fact pic_whole
+  ! then wall_boat
+
+scene white_late at call
+  day: wall
+  ! fact pic_half
+  ! then wall_boat
+
+scene wall_boat at call
+  day: wall
+  @ film
+  @ put boat boat_near9
+  @ put meri meri_boat_b
+  @ put you you_boat_b
+  @ face meri you
+  @ face you meri
+  @ sound splash
+  @ shot -96 14 -58 look -107 1 -71
+  [if fact pic_whole] > I came down in the stern. A hundred and four kilos. The bow went up, and Meri went up with it, and so did the paint. It came down on a gull.
+  [if fact pic_half] > I came down next to the boat. I got in. A lot of water got in with me. She'd done the left half. The left half was white.
+  @ close meri
+  meri (stern): Stand still. No. Chin down. You're blocking the blue.
+  @ close you
+  you (calm): The picture. Give it here. ...Please.
+  @ close meri
+  meri (thinking): That? It's brown. It was a brown year. It's only a post office.
+  @ close you
+  @ sound paper
+  @ feel you thinking
+  > It was number one. There was the stove. There was the chair, before I dropped it. There were nine people, and not one of them was looking at the counter.
+  > They were looking at the wall. There was a green board on it, and on the board there were names, in chalk.
+  [if fact pic_half] > You could see the bottom of it, under the white. I rubbed it with my thumb.
+  @ feel you shocked
+  > Some of the names were crossed out. The rest weren't.
+  you (doubt): What IS it?
+  @ close meri
+  meri (doubt): I don't know. I was ten. It was in the way of the light. They went up to it and looked, and went out again. It was very good for the shoulders. Everybody dropped them.
+  ! fact in_picture
+  ! xp 40 A green board, with names on
+
+scene wall_aarne with aarne
+  day: wall
+  aarne (calm): Visibility good. Wind west, three. You want to know about a lamp in number one. Twelve years ago, the night of the fourth of March. 2340 to 0215.
+  * Who was it?
+    aarne (calm): A lamp. I don't log people.
+  * Two and a half hours, for four screws?
+    aarne (thinking): It went out once. Then it was lit again. I would say that he sat down.
+
+scene wall_vesa with vesa
+  day: wall
+  vesa (warm): You're famous! They're drawing you! You've got four, no, Otto, he's got TWO arms! You've got four arms and a piano!
+  you (calm): Which way up's the piano?
+  vesa (happy): I daren't ask!
+
+scene wall_dusk at dusk
+  day: wall
+  @ film
+  @ light 0.9
+  @ put you table_you9
+  @ put pip table_pip8
+  @ put gerda table_halla8
+  @ face you gerda
+  @ face gerda you
+  @ face pip gerda
+  @ shot 8.4 2.6 -42.6 look 2.4 1 -48.6
+  > Soup. Two ladies. One picture, a hundred by seventy. I'd leaned it against the wall, and it had gone very quiet.
+  @ close gerda
+  @ feel gerda shocked
+  gerda (sad): There it is. That's what was gone when you came. We had one just like it.
+  @ close you
+  you (doubt): What's it for?
+  @ close pip
+  @ feel pip sad
+  pip (sad): I should think that somebody ought to go to Fog Point tomorrow. With the post. I've got a parcel for Greta.
+  @ close you
+  @ feel you thinking
+  > They'd both put their spoons down. Neither of them would say it. I've carried pianos that were lighter than that table.
+
+# ---- Day 4 ----
+
+day patch question: Friday: number ten
+  elsewhere fogpoint: Fog Point
+  recap: On the wall of every post office there hung a green board with names on it, and some of the names were crossed out. Somebody unscrewed it at night, before you came. Gerda and Mrs Pip know what it was. They wouldn't say. Number ten was here, in Fog Point. Greta smokes her fish in it.
+  start: greta_you
+  place greta: greta_door
+  place saari: saari_door
+  place maja: maja_stall
+  place timo: timo_you
+  place sanna: sanna_door
+  place torsti: nowhere
+  goal: Greta smokes fish in number ten. Ask her about the wall.
+  goal if seen patch_greta: Mrs Saari got her post there for sixty years. She lives at the end of the lane.
+  goal if fact waiting_board: You've got a letter for Torsti, at the lighthouse. Fetch it at the smokehouse: Greta has your bag.
+  goal if fact tide_on, not fact tide_beat, not fact tide_wet: THE TIDE'S COMING IN! Along the shore to the lighthouse, before the path goes!
+  goal if fact tide_beat or fact tide_wet: Finish the day.
+  until: fact tide_beat or fact tide_wet
+
+scene patch_dawn at dawn
+  day: patch
+  @ film
+  @ put you greta_you
+  @ put greta greta_door
+  @ face you greta
+  @ face greta you
+  @ shot -22 2.4 -316 look -28 1 -312.2
+  > Number ten. Last spring. Stove, counter, clock, two benches. Fifteen steps down, and it rained.
+  @ close greta
+  greta (happy): Ha! You again! You've got THIN! Last time you ate eleven herrings and you carried out the whole post office!
+  @ close you
+  you (calm): Twelve.
+  @ close greta
+  greta (happy): Twelve! I didn't like to say!
+
+scene patch_greta with greta
+  day: patch
+  if: not fact waiting_board
+  priority: 2
+  @ film
+  @ put you greta_you
+  @ put greta greta_door
+  @ face you greta
+  @ face greta you
+  @ two you greta
+  you (calm): There's a patch on the wall in there. Under the smoke.
+  @ close greta
+  @ feel greta thinking
+  > She stopped wrapping. I've never seen her stop wrapping.
+  greta (thinking): Yes. I hung the haddock over it.
+  @ close you
+  you (doubt): Who took it?
+  @ close greta
+  greta (doubt): You did. Didn't you? I came at seven, to give you something hot. It was already gone. I thought that you'd started with the worst bit.
+  @ close you
+  @ feel you worried
+  you (calm): I came at eight.
+  @ close greta
+  @ feel greta shocked
+  greta (shocked): But the stove was warm! I put my hand on it! There was somebody who'd SAT there!
+  ! fact before_me
+  ! fact night_before
+  @ close you
+  @ feel you thinking
+  > So he comes the night before. He takes one thing. And then he makes a fire, and he sits down.
+  @ close greta
+  @ feel greta sad
+  greta (calm): I don't talk about the board, me. I just feed people. Go and see Saari. She's not afraid of anything.
+  ! xp 20 The stove was warm
+
+scene patch_saari with saari
+  day: patch
+  if: seen patch_greta, not fact waiting_board
+  priority: 2
+  @ film
+  @ put saari saari_door
+  @ put you saari_you
+  @ face saari you
+  @ face you saari
+  @ two you saari
+  saari (stern): You're the one with the hands. Don't stand on the thyme. You took my post office, and you've got soup on your collar.
+  @ close you
+  @ feel you worried
+  you (calm): The board. What was it for?
+  @ close saari
+  @ feel saari thinking
+  saari (stern): Didn't you ASK? You carried out everything we had, and you didn't ask?
+  @ close you
+  you (sad): No.
+  > She looked at me for some time. She's eighty-one. She came up to my belt.
+  @ close saari
+  saari (calm): It's the waiting board. If you hoped for a letter, you wrote your name on it. Then everybody knew. And nobody asked you about it. They just held the door.
+  @ close you
+  you (thinking): And the crosses?
+  @ close saari
+  saari (thinking): That's when it had come. You crossed yourself out. YOU did. Nobody else was allowed. Not the priest. You could stand up there for thirty years, and people would dust round you.
+  @ close you
+  @ feel you shocked
+  > A hundred and twenty by eighty. Six kilos, perhaps.
+  ! fact waiting_board
+  @ close saari
+  @ feel saari sad
+  > She'd got hold of my sleeve. I don't think that she'd noticed.
+  saari (sad): There were fourteen who weren't crossed out, when it went. I was one of them. So now I don't know if I'm still waiting. How's a person supposed to know?
+  @ close you
+  @ feel you sad
+  > I'd taken the stove. I'd thought that I'd taken everything.
+  ! xp 40 The waiting board
+
+scene patch_letter with greta
+  day: patch
+  if: fact waiting_board, not fact tide_on
+  priority: 3
+  @ film
+  @ put you greta_you
+  @ put greta greta_door
+  @ face you greta
+  @ face greta you
+  @ two you greta
+  greta (warm): She told you. I can see it. Eat this. And there's one letter left in your bag, I look in everybody's bag. It's for TORSTI!
+  @ close you
+  you (calm): Lighthouse.
+  @ close greta
+  @ feel greta shocked
+  greta (shocked): He's been on that board for nine years! It's from his brother! They fell out over a BOAT! And the tide turns at three, and it's three!
+  @ sound bell
+  @ close you
+  @ feel you brave
+  > One letter. Twenty grams.
+  ! fact tide_on
+  ! run tide_b
+
+run tide_b like shore
+  day: patch
+  if: fact tide_on
+  late: tide_late_b
+  pace: 1.08
+  go: A LETTER FOR TORSTI! Along the road, over the boxes!
+  leg: DOWN TO THE SHORE! The path's getting narrow!
+  leg: THE PATH'S GOING UNDER! Over the crates to the lighthouse!
+  then: tide_made
+
+scene tide_made at call
+  day: patch
+  ! fact tide_beat
+  ! then patch_torsti
+
+scene tide_late_b at call
+  day: patch
+  ! fact tide_wet
+  ! then patch_torsti
+
+scene patch_torsti at call
+  day: patch
+  @ film
+  @ put torsti torsti_b
+  @ put you you_torsti_b
+  @ face torsti you
+  @ face you torsti
+  @ shot -80 3 -366 look -88.4 1 -375
+  [if fact tide_beat] > I had dry feet. The letter had been in my hat. It was warm.
+  [if fact tide_wet] > I had water up to my belt. I held the letter over my head the whole way, like a waiter.
+  @ two you torsti
+  torsti (happy): GOOD EVENING! ...No. Good afternoon. Is it for me?
+  @ close torsti
+  @ sound paper
+  @ feel torsti shocked
+  > He read it standing. It took nine years to come, and it took him about as long as it takes to paint a stone.
+  torsti (crying): He says that it was his fault. It wasn't, you know. It was mine. It was a dreadful boat.
+  @ close you
+  > He'd started to walk. He got three steps, towards the village. Then he stopped.
+  @ close torsti
+  @ feel torsti doubt
+  torsti (doubt): I was going to cross myself out. I'd got it all planned. I was going to press hard. ...Where do I do it?
+  @ close you
+  @ feel you sad
+  > I'm a big man. I didn't know where to put myself.
+  * [big torsti=wall] On your wall. Write it up. Then cross it.
+    @ close torsti
+    @ feel torsti warm
+    torsti (warm): On the WHITE? ...On the white. Yes. Hold the pot.
+    > TORSTI, it said, a metre high. Then he put a line through it, and he pressed so hard that the brush broke.
+  * [big torsti=hand] Here. I've got big hands.
+    @ close torsti
+    @ feel torsti warm
+    > He wrote it right across my palm, with tar. TORSTI. Then he crossed it out. He was very careful. He asked if it hurt.
+    torsti (shy): It's a good hand. There's room for several.
+  ! xp 40 He crossed himself out
+
+scene patch_maja with maja
+  day: patch
+  maja (calm): One question, one herring. Fourteen names on the board, when it went. I counted.
+  * Which ones?
+    maja (stern): That's fourteen questions.
+    you (calm): I ate twelve herrings.
+    maja (sly): I heard. Two short, then. Saari. Torsti. And one who'd only written "me".
+  * Were you up there?
+    maja (thinking): Twelve. Thir... Where was I? Twelve.
+    > She'd lost count. She put the bucket down, and then she put it down again.
+
+scene patch_timo with timo
+  day: patch
+  timo (brave): Are you the strong man and can you lift a cow and I've measured and I couldn't reach the board and Mum lifted me up and I wrote MY name.
+  you (doubt): Who were you waiting for?
+  timo (calm): Nobody yet and I'm nine and I thought it was best to be early.
+
+scene patch_sanna with sanna
+  day: patch
+  sanna (thinking): I know. I know. You only did your job. ...I do understand that. I've said it myself, about other things. It's never helped anybody.
+
+scene patch_dusk at dusk
+  day: patch
+  @ film
+  @ light 0.92
+  @ put you pier_you
+  @ put board patch_board
+  @ face you patch_board
+  @ shot -16 2.4 -304 look -11 1 -309.6
+  > I made one, on the pier. Two posts, one lid from a crate. It took four minutes. Nobody had asked me for it.
+  @ close you
+  @ feel you thinking
+  > Timo wrote his name again. Then Saari came. She held on to my arm, and she wrote it right in the middle.
+  @ feel you worried
+  > He's done this eleven times. He comes at night with a key. He takes the names off the wall. And then he sits by the stove.
+  you (stern): Who does that?
+  @ title Who took them?
+  @ wait 1.6
+
+stand patch_board -12.6 0 -309 70: the pier

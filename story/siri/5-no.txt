@@ -1,0 +1,335 @@
+# ---- Part 5, Onni. Day 9, Monday: the lorry. Day 10, Tuesday: the top of the Hill. ----
+flag lorry_near
+flag lorry_caught
+flag lorry_off
+flag in_onni
+flag chalk_seen
+flag rain_near
+flag rain_beat
+flag rain_wet
+flag chalk_no
+
+stand van_o 97.6 0 7.4 100: the old gate
+stand halme_o 95.4 0 3.4 -120: the old gate
+stand you_o 94 0 4.4 60: the old gate
+stand liisa_s 59.4 0 -8.4 -130: the foot of the Hill
+stand you_l_s 57.6 0 -9.8 50: the foot of the Hill
+stand ada_l_s 57 0 -7.8 80: the foot of the Hill
+stand you_top_s 91 5.4 -50 130: the top of the Hill
+stand ada_top_s 89.2 5.4 -51.2 90: the top of the Hill
+stand ada_desk_s 14.6 0 -7.8 -120: the post office
+
+day lorry_day round: Monday: no address
+  recap: "Friday at six I'm doing the laundry roof. Come and watch." You didn't open that letter in time. Noa jumped without you, and she fell. Now she has run out of places where nobody knows you, and she has taken the lorry down to Onni. It passes the old gate today.
+  start: you_desk11
+  place halla: halla_desk11
+  place ada: ada_desk_s
+  place rasmus: rasmus_door
+  place aino: aino_s
+  place hilda: hilda_book_s
+  place pip: pip_front
+  place eino: eino_net
+  place halme: nowhere
+  goal: The lorry from over the pass comes today. Ask Halla when.
+  goal if fact lorry_near, not fact lorry_caught, not fact lorry_off: THE LORRY'S AT THE OLD GATE! Along the road, over the crates!
+  goal if fact in_onni: Do your round: three parcels. Then finish the day.
+  until: fact in_onni, mail 3
+
+scene lorry_dawn at dawn
+  day: lorry_day
+  @ film
+  @ put you you_desk11
+  @ put halla halla_desk11
+  @ put ada ada_desk_s
+  @ face you halla
+  @ face halla you
+  @ face ada you
+  @ shot 9 2.4 -5 look 13.6 1 -10
+  > Monday. Dry tiles. Home. All eleven of my arrows are still up there. Nobody's wiped them off.
+  @ close ada
+  [if chose letter ada] ada (thinking): "But I'd rather." That's the bit I keep thinking of.
+  [if chose letter alone] ada (thinking): You don't have to tell me what it said. I heard your nose.
+  @ close you
+  @ feel you worried
+  > I've written an answer. I did it on the boat. It's a year and a half late, and it says "Dear Noa, thank you for your letter".
+
+scene lorry_halla with halla
+  day: lorry_day
+  if: not fact lorry_near
+  priority: 2
+  @ film
+  @ put you you_desk11
+  @ put halla halla_desk11
+  @ put ada ada_desk_s
+  @ face you halla
+  @ face halla you
+  @ face ada halla
+  @ two you halla
+  halla (calm): The lorry stops at the old gate for four minutes. Halme is driving it. The company has lent him. It's due on Tuesday.
+  @ close you
+  you (warm): So we've got a day.
+  @ close halla
+  @ feel halla thinking
+  halla (thinking): He is always late. So this week he has set off a day early, to be on time.
+  @ sound horn
+  @ close halla
+  @ feel halla shocked
+  halla (shocked): That is him. He has overdone it.
+  ! fact lorry_near
+  ! run lorry_s
+
+run lorry_s like river
+  day: lorry_day
+  if: fact lorry_near
+  late: lorry_s_late
+  go: THE LORRY! Along the road to the foot of the Hill!
+  leg: THE OLD GATE! He's shutting the doors!
+  then: lorry_s_there
+
+scene lorry_s_there at call
+  day: lorry_day
+  ! fact lorry_caught
+  ! then lorry_halme
+
+scene lorry_s_late at call
+  day: lorry_day
+  ! fact lorry_off
+  ! then lorry_halme
+
+scene lorry_halme at call
+  day: lorry_day
+  @ film
+  @ put van van_o
+  @ put halme halme_o
+  @ put you you_o
+  @ face halme you
+  @ face you halme
+  @ shot 87 3 -1.6 look 95.6 1 5
+  [if fact lorry_caught] > I go in over the bonnet. Halme's got one hand on the door. The back's open. There's straw, and a folded blanket, and a bun that somebody hasn't finished.
+  [if fact lorry_off] > It's rolling. I go up on the back of it, and I lie on the roof, and I knock. Halme stops. He says "Come in".
+  @ close you
+  you (calm): Where is she?
+  @ close halme
+  @ feel halme worried
+  halme (worried): She got off. Up at the bend. She sort of didn't want to come in by the front.
+  @ close you
+  @ feel you thinking
+  you (doubt): Is she here? In Onni?
+  @ close halme
+  halme (shy): I wasn't to say. I said that I wouldn't. So I'm not... She's not NOT here. If you see what I...
+  > I see.
+  ! fact in_onni
+  @ close halme
+  @ feel halme thinking
+  halme (thinking): She asked me if you still whistle. I said yes, mornings. She wanted to know which roof you start on.
+  @ close you
+  @ feel you shocked
+  you (doubt): So that she can find me?
+  @ close halme
+  @ feel halme sad
+  halme (sad): No. So that she could... it was more the other way round.
+  ! xp 40 She got off at the bend
+
+scene lorry_ada with ada
+  day: lorry_day
+  if: fact in_onni
+  priority: 2
+  ada (brave): I've made a plan. We take a half each. You take the high half. I take the low half. We'll have her by six.
+  * Like a hunt?
+    ada (doubt): ...Yes. No. I don't want her to run.
+    you (sad): Nor do I.
+    ! trust ada +1
+  * She knows how we look for things.
+    ada (thinking): She taught us how. So she knows where we won't look.
+
+scene lorry_rasmus with rasmus
+  day: lorry_day
+  rasmus (happy): Okay, so I've got better! I stepped off the DOORSTEP yesterday! Both feet! And there was somebody behind me who said "Three"!
+  you (shocked): Who?
+  rasmus (thinking): I don't know! I bowed, and when I turned round there was only the street!
+
+scene lorry_pip with pip
+  day: lorry_day
+  pip (sly): I've lost a cup, dear. The blue one. It's gone from the shelf, and there's a clean one in its place. I shouldn't worry about it, if I were you.
+
+scene lorry_dusk at dusk
+  day: lorry_day
+  @ film
+  @ light 0.9
+  @ put you roof_s
+  @ shot 42 11 -11 look 36 9 -18.6
+  > I start here in the mornings. I whistle. I've always thought that it was for me.
+  @ close you
+  @ feel you worried
+  > I don't whistle.
+  > It's very quiet. And right at the top of the Hill, where there isn't a house or a lamp or anything, there's something white.
+  ! fact chalk_seen
+
+# ---- Day 10 ----
+
+day says_no question: Tuesday: the top of the Hill
+  recap: Noa's in Onni. She got off the lorry at the bend, so that nobody would see her come. She knows which roof you start on, and she's keeping away from it. Last night there was something white at the very top of the Hill. It wasn't there before.
+  start: you_desk11
+  place halla: halla_desk11
+  place ada: ada_l_s
+  place liisa: liisa_s
+  place henrik: henrik_s
+  place hilda: hilda_book_s
+  place juho: juho_home
+  place pip: nowhere
+  goal: Something has been drawn at the top of the Hill. Ask Liisa, at the foot of it.
+  goal if fact rain_near, not fact rain_beat, not fact rain_wet: IT'S GOING TO RAIN ON THE CHALK! Up the goat path, to the top of the Hill!
+  goal if fact chalk_no: Finish the day.
+  until: fact chalk_no
+
+scene no_dawn at dawn
+  day: says_no
+  @ film
+  @ put you you_desk11
+  @ put halla halla_desk11
+  @ face you halla
+  @ face halla you
+  @ shot 9 2.4 -5 look 13.4 1 -10.4
+  > Tuesday. Heavy sky. It smells of wet pennies. Half an hour, I'd say. Then it'll come down.
+  @ close halla
+  halla (thinking): Somebody has handed in a form in the night. "Change of address." It has a name. It has no address. It has a drawing of a ring.
+  @ close you
+  @ feel you worried
+  > A ring. "Don't."
+
+scene no_juho with juho
+  day: says_no
+  juho (thinking): If one person hides, and one person seeks, and they both know the same hiding places, it should take for ever. I've proved it. It took two pages.
+  * And if one of them stops?
+    juho (doubt): Hiding, or seeking?
+    you (thinking): Either.
+    juho (shocked): Oh. Then it's quite short.
+    ! trust juho +1
+
+scene no_hilda with hilda
+  day: says_no
+  hilda (calm): First: there's been somebody on my gutter. Second: she'd taken off her shoes. Third: it's been mended. It's leaked since 1974.
+  you (warm): With the left hand?
+  hilda (thinking): I didn't see the hand. I saw that she'd looked at it first.
+
+scene no_liisa with liisa
+  day: says_no
+  if: not fact rain_near
+  priority: 2
+  @ film
+  @ put liisa liisa_s
+  @ put you you_l_s
+  @ put ada ada_l_s
+  @ face liisa you
+  @ face you liisa
+  @ face ada liisa
+  @ two you liisa
+  liisa (worried): I thought that it was a goat! It was past midnight! It had a lantern, and it went up on its hands and knees! It fell twice, and it swore, and then it went on!
+  @ close you
+  @ feel you worried
+  > The ledges. You need two hands for them.
+  @ close ada
+  @ feel ada shocked
+  ada (shocked): She CLIMBED? With that wrist? Why didn't she just write it down here?
+  @ close you
+  @ feel you thinking
+  you (thinking): Because down here anybody could have read it.
+  @ sound splash
+  @ close liisa
+  @ feel liisa shocked
+  liisa (shocked): Oh! That was a drop! That was a BIG one! My washing!
+  @ shot 70 10 -20 look 91 6 -50
+  > There's white up there, on the stone. And there's a grey curtain coming in from the sea.
+  @ close ada
+  ada (shocked): It'll wash OFF!
+  ! fact rain_near
+  ! run rain_run
+
+run rain_run like goat
+  day: says_no
+  if: fact rain_near
+  late: rain_late
+  go: BEFORE THE RAIN! Up the goat path, over the boxes!
+  leg: UP THE LEDGES! It's raining on the harbour!
+  leg: THE TOP! Before it's washed away!
+  then: rain_there
+
+scene rain_there at call
+  day: says_no
+  ! fact rain_beat
+  ! then no_top
+
+scene rain_late at call
+  day: says_no
+  ! fact rain_wet
+  ! then no_top
+
+scene no_top at call
+  day: says_no
+  @ film
+  @ put you you_top_s
+  @ shot 86 8.2 -45.4 look 91.4 6.2 -50.6
+  [if fact rain_beat] > I get there first. The rain's a hundred metres behind me. I kneel down, and I make a roof with my coat.
+  [if fact rain_wet] > It's running already. But she's pressed hard. You can feel it with a finger, like the name on a gravestone. I read it with my finger.
+  @ close you
+  @ sound paper
+  @ feel you thinking
+  > There aren't any signs. It isn't in the code. She's written it out in letters, so that there can't be any mistake.
+  > "NO. DON'T LOOK FOR ME. I MEAN IT. N."
+  ! fact chalk_no
+  ! xp 60 She means it
+  @ feel you sad
+  > I sit there and get wet. She means it. She went up a cliff on one hand, in the dark, to say so.
+  @ feel you doubt
+  > To say so HERE. There are four hundred places in Onni where you can write something so that Siri won't see it. And there's one where nobody else ever would.
+  @ put ada ada_top_s
+  @ face ada you
+  @ face you ada
+  @ close ada
+  @ feel ada tired
+  > Ada comes up over the edge. She's come by the road. She's got a stitch, and she's got an umbrella.
+  ada (sad): So she doesn't want to. ...Are you going to look anyway?
+  @ close you
+  @ feel you thinking
+  > I've got half a stick of chalk.
+  * [big reply=ok] Write "OK" under it.
+    > I write it small. Two letters. It takes me longer than anything I've ever written. Ada holds the umbrella over it.
+    @ close ada
+    @ feel ada doubt
+    ada (doubt): Just OK?
+    you (sad): She said what she wants. Nobody's listened to that for three years.
+  * [big reply=here] Write where I live under it. That's all.
+    > "BLUE HATCH, BY THE SAIL LOFT. IT ISN'T LOCKED." I don't put "come". I don't put "please". Ada holds the umbrella over it.
+    @ close ada
+    @ feel ada thinking
+    ada (thinking): That's not looking. That's being somewhere.
+
+scene no_henrik with henrik
+  day: says_no
+  henrik (calm): Don't pull. If it's stuck, and you pull, it's stuck harder. Let go of the end. Have a cup of coffee. Look again.
+  you (doubt): Is that about rope?
+  henrik (thinking): Everything's about rope.
+
+scene no_dusk at dusk
+  day: says_no
+  @ film
+  @ light 0.92
+  @ put you table_you9
+  @ put ada table_halla8
+  @ put pip table_pip8
+  @ face you ada
+  @ face ada you
+  @ face pip ada
+  @ shot 8.4 2.6 -42.6 look 2.4 1 -48.6
+  > Soup. Rain on the window. Nobody's out in it. Somebody's out in it.
+  @ close ada
+  ada (thinking): If she did come. If she was just standing there. What would you say?
+  @ close you
+  @ feel you worried
+  you (calm): How are you. It's been a... It's very nice to...
+  @ close pip
+  @ feel pip doubt
+  pip (doubt): Oh, dear.
+  @ close you
+  @ title What do you say?
+  @ wait 1.6

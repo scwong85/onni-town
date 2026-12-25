@@ -4,6 +4,29 @@ import type { StageProp } from '../sim/stage';
 import type { Kit } from './kit';
 import { paintSculpt, sculptGeometry, type Prim, type V3 } from './petsculpt';
 
+type Part = (geo: THREE.BufferGeometry, hex: string, x: number, y: number, z: number, rot?: number) => unknown;
+/** A small black post office stove, one leg shorter than the others and half a slate under it. */
+function stoveAt(part: Part, x: number, z: number): void {
+  const iron = '#33323a';
+  part(new THREE.BoxGeometry(0.52, 0.62, 0.46), iron, x, 0.52, z);
+  part(new THREE.BoxGeometry(0.6, 0.07, 0.54), '#45444d', x, 0.86, z);
+  part(new THREE.BoxGeometry(0.28, 0.24, 0.03), '#e8894a', x, 0.5, z + 0.24);
+  part(new THREE.CylinderGeometry(0.07, 0.07, 0.9, 10), iron, x, 1.32, z - 0.1);
+  for (const sx of [-0.2, 0.2]) for (const sz of [-0.17, 0.17]) part(new THREE.BoxGeometry(0.07, 0.24, 0.07), iron, x + sx, 0.12, z + sz);
+  part(new THREE.BoxGeometry(0.2, 0.04, 0.16), '#7d8894', x + 0.2, 0.03, z + 0.17);
+}
+/** The waiting board of a post office: a painted board with names on it in chalk, some of them crossed out. */
+function boardAt(part: Part, x: number, y: number, z: number, size: number): void {
+  const box = (w: number, h: number, d: number) => new THREE.BoxGeometry(w * size, h * size, d * size);
+  part(box(1.2, 0.92, 0.05), '#8a5a34', x, y, z);
+  part(box(1.08, 0.8, 0.03), '#2f4a40', x, y, z + 0.03 * size);
+  for (let k = 0; k < 6; k++) {
+    const w = 0.5 + ((k * 7) % 4) * 0.1, ly = y + (0.28 - k * 0.115) * size;
+    part(box(w, 0.04, 0.012), '#f4efe2', x - (0.46 - w / 2) * size, ly, z + 0.05 * size);
+    if (k % 3 !== 2) part(box(w + 0.08, 0.014, 0.012), '#e0a060', x - (0.46 - w / 2) * size, ly, z + 0.06 * size);
+  }
+}
+
 /** The things of a cut scene: the company's little red van, the mail boat that takes back what was not delivered, a small white box, a gull, an old envelope, a new letter (`mail`), a lantern, a lighthouse lamp (`flash`), its lens,
  * and a doorway that was bricked up, its little iron door shut (`wall`) or open (`hole`). They face +z. */
 export function makeStageProp(kit: Kit, id: StageProp): THREE.Group {
@@ -130,6 +153,29 @@ export function makeStageProp(kit: Kit, id: StageProp): THREE.Group {
     part(new THREE.CylinderGeometry(0.07, 0.11, 3.6, 10), '#eee8dc', -1.5, 1.8, 0.24);
     for (const [y, r] of [[0.7, 0.3], [1.3, 1.9], [2.1, 0.9], [2.7, 2.6]] as const) part(box(0.12, 0.05, 0.2), '#3a3030', -1.5, y, 0.26, r);
     for (const [x, y, z, r] of [[-1.5, 3.7, 0.24, 0.7], [-1.95, 3.3, 0.4, 0.46], [-1.05, 3.4, 0.1, 0.5]] as const) part(new THREE.IcosahedronGeometry(r, 1), '#8fae5a', x, y, z);
+  } else if (id === 'stove') {
+    stoveAt(part, 0, 0);
+  } else if (id === 'board') {
+    for (const x of [-0.5, 0.5]) part(box(0.08, 1.5, 0.08), '#6e4a2c', x, 0.75, 0);
+    boardAt(part, 0, 1.25, 0.06, 1);
+  } else if (id === 'barn' || id === 'fullbarn') {
+    // An old sledge barn with the roof gone, and in it the insides of post offices, side by side: stove, counter, clock and waiting board. The twelfth bay is empty (`barn`) or not (`fullbarn`).
+    part(box(18.6, 3.4, 0.16), '#7a5636', 0, 1.7, -1.9);
+    for (const x of [-9.3, 9.3]) part(box(0.16, 3.4, 3.8), '#7a5636', x, 1.7, 0);
+    part(box(18.8, 0.2, 0.24), '#5a3f28', 0, 3.45, -1.85);
+    part(box(18.4, 0.06, 3.7), '#a5845c', 0, 0.03, 0);
+    for (let k = 0; k < 12; k++) {
+      const x = -8.52 + k * 1.55;
+      if (k) part(box(0.1, 2.6, 1.6), '#5a3f28', x - 0.775, 1.3, -1.1);
+      if (k === 11 && id === 'barn') continue;
+      part(box(1.4, 2.5, 0.04), ['#d9cba6', '#a9bfae', '#c9a58e', '#b4bccb'][k % 4]!, x, 1.3, -1.78);
+      stoveAt(part, x - 0.36, -1.3);
+      part(box(0.72, 0.8, 0.5), '#8a5a34', x + 0.3, 0.46, -0.75);
+      part(box(0.8, 0.07, 0.58), '#c08a54', x + 0.3, 0.9, -0.75);
+      part(new THREE.CylinderGeometry(0.17, 0.17, 0.06, 18).rotateX(Math.PI / 2), '#fffaf0', x - 0.36, 2.3, -1.7);
+      part(box(0.025, 0.12, 0.02), '#2a2622', x - 0.36, 2.35, -1.66);
+      boardAt(part, x + 0.25, 1.75, -1.7, 0.72);
+    }
   } else if (id === 'suitcase') {
     // An old brown suitcase with two straps, brass corners, and a label tied to the handle.
     part(box(0.96, 0.62, 0.3), '#8a5a34', 0, 0.31, 0);

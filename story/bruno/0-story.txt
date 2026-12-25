@@ -1,0 +1,78 @@
+# Bruno's story: six parts of two days. Spoilers from here on. The plan: docs/plans/S3-four-couriers-SPOILERS.md
+story: Where Do You Want It?
+courier: bruno
+blurb: He carried it. He never asked where it went.
+use: ronja
+
+person gerda: Gerda, who had a post office
+  look: elsa_bees
+  coat: 5a6a7a
+person hedvig: Hedvig, your grandmother
+  look: anneli_chalet
+  coat: 8a3a4a
+person ronja: Ronja, who runs
+  look: ronja
+person lempi: Lempi, who has rules
+  look: hilda_sorter
+  coat: 9a3a5a
+  size: 1.08
+
+# Part 1.
+question by address sunset if fact asked_where, not fact corner_cut: Where did the stove go?
+trail if fact not_sold: WAS it sold? = No. Nothing out of any of the eleven post offices was ever sold.
+trail if fact address12: WHAT does it say on the waybill? = "Address 12." It says that on all eleven of them.
+trail if fact corner_cut: So WHERE did it go? = To number twelve. The old post road had twelve stops, and somebody has cut the last one off the map.
+# Part 2.
+question by patch sunset if fact corner_cut, not fact waiting_board: What hung on the wall?
+trail if fact four_holes: WHAT's missing? = Something that hung on the wall in all eleven. It left a pale patch and four holes, and it isn't on any waybill.
+trail if fact in_picture: WHAT did it look like? = A green board with names on it. Meri painted it, once. Some of the names are crossed out.
+trail if fact waiting_board: So WHAT was it? = The waiting board. If you hoped for a letter, you wrote your name on it. You crossed it out yourself, when the letter came.
+# Part 3.
+question by trap night if fact waiting_board, not fact its_lind: Who took them?
+trail if fact night_before: WHEN did it go? = The night before I came. Every time. There was one man, by himself, with a key.
+trail if fact red_wool: WHAT do we know about him? = He takes his shoes off. His socks are darned with red wool, by somebody who was in a hurry.
+trail if fact its_lind: So WHO was it? = Lindqvist. In his socks, with a screwdriver.
+# Part 4.
+question by barn sunset if fact its_lind, not fact barn_seen: What is there at number twelve?
+trail if fact four_doors: WHERE is it? = Over the pass, where the road stops. There were only four doors up there.
+trail if fact dusted: WHO goes there? = Lindqvist does, every Sunday, with a duster.
+trail if fact barn_seen: So WHAT is there? = A barn. All eleven of them are in it, side by side. The clocks are going.
+# Part 5.
+question by matches sunset if fact barn_seen, not fact lind_told: Why does he keep them?
+trail if fact auction: WHAT will happen to it now? = The city has found the barn. Everything in it is to be sold on Saturday, at noon.
+trail if fact empty_bay: WHO is the empty bay for? = For the post office up there, by the four doors. It's the only one that he has never sent anybody to.
+trail if fact lind_told: So WHY? = It was his own. He was nine, and he waited there. He could close eleven of them. He couldn't take his own name down.
+# Part 6.
+question by twelve noon if fact lind_told, not fact asked_them: Where do you want it?
+trail if fact hedvig_told: WHO have I kept waiting? = Grandmother. Her name was on the ninth board. "Hedvig. From Bruno."
+trail if fact rule: HOW do you stop an auction? = It's one of Halla's rules. An office isn't closed as long as its board hangs, and somebody gets a letter there.
+trail if fact asked_them: So WHERE do they want it? = You have to ask. It takes one breath. I've been carrying for nine years, and I'd never tried.
+
+deed if chose gerda find: You told Gerda that you'd find her stove.
+  so if seen wall_dawn: She took a room at Mrs Pip's. She said that she'd wait, as she'd had practice.
+deed if chose gerda home: You told Gerda to go home, and that you'd write.
+  so if seen wall_dawn: She took a room at Mrs Pip's. She said she'd seen your handwriting.
+deed if fact lorry_met: You got to the milk lorry before Gerda did.
+  so: She'd got one foot in it.
+deed if fact lorry_gone: You were too late for the milk lorry.
+  so: Gerda wasn't on it. She'd gone back for her umbrella.
+deed if chose torsti wall: You let Torsti write his name on his own wall, and cross it out.
+  so if seen sock_dawn: He's left the wall as it is. He whistles when he goes past it.
+deed if chose torsti hand: You let Torsti write his name in your hand, and cross it out.
+  so if seen sock_dawn: It didn't come off for four days. You didn't scrub very hard.
+deed if chose sat ask: You asked Lindqvist why.
+  so if seen snow_dawn: He didn't answer. He left his screwdriver in the boat. It's got a 12 on the handle.
+deed if chose sat still: You sat down beside Lindqvist, and asked him nothing.
+  so if seen snow_dawn: You sat there till it got light. He said "thank you" when he got up.
+deed if chose tell gerda: You wrote to Gerda straight away. It was one word.
+  so if seen list_dawn: "Found." She's had it framed. It cost more than the stamp.
+deed if chose tell wait: You didn't tell Gerda yet. You wanted to ask him first.
+  so if seen list_dawn: She saw it in your face. She hit you with her umbrella, and then she kissed you.
+deed if fact form_whole: You got up the Hill before he struck the match.
+  so if seen sorry_dawn: The form is in Halla's drawer, in one piece.
+deed if fact form_burnt: The form was burning when you got there.
+  so if seen sorry_dawn: There's a corner left. It says "12".
+deed if chose sorry said: You told them that you were sorry.
+  so if seen twelve_dawn: Greta said, "Ha! Eat something!" It was very quiet otherwise.
+deed if chose sorry carried: You didn't say anything. You asked what you could carry.
+  so if seen twelve_dawn: Everybody had something. It took you till two in the morning.

@@ -5477,9 +5477,17 @@
       },
       {
        "cue": {
-        "c": "two",
-        "a": "you",
-        "b": "liisa_hill"
+        "c": "shot",
+        "from": [
+         91.4,
+         1.9,
+         1
+        ],
+        "look": [
+         94.9,
+         1.1,
+         5
+        ]
        }
       },
       {
@@ -7491,14 +7499,14 @@
        "cue": {
         "c": "shot",
         "from": [
-         106,
-         4,
-         13
+         118,
+         2.8,
+         11.6
         ],
         "look": [
-         113.6,
+         112.8,
          1,
-         6.6
+         7
         ]
        }
       },
@@ -8289,9 +8297,9 @@
        "cue": {
         "c": "shot",
         "from": [
-         233,
-         5.6,
-         -3
+         233.6,
+         5.4,
+         7
         ],
         "look": [
          239,
@@ -12489,7 +12497,7 @@
       },
       {
        "who": "",
-       "text": "We cut down the birch tree, Aili and I. We left the stump. It had been there first."
+       "text": "We cut the birch tree back, Aili and I, so that the gate can swing. We didn't cut it down. It had been there first."
       },
       {
        "cue": {

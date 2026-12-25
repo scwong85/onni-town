@@ -1,0 +1,538 @@
+# ---- Part 6, Onni. Day 11, Friday: look first. Day 12, Saturday: six o'clock. ----
+flag look_first
+flag pim_up
+flag pim_ok
+flag pim_down
+flag in_tower
+flag invited
+flag six_near
+flag on_time
+flag just_late
+flag said_it
+
+stand pim_s 10.2 0 -7.4 80: the post office
+stand vesa_s 9 0 -9 70: the post office
+stand you_k 13 0 -7.6 -90: the post office
+stand ada_k 11.8 0 -5.6 -140: the post office
+stand henrik_l -35 0 -46.6 -20: the rope walk
+stand pim_l -37.4 0 -45.8 40: the rope walk
+stand you_l -36.4 0 -43.4 170: the rope walk
+stand ilmari_s 1.8 0 -86.4 -160: the clock tower
+stand noa_t 2.6 0 -88.2 -60: the clock tower
+stand you_t_s 0.4 0 -87 110: the clock tower
+stand ada_t -1.4 0 -86.2 120: the clock tower
+stand pim_t -2.4 0 -87.6 110: the clock tower
+stand noa_land 1.4 0 -87.8 -60: the clock tower
+stand noa_can 6.3 0 -21.6 -90: the canal
+stand ada_d_s 15.2 0 -9 -110: the post office
+
+day kids_day handover: Friday: look first
+  task: none
+  recap: "NO. DON'T LOOK FOR ME. I MEAN IT." It said so at the top of the Hill, where only you would ever see it. So you've stopped looking. But today the lorry's bringing somebody else from the next block. It turns out that Ada wasn't the only one who wanted proof.
+  start: you_desk11
+  place halla: halla_home
+  place ada: ada_k
+  place kid: pim_s
+  place vesa: vesa_s
+  place rasmus: rasmus_door
+  place aino: aino_s
+  place henrik: nowhere
+  place pip: pip_front
+  place ilmari: ilmari_s
+  goal: Pim has come from the next block. He's outside the post office with Ada.
+  goal if seen kids_pim, not fact pim_up: Vesa has found some chalk. Ask what it says.
+  goal if fact pim_up, not fact pim_ok, not fact pim_down: PIM'S ON THE ROPE WALK ROOF! Over the canal, and along the back street!
+  goal if fact look_first: Ilmari wants to tell you something. He's at the foot of the clock tower.
+  goal if fact in_tower: Finish the day.
+  until: fact in_tower
+
+scene kids_dawn at dawn
+  day: kids_day
+  @ film
+  @ put you you_desk11
+  @ put ada ada_k
+  @ put kid pim_s
+  @ put vesa vesa_s
+  @ face you kid
+  @ face ada kid
+  @ face kid you
+  @ face vesa kid
+  @ shot 17.4 3 -1.6 look 11.6 1 -7.6
+  [if chose reply ok] > Friday. Dry. I've been up on the Hill. Under my OK there's a line. It's a small one. It isn't a word. But I know that it wasn't the goats.
+  [if chose reply here] > Friday. Dry. There was a cup outside my hatch this morning. A blue one, with two ears. I looked over all the roofs. I didn't go after it.
+  @ close kid
+  @ feel kid happy
+  kid (happy): Is that HER? Is she going to do one? I came on the lorry! I slept in the straw!
+  @ close ada
+  @ feel ada stern
+  ada (stern): She isn't an "it", Pim. She's having her breakfast.
+
+scene kids_pim with kid
+  day: kids_day
+  if: not fact pim_up
+  priority: 2
+  kid (happy): I can do the bins! I can nearly do the laundry wall! Noa says that I've got springs! Where IS Noa?
+  > Ada looks at me. I look at Ada.
+  you (calm): She's here. She doesn't want to be looked for.
+  kid (doubt): Is she cross?
+  * No. She's tired.
+    kid (thinking): My mum gets that. You have to leave her alone and do the washing-up very loudly.
+  * With me, I think. Not with you.
+    kid (brave): I'll tell her not to be!
+    ada (stern): You will NOT.
+
+scene kids_vesa with vesa
+  day: kids_day
+  if: seen kids_pim, not fact pim_up
+  priority: 2
+  @ film
+  @ put vesa vesa_s
+  @ put you you_k
+  @ put ada ada_k
+  @ face vesa you
+  @ face you vesa
+  @ face ada vesa
+  @ two you vesa
+  vesa (happy): Is it yours, all this? It's everywhere! On the, Otto, down, on every edge! On the quay, on the steps, on the school wall! "LOOK FIRST"!
+  @ close you
+  @ feel you shocked
+  you (doubt): It isn't mine.
+  @ close vesa
+  vesa (thinking): It works, you know. They stop. They've been told not to a hundred times, by me, and they've never, but it's in CHALK. So they stop, and they look. It's a miracle.
+  ! fact look_first
+  @ close you
+  @ feel you thinking
+  > The letters lean the wrong way. Left hand. She must have been at it for four nights. There's one on every place where a child could fall.
+  @ close ada
+  @ feel ada worried
+  ada (worried): Siri? Where's Pim?
+  @ close you
+  @ feel you shocked
+  > There's one roof in Onni that nobody's written on. Nobody would ever go up there. It's rotten.
+  @ sound catch
+  @ shot -20 9 -36 look -38 4 -47
+  > And there's a small shape on it.
+  ! fact pim_up
+  ! run pim_run
+
+run pim_run like map
+  day: kids_day
+  if: fact pim_up
+  late: pim_late
+  pace: 1.3
+  go: PIM! Down to the canal, and over the raft!
+  leg: THE ROPE WALK! Along the back street!
+  then: pim_there
+
+scene pim_there at call
+  day: kids_day
+  ! fact pim_ok
+  ! then pim_said
+
+scene pim_late at call
+  day: kids_day
+  ! fact pim_down
+  ! then pim_said
+
+scene pim_said at call
+  day: kids_day
+  @ film
+  @ put you you_l
+  @ put kid pim_l
+  @ put henrik henrik_l
+  @ face you kid
+  @ face kid you
+  @ face henrik kid
+  @ shot -29 2.6 -38.6 look -36.6 1 -45.2
+  [if fact pim_ok] > I come round the corner, and he's just setting his foot on the ground. He's white. He's in one piece. Henrik's holding a ladder.
+  [if fact pim_down] > I'm too late. I come round the corner, and I look at the ground, because that's where you look. He's sitting on a coil of rope. He's eating a bun.
+  @ close kid
+  @ feel kid crying
+  kid (crying): It went CRACK! And I couldn't go forwards, and I couldn't go back! And there was a voice! It said, "Don't look down. Look at the next bit. What do you see?"
+  @ close you
+  @ feel you shocked
+  you (doubt): What did you see?
+  @ close kid
+  @ feel kid shy
+  kid (shy): A nail. And then a beam. And then Henrik. It said, "Good. That's the whole thing."
+  @ close henrik
+  henrik (calm): She talked him down. She never went up. She stood here with her hand in her pocket. When he'd got hold of my ladder she went.
+  @ close you
+  you (calm): Which way?
+  @ close henrik
+  @ feel henrik thinking
+  henrik (thinking): Do you want me to say?
+  @ close you
+  @ feel you worried
+  > Yes. YES. I could have her in half a minute.
+  @ feel you sad
+  you (sad): No. Thank you.
+  > It's the first time that I've said it, and it wasn't just manners.
+  ! xp 60 A nail, a beam, and Henrik
+
+scene kids_ilmari with ilmari
+  day: kids_day
+  if: fact pim_ok or fact pim_down
+  priority: 2
+  @ film
+  @ put ilmari ilmari_s
+  @ put you you_t_s
+  @ face ilmari you
+  @ face you ilmari
+  @ two you ilmari
+  ilmari (shy): I ought to... No. Yes. I've got a lodger. Up in the clock. She's there for the ticking. She says that it counts for her.
+  @ close you
+  @ feel you shocked
+  > I look up. I look right up the tower, before I can stop.
+  @ close ilmari
+  ilmari (warm): She winds it for me. She does it with the wrong hand, so it's running a tiny bit... It's never kept such good time. I haven't said so to it.
+  ! fact in_tower
+  @ close you
+  you (worried): You shouldn't have told me.
+  @ close ilmari
+  @ feel ilmari sly
+  ilmari (sly): Oh, I did ask. I said, "May I mention it to anybody?" She thought about it for the whole of a quarter past. And then she said, "I can't stop you."
+  ! xp 20 I can't stop you
+
+scene kids_aino with aino
+  day: kids_day
+  aino (thinking): I've got a customer who comes in the back way at four in the morning. She buys one bun and she sweeps my step. I'm not to say who it is. So I'm only telling you about the step.
+
+scene kids_dusk at dusk
+  day: kids_day
+  @ film
+  @ light 0.94
+  @ put you roof_s
+  @ shot 42 11 -11 look 36 9 -18.6
+  > I can see the tower from here. There's a light behind the clock. It isn't Ilmari's. He goes to bed at eight.
+  @ close you
+  @ feel you thinking
+  > I don't go over there. I sit where I always sit.
+  @ feel you brave
+  > And then I whistle. It's not very loud. It's the one that we had for "I'm here". It isn't the one for "Come".
+  @ wait 1
+  @ sound bell
+  @ feel you shocked
+  > The clock strikes nine. It's only ten to.
+
+# ---- Day 12 ----
+
+day tower quiet: Saturday: six o'clock
+  recap: Noa lives in the clock tower. She's been writing LOOK FIRST at every edge in Onni, and yesterday she talked Pim down from a rotten roof. You didn't go after her. You whistled, "I'm here". The clock struck nine, ten minutes early.
+  start: you_desk11
+  place halla: halla_desk11
+  place ada: ada_d_s
+  place kid: nowhere
+  place rasmus: rasmus_door
+  place aino: aino_s
+  place hilda: hilda_book_s
+  place pip: pip_front
+  place juho: juho_home
+  place vesa: nowhere
+  place ilmari: nowhere
+  place noa: nowhere
+  goal: There's something new on the post office step. Ask Halla.
+  goal if fact invited: What do you say to her? Ask people. Then talk to Ada, when you think that you know.
+  goal if fact six_near, not fact on_time, not fact just_late: IT'S NEARLY SIX! Over the canal and up the school street, to the clock tower!
+  goal if fact said_it: Finish the day.
+  until: fact said_it
+
+scene tower_dawn at dawn
+  day: tower
+  @ film
+  @ put you you_desk11
+  @ put halla halla_desk11
+  @ put ada ada_d_s
+  @ face you halla
+  @ face halla you
+  @ face ada you
+  @ shot 9 2.4 -5 look 13.4 1 -10.4
+  > Saturday. It rained in the night. It's stopped. The whole street's puddles, with a town in every one of them.
+  @ close halla
+  @ feel halla thinking
+  halla (thinking): There is chalk on my step. I have not wiped it. I have put a chair over it, so that nobody treads on it.
+
+scene tower_halla with halla
+  day: tower
+  if: not fact invited
+  priority: 2
+  @ film
+  @ put you you_desk11
+  @ put halla halla_desk11
+  @ put ada ada_d_s
+  @ face you halla
+  @ face halla you
+  @ face ada halla
+  @ two you halla
+  @ sound paper
+  > I lift the chair. It's not in the code. It's not in capitals. It's just her writing, but it leans.
+  > "Saturday at six. The one by the clock tower. It's a big one. Come and watch. If you want to. N."
+  @ close you
+  @ feel you shocked
+  > The one by the... She can't. She CAN'T.
+  @ close ada
+  @ feel ada shocked
+  ada (shocked): A BIG one? With that WRIST?
+  @ close halla
+  @ feel halla worried
+  halla (worried): Shall I stop it? There's a form. I can... I don't have a form.
+  @ close you
+  @ feel you worried
+  > I could run over there now. I could shout. I'd be so kind. I'd be thirty people.
+  @ feel you thinking
+  you (doubt): No. She's asked me to come and watch.
+  ! fact invited
+  ! xp 40 Come and watch, if you want to
+
+scene tower_hilda with hilda
+  day: tower
+  if: fact invited
+  hilda (stern): What to say? First: nothing. Second: nothing. Third: if you've still got to say something by then, make it short.
+  * Did somebody do that to you?
+    hilda (thinking): Somebody didn't say a word to me for a very long time. I'd have settled for "sorry" and a cup of coffee.
+  * What if she's angry?
+    hilda (calm): Then you've got something to do with your hands. You can hold the other end of it.
+
+scene tower_aino with aino
+  day: tower
+  if: fact invited
+  aino (warm): Say it with a bun! ...No? Then say what you see. That's what I do with bread. I look at it, and I say, "You've risen."
+
+scene tower_juho with juho
+  day: tower
+  if: fact invited
+  juho (worried): By the clock tower? The tower's nineteen metres. I've done the sum. I've done it nine times. I don't like it. Can I come with a mattress?
+
+scene tower_pip with pip
+  day: tower
+  if: fact invited
+  pip (warm): I shouldn't prepare anything, dear. Mr Pip had a speech ready for me, once. He dropped it in the soup. It was the best thing that he could have done.
+
+scene tower_rasmus with rasmus
+  day: tower
+  if: fact invited
+  rasmus (brave): Okay, so I know it isn't about me! But if you see her, the three was for BOTH feet! Tell her that I'm up to a kerb!
+
+scene tower_ada with ada
+  day: tower
+  if: fact invited, not fact six_near
+  priority: 2
+  @ film
+  @ light 0.7
+  @ put you you_desk11
+  @ put ada ada_d_s
+  @ gone halla
+  @ face ada you
+  @ face you ada
+  @ two you ada
+  ada (doubt): So have you got it? What you're going to say?
+  @ close you
+  @ feel you worried
+  you (calm): Thank you, I think I'll just...
+  @ close ada
+  @ feel ada stern
+  > She raises one finger.
+  @ close you
+  @ feel you sad
+  you (sad): No. I haven't got anything. I'm scared to death.
+  @ close ada
+  @ feel ada warm
+  ada (warm): That's the first true thing you've said all day.
+  @ sound bell
+  @ close ada
+  @ feel ada shocked
+  ada (shocked): That's the three quarters! It's a quarter to! And it's running FAST!
+  @ close you
+  @ feel you shocked
+  > Not again. Not ONE more time.
+  ! fact six_near
+  ! run six_run
+
+run six_run like back
+  day: tower
+  if: fact six_near
+  late: six_late
+  pace: 1.05
+  go: SIX O'CLOCK! Down to the canal!
+  leg: OVER THE CANAL! Through the back street!
+  leg: THE CLOCK TOWER! Up the school street! LOOK!
+  then: six_there
+
+scene six_there at call
+  day: tower
+  ! fact on_time
+  ! then tower_noa
+
+scene six_late at call
+  day: tower
+  ! fact just_late
+  ! then tower_noa
+
+scene tower_noa at call
+  day: tower
+  @ film
+  @ light 0.8
+  @ put you you_t_s
+  @ put noa noa_t
+  @ put ada ada_t
+  @ put kid pim_t
+  @ face you noa
+  @ face noa you
+  @ face ada noa
+  @ face kid noa
+  @ shot 7 3 -76 look 0 7 -92
+  [if fact on_time] > The clock's got one minute left in it. I look up. That's where I look first. Nineteen metres of tower, and there's nobody on the edge.
+  [if fact just_late] > It's striking. I'm still running. Four. Five. I look up, at the edge, at nineteen metres, and there's nobody there. I'm too late. I'm too LATE.
+  noa (calm): Down here, you goat.
+  @ shot 7 2.4 -81 look 1.4 1 -88
+  > She's standing at the foot of the tower. She's got short hair, and one glove. And in front of her there's a puddle.
+  @ close noa
+  @ feel noa worried
+  noa (shy): It's forty centimetres. I've measured it. I did say that it was a big one.
+  [if fact just_late] noa (thinking): I waited for you. I've had my toe in it since the first stroke.
+  @ close you
+  @ feel you crying
+  > Say something. Everything I've got is polite.
+  @ feel you sad
+  > So I do what I'm supposed to do. I look. The stone's wet. There's a loose one on the left. The wind's nothing. She's got her good foot in front.
+  you (warm): I'm looking.
+  ! fact said_it
+  @ close noa
+  @ feel noa shocked
+  > Her mouth goes all wrong. She gets it straight again. She bends her knees.
+  @ close you
+  you (brave): One. Two.
+  @ go noa noa_land
+  @ sound splash
+  @ wait 0.8
+  @ close noa
+  @ feel noa happy
+  > She lands. Both feet. She doesn't put her hand down. She stands there with her arms out, and the whole tower's shaking in the water behind her.
+  noa (doubt): Well?
+  @ close you
+  you (happy): Ten.
+  @ close noa
+  noa (sly): It was a four.
+  ! xp 80 Forty centimetres
+  ! then tower_talk
+
+scene tower_talk at call
+  day: tower
+  @ film
+  @ light 0.88
+  @ put you you_t_s
+  @ put noa noa_land2
+  @ put ada ada_t
+  @ put kid pim_t
+  @ face you noa
+  @ face noa you
+  @ face ada noa
+  @ face kid noa
+  @ shot 6 2.2 -82.4 look 0.8 1 -87.4
+  noa (angry): Three YEARS. You took your shoes, and you went. I thought that you'd fallen. I looked in the bins, Siri. I looked in all the bins.
+  @ close you
+  @ feel you sad
+  you (sad): I'm sorry. I wanted to go, and I didn't dare say it. I'd have seen your face. And then I'd have stayed.
+  @ close noa
+  @ feel noa crying
+  noa (angry): I'd have said "GO", you goat! I'd have carried your BAG! I didn't mind that you went! I minded finding out from a baker!
+  @ close you
+  @ feel you crying
+  > It wasn't the going. It never was. You're allowed to go. You just have to turn round in the door.
+  @ close ada
+  @ feel ada worried
+  > Ada's pulling her plait. She's got a list in her hand. She's put the bad one last.
+  ada (sad): You didn't say it to us, either.
+  @ close noa
+  @ feel noa shocked
+  > It goes in. You can see it go in. It's a long way down, and she looks the whole way.
+  noa (crying): No. I didn't. I was so busy being angry about it that I did it myself. ...I can't do the big ones any more, Ada. It healed wrong. It isn't going to be right.
+  @ close ada
+  ada (thinking): I know. We worked it out. Does it hurt?
+  @ close noa
+  @ feel noa thinking
+  noa (doubt): When it rains. And when people are nice about it.
+  @ close ada
+  @ feel ada stern
+  ada (stern): You look TERRIBLE. True.
+  @ close noa
+  @ feel noa happy
+  > And Noa laughs. She laughs so that she has to hold on to me. She does it with the wrong hand. It holds.
+  @ close you
+  @ feel you thinking
+  > And then it's quiet. And there's the thing that nobody's said. Somebody's going to go somewhere, after this. Somebody always does.
+  @ close noa
+  @ feel noa worried
+  noa (worried): I don't know where I'm going. That's the truth. I've run out of map.
+  @ close you
+  * [big go=stay] There's a whole town here that can't land. Stay.
+    @ close noa
+    @ feel noa thinking
+    noa (thinking): Is that you being kind?
+    you (sly): Rasmus does it with both feet. It's horrible to watch.
+  * [big go=goodbye] I'll go home with you. And I'll say it first.
+    @ close noa
+    @ feel noa doubt
+    noa (doubt): Say what?
+    you (brave): Goodbye. To every one of them. I've never tried it.
+  * [big go=letgo] Go wherever you like. Just tell me from the door.
+    @ close noa
+    @ feel noa shy
+    noa (shy): You won't try to talk me out of it?
+    you (sad): I'll carry your bag.
+
+stand noa_land2 1.8 0 -87.8 -60: the clock tower
+
+scene tower_dusk at dusk
+  day: tower
+  @ film
+  @ light 0.95
+  @ put you you_can
+  @ put noa noa_can
+  @ gone ada
+  @ gone kid
+  @ face you noa
+  @ face noa you
+  @ shot -3 2 -20.6 look 4.8 0.8 -22.4
+  > We don't go up on the roof. We sit downstairs, where you can put your feet in.
+  @ close noa
+  @ feel noa thinking
+  noa (thinking): I swept it for you, you know. The edge. That night. It was so wet, and I thought, she isn't looking. She never looks when she's angry.
+  @ close you
+  @ feel you warm
+  you (warm): I know. I saw your sleeve.
+  @ close noa
+  @ feel noa shocked
+  noa (shocked): You never SAID!
+  @ close you
+  @ feel you thinking
+  you (warm): I'm saying it now. Thank you.
+  > And she waits for a bit, to hear if it's a polite one. It isn't.
+  ! end story
+
+ending stay: The Low School
+  if: chose go stay
+  > It's in the yard behind the school. It says "LANDING" on the gate. She takes everybody from five to eighty-four.
+  > You begin with a kerb. You've got to say what you see, and only then may you bend your knees. Rasmus has got as far as a crate. There was applause.
+  > Pim goes home on Sundays, and he comes back on Mondays. So do four of the others. Ada's got a whistle, and a list.
+  > Noa doesn't tell them about the tower. I do. I tell it with two in it. I do it with two chairs.
+  > When it rains she's in a foul temper, and nobody's nice to her. We've got a rota.
+  > And in the mornings I whistle, and there's somebody downstairs who shouts, "FIVE!" It's a seven at the very least.
+
+ending goodbye: From the Door
+  if: chose go goodbye
+  > It took me two days. I did it by the street. I went in at every door, and I stood on the mat, and I said it. Goodbye. It's a short word. It's got a very high edge.
+  > Halla said that there wasn't a form. Then she went into the back, and she was there for some time. Aino gave me eleven buns. Hilda said, "First: come back. That's all three."
+  > We walked the last bit, all four of us. Noa knew the way. The next block's smaller than I remembered it. The water tower isn't.
+  > They'd come up on the roofs to look at me. And I told them who had swept the edge.
+  > I stayed till the spring. And then one morning I took my shoes from the hatch. I put them on in the kitchen. I said, "I'm off back to Onni now. I'll write. I'll READ, too."
+  > Noa carried my bag. She said "GO, you goat." I turned round in the door. I saw her face. And I went, and it was all right.
+
+ending letgo: Look First
+  > She stayed for nine days. She'd have liked a tenth, she said, so that was the time to go.
+  > She said it to everybody. She said it to Ada first, and it took a whole evening. Ada asked for it in writing. She got it. It's got points.
+  > I carried her bag to the lorry. She climbed up in front. She turned round, and she looked at me properly, the way that you look at a gap.
+  > "Goodbye, Siri," she said. "Four out of ten," I said. My voice had gone. "It'll get better," said Noa.
+  > There's a card every other week. She's somewhere with a flat roof. She told them about me the first evening. They'd already heard. She stayed anyway.
+  > I open them on the stairs. I don't even get as far as the hatch.
+  > Monday. Dry tiles. A light wind, from the left. There's an arrow on the edge, and I look first. And then I look back.

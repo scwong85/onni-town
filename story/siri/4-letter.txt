@@ -1,0 +1,323 @@
+# ---- Part 4, over the pass. Day 7, Thursday: a tea house. Day 8, Friday: the letter in the hat. ----
+flag cloud_on
+flag cloud_beat
+flag cloud_in
+flag lan_no
+flag stamp_date
+flag wind_takes
+flag wind_beat
+flag wind_won
+flag letter_read
+
+stand mei_s 111.6 0 7.4 90: the gate
+stand you_gate_s 113.4 0 8.2 -100: the gate
+stand ada_gate_s 115 0 7 -90: the gate
+stand lan_in_s 247.6 3.6 -8.8 -150: the tea house
+stand you_in_s 246 3.6 -7.2 20: the tea house
+stand ada_in_s 248.6 3.6 -6.4 -30: the tea house
+stand pond_s 239.4 3.6 3.6 60: the bench by the pond
+stand ada_lem_s 303 7.2 -4.4 -120: Lempi's front door
+stand roof_l_s 338 15.7 12 -90: the roof of the weather house
+stand you_step_s 302 7.2 -3 160: Lempi's front door
+
+day snow_s storm: Thursday: the tea house
+  elsewhere fell: Over the pass
+  task: none
+  weather: snow
+  recap: Noa's looking for a place where nobody has ever heard of you, or of the water tower. She went over the pass. If you follow her there, you'll spoil it. But Ada has got eleven questions, and you've got a letter that you never opened.
+  start: you_gate_s
+  place mei: mei_s
+  place ada: ada_gate_s
+  place bao: bao_stall17
+  place wei: wei_door17
+  place lan: nowhere
+  goal: Mei sees everybody who comes through the gate. Ask her.
+  goal if fact cloud_on, not fact cloud_beat, not fact cloud_in: THE SNOW'S COMING! Up the street and the steps, to the tea house!
+  goal if fact lan_no: Finish the day.
+  until: fact lan_no
+
+scene snow_s_dawn at dawn
+  day: snow_s
+  @ film
+  @ put you you_gate_s
+  @ put mei mei_s
+  @ put ada ada_gate_s
+  @ face you mei
+  @ face mei you
+  @ face ada mei
+  @ shot 118 2.8 11.6 look 112.8 1 7
+  > Thursday. Curved roofs. They turn up at the ends, like somebody smiling with their mouth shut. And all of it's white, so I can't see where anything stops.
+  @ close you
+  @ feel you worried
+  > I've got my hat on. It weighs one letter too much.
+
+scene snow_mei with mei
+  day: snow_s
+  if: not fact cloud_on
+  priority: 2
+  @ film
+  @ put you you_gate_s
+  @ put mei mei_s
+  @ put ada ada_gate_s
+  @ face you mei
+  @ face mei you
+  @ face ada mei
+  @ two you mei
+  mei (calm): A young woman with one glove. She asked me if I had heard of a Siri. I said, "Is it a vegetable?"
+  @ close ada
+  @ feel ada happy
+  > Ada laughs. It just comes out of her. I didn't know that she could.
+  @ close mei
+  mei (thinking): She laughed as well. And then she had to sit down on the step for a while. She asked where one can get a cup of tea.
+  @ close you
+  you (calm): Lan's.
+  @ close mei
+  @ feel mei worried
+  mei (stern): Lan's. It's one thousand and nine steps. You'll want to do them now. Look behind you.
+  @ shot 120 4 14 look 100 6 -10
+  > There's no river any more. There's no Hill. There's something white, and it's got its elbows out.
+  ! fact cloud_on
+  ! run cloud_run
+
+run cloud_run like inn
+  day: snow_s
+  if: fact cloud_on
+  late: cloud_late
+  pace: 1.12
+  go: THE SNOW! Up the street, to the lantern maker's!
+  leg: UP THE STEPS! While you can still see them!
+  leg: THE TEA HOUSE! Past the pond, on the terrace!
+  then: cloud_there
+
+scene cloud_there at call
+  day: snow_s
+  ! fact cloud_beat
+  ! then snow_lan_s
+
+scene cloud_late at call
+  day: snow_s
+  ! fact cloud_in
+  ! then snow_lan_s
+
+scene snow_lan_s at call
+  day: snow_s
+  @ film
+  @ light 0.9
+  @ put lan lan_in_s
+  @ put you you_in_s
+  @ put ada ada_in_s
+  @ face lan you
+  @ face you lan
+  @ face ada lan
+  @ shot 252 6.4 -2 look 246.6 4.6 -8
+  [if fact cloud_beat] > Ada's on my back. The door shuts. The snow gets there one second later, and it knocks.
+  [if fact cloud_in] > It gets us on the terrace. I can't see my hands. Ada's got hold of my belt, and she's counting out loud. At forty there's a door.
+  @ two you lan
+  lan (happy): In, in! I'm not one to fuss! Give me that, and that! You've got her hat on! ...No. It's only that it sits the same.
+  @ close ada
+  ada (worried): Is she here?
+  @ close lan
+  @ feel lan sad
+  lan (sad): She went this morning. Three weeks, she's been here. She did my cups. She broke four, and she glued every one. I've never had a girl who I liked so much.
+  @ close you
+  @ feel you worried
+  you (calm): Did she ask you if you'd heard of somebody?
+  @ close lan
+  @ feel lan thinking
+  lan (thinking): She did. I said no. She said "Good". And then every evening she'd sit there, and she'd tell me about her. This Siri. I've heard of nothing else for three weeks.
+  ! fact lan_no
+  @ close you
+  @ feel you shocked
+  > What?
+  @ close lan
+  lan (warm): How she looks at a gap. How she whistles. That she can't make soup. I said, "It sounds as if you miss her." And she went quite red, and she glued a cup.
+  @ close ada
+  @ feel ada thinking
+  ada (thinking): So she wants a place where nobody has heard of you. So that she can tell them.
+  ! xp 40 She glued a cup
+
+scene snow_bao_s with bao
+  day: snow_s
+  bao (happy): The girl with one glove! She carried ELEVEN bowls! On her HEAD! I said, "Do you do tricks?" She said, "I'm retired!"
+  * Was she joking?
+    bao (thinking): She bowed! You don't bow if you're sad! ...Do you?
+
+scene snow_wei_s with wei
+  day: snow_s
+  wei (shy): She helped me with the high lanterns. She held the ladder. She said that she's good at holding things for people who go up.
+
+scene snow_s_dusk at dusk
+  day: snow_s
+  @ film
+  @ light 0.95
+  @ put you pond_s
+  @ shot 233.6 5.4 7 look 239.4 4.4 3.4
+  > The snow's stopped. Ada's asleep under three quilts and a cat.
+  @ close you
+  @ sound paper
+  @ feel you worried
+  > I've taken the letter out of my hat. I haven't opened it. I'm only looking at the stamp.
+  > It's a Monday. She fell on the Friday. It said so, in the one about the bins. So she wrote this four days before.
+  ! fact stamp_date
+  @ feel you sad
+  > I put it back. I've jumped things that I couldn't see the other side of. I can't do this one.
+
+# ---- Day 8 ----
+
+day laundry quiet: Friday: the letter in the hat
+  elsewhere fell: Over the pass
+  recap: Noa found a place where nobody had heard of you, and then she told them about you for three weeks. She left yesterday morning. In your hat there's a letter that you never opened. She sent it on a Monday, and on the Friday she fell.
+  start: lempi_you18
+  place lempi: lempi_door18
+  place ada: ada_lem_s
+  place lan: nowhere
+  place mei: nowhere
+  goal: Lempi sees everybody who goes over the top. Ask her about Noa.
+  goal if seen laundry_lempi, not fact wind_takes: Ada's been waiting for you to do something. Go and talk to her.
+  goal if fact wind_takes, not fact wind_beat, not fact wind_won: THE LETTER! Up the planks to the roof, and down again!
+  goal if fact letter_read: Finish the day.
+  until: fact letter_read
+
+scene laundry_dawn at dawn
+  day: laundry
+  @ film
+  @ put lempi lempi_door18
+  @ put you lempi_you18
+  @ put ada ada_lem_s
+  @ face lempi you
+  @ face you lempi
+  @ face ada you
+  @ shot 306 9.6 1 look 300.8 8.2 -4.6
+  > Friday. It's thawed. Lempi's hung out her washing. It's nine sheets, in order of size.
+  @ close lempi
+  lempi (stern): No running under the sheets. No jumping over the sheets. I can see that you're thinking about it.
+
+scene laundry_lempi with lempi
+  day: laundry
+  priority: 2
+  lempi (thinking): The one with the glove? She came by yesterday. She held my pegs. She did them left-handed, and she did them RIGHT.
+  you (calm): Did she go over the top?
+  lempi (doubt): She stood up there for an hour. Then she turned round and she went down again. She said that she'd run out of places. She got a lift with the lorry. It was going to Onni.
+  you (shocked): To ONNI?
+  lempi (sly): That's what I said. I said, "That's back." She said, "Yes. It is, isn't it?"
+  * Did she say why?
+    lempi (thinking): She said that she'd told somebody something for three weeks, and she'd noticed that it wasn't them she was telling.
+  * Did she leave anything?
+    lempi (calm): Nine sheets. Look at those corners.
+  ! xp 20 She's run out of places
+
+scene laundry_ada with ada
+  day: laundry
+  if: seen laundry_lempi, not fact wind_takes
+  priority: 2
+  @ film
+  @ put lempi lempi_door18
+  @ put you lempi_you18
+  @ put ada ada_lem_s
+  @ face ada you
+  @ face you ada
+  @ two you ada
+  ada (stern): You've got a letter that you haven't opened. You take it out when you think I'm asleep.
+  @ close you
+  @ feel you worried
+  you (calm): It's very sweet of you to mention it.
+  @ close ada
+  @ feel ada angry
+  ada (angry): POLITE! You're so scared that you're being POLITE to it! Everybody thinks you're not afraid of anything, and you're afraid of a STAMP!
+  @ close you
+  @ feel you thinking
+  > She's right. I take it out. It's gone soft at the corners. My thumb's under the flap.
+  @ sound catch
+  @ feel you shocked
+  > And the wind takes it.
+  @ shot 318 13 -4 look 336 14 10
+  > Over the sheets. Over the road. Up. It's sticking to the roof of the old weather house, right at the top, and it's flapping.
+  @ close ada
+  @ feel ada shocked
+  ada (shocked): LOOK FIRST!
+  ! fact wind_takes
+  ! run wind_run
+
+run wind_run like lempi
+  day: laundry
+  if: fact wind_takes
+  late: wind_late
+  go: THE LETTER! Round the weather house and up the planks!
+  leg: YOU'VE GOT IT! Down again, before the next gust!
+  then: wind_there
+
+scene wind_there at call
+  day: laundry
+  ! fact wind_beat
+  ! then letter_open
+
+scene wind_late at call
+  day: laundry
+  ! fact wind_won
+  ! then letter_open
+
+scene letter_open at call
+  day: laundry
+  @ film
+  @ put you you_step_s
+  @ put ada ada_lem_s
+  @ put lempi lempi_door18
+  @ face you ada
+  @ face ada you
+  @ face lempi ada
+  @ shot 306.4 9.2 2 look 302 8.2 -4
+  [if fact wind_beat] > I've got it inside my shirt. I sit down on Lempi's step. She doesn't say anything about the step.
+  [if fact wind_won] > The gust takes me and the letter off the roof together. We land in sheet number four. Lempi counts to ten. Then she takes the pegs out of my hair.
+  @ close you
+  @ feel you worried
+  > It's open. The wind's done it for me.
+  * [big letter=ada] Ada. Sit here. I'll read it out.
+    @ close ada
+    @ feel ada shy
+    > She sits down. She sits very close. She smells of wet cat.
+  * [big letter=alone] Turn round a minute, Ada.
+    @ close ada
+    > She turns round. She does it properly, with her hands over her ears. "One," she says. "Two."
+  @ close you
+  @ sound paper
+  > "Siri. I've found one that you never did. The laundry roof. It's a beauty. I'm doing it on Friday at six."
+  @ feel you sad
+  > "I know that you've left. I'm not asking you to come back. But you could come and WATCH. I've never done a big one without you there to look."
+  @ wait 0.8
+  > "If you're not there I'll do it anyway. But I'd rather. N."
+  ! fact letter_read
+  ! xp 80 Come and watch
+  @ close you
+  @ feel you crying
+  > I'd put it in a drawer. I went out that Friday. It was a nice evening. At six o'clock I was on the bell tower, and I was whistling.
+  @ close ada
+  @ feel ada sad
+  ada (sad): It wasn't your fault that she fell.
+  @ close you
+  you (sad): No. She did that by herself. That's what the letter says.
+  @ close lempi
+  @ feel lempi thinking
+  > Lempi has taken down sheet number four. She folds it. She puts it on my knees, and I dry my face on it, and there's no rule about it.
+
+scene laundry_dusk at dusk
+  day: laundry
+  @ film
+  @ light 0.95
+  @ put you lempi_you18
+  @ put ada ada_lem_s
+  @ gone lempi
+  @ face you ada
+  @ face ada you
+  @ shot 306 9.6 1 look 301.6 8.2 -4
+  ada (thinking): She's in Onni. So she's found us. Hasn't she?
+  @ close you
+  @ feel you doubt
+  you (doubt): She knows exactly where I live. She went back because I'm HERE.
+  @ close ada
+  @ feel ada doubt
+  ada (doubt): That's not very nice.
+  @ close you
+  @ feel you thinking
+  > No. Or it is. I can't see the edge of it.
+  @ title Does she want to be found?
+  @ wait 1.6

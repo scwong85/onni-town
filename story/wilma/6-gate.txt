@@ -211,7 +211,7 @@ scene ask_dusk at dusk
   @ face you aili
   @ face aili you
   @ shot 88 3 -2 look 94.6 1 5
-  > We cut down the birch tree, Aili and I. We left the stump. It had been there first.
+  > We cut the birch tree back, Aili and I, so that the gate can swing. We didn't cut it down. It had been there first.
   @ close aili
   aili (thinking): If it was me, I'd let them stand there. That Sune. Seven hours. And I'd sing.
   @ close you

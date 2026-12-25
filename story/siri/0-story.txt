@@ -1,0 +1,79 @@
+# Siri's story: six parts of two days. Spoilers from here on. The plan: docs/plans/S3-four-couriers-SPOILERS.md
+story: Look First
+courier: siri
+blurb: Somebody is drawing arrows on her roofs.
+use: ronja
+
+person ada: Ada, eleven, who wants proof
+  look: tilda_point
+  coat: 3a8a8a
+  size: 0.78
+person noa: Noa, who jumped with you
+  look: lumi_tinker
+  coat: b8563a
+person kid: Pim, who's from the next block
+  look: jonne_nets
+  coat: 7a6ab0
+  size: 0.74
+person ronja: Ronja, who runs
+  look: ronja
+person lempi: Lempi, who has rules
+  look: hilda_sorter
+  coat: 9a3a5a
+  size: 1.08
+cast aino = aino_baker
+
+# Part 1.
+question by kid_day sunset if fact arrows, not fact ada_told: Who draws on my roofs?
+trail if fact arrows: WHAT are they? = Chalk arrows, in our own code. Only two people in the world can read it. I'm one of them.
+trail if fact small_hand: IS it Noa? = No. There's a handprint in the chalk. It's as big as a bun.
+trail if fact ada_told: So WHO was it? = Ada, from the next block. Noa taught her the code. And Noa's gone. There was no note. Her shoes were gone from the roof hatch.
+# Part 2.
+question by wrist sunset if fact ada_told, not fact wrist_known: Why did Noa go?
+trail if fact sat_there: WAS she here? = Yes. She sat on the lighthouse path for a whole afternoon, and watched me run. I never saw her.
+trail if fact left_hand: WHAT was different? = She held her cup in her left hand. Noa's right-handed.
+trail if fact wrist_known: So WHY? = Her wrist healed wrong. She can't hold on to an edge any more. She'll never jump again, and she's told nobody.
+# Part 3.
+question by nobody sunset if fact wrist_known, not fact place_known: What is she looking for?
+trail if fact one_question: WHAT does she say when she comes to a new place? = Always the same. "Have you ever heard of Siri?"
+trail if fact moves_on: WHAT does she do then? = If they say yes, she's gone by the morning.
+trail if fact place_known: So WHAT is it? = A place where nobody knows about the two girls on the water tower. She wants to be somebody who's never jumped.
+# Part 4.
+question by laundry sunset if fact place_known, not fact letter_read: What's in the letter that I never opened?
+trail if fact lan_no: DID she find a place like that? = Yes. The tea house over the pass. Lan had never heard of me. Noa stayed there for three weeks.
+trail if fact stamp_date: WHEN was it sent? = On a Monday. Noa fell on the Friday.
+trail if fact letter_read: So WHAT does it say? = "Friday at six I'm doing the laundry roof. Come and watch." I'd put it in a drawer.
+# Part 5.
+question by says_no sunset if fact letter_read, not fact chalk_no: Does she want to be found?
+trail if fact in_onni: WHERE is she now? = Here. She came down over the pass on the lorry, and she got off in Onni.
+trail if fact chalk_no: So DOES she? = She says no. She's chalked it at the top of the Hill, where there's only one person who'd ever look.
+# Part 6.
+question by tower six o'clock if fact chalk_no, not fact said_it: What do you say when you get there?
+trail if fact look_first: WHAT is she doing here? = Somebody has written LOOK FIRST at every edge in Onni. It's for the kids. It's written with the left hand.
+trail if fact in_tower: WHERE does she sleep? = In the clock tower. She's been winding the clock for Ilmari.
+trail if fact said_it: So WHAT do you say? = Not "come back". I said, "I'm looking."
+
+deed if fact got_bag: You got to the chalk bag before it blew into the canal.
+  so if seen kid_dawn: There was an N on it. It was in Noa's writing.
+deed if fact wet_bag: The chalk bag blew into the canal.
+  so if seen kid_dawn: You fished it out. The chalk was soup. There was an N on the bag.
+deed if chose ada stay: You let Ada stay in Onni.
+  so if seen path_dawn: She sleeps at Mrs Pip's. She's asked Mrs Pip for proof that the cat's real.
+deed if chose ada write: You let Ada stay, but she had to write to her mother.
+  so if seen path_dawn: Her mother wrote back. It said "TWO DAYS", and then it said it again.
+deed if chose truth tell: You told Ada the truth about Noa's wrist.
+  so if seen nobody_dawn: She didn't say anything for an hour. Then she asked if it hurts.
+deed if chose truth wait: You told Ada that Noa has to tell her that herself.
+  so if seen nobody_dawn: Ada said, "So it's bad." She's eleven. She isn't stupid.
+deed if chose brag no: You told Ilse that you're only the post.
+  so if seen snow_s_dawn: She winked. She can keep a thing to herself for nearly a day.
+deed if chose brag both: You told Ilse that there were two of you.
+  so if seen snow_s_dawn: She's told everybody in the Skerries. She tells it with two in it.
+deed if chose letter ada: You read Noa's letter out loud to Ada.
+  so if seen lorry_dawn: She asked why you'd never opened it. You told her.
+deed if chose letter alone: You read Noa's letter by yourself.
+  so if seen lorry_dawn: Ada waited with her back turned. She counted to four hundred.
+deed if chose reply ok: You wrote OK under Noa's NO.
+  so if seen kids_dawn: Somebody had put a small line under it by the morning.
+deed if chose reply here: You wrote where you live under Noa's NO.
+  so if seen kids_dawn: There was a cup outside your hatch by the morning. It was still warm.

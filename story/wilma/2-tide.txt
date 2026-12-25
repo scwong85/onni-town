@@ -288,7 +288,7 @@ scene tide_dusk at dusk
   @ face liisa you
   @ shot 88 3 -2 look 94.6 1 5
   > I had got a lift home with Halme. She was sitting by the gate, with a lamp. She'd got a cheese in her lap, and she hadn't cut it.
-  @ two you liisa
+  @ shot 91.4 1.9 1 look 94.9 1.1 5
   liisa (sad): You know, don't you?
   @ close you
   you (thinking): They came. They stood here for seven hours.
