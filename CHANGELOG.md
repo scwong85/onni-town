@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-25 — Plan: a test week of town life
+
+- `docs/plans/L1-town-week.md`, for review: a separate mode for testing, seven days, two districts, six people, things to make and four things to build. What happens in it is in `L1-town-week-SPOILERS.md`. Nothing is built.
+
 ## 2026-12-25 — Research: small-town life
 
 - `docs/plans/R-town-life.md`, for review: free play as a life in town with the mail as your job, what the engine already has for it, what it lacks, and a test week. Nothing is built.

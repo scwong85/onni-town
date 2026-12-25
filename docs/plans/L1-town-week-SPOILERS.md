@@ -1,0 +1,65 @@
+# L1: the test week — what happens (SPOILERS)
+
+> **Owner: don't read this if you want to play the week fresh.** The plan without spoilers is `L1-town-week.md`.
+
+Checked against the five stories and today's chats: Noora, Lumi, Saga, Marit and Albin have no scenes in them; Elsa has one chat (Wilma, day 1). "Number nine" and floods are used there, so not here.
+
+## The question
+**"Who takes the letters for the Blue Door?"** By Sunday, because on Sunday the old letter slot is taken down.
+
+- **Monday:** one of the letters is for *The Blue Door, Canal Row*. There is no blue door there, only a brass slot in a bare wall beside the café. Halla: "Put it in. It's always gone by morning." It has been so every week, for longer than she has asked.
+- **Under it:** who writes them, and why to a house that isn't there?
+
+## The truth
+- The Blue Door was the home of the family who ran the café. Six years ago Elsa had lent them money, heard a rumour that they were leaving, and asked for it back, in front of the whole square. They left that night. The café was boarded up and the door painted over.
+- The rumour was false. **Elsa has written every week since, to say sorry.** She never signs, and nobody has answered.
+- **Noora is the daughter.** She came back when the café reopened and has told nobody who she is. She takes the letters each night. She has read them all. She is not angry any more; she doesn't know how to begin.
+- So both are waiting, forty metres apart, and you are the only one who carries things between them.
+
+## The week
+
+| Day | Weather | Leads somewhere | What changes |
+|---|---|---|---|
+| **Mon** | clear | The Blue Door letter | You arrive. All but Marit and Albin are met |
+| **Tue** | wind | Marit's crate; she knows the price of old letters | Marit (ferry). Saga's new rose is losing petals |
+| **Wed** | fog | An envelope with no sender, in a shaky hand, smelling of honey | Albin arrives and stays the week |
+| **Thu** | rain | A parcel to Noora under a surname nobody here uses | Marit (ferry). The second Blue Door letter |
+| **Fri** | clear | Lumi's log: every light in town, by the minute | At lamplight someone opens the slot, seen from the roof or Lumi's window |
+| **Sat** | wind, clearing | Elsa asks you to post one last letter: "then I'll stop" | Marit's last day. Both halves can be known |
+| **Sun** | clear, golden | The slot comes down at noon | The choice, the terrace, the postcard |
+
+## The choice (Sunday)
+You hold Elsa's last letter.
+1. **Put it in the slot,** as always. Noora finds it before noon. It is left to them, and they get there slowly.
+2. **Give it to Noora by hand.** You show that you know. She is hurt, then relieved, and crosses the square herself.
+3. **Give it back to Elsa** and tell her somebody has read them all. She has to walk over.
+4. **Say nothing and set one table for two** (only with the bench or the cup). The warmest one, and it needs what you made.
+
+If you never found out: the slot comes down and the letter goes back to its sender. The postcard shows two lit windows. No scolding.
+
+## The six
+
+| Who | Off, and how it shows (see / hear / find) | Fits | What it opens |
+|---|---|---|---|
+| **Saga** | Her new rose fails in the wind. *See:* petals on the ground each morning, one bud fewer. *Hear:* Elsa says she talks to it at night. *Find:* a list of names for it, all crossed out | **Glass bell** (sea glass 2, driftwood 1) | It blooms. She asks you for a name, and it stays that name. She remembers the day the square went quiet |
+| **Elsa** | She writes on a bench under a street lamp, in the cold. *See:* it, at lamplight. *Hear:* Lumi's log. *Find:* a blotted envelope | **Reading lamp** (sea glass 2, wool 1) | Her own window is lit from now on, so you can see who writes |
+| **Noora** | She sets out a third cup nobody uses. *See:* it each evening. *Hear:* Aino, "She did that on the first day too." *Find:* a blue shard by the slot | **Mended cup** (blue shard 1, honey 1) | She puts it on the shelf, not on the table, and tells you one true thing |
+| **Lumi** | She wants to send something up and has nobody to hold the string. *See:* a torn kite on the clock. *Hear:* Ilmari. *Find:* her sketch | **Kite** (driftwood 1, wool 2) | It flies over Old Town. From there she logs the lights: Friday |
+| **Marit** | Books ruined by drizzle. *See:* pages pegged up to dry. *Hear:* her. *Find:* a swollen book | **Awning built by her crate** | She stays till evening for once, and has a box of old letters with a café's stamp on them |
+| **Albin** | Eats alone, facing away. *See:* it. *Hear:* he and Marit come on the same boat and have never spoken. *Find:* his log, with a page on people | **Bench built by the fountain** | He and Marit share it. On Sunday he stays |
+
+- **With your name or without:** Elsa and Noora are touched in different ways by an unsigned gift, since both live by unsigned things. Noora asks outright, "Was it you?" You may lie.
+- **Things that fit nobody this week:** paperweight, scarf, wind chime, bird box. Each has a kind line from all six.
+
+## Voices
+- **Saga:** quick, teasing, names everything. Goes quiet when something matters.
+- **Elsa:** slow, exact, kind. Tells the bees what she can't tell people.
+- **Noora:** dry, short, refuses thanks. "Don't make it weird."
+- **Lumi:** numbers, lists, no filter.
+- **Marit:** quotes books and gets them slightly wrong on purpose.
+- **Albin:** courteous, a little formal; describes people as if they were birds.
+
+## Rules for the writing
+- Follow `docs/story-writing.md` and the voice sheets. No one explains a feeling they could show.
+- Each day has one thing that is funny.
+- The truth must be reachable by at least two roads, and none of them may hang on one gift.

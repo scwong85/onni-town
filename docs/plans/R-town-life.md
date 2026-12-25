@@ -1,6 +1,6 @@
 # Research: small-town life, with the mail as your job (for review)
 
-Status: **research, 2026-12-25; nothing here is built.** No spoilers. Asked for: something like *Stardew Valley* and *My Time at Portia*: a few deliveries a day, and a town to live in.
+Status: **research, 2026-12-25; nothing here is built. The test week is planned in `L1-town-week.md`.** No spoilers. Asked for: something like *Stardew Valley* and *My Time at Portia*: a few deliveries a day, and a town to live in.
 How far to trust it: section 2 is counted in our own files. The notes on other games come from search extracts, not the full articles. The design is mine.
 
 ## 1. Short answer
