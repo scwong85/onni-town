@@ -29,7 +29,7 @@ What makes them alike:
 3. **Legendaries are only numbers.** All ten give percentages (throw further, tip more). The rarest Stamp should change how you play.
 4. **Ronja has no way of delivering that shows.** Her post slot needs a small letter, a letterbox and someone at home.
 
-**Wilma is weak, not dull.** She is 25 to 40 points behind. She walks 10% slower and the heavy mail is closed to her.
+**Wilma is weak, not dull.** She is 25 to 60 points behind the others. She walks 10% slower and the heavy mail is closed to her.
 
 ### Free play (typical bot, one day, corgi along, clear weather)
 
