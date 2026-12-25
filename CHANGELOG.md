@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-25 — Research: playing without steering, or in turns
+
+- `docs/plans/R-passive-and-turn-based.md`, for review: what other games do, a check on 32 of our days (going to the nearest stop was the best plan on one of them), and four ways to do it. Nothing is built.
+
 ## 2026-12-25 — The lighthouse's light, and round stars
 
 - **A mended lighthouse throws a long, soft beam** with a glow round its lamp, as in the trailer: faint by day, full at night. Fog Point's light has the same one. It was a short solid cone.
