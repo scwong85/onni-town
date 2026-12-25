@@ -809,3 +809,90 @@ fact got_sack: You have Fog Point's letters, forty years late. The town has neve
 fact owe_lindqvist: You owe Lindqvist two minutes on Wednesday.
 fact one_missing: Lindqvist has kept one letter, the shortest.
 fact three_long: The night he put the lamp out, Torsti asked if he might light it once, for the flour ship. "If it's yes, give me three long." Aarne never got the letter.
+
+# ==== Part 3, days 11 to 15: the Skerries ====
+cast brynja = brynja_ferry
+cast ilse = ilse_keeper
+cast gunnar = gunnar_boards
+cast sune = sune_nets
+person siv: Siv, Gunnar's sister
+  look: aava_chapel
+  coat: 9a5a4a
+
+# The Skerries: the pier at 0 126, Ilse's house 9 146, the net loft -20 181, the chapel 0 226, the smokehouse -22 259, the last islet 0 300.
+stand hilda_desk11 12.4 0 -11 0: the post office
+stand halla_desk11 14.4 0 -10.6 -30: the post office
+stand you_desk11 12.6 0 -8.8 180: the post office
+stand mail_desk11 13.4 0.9 -10.2 0: the post office
+stand sk_pier 0.6 0 127.4 0: the pier
+stand sk_bram -2.2 0 126.4 60: the pier
+stand sk_boat 6.6 -0.35 124.6 90: the pier
+stand ilse_door 6.4 0 141.4 200: the first house
+stand gunnar_work -10 0 163.4 180: the boardwalk
+stand sune_loft -17.4 0 176.4 160: the net loft
+stand chapel_you 3.4 0 235 0: behind the chapel
+stand chapel_ilse 5.2 0 235.4 -20: behind the chapel
+stand boat_night11 0 -0.35 262 0: the sound
+stand boat_catch11 0 -0.35 272 90: the sound
+stand brynja_deck11 2.4 0.72 272.2 -90: Brynja's boat
+stand you_deck11 0.9 0.72 271.8 90: Brynja's boat
+stand lamp_deck11 2.9 1.25 272.9 0: Brynja's boat
+stand rock_you11 1.6 0 293.4 200: the last island
+stand rock_brynja11 0 0 291.6 40: the last island
+stand boat_last11 -1 -0.35 286.4 90: the last island
+
+question by 15 six o'clock if fact ragnar_wrote, not fact found_him: Where is Ragnar?
+trail if fact on_brynja: WHO posted his letter? = Brynja, from the Skerries. She leads the Night Post: thirteen rowing boats, and nearly everybody who lives here.
+trail if fact why_night: WHY do they go at night? = It's against the law to carry post without a stamp. But no other post comes here, and without it nobody gets their medicine.
+trail if fact number_one: WHO started it? = Ragnar did. He took a rowing boat from Onni's harbour, number 1, the winter that the post stopped. He has rowed at night ever since.
+trail if fact doctor_letters: WHY did he start it? = The Skerries hadn't asked for flour. They asked for a doctor, for a girl called Siv. He opened their letter three weeks too late.
+trail if fact found_him: So WHERE is he? = He's N.P. He has carried your letters, he has rowed you over the sea, and he doesn't always know his own name.
+
+# Days 12 to 15.
+stand roof_you12 0 9 224 0: the roof of the chapel
+stand meet_you12 -1 0 210.6 0: in front of the chapel
+stand meet_brynja12 0.8 0 212.8 200: in front of the chapel
+stand meet_siv12 3.2 0 213.4 210: in front of the chapel
+stand meet_gunnar12 -3.4 0 213.6 160: in front of the chapel
+stand meet_sune12 -5 0 212.6 140: in front of the chapel
+stand meet_ilse12 5 0 212 230: in front of the chapel
+stand siv_door 9.4 0 219 200: the house beside the chapel
+stand siv_you12 7.9 0 217.6 45: the house beside the chapel
+stand lind_boat12 -8 -0.35 122 90: the pier
+stand lind_pier12 0 0 128.4 0: the pier
+stand you_pier12 0.8 0 131.4 180: the pier
+stand boat_n1 4 -0.35 202 90: the sound
+stand boat_n2 -3 -0.35 194 60: the sound
+stand boat_n3 9 -0.35 190 110: the sound
+stand lamp_n1 4.6 1.4 202 0: the sound
+stand rasmus_post13 14.2 0 -11 -20: the post office
+stand map_hand13 14.9 1.1 -10.4 0: the post office
+stand you_post13 13 0 -8.9 160: the post office
+stand hilda_quay13 21 0 -21 140: the quay
+stand you_steps13 -2.6 0 -21.8 -90: the canal steps
+stand van_map13 -42 0 -46.4 90: the street behind the school
+stand lind_map13 -37.6 0 -44.8 90: the street behind the school
+stand you_map13 -35.4 0 -44 -110: the street behind the school
+stand rasmus_map13 -35.8 0 -46.4 -80: the street behind the school
+stand sack_table14 0 0 211.6 0: in front of the chapel
+stand sune_bed14 -15.4 0 176.6 140: the net loft
+stand gunnar_loft14 -14 0 177.8 200: the net loft
+stand you_loft14 -13.8 0 175.6 -60: the net loft
+stand brynja_far14 -1 0 293 180: the last island
+stand you_far14 0.4 0 291.2 0: the last island
+stand hilda_boat15 6 -0.35 248 90: the sound
+stand hilda_sit15 6.9 0.72 247.8 90: the rowing boat
+stand you_sit15 7.4 0.72 248.8 200: the rowing boat
+stand np_boat15 13 -0.35 248.4 -90: boat number 1
+stand np_stand15 11.8 0.72 248.2 -90: boat number 1
+stand lamp_np15 11.3 1.25 249.1 0: boat number 1
+stand np_shore15 -1.2 0 234.8 60: behind the chapel
+stand hilda_shore15 1 0 235.4 -90: behind the chapel
+stand you_shore15 0 0 233.4 0: behind the chapel
+stand brynja_shore15 3 0 234 -40: behind the chapel
+stand lamp_shore15 -0.4 0.1 236 0: behind the chapel
+stand boat_shore15 -2 -0.35 241 90: behind the chapel
+stand hilda_rock15 0 0 298 0: the last island
+stand you_rock15 -1.4 0 295.6 30: the last island
+stand sack_quay13 -3.6 0 -21.2 0: the canal steps
+stand lamp_roof15 0 10 225.6 0: the roof of the chapel

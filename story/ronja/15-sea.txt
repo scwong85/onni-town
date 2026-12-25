@@ -1,0 +1,307 @@
+# ---- Day 15, Wednesday: a storm. Where is Ragnar? ----
+# Hilda has rowed out by herself. The run: two lamps, the second on the chapel roof, so that she can see the island; then off the roof to her boat.
+# And then number 1 comes alongside. N.P. is Ragnar, and he doesn't know who she is. In the morning he has gone over the pass: "One left."
+
+flag hilda_out
+flag lit_in_time
+flag roof_lit
+flag found_him
+flag aboard15
+
+day sea storm: Wednesday: Hilda goes backwards
+  elsewhere skerries: the Skerries
+  task: none
+  weather: gale
+  recap: At six Ragnar comes to the Skerries for his bag. Thirteen people have agreed that you may meet him. But it's Wednesday, there's a gale, and Hilda said that today she would go out and look for him herself.
+  start: chapel_you
+  place ilse: chapel_ilse
+  place brynja: nowhere
+  place siv: siv_door
+  place gunnar: gunnar_work
+  place sune: nowhere
+  place np: nowhere
+  place bram: nowhere
+  place hilda: nowhere
+  place halla: nowhere
+  place lindqvist: nowhere
+  block crate: 5.2 1.7 229 2.2 1.7 2.2
+  block plank: 5.2 3.4 225.4 2.2 0.5 2.2
+  block plank: 5.2 5.1 221.8 2.2 0.5 2.2
+  block plank: 1.8 6.8 218.8 2.2 0.5 2.2
+  block plank: -2 8.2 218.8 2.6 0.5 2.2
+  goal: Ilse can see something out there, behind the chapel. Ask her what!
+  goal if fact hilda_out, not fact aboard15: LIGHT! She can't see the island! Up on to the chapel roof with the lamp!
+  goal if fact roof_lit, not fact aboard15: TO HER BOAT! Off the back of the roof, hold jump, and glide!
+  goal if fact aboard15: Finish the day.
+  until: fact aboard15
+
+scene sea_dawn at dawn
+  day: sea
+  @ film
+  @ light 0.96
+  @ put you chapel_you
+  @ put ilse chapel_ilse
+  @ face you boat_night11
+  @ face ilse boat_night11
+  @ shot 9 2.6 230 look 3 0.9 238
+  > You couldn't see where the sea stopped. It came over the edge of the island, and it brought things with it. A bucket. A door.
+  @ close ilse
+  ilse (worried): There you are. Six lights in. Seven. Brynja's in. That's everybody. That's thirteen.
+  @ close you
+  you (worried): And him? Has he come?
+  @ close ilse
+  ilse (doubt): It isn't six yet. He's never early. He's... that's funny.
+
+scene ilse_sees with ilse
+  day: sea
+  @ film
+  @ put ilse chapel_ilse
+  @ put you chapel_you
+  @ face you ilse
+  @ face ilse boat_night11
+  @ close ilse
+  ilse (thinking): There's one more. There's no light on it. It's going round and round. It's being rowed by somebody who has never...
+  @ close you
+  @ feel you shocked
+  > She'd had one lesson, from Eino. It was four words.
+  you (shocked): HILDA!
+  @ put boat hilda_boat15
+  @ put hilda hilda_sit15
+  @ shot 4 3 238 look 6.6 0.6 248
+  @ sound splash
+  hilda (stern): FIRST! WHERE IS THE FRONT?
+  @ close ilse
+  @ feel ilse shocked
+  ilse (shocked): She's got her back to us! They all have, when they row! She can't SEE us!
+  @ close you
+  you (brave): She needs a light! A big one! Up HIGH!
+  @ close ilse
+  > She took the lamp out of her own window, and she put it in my hands. It was the one that she counts by.
+  ! fact hilda_out
+  ! timer 9 light_late: UP TO THE ROOF with the lamp! The planks are on the other side of the chapel, by the crate!
+
+scene lamp15_1 at spot 5.2 5.1 221.8 beacon
+  day: sea
+  if: fact hilda_out, not fact roof_lit
+  priority: 5
+  ! xp 10 Half way
+  ! timer 7 light_late: Up! On to the roof!
+
+scene lamp15_2 at spot 0 9 224 beacon
+  day: sea
+  if: seen lamp15_1, not fact roof_lit
+  priority: 6
+  ! fact lit_in_time
+  ! timer off
+  ! then roof_light
+
+scene light_late at call
+  day: sea
+  ! then roof_light
+
+scene roof_light at call
+  day: sea
+  @ film
+  @ put you roof_you12
+  @ put lantern lamp_roof15
+  @ put boat hilda_boat15
+  @ put hilda hilda_sit15
+  @ shot 7 13 215 look 0 10 225
+  [if fact lit_in_time] > I hung it on the bell. And then I rang the bell as well.
+  [if not fact lit_in_time] > I'd dropped the matches. It was a woman on the next island who lit the first lamp, in her window. Then I got mine lit, and I hung it on the bell.
+  @ sound bell
+  @ sound bell
+  @ shot 4 3 238 look 6.6 0.6 248
+  hilda (shocked): Is that YOU, girl? Get DOWN from there!
+  @ close you
+  @ feel you brave
+  > And I thought, well. All right.
+  ! fact roof_lit
+  ! timer 9 leap_late: TO HER BOAT! Off the back of the roof, hold jump, and glide!
+
+scene sea_leap at air 6 3 245 beacon
+  day: sea
+  if: fact roof_lit, not fact aboard15
+  priority: 7
+  ! timer off
+  ! xp 80 You got to her
+  ! then number_1
+
+scene leap_late at call
+  day: sea
+  ! then number_1
+
+scene number_1 at call
+  day: sea
+  @ film
+  @ gone lantern
+  @ put boat hilda_boat15
+  @ put hilda hilda_sit15
+  @ put you you_sit15
+  @ face hilda you
+  @ face you hilda
+  @ shot 12.6 2.4 252.6 look 7 0.9 248
+  [if seen sea_leap] > I came down on the bow, and one of her oars went over the side.
+  [if not seen sea_leap] > I swam the last bit. She got me in by the hood. One of her oars went over the side.
+  @ close hilda
+  hilda (stern): That was mine. I have one more. What would you say one can do with one?
+  @ close you
+  you (sad): Go round.
+  @ close hilda
+  @ feel hilda worried
+  > We went round. The lamp on the roof came by, and then it was dark, and then the lamp came by again. It got smaller each time.
+  hilda (sad): Nine hundred and four letters. I never once went to look. I thought, he knows where I live.
+  @ sound splash
+  @ close you
+  @ feel you shocked
+  > And then there was a light, low down on the water, and it wasn't going round at all.
+  @ gone boat
+  @ put boat np_boat15
+  @ put np np_stand15
+  @ put lantern lamp_np15
+  @ face np hilda
+  @ face hilda np
+  @ face you np
+  @ shot 8.6 2.4 253.6 look 11.6 1 248.4
+  > It was a very small rowing boat. It had a 1 burned into the side.
+  @ close np
+  np (calm): Good evening. It's no weather for it, miss. If you'd take hold of this rope.
+  @ close you
+  @ feel you happy
+  > It was only N.P. I've never been so glad to see anybody.
+  you (happy): N.P.! We're looking for Ragnar! He's coming here at six, have you SEEN him?
+  @ close np
+  np (thinking): Ragnar. Now, I know that name.
+  @ close hilda
+  @ feel hilda shocked
+  @ sound heart
+  @ wait 1
+  > Hilda hadn't taken the rope. She was looking at his hand. He was holding the lantern in the left one, with the little finger out.
+  @ close you
+  @ feel you thinking
+  > The patched boot. The pipe. "I'm obliged to you." He'd hidden a sack where she sat. He'd kept a letter of hers in a tin, and he came to read it at night.
+  @ close you
+  @ feel you shocked
+  > I'd sat in a boat with him for two weeks. I'd told him all about it.
+  @ close hilda
+  hilda (crying): You've got old.
+  @ close np
+  np (warm): I'm afraid so, miss. Are you expecting any post?
+  @ two hilda np
+  @ wait 1
+  @ close hilda
+  @ feel hilda shocked
+  > He didn't know her. He held up the light, and he looked at her in a friendly way, like you look at a door that you haven't been to before.
+  @ close hilda
+  hilda (brave): Yes. I've been expecting some for forty years.
+  @ close np
+  @ feel np worried
+  > He got out his notebook, to see if there was anything. He asked her what name it was.
+  @ two you hilda
+  > She looked at me. She'd got no slot for it. I could have said it for her.
+  * [big who=told] N.P. This is HILDA.
+    @ close np
+    @ feel np doubt
+    > He looked at the name for a long time, in his notebook. It's on nearly every page.
+    np (worried): No, miss. Hilda has dark hair.
+    @ close hilda
+    hilda (sad): She had, yes.
+  * [big who=waited] (Let her say it herself.)
+    @ close hilda
+    hilda (thinking): Is there one for the lady at the sorting frame? In Onni?
+    @ close np
+    @ feel np happy
+    > You should have seen his face.
+    np (happy): There's always one for her. I haven't been able to finish it.
+  @ black on
+  ! fact found_him
+  ! fact aboard15
+  ! xp 120 You found him
+  @ gone boat
+  @ gone lantern
+  @ put np np_shore15
+  @ put hilda hilda_shore15
+  @ put you you_shore15
+  @ put ilse chapel_ilse
+  @ face hilda np
+  @ face np hilda
+  @ face you hilda
+  @ wait 0.6
+  @ black off
+  @ shot 5 2.2 239.4 look -0.4 1 235
+  > He rowed us in. He could do that. He knew every stone. He gave her his arm over the wet bit, and she took it, and neither of them let go when it was dry.
+
+scene sea_dusk at dusk
+  day: sea
+  @ film
+  @ black on
+  @ light 0.95
+  ! fact found_him
+  @ put hilda hilda_shore15
+  @ put np np_shore15
+  @ put brynja brynja_shore15
+  @ put lantern lamp_shore15
+  @ put you you_shore15
+  @ gone ilse
+  @ face hilda np
+  @ face np hilda
+  @ face brynja hilda
+  @ face you hilda
+  @ wait 0.6
+  @ black off
+  @ shot 5 2.2 239.4 look -0.4 1 235
+  > They sat up all night. He told her about his round. He knew it by heart, every door and every dog. She asked him what year it was, and he laughed, and then he looked for his hat.
+  @ close brynja
+  brynja (sad): There's good days. On the good days he writes to her. And then there's a bad one, and he finds it in his pocket, and he doesn't know who it's for.
+  @ close hilda
+  hilda (tired): First: he's alive. Second: he sent mine back because he didn't think that he should have them. He told me that. He told me about her as if she was somebody else.
+  @ close you
+  you (crying): Are you all right?
+  @ close hilda
+  @ feel hilda warm
+  > She thought about where to put that.
+  hilda (warm): I'm sitting next to him, girl. Ask me something harder.
+  @ black on
+  @ gone np
+  @ gone lantern
+  @ gone brynja
+  @ light 0.08
+  @ put hilda hilda_shore15
+  @ put you you_shore15
+  @ face hilda you
+  @ wait 1
+  @ black off
+  @ shot 8 3 232 look 0 0.8 238
+  @ sound gull
+  > In the morning the wind had gone. And so had he.
+  @ close hilda
+  @ feel hilda shocked
+  > Her hand was still on the place. He'd put his own coat round her. Number 1 wasn't there.
+  @ close you
+  you (shocked): But WHY? He was HAPPY!
+  @ sound paper
+  > He'd left his notebook in the pocket. It was open at the last page.
+  > It was a list of doors, forty-one of them, and he had crossed out every one that got an answer. I'd told him about it in the boat. He'd kept count.
+  @ close you
+  @ feel you thinking
+  > There was one that wasn't crossed out. "Aalto. The last house."
+  @ shot 8 3 232 look 0 0.8 238
+  > I had their letter in my front pocket. It had been there for a week. And under the name he'd written, and it leaned: "Over the pass. ONE LEFT."
+  @ close hilda
+  hilda (worried): He's eighty-six. There's snow up there. He hasn't got his COAT.
+  @ black on
+  @ title End of the third part
+
+deed if chose who told: You told Ragnar that it was Hilda in the boat.
+  so: He couldn't believe it. In his head she has dark hair.
+deed if chose who waited: You let Hilda speak for herself in the boat.
+  so: He told her that there's always a letter for her, and that he can't finish it.
+
+ending third_part: One left
+  more
+  > Ragnar is alive. He has rowed the night post for forty years, and he has forgotten nearly everything except his round.
+  [if chose boats day] > The Skerries have a flag now. It's blue. They argued for four hours about the blue.
+  [if chose boats night] > There are thirteen lanterns on the water at night. If anybody asks you, it's herring.
+  [if chose map doctor] > On Thursday there was a doctor on the pier, with a bag. She asked to see Siv first.
+  > One letter is left of the forty-one. It's for some people who went over the pass. He has gone after them, on foot, without his coat.
+  > And the letter is in your pocket.

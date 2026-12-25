@@ -691,15 +691,3 @@ scene light_dusk at dusk
   hilda (crying): That's Ragnar.
   @ black on
   @ title End of the second part
-
-ending second_part: Is the post in?
-  more
-  > Fog Point takes the post. The mail boat goes on Tuesdays. It's in the timetable, in ink.
-  [if chose lamp torsti] > There's a yellow light on the point again. He says good morning to it, and people say good morning to him.
-  [if chose lamp aarne] > There's a white light on the point. Aarne went over for one night, and he has sent for his other slippers.
-  [if chose lamp you] > There's a light on the point. It's a bit uneven. They've asked if they may leave it as you had it.
-  [if fact boat_hit] > Fog Point is mending Onni's boat. They're very rude about how she was built.
-  [if fact owe_lindqvist] > You owe a man two minutes. He never forgets, and he never lies.
-  [if fact empty_door] > There's a letter in your front pocket for some people who went over the pass. "In case there's post."
-  > And under Hilda's chair there's a sack for the Skerries. It has never been opened.
-  > Somebody wrote one line to Hilda, and put it in your bag, between Fog Point and Onni. There were only three of you in that boat.

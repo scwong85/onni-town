@@ -1,0 +1,298 @@
+# ---- Day 11, Saturday: a question. Whose knot is it? ----
+# Everybody in the Skerries lies, cheerfully and badly, about the thirteen boats. They are the Night Post.
+# The run: from raft to raft behind the chapel, after a boat with no light. Brynja is in it.
+
+fact ragnar_wrote: Ragnar is alive. He wrote one line to Hilda.
+fact thirteen_boats: Thirteen rowing boats with numbers on them. They were out last night.
+fact on_brynja: The Night Post is thirteen boats from the Skerries. Brynja leads it. She tied the bag.
+flag same_knot
+flag dark_boat
+flag brynja_caught
+
+day knot question: Saturday: thirteen herring
+  elsewhere skerries: the Skerries
+  recap: Fog Point takes the post again, and Grandpa's road has its letters back. But in the first bag there was a line for Hilda, from Ragnar. He has been gone for forty years. "Is the post in?"
+  start: sk_pier
+  place ilse: ilse_door
+  place gunnar: gunnar_work
+  place sune: sune_loft
+  place brynja: nowhere
+  place siv: nowhere
+  place bram: sk_bram
+  place hilda: nowhere
+  place halla: nowhere
+  block raft: 0 0.1 240.6 3.4 0.5 3.4
+  block skiff: 3.4 0.5 245.4 2.6 1 4
+  block raft: -0.6 0.1 250.2 3 0.5 3
+  block pole: 2 1.6 254.4 1.9 1.6 1.9
+  block pole: 0.4 3.1 257.6 2 3.1 2
+  goal: Somebody here ties the knot that's on Hilda's letters. Ask them: Ilse at the first house, Gunnar on the boardwalk, Sune at the net loft.
+  goal if seen ilse_herring, seen gunnar_cant, seen sune_cousin: Three people, three stories. So LOOK: at the boats by the net loft, and behind the chapel.
+  goal if fact same_knot, seen wet_boats: They go out at night. Wait behind the chapel for it to get dark.
+  goal if fact dark_boat, not fact on_brynja: AFTER THAT BOAT! From raft to raft, up the poles, and off the top!
+  goal if fact on_brynja: She'll talk to you. Finish the day.
+  until: fact on_brynja
+
+scene knot_dawn at dawn
+  day: knot
+  @ film
+  @ black on
+  @ light 0.05
+  @ put hilda hilda_desk11
+  @ put halla halla_desk11
+  @ put you you_desk11
+  @ put mail mail_desk11
+  @ face you hilda
+  @ face hilda you
+  @ face halla hilda
+  @ wait 0.6
+  @ black off
+  @ shot 16.6 2.3 -5.8 look 12.8 0.9 -10.4
+  > When I came in on Saturday, Hilda had been there all night. She'd got forty years of post out on the counter. All of it was hers.
+  @ close hilda
+  hilda (tired): Nine hundred and four letters. I wrote them, he sent them back. First: he's alive. Second: they always come in a bundle. Third?
+  @ close you
+  you (thinking): String?
+  @ close hilda
+  hilda (stern): The string is new. The paper is forty years old, and the string is new. What do you see on it?
+  @ sound paper
+  @ close you
+  @ feel you shocked
+  > It was a knot like a small fat bird. I'd undone one of those on Friday. It was on the bag from Fog Point!
+  you (shocked): It's the SAME KNOT!
+  @ close halla
+  halla (worried): Henrik says that it is not one of his. He says that it is how they tie in the Skerries.
+  @ two you hilda
+  you (brave): I'll go! Bram can take me! I'll find out who, and I'll ask them where he IS!
+  @ close hilda
+  @ feel hilda thinking
+  > She was putting her coat on. She did up all the buttons. Then she undid them again, because it was half past five in the morning.
+  hilda (brave): You have until Wednesday. On Wednesday I'm going to look for him myself. In a boat.
+  @ close halla
+  halla (shocked): You've never been in a boat.
+  @ close hilda
+  hilda (calm): No. How hard would you say it is?
+  ! fact ragnar_wrote
+  @ black on
+  @ gone hilda
+  @ gone halla
+  @ gone mail
+  @ light 0.2
+  @ put boat sk_boat
+  @ put bram sk_bram
+  @ put you sk_pier
+  @ put ilse ilse_door
+  @ wait 0.8
+  @ black off
+  @ shot -9 4 119 look 6 1 140
+  > The Skerries are seven islands, with planks in between. Everybody on them had come out to look at us. They were waving.
+  @ close bram
+  bram (happy): Nice people! Lovely people! I used to come every Tuesday! They'll tell you anything you want to know!
+  @ close you
+  @ feel you doubt
+  > After Fog Point I wasn't used to being waved at. I looked behind me.
+  @ gone you
+
+scene ilse_herring with ilse
+  day: knot
+  ilse (happy): There you are! You've missed the seal. It was a very good one. What have you got? Is there one for me?
+  you (brave): I'm looking for somebody who ties a knot. And somebody said that there are boats here at night. Thirteen.
+  ilse (hides, doubt): Boats? No. No, that's herring.
+  you (doubt): With lanterns?
+  ilse (hides, shy): It's the scales. They shine. In a row. It's mostly on weekdays.
+  * [if skill talk] Herring don't have weekdays.
+    ilse (worried): Don't they? ...Ours do. Ask Gunnar. Don't ask him about herring, though, he hasn't heard about the herring.
+    ! xp 20 She can't lie at all
+  * What a lot of herring.
+    ilse (happy): Isn't it! That's just what I say!
+  * How do you know that there are thirteen?
+    ilse (shocked): I didn't say thirteen. You said thirteen. Did I say thirteen?
+  [if skill eyes] > On her window sill there's a row of small brown bottles. They're from a chemist's in a town that's four days away by post.
+  > Her curtain is tied back with a bit of string. The knot looks like a small fat bird.
+
+scene gunnar_cant with gunnar
+  day: knot
+  gunnar (calm): Mind that one. It's a thumb too short.
+  > He's looking at the plank that you're standing on. He goes on looking until you've moved.
+  you (brave): Are there boats going out from here at night?
+  gunnar (hides, stern): Can't say.
+  you (doubt): Because you don't know?
+  gunnar (doubt): Because I can't say.
+  * Ilse says it's herring.
+    gunnar (shocked): Herring?
+    > He puts his saw down, and he thinks about it for a long time.
+    gunnar (tired): Then it's herring.
+  * Who told you not to?
+    gunnar (worried): Can't say that either. You're good at this. Go and do it to Sune.
+  > There's a rope along the new planks, so that nobody falls in. Every knot on it is a small fat bird.
+
+scene sune_cousin with sune
+  day: knot
+  sune (sly): Lights on the water, is it? I had a cousin who saw some lights.
+  you (happy): Where?
+  sune (thinking): He was a great liar, my cousin. He was drunk. And he was from another island. And it was foggy.
+  you (doubt): Has he got a name?
+  sune (hides, warm): Dead, I'm sorry to say. Yes. The herring took him.
+  * [if skill talk] The HERRING?
+    sune (shy): I was told that it was herring. Ilse was round at seven this morning, telling everybody. I had to run to keep up.
+    ! xp 20 They've agreed on it
+  * I'm sorry about your cousin.
+    sune (worried): Thank you. That's kind. I don't like this at all.
+  * Who ties this knot?
+    sune (warm): That one? Everybody. That's a sleeping gull. My gran taught it to my mum. You won't find it anywhere but here.
+    ! fact same_knot
+  > He's got forty metres of net on his knee, and it's all small fat birds.
+  sune (calm): A sleeping gull, that's called. There's nobody ties it but us.
+  ! fact same_knot
+
+# Two things to look at.
+scene wet_boats at spot -25.4 0 176.6 mark
+  day: knot
+  if: seen ilse_herring, seen gunnar_cant, seen sune_cousin
+  > Six rowing boats, bottom up on the grass. It hasn't rained since Wednesday.
+  @ feel you thinking
+  > You put your hand underneath one. It's wet. And there's a number, burned into the wood. It's a 4. The one beside it is a 9.
+  [if skill eyes] > Something has got stuck between the boards. It's a label. "Heart. One a day. Do not get wet."
+  > They go from 2 to 13. There isn't a 1.
+  ! fact thirteen_boats
+  ! xp 30 It isn't herring
+
+scene chapel_wait at spot 3.4 0 233.4 mark
+  day: knot
+  if: seen wet_boats
+  @ film
+  ! evening
+  @ light 0.9
+  @ put you chapel_you
+  @ gone ilse
+  @ face you boat_night11
+  @ shot 8 2.4 231.6 look 1 0.6 246
+  > I sat behind the chapel until I couldn't see my boots. I counted lights. There weren't any. So I listened.
+  @ sound splash
+  @ close you
+  @ feel you thinking
+  > Somebody was rowing. Somebody was rowing very, very well.
+  @ put boat boat_night11
+  @ shot 5 3 236 look 0 0.6 262
+  @ feel you shocked
+  > And out in the middle of the sound a bit of the dark was moving, with no light on it, right past me!
+  @ sound catch
+  @ close you
+  you (brave): HEY! Is that HERRING?
+  > It went faster.
+  ! fact dark_boat
+  ! timer 10 boat_gone: AFTER THAT BOAT! From raft to raft, up the poles!
+
+scene raft_1 at spot 3.4 0.5 245.4 beacon
+  day: knot
+  if: fact dark_boat, not fact on_brynja
+  priority: 5
+  ! xp 10 Over the sound
+  ! timer 8 boat_gone: UP THE POLES! And off the top: hold jump!
+
+scene night_leap at air 0 1.8 269 beacon
+  day: knot
+  if: seen raft_1, not fact on_brynja
+  priority: 6
+  ! timer off
+  ! fact brynja_caught
+  ! xp 80 You caught it
+  ! then on_boat
+
+scene boat_gone at call
+  day: knot
+  @ film
+  @ gone boat
+  @ put you chapel_you
+  @ shot 8 2.4 231.6 look 1 0.6 246
+  @ feel you tired
+  > It was gone. I shouted "HERRING!" after it, in the rudest way I could.
+  @ sound splash
+  > And then, a long way out, somebody laughed so much that they lost an oar.
+  ! xp 30 She came back
+  ! then on_boat
+
+scene on_boat at call
+  day: knot
+  @ film
+  @ light 0.92
+  @ put boat boat_catch11
+  @ put brynja brynja_deck11
+  @ put you you_deck11
+  @ put lantern lamp_deck11
+  @ face you brynja
+  @ face brynja you
+  @ shot 5 2.8 276.6 look 0.8 0.9 272
+  [if fact brynja_caught] > I landed on something soft. It was post. The whole boat was full of post.
+  [if not fact brynja_caught] > She'd come back for me. She said that she couldn't row and laugh at the same time. The whole boat was full of post.
+  @ close brynja
+  brynja (happy): Herring! He told you HERRING? Oh, I'll have to sit down. I AM sitting down. Who ARE you?
+  @ close you
+  you (brave): Ronja. Road 11. And that's a sleeping gull, on that bag!
+  @ close brynja
+  @ feel brynja sly
+  > She put a blanket over it. It was a small blanket.
+  brynja (sly): Road 11's the one with the nineteen doors. We do that one on Fridays. Your grandfather leaves the lamp on for us, and he thinks that we haven't noticed.
+  @ close you
+  @ feel you shocked
+  > That was the Night Post, then. It wasn't one old man with a stick. It was thirteen boats, and it was everybody.
+  you (doubt): There was a letter for Hilda. Somebody put it in our bag. Was it you?
+  @ close brynja
+  @ feel brynja calm
+  > She'd laughed at everything so far. She didn't laugh at that.
+  brynja (calm): I put it in. I tied the bag.
+  you (shocked): Then you KNOW him! Is he here? Is he all right?
+  @ close brynja
+  brynja (tired): He asked me to post a letter, Road 11. So I did. He's never asked me to say where he lives. He's asked me not to.
+  @ two you brynja
+  you (worried): Hilda's going out in a boat on Wednesday! She's never BEEN in a boat!
+  @ close brynja
+  @ feel brynja worried
+  > Brynja looked at the water for a bit. It was black, and it was moving about.
+  brynja (worried): On Wednesday it'll blow. ...I can't tell you. It isn't mine. But there's thirteen of us who have carried for him, and if they all say so, then it isn't only me.
+  @ close you
+  you (thinking): All thirteen?
+  brynja (warm): There's a bell on the chapel roof. Ring it tomorrow. If they come, you can ask them. They don't come for just anybody.
+  ! fact on_brynja
+
+# Bram is going home. What does he tell Hilda?
+scene knot_dusk at dusk
+  day: knot
+  @ film
+  @ light 0.95
+  @ gone boat
+  @ gone lantern
+  @ gone brynja
+  @ put boat sk_boat
+  @ put bram sk_bram
+  @ put you sk_pier
+  @ face bram you
+  @ face you bram
+  @ two you bram
+  bram (warm): I'm off home, then. She'll be standing on the quay, will Hilda. She'll have been standing there since dinner time. What do I say?
+  @ close you
+  @ feel you thinking
+  > I knew who had tied the bag. I knew that somebody had said "don't tell her". I'd got as far as opening my mouth.
+  * [big hilda=told] Say that somebody here knows him.
+    @ close bram
+    bram (worried): Who?
+    you (sad): That I can't tell her. Say that too.
+    @ close bram
+    bram (doubt): She'll have her coat on before I've finished.
+  * [big hilda=kept] Say that I'm still looking.
+    @ close bram
+    bram (doubt): And are you?
+    you (shy): ...Yes.
+    @ close bram
+    bram (calm): Right you are.
+    > Three words. I thought about that afterwards.
+  @ sound bell
+  @ shot -9 4 119 look 6 1 140
+  > When the boat had gone, all the windows on all the islands went dark, one after the other. And then I counted thirteen lanterns.
+  @ close you
+  you (sly): Herring.
+
+deed if chose hilda told: You let Hilda know that somebody in the Skerries knows Ragnar.
+  so: She has her coat on, and she won't take it off.
+deed if chose hilda kept: You didn't tell Hilda that you had found somebody who knows Ragnar.
+  so: She goes on standing on the quay. Bram knows that it wasn't the whole truth.

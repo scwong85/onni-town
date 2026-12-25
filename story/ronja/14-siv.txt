@@ -1,0 +1,272 @@
+# ---- Day 14, Tuesday: a hand-over. What did they ask for? ----
+# The sack is opened in front of the chapel by the people who wrote it. They had asked for a doctor, for Siv, who was six.
+# The run: Sune's heart. The pills are in Brynja's boat, at the far end. They come back from hand to hand.
+
+flag sune_ill
+flag pills_quick
+flag sune_weak
+flag pills_here
+flag doctor_letters
+
+day siv handover: Tuesday: the left leg
+  elsewhere skerries: the Skerries
+  task: none
+  recap: Ragnar stole a rowing boat and started the Night Post, the same winter that he had helped to stop the real one. The reason is in the sack that Onni hid: the Skerries' own letters. Tomorrow Hilda goes out on the sea to find him.
+  start: meet_you12
+  place siv: meet_siv12
+  place gunnar: meet_gunnar12
+  place ilse: meet_ilse12
+  place sune: sune_loft
+  place brynja: brynja_far14
+  place bram: nowhere
+  place hilda: nowhere
+  place halla: nowhere
+  place lindqvist: nowhere
+  block crate: -10 1.2 194 3 1.2 1.4
+  block crate: -14 1.2 241 3 1.2 1.4
+  block crate: -11 1.2 270 3 1.2 1.4
+  block crate: -11 1.2 280 3 1.2 1.4
+  goal: Sune isn't here. Fetch him from the net loft: over the boards to the left.
+  goal if fact sune_ill, not fact pills_here: SUNE'S PILLS! They're in Brynja's boat, on the very last island!
+  goal if fact pills_here: Siv has her mother's letter. Go to her, in front of the chapel.
+  goal if fact doctor_letters: Finish the day. They want to vote again.
+  until: fact doctor_letters
+
+scene siv_dawn14 at dawn
+  day: siv
+  @ film
+  @ light 0.06
+  @ put sack sack_table14
+  @ put siv meet_siv12
+  @ put gunnar meet_gunnar12
+  @ put ilse meet_ilse12
+  @ put you meet_you12
+  @ face siv sack
+  @ face gunnar sack
+  @ face ilse sack
+  @ face you siv
+  @ shot -7 3.4 203.6 look 0.6 1 213
+  > I put the sack down in front of the chapel. They all looked at it, and they left a lot of room.
+  @ close ilse
+  ilse (worried): It's so small. I thought that it'd be bigger. I've been cross with it for forty years.
+  @ close gunnar
+  gunnar (calm): Fifty-one thumbs. By thirty.
+  @ close siv
+  siv (stern): Nobody's opening it till we're all here. Where's Sune?
+  @ close you
+  @ feel you doubt
+  > He'd said that he would be the first.
+  @ gone sack
+
+scene sune_loft14 with sune
+  day: siv
+  @ film
+  @ put sune sune_bed14
+  @ put gunnar gunnar_loft14
+  @ put you you_loft14
+  @ face you sune
+  @ face gunnar sune
+  @ do sune doze
+  @ shot -10.4 2 173 look -14.8 0.8 177
+  > He was sitting against the wall of the net loft, with his net on his knee. He hadn't tied anything. His face was the wrong colour.
+  @ close sune
+  sune (tired): I had a cousin... who had this. It was... his heart...
+  @ close you
+  you (shocked): Where are your PILLS?
+  @ close gunnar
+  @ feel gunnar shocked
+  > Gunnar looked in the bottle. Then he held it upside down.
+  gunnar (worried): They came last night. They're in Brynja's boat. She's at the far end.
+  @ close you
+  you (brave): HOW far?
+  @ close gunnar
+  gunnar (brave): Four hundred and six boots.
+  ! fact sune_ill
+  ! timer 16 pills_slow: SUNE'S PILLS! Over the boards to the chapel, and on!
+
+scene pill_1 at spot -7.6 0 211 beacon
+  day: siv
+  if: fact sune_ill, not fact pills_here
+  priority: 5
+  ! xp 10 On, on!
+  ! timer 12 pills_slow: On! Over the next boards, to the smokehouse!
+
+scene pill_2 at spot -12.6 0 250 beacon
+  day: siv
+  if: seen pill_1, not fact pills_here
+  priority: 6
+  ! xp 10 Nearly there
+  ! timer 12 pills_slow: THE LAST ISLAND! Brynja's there!
+
+scene pill_3 at spot -2 0 291.4 beacon
+  day: siv
+  if: seen pill_2, not fact pills_here
+  priority: 7
+  ! timer off
+  ! fact pills_quick
+  ! xp 60 You found her
+  ! then pills_back
+
+scene pills_slow at call
+  day: siv
+  ! then pills_back
+
+# Back again, from hand to hand.
+scene pills_back at call
+  day: siv
+  @ film
+  @ put brynja brynja_far14
+  @ put you you_far14
+  @ face you brynja
+  @ face brynja you
+  @ shot 4.6 2 288 look -0.2 1 292.4
+  @ close you
+  you (shocked): PILLS! SUNE! PILLS!
+  @ close brynja
+  @ feel brynja shocked
+  > She didn't ask me one thing. She put two fingers in her mouth, and she whistled.
+  @ shot 6 7 280 look -8 0.6 262
+  > And there was somebody on the boards. There was somebody at the end of the next ones. They had come out of their houses, all along, and they were holding out their hands.
+  @ sound catch
+  > It went from Brynja to a boy to a woman with soap on her arms. I've thrown a lot of things in my life. I've never seen anything go like that.
+  @ sound catch
+  @ gone brynja
+  @ put sune sune_bed14
+  @ put gunnar gunnar_loft14
+  @ put you you_loft14
+  @ face you sune
+  @ face gunnar sune
+  @ shot -10.4 2 173 look -14.8 0.8 177
+  [if fact pills_quick] > When I got back he was eating a biscuit.
+  [if fact pills_quick] @ close sune
+  [if fact pills_quick] sune (warm): My cousin got over it as well. He was hungry afterwards.
+  [if not fact pills_quick] > I'd got lost on the way, and it was a long time. When I got back he was lying down, with four coats on him, and Gunnar was holding his hand and measuring it.
+  [if not fact pills_quick] @ close sune
+  [if not fact pills_quick] sune (tired): I'll stay here today. Say that I'd have put my hand up.
+  [if not fact pills_quick] ! fact sune_weak
+  @ close gunnar
+  gunnar (sad): If they'd stopped rowing last week, he'd be dead now.
+  @ feel gunnar sad
+  > It was the longest thing that he'd ever said. He looked as if he wanted it back.
+  ! fact pills_here
+  @ put siv meet_siv12
+  @ put gunnar meet_gunnar12
+  @ gone sune
+  @ put you meet_you12
+
+scene siv_letter with siv
+  day: siv
+  if: fact pills_here
+  priority: 3
+  @ film
+  @ put sack sack_table14
+  @ put siv meet_siv12
+  @ put gunnar meet_gunnar12
+  @ put ilse meet_ilse12
+  @ put brynja meet_brynja12
+  @ put you meet_you12
+  @ face siv you
+  @ face gunnar siv
+  @ face ilse siv
+  @ face brynja siv
+  @ face you siv
+  @ shot -7 3.4 203.6 look 0.6 1 213
+  > There were nine letters in it. The stamp was on the first one. They gave that to Siv, and she gave it to me.
+  @ close siv
+  siv (stern): You read it. You're the post.
+  @ sound paper
+  @ close you
+  @ feel you worried
+  > "To the council of Onni. We don't need flour, we have fish. We need the doctor. It is for our Siv. She's six, and she has a fever in her leg."
+  you (sad): "She's a good girl. She won't complain, so you will have to ask her. Please come today. We'll pay the boat."
+  @ sound heart
+  @ close siv
+  @ feel siv shocked
+  > Nobody looked at her leg. She'd been right. It was worse than if they had.
+  @ close gunnar
+  gunnar (crying): I carried it down to the boat. Mum said run. So I ran.
+  @ close you
+  @ feel you thinking
+  > And then I saw the back of it. There was a stamp there. Received, 30 December. There was something else, in pencil, and it leaned.
+  > So he had opened this sack too. He'd sewn it up again, and hidden it.
+  you (shocked): He's written on it. "Opened 20 January. Dear God." And then it's just a list. "Boat. Bag. Doctor?"
+  @ close brynja
+  brynja (sad): The doctor in Onni said that she didn't sail in January. So he took her bag, and she told him what to do with what was in it.
+  brynja: He came in at four in the morning. He couldn't row. He had no skin on his hands.
+  @ close siv
+  @ feel siv sad
+  siv (sad): He was three weeks too late. For the leg. He was in time for the rest of me.
+  ! fact doctor_letters
+  ! xp 80 Why the Night Post began
+  @ two you siv
+  > She folded it up, and she looked for a pocket to put it in.
+  siv (thinking): He's never told us. He has come here every Tuesday for forty years, and he's asked me how the leg is, and he has never said that he'd had a letter.
+  * Would you have forgiven him?
+    @ close siv
+    siv (doubt): I don't know. Nobody asked me. That's what I'm so angry about.
+    ! trust siv +1
+  * He couldn't say it. Halla couldn't, either.
+    @ close siv
+    siv (tired): It's always so hard for them, isn't it. And I'm the one who's got to sit down.
+  @ gone sack
+
+scene siv_dusk at dusk
+  day: siv
+  @ film
+  @ light 0.9
+  @ put boat boat_n1
+  @ put lantern lamp_n1
+  @ put brynja meet_brynja12
+  @ put siv meet_siv12
+  @ put gunnar meet_gunnar12
+  @ put ilse meet_ilse12
+  [if not fact sune_weak] @ put sune meet_sune12
+  @ put you meet_you12
+  @ face brynja siv
+  @ face gunnar siv
+  @ face ilse siv
+  @ face you siv
+  @ shot -7 3.4 203.6 look 0.6 1 213
+  > They voted again. Nobody said what it was about. Everybody was looking somewhere else.
+  @ close siv
+  @ feel siv thinking
+  siv (thinking): He ought to be asked, that's all. So somebody has got to find him.
+  > And she put up her hand. She put up the one with the stick in it.
+  @ close brynja
+  @ feel brynja crying
+  brynja (warm): Thirteen. ...He sleeps where he happens to be, Road 11. A boathouse. A church.
+  brynja: It's never the same one two nights running. But tomorrow's Wednesday. He'll be off the point here at six, for his bag.
+  [if chose map doctor] @ close you
+  [if chose map doctor] @ feel you worried
+  [if chose map doctor] > I had to tell them then. About the map, and Thursdays, and the doctor in the proper boat. And that it was the end of the lanterns.
+  [if chose map doctor] @ close siv
+  [if chose map doctor] siv (doubt): A doctor. Forty years, and it's Thursday.
+  [if fact three_fined] @ close ilse
+  [if fact three_fined] ilse (worried): I've had a fine. So has number nine. It's more than the boat's worth. I've put it behind the clock.
+  @ close brynja
+  brynja (thinking): There's one more thing. Your Halla would give us a stamp, you said. If we'd have it. What would you do?
+  @ close you
+  @ feel you thinking
+  > They were all looking at me. I was twenty. I'd been in the post for two weeks.
+  * [big boats=day] Take the stamp. Row by day, with a flag.
+    @ close brynja
+    brynja (doubt): With opening hours? And no boat out over wind force six?
+    @ close siv
+    siv (calm): And they'd know our names. That's a good thing and a bad thing.
+    [if chose map doctor] @ close brynja
+    [if chose map doctor] brynja (sly): He said that the NIGHT Post has to stop. He never said a word about days. I do like a man who's so careful.
+  * [big boats=night] Stay as you are. Don't ask anybody.
+    @ close brynja
+    brynja (happy): Ha! That's Road 11 talking!
+    @ close siv
+    siv (doubt): And when there's nobody left who can row?
+    [if chose map doctor] @ close brynja
+    [if chose map doctor] brynja (sly): He's got a map of where we were. We'll have to be somewhere else, then.
+  @ sound bell
+  @ shot 4 4 206 look 4 0.6 196
+  > That night I slept at Ilse's. I woke up at four, because the wind had started.
+
+deed if chose boats day: You told the Night Post to take Halla's stamp and row by day.
+  so: They'll have a flag, and opening hours. Nobody can fine them any more.
+deed if chose boats night: You told the Night Post to stay as it is.
+  so: Nobody gives them orders, and nobody will help them either.
