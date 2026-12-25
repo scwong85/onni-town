@@ -2,7 +2,7 @@
 
 *Who they are, how they move, which button does it, and how to play each one well. No story spoilers.*
 
-The numbers here come from the game's code. For every Stamp, combo and unlock, see [the guide](HELP.md).
+The numbers here come from the game's code. For every Stamp, combo and unlock, see [the guide](HELP.md). To watch the moves instead, press **See moves** under a courier on the select screen.
 
 1. [Buttons](#1-buttons)
 2. [Moving: what everyone can do](#2-moving-what-everyone-can-do)

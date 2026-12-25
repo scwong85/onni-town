@@ -59,6 +59,7 @@ import { createSettings, loadSettings } from './ui/settings';
 import { MapPanel } from './ui/map';
 import { DeliveryList, setColourSafe } from './ui/deliveries';
 import { showTutorial, Tips } from './ui/tutorial';
+import { firstMoves, forgetMoves, movesStage, setMovesAuto, setMoveStage } from './ui/moves';
 import { Guide } from './ui/guide';
 import { HOLD_TO_RETURN, PadNav } from './ui/padnav';
 import type { QuestView as QuestViewT } from './ui/quests';
@@ -258,6 +259,9 @@ async function boot() {
   if (!stored.seeDefault) { stored.seeThrough = true; stored.seeDefault = true; localStorage.setItem('onni.settings', JSON.stringify(stored)); }
   // The wardrobes' live courier (title and evening).
   try { setStage((cv, o) => renderer.turntable(cv, o)); } catch (err) { console.warn('turntable', err); }
+  // "How Wilma moves": opens by itself the first time a courier or a subclass is taken; in browser tests only with `?moves=1`.
+  setMoveStage((cv, courier, look, onPress) => renderer.moveStage(cv, courier, look, onPress), () => input.lastDevice, (courier) => lookOf(save, courier));
+  setMovesAuto(!e2e || params.get('moves') === '1');
   // The evening at home's live pets.
   setPetStage((cv, kind, courier, slot) => renderer.petStage(cv, kind, courier, slot));
   // M27: the Home screen's 3D room (`?room=0` keeps the flat slot grid).
@@ -281,7 +285,7 @@ async function boot() {
     onTutorial: () => { showTutorial(input.lastDevice); },
     guideOn: () => !Guide.isOff(),
     onGuide: (on) => { Guide.setOn(on); guide.enabled = on && (!e2e || params.get('guide') === '1'); },
-    onGuideReplay: () => { Guide.replay(); guide.enabled = !e2e || params.get('guide') === '1'; },
+    onGuideReplay: () => { Guide.replay(); forgetMoves(); guide.enabled = !e2e || params.get('guide') === '1'; },
     // Balancing pass: the last rounds, to copy into a play-test report (save v11).
     onRoundLog: () => { document.getElementById('round-log')?.remove(); showRoundLog(save.meta.roundLog, () => {}); },
   });
@@ -375,6 +379,8 @@ async function boot() {
   const uiLayers = [
     // Play test after A7: the Stamp pop-up sits over everything (the Album, the shop, a pick) and takes the pad first.
     { root: () => document.getElementById('stamp-detail'), close: () => { closeStampDetail(); } },
+    // "How Wilma moves" sits over the courier select, the dawn pick, the shop or the day itself.
+    { root: () => document.getElementById('moves'), close: () => document.getElementById('mv-x')?.click() },
     // Settings draws over every screen (the title page, the shop), so it takes the pad before them.
     { root: () => (settings.panel.classList.contains('show') ? settings.panel : null), close: settings.close },
     // UX PR 3: the Tomorrow dialog sits over the shop and takes the controller first.
@@ -422,7 +428,7 @@ async function boot() {
 
   // The sim is cheap (well under 1 ms a tick), so slow frames catch up: the day clock keeps real time down to
   // about 2 fps instead of slowing whenever rendering drops below 12 fps.
-  const menuOpen = () => Boolean(story?.open) || Boolean(document.getElementById('fb-ask')) || settings.panel.classList.contains('show') || (map.isOpen && !map.isBoard) || Boolean(shop.isOpen);
+  const menuOpen = () => Boolean(story?.open) || Boolean(document.getElementById('moves')) || Boolean(document.getElementById('fb-ask')) || settings.panel.classList.contains('show') || (map.isOpen && !map.isBoard) || Boolean(shop.isOpen);
   let upWas = 0;
   let onTick: (() => void) | null = null; // dev/e2e probe: runs after every sim tick
   const loop = createFixedLoop(() => {
@@ -479,6 +485,7 @@ async function boot() {
 
   if (import.meta.env.DEV || e2e) {
     (window as unknown as Record<string, unknown>).__onni = {
+      moves: movesStage,
       session, input, fps: 0,
       renderInfo: () => renderer.stats(),
       breakdown: () => renderer.breakdown(),
@@ -555,6 +562,9 @@ async function boot() {
     if (e.type === 'goldenHour') { chime(); hud.showGoldenBanner(); music.setGolden(true); window.setTimeout(() => tips.show('golden'), 4800); }
     else if (e.type === 'stamp' && e.playerId === session.localId) {
       hud.flyPick(e.stampId);
+      // Taken a subclass in the middle of a day: what changed, once (the day waits: menuOpen).
+      const taken = roundMode ? getStampDef(e.stampId) : undefined;
+      if (taken?.subclass && taken.courier && taken.style) firstMoves(taken.courier, taken.style);
       // F2: a free-play pick goes into the saved book (an upgrade swaps the copy it replaces).
       if (!roundMode && !fixed && save.free) {
         const stamps = [...save.free.stamps];
@@ -767,6 +777,7 @@ async function boot() {
     if (chapter) setStory(run, chapter);
     saveRun();
     dawn();
+    firstMoves(run.courier); // over the dawn pick, which is there the moment it closes
   }, toTitle, save), 'title');
   /** The courier's colour theme (play test after M17a; M18: the courier of this run). Their own Stamps wear it everywhere. */
   const applyTheme = () => {

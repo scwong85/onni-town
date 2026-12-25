@@ -1,6 +1,6 @@
-# T1: a trailer for Onni town (plan, for review)
+# T1: a trailer for Onni town
 
-Status: **plan, nothing built.** 2026-12-25. **No story spoilers**: every shot is general town life. Nothing here comes from any courier's story, and Fog Point is left out altogether.
+Status: **made, 2026-12-25**: a main cut (75.7 s) and a short cut (17.2 s), 1920×1080 at 30 fps, with `fogpoint.ogg` and a still for the thumbnail. The videos are not in the repository. They were filmed in a changed copy of the game: the soft beam, the lamp's glow, softer stars, light on faces and two extra stacks of crates are not in the game itself. **No story spoilers**: every shot is general town life. Nothing here comes from any courier's story, and Fog Point is left out altogether.
 
 ## 1. The idea
 

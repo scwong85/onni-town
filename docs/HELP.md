@@ -200,6 +200,8 @@ Each flourish adds 10% of the base tip.
 
 **[The courier guide](COURIERS.md)** explains each one in full: moves, buttons, subclasses and how to play them well. This section is the short reference.
 
+**See the moves in the game.** The first time you pick a courier for a round, or hire one in free play, a short animated dialog shows how they move and which buttons to press. The first time you take a subclass, it shows the new move and what you give up. Skip, ✕, Esc or B closes it. To watch again, press **See moves** under the courier on the select screen, or **See the move** by a subclass. With reduced motion on, you step through still pictures instead.
+
 | Courier | Own move | How | Guide |
 |---|---|---|---|
 | Ronja | Vault | Run straight at a low wall, bench or crate | [Ronja](COURIERS.md#4-ronja-the-postie) |

@@ -3,6 +3,8 @@ import * as THREE from 'three';
 import { isDuo, isHeavy } from '../sim/carry';
 import { renderParcelStrips } from './parcelshots';
 import { createTurntable } from './turntable';
+import { createMoveStage } from './movestage';
+import type { MovePress } from './movetrack';
 import { createPetStage } from './petstage';
 import { createHomeRoom, type RoomSlot } from './homeroom';
 import { bondHas } from '../sim/home';
@@ -526,6 +528,17 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
       const variants = getPetDef(kind).variants ?? [];
       const coat = variants.length ? variants[hashStr(`${courier}|0|${slot}|${kind}`) % variants.length]!.colors : {};
       return createPetStage(canvas, kit, kind, coat, courierDefs.find((d) => d.id === courier)?.color);
+    },
+    /** "How Wilma moves": the courier's moves played as little scenes on the canvas given (ui/moves.ts). */
+    moveStage(canvas: HTMLCanvasElement, courier: string, look: Look, onPress?: (down: readonly MovePress[]) => void) {
+      const collar = courierDefs.find((d) => d.id === courier)?.color;
+      return createMoveStage(canvas, kit, opts.assets, {
+        courier: lookOutfit(0, look, courier), npc: npcOutfit, parcel: parcelBuilder(kit, false), ...(onPress ? { onPress } : {}),
+        pet: (kind, slot) => {
+          const variants = getPetDef(kind).variants ?? [];
+          return { coat: variants.length ? variants[hashStr(`${courier}|0|${slot}|${kind}`) % variants.length]!.colors : {}, ...(collar ? { collar } : {}) };
+        },
+      });
     },
     /** M27: the Home screen's room on the canvas given, with the courier's pets in their usual coats and collar. */
     homeRoom(canvas: HTMLCanvasElement, slots: readonly RoomSlot[], pets: readonly { kind: PetKind; courier: string; slot: number }[]) {

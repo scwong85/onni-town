@@ -27,7 +27,7 @@ export const markTutorialSeen = (): void => { try { store()?.setItem(SEEN, '1');
 // ---- Controls, in the player's own words ------------------------------------------------------------
 
 /** The label of an action on a device: the first bound key, or the pad button. */
-const label = (a: Action, device: Device): string => (device === 'gamepad' ? bindingLabel(a, 'gamepad') : keyLabel(keymap().keys[a].find(Boolean) ?? '')) || '—';
+export const actionLabel = (a: Action, device: Device): string => (device === 'gamepad' ? bindingLabel(a, 'gamepad') : keyLabel(keymap().keys[a].find(Boolean) ?? '')) || '—';
 const k = (s: string): string => `<kbd>${s}</kbd>`;
 
 /** What each control does, as [name, how] rows for a device. Pure: used by the page and by the tests. */
@@ -47,8 +47,8 @@ export function controlRows(device: Device): [string, string][] {
       ['Map and quests', 'The buttons at the screen edge. The cog is Settings.'],
     ];
   }
-  const L = (a: Action) => k(label(a, device));
-  const move = device === 'gamepad' ? k('Left stick') : (['up', 'left', 'down', 'right'] as const).map((a) => k(label(a, device))).join(' ');
+  const L = (a: Action) => k(actionLabel(a, device));
+  const move = device === 'gamepad' ? k('Left stick') : (['up', 'left', 'down', 'right'] as const).map((a) => k(actionLabel(a, device))).join(' ');
   const look = device === 'gamepad' ? `${k('Right stick')} (${k('LB')} + right stick zooms)` : `Move the mouse (click the game first). ${k('Wheel')} zooms.`;
   return [
     ['Move', move],
@@ -62,7 +62,7 @@ export function controlRows(device: Device): [string, string][] {
     ['Pets and special', `${L('send')} sends a pet, or uses your subclass's move.`],
     ['Follow a parcel', `${L('follow')} switches which parcel the arrow follows.`],
     ['Map and quests', `${L('map')} map, ${L('quests')} quests and favours.`],
-    ['Pick a Stamp', device === 'gamepad' ? `${k(label('pick1', device))} ${k(label('pick2', device))} ${k(label('pick3', device))}` : `${k(label('pick1', device))} ${k(label('pick2', device))} ${k(label('pick3', device))}, or click a card.`],
+    ['Pick a Stamp', device === 'gamepad' ? `${k(actionLabel('pick1', device))} ${k(actionLabel('pick2', device))} ${k(actionLabel('pick3', device))}` : `${k(actionLabel('pick1', device))} ${k(actionLabel('pick2', device))} ${k(actionLabel('pick3', device))}, or click a card.`],
     ['Settings', `${k(device === 'gamepad' ? 'Start' : 'Esc')}. You can rebind every key there.`],
   ];
 }

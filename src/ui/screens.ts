@@ -1,3 +1,4 @@
+import { firstMoves } from './moves';
 import { stampWords } from './words';
 import { bindingLabel } from '../input/keymap';
 import { bottleStories } from '../sim/finds';
@@ -334,7 +335,7 @@ export function showEvening(o: EveningOptions): { close: () => void; setStatus: 
     root.querySelectorAll<HTMLElement>('[data-filter]').forEach((b) => b.addEventListener('click', keepFocus(() => { const [k, v] = b.dataset.filter!.split(':') as ['status' | 'rarity' | 'who', string]; (stFilter as Record<string, string>)[k] = v; const top = root.scrollTop; render(); root.scrollTop = top; })));
     root.querySelectorAll<HTMLElement>('[data-equip]').forEach((b) => b.addEventListener('click', keepFocus(() => { const n = equipFreeStamp(save, b.dataset.equip!); if (n) { save = n; o.onChange(n); const top = root.scrollTop; render(); root.scrollTop = top; } })));
     root.querySelectorAll<HTMLElement>('[data-unequip]').forEach((b) => b.addEventListener('click', keepFocus(() => { const n = unequipFreeStamp(save, b.dataset.unequip!); if (n) { save = n; o.onChange(n); const top = root.scrollTop; render(); root.scrollTop = top; } })));
-    for (const id of hireable(save.free)) root.querySelector(`#hire-${id}`)?.addEventListener('click', keepFocus(() => { const n = hireCourier(save, id); if (n) { save = n; o.onChange(n); render(); } }));
+    for (const id of hireable(save.free)) root.querySelector(`#hire-${id}`)?.addEventListener('click', keepFocus(() => { const n = hireCourier(save, id); if (n) { save = n; o.onChange(n); render(); firstMoves(id); } }));
     root.querySelectorAll<HTMLElement>('[data-buy]').forEach((b) => b.addEventListener('click', keepFocus(() => { const id = b.dataset.buy!; const n = buyFreeStamp(save, id); if (n) { sold.add(id); save = n; o.onChange(n); render(); } })));
     root.querySelector('#rank-btn')?.addEventListener('click', keepFocus(() => { const s = buyRankTest(save); if (s) { save = s; o.onChange(s); render(); } }));
     for (const p of PROJECTS) root.querySelector(`#restore-${p.id}`)?.addEventListener('click', keepFocus(() => { const s = restore(save, p.id); if (s) { save = s; o.onChange(s); render(); } }));

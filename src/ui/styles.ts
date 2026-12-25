@@ -827,6 +827,31 @@ body.touch .tut-legend { font-size:10.5px; gap:2px; } body.touch .tut-dot { font
 @keyframes coachpulse { 50% { outline-color:#ffb3c0; outline-offset:7px; } }
 @media (max-width:560px) and (orientation:portrait) { .tut-wrap { flex-direction:column; } .tut-wrap .tut-screen { flex:none; width:100%; } }
 
+/* "How Wilma moves": a live little scene beside its words. */
+.moves .mv-card { box-sizing:border-box; width:min(900px,94vw); max-width:min(900px,94vw); max-height:calc(100vh - 24px); overflow-y:auto; padding:16px 20px 14px; text-align:left; border-top:6px solid var(--c); }
+.mv-head { display:flex; align-items:center; justify-content:space-between; gap:12px; } .moves .mv-head h2 { margin:0; font-size:26px; text-align:left; color:var(--c); } .mv-head .btn { margin:0; }
+.mv-main { display:grid; grid-template-columns:minmax(0, 1.65fr) minmax(0, 1fr); gap:16px; margin:10px 0 12px; } .mv-main.plain { grid-template-columns:minmax(0, 1fr); } .mv-main.plain .mv-stage { display:none; }
+.mv-stage { position:relative; aspect-ratio:16/10; border-radius:14px; overflow:hidden; background:linear-gradient(#cfe6f5, #eaf4f8 70%); box-shadow:inset 0 0 0 2px var(--line); }
+.mv-canvas { position:absolute; inset:0; width:100%; height:100%; display:block; }
+.mv-text { display:flex; flex-direction:column; gap:10px; min-width:0; } .mv-words h3 { margin:0 0 8px; font:400 22px var(--display); } .mv-words p { margin:10px 0 0; font-size:15.5px; line-height:1.42; }
+.mv-btns { display:flex; flex-direction:column; gap:8px; } .mv-btn { display:flex; align-items:center; gap:10px; font-size:14.5px; line-height:1.25; }
+.mv-keys { flex:none; display:inline-flex; flex-wrap:nowrap; gap:2px; }
+.moves kbd { display:inline-flex; align-items:center; justify-content:center; min-width:24px; min-height:26px; box-sizing:border-box; padding:1px 7px; border-radius:8px; background:#fff; border:2px solid #33415c66; border-bottom-width:4px; font:800 14px var(--body); transition:transform .06s, background .06s; }
+.moves .mv-keys kbd + kbd { padding:1px 4px; } .moves kbd.pic { min-width:36px; min-height:36px; border-radius:50%; padding:3px 8px; } .moves kbd.pic .ic { width:20px; height:20px; }
+.moves .mv-btn.down kbd { background:var(--accent); border-color:var(--accent-ink); color:#fff; transform:translateY(2px); border-bottom-width:2px; margin-bottom:2px; }
+.moves .mv-cost { margin:0; padding:8px 10px; border-radius:10px; background:#b34a3c1c; color:#8d3426; font-size:14px; line-height:1.35; }
+.mv-foot { display:flex; align-items:center; gap:10px; } .mv-foot .btn { margin:0; } .mv-foot #mv-next { margin-left:auto; min-width:96px; } .mv-foot #mv-prev { order:1; } .mv-foot #mv-next { order:2; } .mv-dots { display:flex; gap:7px; flex:1; justify-content:center; }
+.mv-foot [hidden] { display:none; } .mv-dots i { width:10px; height:10px; border-radius:50%; background:#33415c33; cursor:pointer; } .mv-dots i.on { background:var(--c); transform:scale(1.25); }
+.nr-stage .nr-moves { position:absolute; left:50%; bottom:8px; transform:translateX(-50%); margin:0; white-space:nowrap; } .nr-stage .nr-moves:active:not(:disabled) { transform:translate(-50%, 2px); }
+.nr-sub .nr-sub-move { margin:2px 0 4px; } .sc-card #see-move { margin:4px 0; }
+@media (max-width: 760px), (max-height: 520px) {
+  .moves .mv-card { width:100%; max-width:calc(100vw - 16px); max-height:calc(100vh - 8px); padding:6px calc(12px + env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left)); border-top-width:4px; }
+  .moves .mv-head h2 { font-size:19px; } .mv-main { gap:12px; margin:6px 0; } .mv-words h3 { font-size:17px; margin-bottom:4px; } .mv-words p { font-size:13px; line-height:1.32; margin-top:6px; }
+  .mv-btn { font-size:12.5px; gap:8px; } .mv-btns { gap:5px; } .moves .mv-cost { font-size:12.5px; padding:5px 8px; } .mv-text { gap:6px; } .mv-stage { aspect-ratio:auto; height:min(62vh, 260px); }
+  body.touch .mv-foot .btn { min-height:38px; padding:5px 16px; } .nr-stage .nr-moves, body.touch .nr-stage .nr-moves { bottom:5px; font-size:11px; padding:3px 9px; min-height:28px; } .nr-stage .nr-live { margin-bottom:30px; }
+}
+@media (max-width: 620px) and (orientation: portrait) { .mv-main { grid-template-columns:minmax(0, 1fr); } .mv-stage { height:auto; aspect-ratio:16/10; } }
+
 /* The evening at home (prototype) */
 #home { padding:0 !important; } #home .home-card { box-sizing:border-box; max-width:none; width:100vw; height:100vh; height:100dvh; max-height:none; margin:0; border-radius:0; text-align:left; overflow:auto; padding:14px max(16px, env(safe-area-inset-right)) 0 max(16px, env(safe-area-inset-left)); }
 .home-chip { background:#7a8f6a; } .tmr-chip.home-chip { margin-right:6px; }

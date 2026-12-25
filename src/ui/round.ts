@@ -10,6 +10,7 @@ import { flyToBook } from './stampdetail';
 import { coinSpend, coinTick, pageTurn } from './audio';
 import { COIN, icon } from './icons';
 import { keepFocus, leave } from './feel';
+import { firstMoves, showMoves } from './moves';
 import { bindTryOn, bindWardrobe, clothesHtml, liveStage, type Stage } from './wardrobe';
 /**
  * Round screens (M17): title, new run, dawn pick, the day's briefing, results, the shop between days, the
@@ -246,7 +247,7 @@ export function showNewRun(onStart: (options: RunOptions, seed: number | null, c
       <button class="btn small nr-opt" id="opt-toggle" aria-expanded="false"></button></div>
     <div class="nr-drawer" id="nr-drawer" hidden></div>
     <div class="nr-main">
-      <div class="nr-stage" id="nr-stage">${ls ? '<span id="nr-live-slot"></span>' : '<span id="nr-figure"></span>'}<div class="nr-caption" id="nr-caption"></div></div>
+      <div class="nr-stage" id="nr-stage">${ls ? '<span id="nr-live-slot"></span>' : '<span id="nr-figure"></span>'}<div class="nr-caption" id="nr-caption"></div><button class="btn tiny secondary nr-moves" id="see-moves" data-nav>▶ See moves</button></div>
       <div class="nr-strip couriers" role="radiogroup" aria-label="Courier">${courierDefs.map((d) => `<button class="courier-card" id="courier-${d.id}" role="radio" data-nav style="--c:${d.color};--cs:${d.soft}">
       ${portraits[d.id] ? `<img class="portrait" src="${portraits[d.id]}" alt="">` : `<span class="icon">${d.icon}</span>`}<b>${esc(d.name)}</b><span class="muted">${esc(d.title)}</span></button>`).join('')}</div>
       <div class="nr-go"><button class="btn nr-start" id="start-run">Start the round</button></div>
@@ -299,8 +300,10 @@ export function showNewRun(onStart: (options: RunOptions, seed: number | null, c
         <div class="nr-sub-head"><span class="art-btn" data-stamp="${subclassBadge(courier, st.id)}">${stampSvg(subclassBadge(courier, st.id), 48)}</span><div><b class="nr-sub-name">${esc(st.name)}</b><p class="muted">${esc(stampWords(st.blurb))}</p></div></div>
         <ul class="nr-ranks">${rank(1, SUBCLASS_RANKS[0], st.bonus)}${rank(2, SUBCLASS_RANKS[1], st.capstone)}${rank(3, SUBCLASS_RANKS[2], st.mastery, true)}</ul>
         ${st.cost ? `<p class="bad nr-small"><b>Gives up:</b> ${esc(stampWords(st.cost.blurb))}</p>` : ''}
+        <button class="btn tiny secondary nr-sub-move" id="see-move-${st.id}" data-nav>▶ See the move</button>
         <p class="muted nr-small">Dawn starter: <span class="art-btn" data-stamp="${st.starter}">${stampSvg(st.starter, 22)}</span> ${esc(getStampDef(st.starter).name)}</p></div>`).join('')}</div>` : ''}
       ${hybrid ? `<p class="nr-hybrid"><span class="pill">Generalist</span> <b>Hybrid set · ${esc(hybrid.name)}</b> <span class="muted">(${HYBRID_EACH}+ Stamps of each subclass, no conversion)</span> ${esc(stampWords(hybrid.blurb))}</p>` : ''}`;
+    for (const st of styles) on(subs, `#see-move-${st.id}`, () => showMoves(courier, st.id));
   };
   const aside = () => {
     const c = courierTheme(courier);
@@ -400,6 +403,7 @@ export function showNewRun(onStart: (options: RunOptions, seed: number | null, c
   document.addEventListener('keydown', keys);
   on(root, '#opt-toggle', () => { drawer = !drawer; options(); fit(); });
   on(root, '#back-title', onBack);
+  on(root, '#see-moves', () => showMoves(courier));
   on(root, '#start-run', start);
   strip(); detail(); aside(); options(); fit();
   return { close: () => { document.removeEventListener('keydown', keys); window.removeEventListener('resize', onResize); ls?.stage.dispose(); leave(root); } };
@@ -641,6 +645,7 @@ function subclassCard(run: RunState, sub: ReturnType<typeof subclassOf>): string
         <div><div class="sc-band"><b>${who} is a ${esc(sub.name)}</b> · Rank ${'I'.repeat(rank)} <span class="muted">(${n} Stamps)</span></div><p class="muted">${esc(stampWords(sub.blurb))}</p></div></div>
       <ul class="nr-ranks sc-ladder">${ladder}</ul>
       ${sub.cost ? `<p class="bad nr-small"><b>Gave up:</b> ${esc(stampWords(sub.cost.blurb))}</p>` : ''}
+      <button class="btn tiny secondary" id="see-move" data-nav>▶ See the move</button>
       ${subclassSeals(run, sub)}
       <p class="muted nr-small">Fewer than ${SUBCLASS_RANKS[0]} ${esc(sub.name)} Stamps and you are a generalist again.</p></div>`;
   }
@@ -756,7 +761,8 @@ export function showRoundShop(run: RunState, unlocked: readonly string[], onChan
     }));
     on(root, '#reroll', () => { if (reroll(run, unlocked)) { coinSpend(); onChange(); keep(render); } });
     for (const b of bookList(run.stamps)) on(root, `#remove-${domId(b.id)}`, () => { if (removeStamp(run, b.id)) { onChange(); keep(render); } });
-    for (const st of stylesOf(run.courier)) on(root, `#convert-${st.id}`, () => { if (convert(run, st.id)) { onChange(); keep(render); } });
+    for (const st of stylesOf(run.courier)) on(root, `#convert-${st.id}`, () => { if (convert(run, st.id)) { onChange(); keep(render); firstMoves(run.courier, st.id); } });
+    if (sub) on(root, '#see-move', () => showMoves(run.courier, sub.id));
     on(root, '#shop-done', () => { if (!overSlots(run)) openTomorrow('shop-done'); });
     on(root, '#tomorrow-chip', () => openTomorrow('tomorrow-chip'));
   };
@@ -782,7 +788,7 @@ export function showRoundShop(run: RunState, unlocked: readonly string[], onChan
   const tKey = (e: KeyboardEvent) => {
     if (!root.isConnected) { window.removeEventListener('keydown', tKey, true); return; }
     const tmr = keyIs(e.code, 'seeThrough'), again = keyIs(e.code, 'follow');
-    if ((!tmr && !again) || e.repeat || rebinding() || dialog || e.target instanceof HTMLInputElement || root.querySelector('#event-card')) return;
+    if ((!tmr && !again) || e.repeat || rebinding() || dialog || document.getElementById('moves') || e.target instanceof HTMLInputElement || root.querySelector('#event-card')) return;
     e.stopImmediatePropagation(); e.preventDefault();
     if (again) root.querySelector<HTMLButtonElement>('#reroll:not([disabled])')?.click();
     else openTomorrow('tomorrow-chip');

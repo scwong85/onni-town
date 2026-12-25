@@ -1,5 +1,17 @@
 # Changelog
 
+## 2026-12-25 — A trailer
+
+- Two cuts, 76 and 17 seconds, made after `docs/plans/T1-trailer.md`. The videos are kept outside the repository. No game code changed.
+
+## 2026-12-25 — "How Wilma moves": every courier's moves, played live
+
+- **Pick a courier for the first time and a dialog plays their moves**: two or three short scenes on a loop with the real models, beside a few words and the buttons as you have them bound (keyboard, controller or touch). The buttons light up as the scene presses them. It lies over the dawn pick, so nothing waits for it: Skip, ✕, Esc or B closes it.
+- **The first time you take a subclass, one scene shows the new move and what you give up.** In the middle of a day the day waits.
+- **See them again** with *See moves* under the courier on the select screen, *See the move* at each subclass there and on your subclass card in the shop. Hiring a courier in free play shows their moves once too. Settings' replay of the guided steps brings the dialogs back.
+- With reduced motion the scenes are stills, stepped through by hand.
+- For developers: the scenes are data in `src/data/moves.json`, worked out by `render/movetrack.ts` (no Three.js) and drawn by `render/movestage.ts`; tests hold them to the sim's speeds, distances and gravity. Browser tests get the dialog by itself only with `?moves=1`. `E2E_PORT` picks the port. No save or protocol change (`onni.moves` in local storage keeps what was seen).
+
 ## 2026-12-25 — Story skills that did nothing
 
 - **Seven story skills now do what they say.** Kai's Long slide and Wilma's Big shawl bring the glide they improve. Bruno's No brakes gets him up to speed in half the time and stops him slipping. Siri's Hurdler and The long one bring the momentum they need. Wilma's Room at heel is now *At your heel* (what an animal does there, it does half as well again), and The flock lets her walk through crowds. Points already spent count.
