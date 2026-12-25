@@ -84,6 +84,36 @@
   "lens_whole": "The lens is back in the lighthouse.",
   "lens_chipped": "The lens is back in the lighthouse, with one corner missing.",
   "three_sacks": "There were three sacks of letters. N.P. hid one of them himself. He can't remember where.",
+  "names_sent": "Five people voted to stop the post: Ragnar, Bram, Aarne, Ilmari who winds the clock, and Mr Pip.",
+  "aarne_log": "Aarne saw the flour ship. It waited for four hours and forty minutes, and he wrote it in the log.",
+  "empty_door": "One family that wrote has gone. \"Over the pass. March. In case there's post.\" You still have their answer.",
+  "ship_again": "Onni's mail boat lay off the point in the dark, as the flour ship did.",
+  "three_sent": "Three long means yes. Aarne sent it at last.",
+  "pens": "Lindqvist gave the town a box of pens, for nothing. \"They'd have had an answer from us in three days.\"",
+  "flame": "",
+  "lamp_lit": "",
+  "lamp_time": "",
+  "ashore": "",
+  "faced": "",
+  "taken_in": "",
+  "route_open": "",
+  "boat_hit": "",
+  "boat_safe": "",
+  "one_each": "",
+  "names_left": "",
+  "who_done": "",
+  "line_on": "",
+  "bag_sent": "",
+  "bag_dry": "",
+  "bag_wet": "",
+  "bram_asked": "",
+  "w_pip": "",
+  "w_hilda": "",
+  "w_vesa": "",
+  "w_bram": "",
+  "w_eino": "",
+  "w_rasmus": "",
+  "w_bruno": "",
   "fp_truth": "",
   "roofs": "",
   "on_van": "",
@@ -1727,6 +1757,343 @@
       6.4,
       0.4,
       2
+     ]
+    }
+   ]
+  },
+  {
+   "id": "answers",
+   "shape": "handover",
+   "title": "Tuesday: forty-one answers",
+   "src": "ronja/9-answers.txt:5",
+   "goal": "Get the town to write! Ask at the table, at the school, on the quays. And Aarne has to see his letter, up at the lighthouse.",
+   "recap": "You have Fog Point's letters, forty years late. The town votes tomorrow at six. If Fog Point has taken in one letter from Onni by then, the post office is safe, and so is Grandpa's road. But they send everything back.",
+   "goals": [
+    {
+     "if": {
+      "k": "all",
+      "of": [
+       {
+        "k": "fact",
+        "id": "aarne_log"
+       },
+       {
+        "k": "not",
+        "c": {
+         "k": "fact",
+         "id": "who_done"
+        }
+       }
+      ]
+     },
+     "text": "Ask as many people as you like. Somebody at the table has a question for you, too."
+    },
+    {
+     "if": {
+      "k": "all",
+      "of": [
+       {
+        "k": "fact",
+        "id": "aarne_log"
+       },
+       {
+        "k": "fact",
+        "id": "who_done"
+       }
+      ]
+     },
+     "text": "Ask as many people as you like. When you've got enough answers, tell Halla that you're ready."
+    },
+    {
+     "if": {
+      "k": "fact",
+      "id": "line_on"
+     },
+     "text": "THE BAG! To the cliffs, up the crates, and off the edge to the boat!"
+    },
+    {
+     "if": {
+      "k": "fact",
+      "id": "bag_sent"
+     },
+     "text": "The answers are in the boat. Finish the day when you're ready to go with them."
+    }
+   ],
+   "start": "table_you9",
+   "task": "none",
+   "until": {
+    "k": "fact",
+    "id": "bag_sent"
+   },
+   "places": {
+    "mrs_pip": "table_pip8",
+    "hilda_sorter": "table_hilda8",
+    "halla_post": "table_halla8",
+    "eino_fisher": "eino_net",
+    "old_bram": "boat_bram8",
+    "vesa_teacher": "vesa_school",
+    "aarne_keeper": "aarne_out",
+    "ronja_lindqvist": "lind_canal",
+    "ronja_np": "nowhere",
+    "ronja_bruno": "bruno_street9",
+    "ronja_halme": "nowhere"
+   },
+   "blocks": [
+    {
+     "kind": "crate",
+     "pos": [
+      -14,
+      1.2,
+      -44
+     ],
+     "size": [
+      1.4,
+      1.2,
+      5
+     ]
+    },
+    {
+     "kind": "crate",
+     "pos": [
+      -30.4,
+      1.6,
+      -43.4
+     ],
+     "size": [
+      2,
+      1.6,
+      5
+     ]
+    },
+    {
+     "kind": "crate",
+     "pos": [
+      -67.9,
+      1.25,
+      -52
+     ],
+     "size": [
+      2.4,
+      1.25,
+      3.4
+     ]
+    },
+    {
+     "kind": "crate",
+     "pos": [
+      -71.5,
+      3.75,
+      -53.1
+     ],
+     "size": [
+      2.4,
+      1.25,
+      1.8
+     ]
+    },
+    {
+     "kind": "crate",
+     "pos": [
+      -74.5,
+      6.25,
+      -53.1
+     ],
+     "size": [
+      2.4,
+      1.25,
+      1.8
+     ]
+    }
+   ]
+  },
+  {
+   "id": "light",
+   "shape": "storm",
+   "title": "Wednesday: a ship off the point",
+   "src": "ronja/10-light.txt:5",
+   "goal": "Bram's boat is lying off the rocks, with no light! Out to the lighthouse, over the stones. Find Torsti!",
+   "recap": "The answers are on their way to Fog Point, in a gale, with Aarne in the boat. The town votes at six. And the light on the point has gone out.",
+   "goals": [
+    {
+     "if": {
+      "k": "fact",
+      "id": "flame"
+     },
+     "text": "LIGHT IT! Up round the tower, from plank to plank!"
+    },
+    {
+     "if": {
+      "k": "all",
+      "of": [
+       {
+        "k": "fact",
+        "id": "lamp_lit"
+       },
+       {
+        "k": "not",
+        "c": {
+         "k": "fact",
+         "id": "ashore"
+        }
+       }
+      ]
+     },
+     "text": "THE ROPE! Off the top of the lighthouse, and glide down on to the boat!"
+    },
+    {
+     "if": {
+      "k": "fact",
+      "id": "ashore"
+     },
+     "text": "The post is here. Take it to their doors: Greta, at the smokehouse. Timo, at the second house. Maja, at the fish stall."
+    },
+    {
+     "if": {
+      "k": "all",
+      "of": [
+       {
+        "k": "fact",
+        "id": "taken_in"
+       },
+       {
+        "k": "not",
+        "c": {
+         "k": "seen",
+         "id": "maja_answer"
+        }
+       }
+      ]
+     },
+     "text": "They TOOK one! There's still Maja's, at the fish stall."
+    },
+    {
+     "if": {
+      "k": "all",
+      "of": [
+       {
+        "k": "fact",
+        "id": "taken_in"
+       },
+       {
+        "k": "seen",
+        "id": "maja_answer"
+       }
+      ]
+     },
+     "text": "Six o'clock! Finish the day: the lamp has to tell Onni."
+    }
+   ],
+   "away": {
+    "district": "fogpoint",
+    "name": "Fog Point"
+   },
+   "weather": "gale",
+   "start": "pier_you",
+   "task": "none",
+   "until": {
+    "k": "all",
+    "of": [
+     {
+      "k": "fact",
+      "id": "taken_in"
+     },
+     {
+      "k": "seen",
+      "id": "maja_answer"
+     }
+    ]
+   },
+   "places": {
+    "ronja_torsti": "rock_torsti10",
+    "aarne_keeper": "rock_aarne10",
+    "ronja_greta": "greta_door",
+    "ronja_sanna": "sanna_door",
+    "ronja_timo": "timo_step",
+    "ronja_maja": "pier_maja10",
+    "ronja_np": "np_pier",
+    "mrs_pip": "nowhere",
+    "old_bram": "nowhere",
+    "ronja_lindqvist": "nowhere",
+    "ronja_aatos": "nowhere",
+    "ronja_halme": "nowhere"
+   },
+   "blocks": [
+    {
+     "kind": "crate",
+     "pos": [
+      -92.6,
+      1.85,
+      -378.3
+     ],
+     "size": [
+      2,
+      1.85,
+      1.9
+     ]
+    },
+    {
+     "kind": "plank",
+     "pos": [
+      -94.1,
+      3.7,
+      -382
+     ],
+     "size": [
+      1.9,
+      0.5,
+      2
+     ]
+    },
+    {
+     "kind": "plank",
+     "pos": [
+      -91.7,
+      5.55,
+      -386
+     ],
+     "size": [
+      2,
+      0.5,
+      1.9
+     ]
+    },
+    {
+     "kind": "plank",
+     "pos": [
+      -88.1,
+      7.4,
+      -386
+     ],
+     "size": [
+      2,
+      0.5,
+      1.9
+     ]
+    },
+    {
+     "kind": "plank",
+     "pos": [
+      -86.2,
+      9.25,
+      -383
+     ],
+     "size": [
+      2.2,
+      0.5,
+      2.8
+     ]
+    },
+    {
+     "kind": "plank",
+     "pos": [
+      -90,
+      11.3,
+      -378.8
+     ],
+     "size": [
+      4.4,
+      0.3,
+      2.2
      ]
     }
    ]
@@ -29371,6 +29738,7552 @@
      "next": -1
     }
    ]
+  },
+  {
+   "id": "answers_dawn",
+   "npc": "",
+   "at": "dawn",
+   "src": "ronja/9-answers.txt:32",
+   "days": [
+    "answers"
+   ],
+   "body": [
+    {
+     "steps": [
+      {
+       "cue": {
+        "c": "film"
+       }
+      },
+      {
+       "cue": {
+        "c": "black",
+        "on": true
+       }
+      },
+      {
+       "cue": {
+        "c": "light",
+        "at": 0.06
+       }
+      },
+      {
+       "cue": {
+        "c": "put",
+        "who": "table",
+        "at": "table_box8"
+       }
+      },
+      {
+       "cue": {
+        "c": "put",
+        "who": "mail",
+        "at": "table_mail8"
+       }
+      },
+      {
+       "cue": {
+        "c": "put",
+        "who": "you",
+        "at": "table_you8"
+       }
+      },
+      {
+       "cue": {
+        "c": "put",
+        "who": "halla_post",
+        "at": "table_halla8"
+       }
+      },
+      {
+       "cue": {
+        "c": "put",
+        "who": "hilda_sorter",
+        "at": "table_hilda8"
+       }
+      },
+      {
+       "cue": {
+        "c": "put",
+        "who": "mrs_pip",
+        "at": "table_pip8"
+       }
+      },
+      {
+       "cue": {
+        "c": "face",
+        "who": "you",
+        "to": "halla_post"
+       }
+      },
+      {
+       "cue": {
+        "c": "face",
+        "who": "halla_post",
+        "to": "you"
+       }
+      },
+      {
+       "cue": {
+        "c": "face",
+        "who": "hilda_sorter",
+        "to": "you"
+       }
+      },
+      {
+       "cue": {
+        "c": "face",
+        "who": "mrs_pip",
+        "to": "you"
+       }
+      },
+      {
+       "cue": {
+        "c": "wait",
+        "s": 0.6
+       }
+      },
+      {
+       "cue": {
+        "c": "black",
+        "on": false
+       }
+      },
+      {
+       "cue": {
+        "c": "shot",
+        "from": [
+         5.6,
+         3.1,
+         -45.4
+        ],
+        "look": [
+         1.6,
+         0.9,
+         -49.8
+        ]
+       }
+      },
+      {
+       "who": "",
+       "text": "I'd slept with my face on number twenty-six. It had come off on my cheek, backwards."
+      },
+      {
+       "cue": {
+        "c": "close",
+        "who": "halla_post"
+       }
+      },
+      {
+       "who": "halla_post",
+       "text": "I have written a letter. \"To the people of Fog Point. The post office regrets.\" I can have it copied forty-one times by noon.",
+       "mood": "calm"
+      },
+      {
+       "cue": {
+        "c": "close",
+        "who": "you"
+       }
+      },
+      {
+       "who": "you",
+       "text": "Regrets WHAT?",
+       "mood": "doubt"
+      },
+      {
+       "cue": {
+        "c": "close",
+        "who": "halla_post"
+       }
+      },
+      {
+       "who": "halla_post",
+       "text": "It does not say. That is how one writes them.",
+       "mood": "stern"
+      },
+      {
+       "cue": {
+        "c": "close",
+        "who": "you"
+       }
+      },
+      {
+       "cue": {
+        "c": "feel",
+        "who": "you",
+        "mood": "thinking"
+       }
+      },
+      {
+       "cue": {
+        "c": "sound",
+        "id": "paper"
+       }
+      },
+      {
+       "who": "",
+       "text": "I pulled one out of the heap. \"Can we fetch it ourselves?\" And another. \"What would you want for half a sack?\" And another."
+      },
+      {
+       "who": "you",
+       "text": "They're all QUESTIONS!",
+       "mood": "shocked"
+      },
+      {
+       "cue": {
+        "c": "two",
+        "a": "you",
+        "b": "halla_post"
+       }
+      },
+      {
+       "who": "you",
+       "text": "They didn't ask if you regret. They asked how much for HALF. And nobody's ever told them!",
+       "mood": "brave"
+      },
+      {
+       "cue": {
+        "c": "close",
+        "who": "hilda_sorter"
+       }
+      },
+      {
+       "who": "hilda_sorter",
+       "text": "First: a question wants an answer. Second: forty-one people have asked one. So how many answers is that, would you say?",
+       "mood": "thinking"
+      },
+      {
+       "cue": {
+        "c": "close",
+        "who": "you"
+       }
+      },
+      {
+       "who": "you",
+       "text": "Forty-one! One each! With their NAMES on!",
+       "mood": "happy"
+      },
+      {
+       "do": {
+        "k": "fact",
+        "id": "one_each"
+       }
+      },
+      {
+       "do": {
+        "k": "xp",
+        "by": 60,
+        "why": "You know what they are waiting for"
+       }
+      },
+      {
+       "cue": {
+        "c": "close",
+        "who": "halla_post"
+       }
+      },
+      {
+       "cue": {
+        "c": "feel",
+        "who": "halla_post",
+        "mood": "worried"
+       }
+      },
+      {
+       "who": "",
+       "text": "Halla looked at her letter. Then she turned it over, and there was a lot of room on the back."
+      },
+      {
+       "who": "halla_post",
+       "text": "And who is to write them?",
+       "mood": "worried"
+      },
+      {
+       "cue": {
+        "c": "close",
+        "who": "you"
+       }
+      },
+      {
+       "who": "you",
+       "text": "The ones who didn't.",
+       "mood": "brave"
+      },
+      {
+       "cue": {
+        "c": "shot",
+        "from": [
+         -6,
+         2.2,
+         -43
+        ],
+        "look": [
+         0,
+         1,
+         -49
+        ]
+       }
+      },
+      {
+       "who": "",
+       "text": "The boat had to leave before the wind got up. I had till then. And there was one more letter, which wasn't Onni's to answer. It was Aarne's."
+      },
+      {
+       "cue": {
+        "c": "gone",
+        "who": "you"
+       }
+      }
+     ],
+     "next": -1
+    }
+   ]
+  },
+  {
+   "id": "pip_writes",
+   "npc": "mrs_pip",
+   "at": "talk",
+   "src": "ronja/9-answers.txt:81",
+   "days": [
+    "answers"
+   ],
+   "body": [
+    {
+     "steps": [
+      {
+       "if": {
+        "k": "letter",
+        "id": "grain",
+        "is": "delivered"
+       },
+       "who": "mrs_pip",
+       "text": "I've done hers, dear. I did it on Friday, when you'd gone. I've done it nine times since.",
+       "mood": "sad"
+      },
+      {
+       "if": {
+        "k": "letter",
+        "id": "grain",
+        "is": "delivered"
+       },
+       "who": "",
+       "text": "There's a small yellow shell lying on the envelope, so that it won't blow away."
+      },
+      {
+       "if": {
+        "k": "not",
+        "c": {
+         "k": "letter",
+         "id": "grain",
+         "is": "delivered"
+        }
+       },
+       "who": "mrs_pip",
+       "text": "I read the brown one last night. You'd had that in your bag, dear.",
+       "mood": "tired"
+      },
+      {
+       "if": {
+        "k": "not",
+        "c": {
+         "k": "letter",
+         "id": "grain",
+         "is": "delivered"
+        }
+       },
+       "who": "you",
+       "text": "Yes.",
+       "mood": "sad"
+      },
+      {
+       "if": {
+        "k": "not",
+        "c": {
+         "k": "letter",
+         "id": "grain",
+         "is": "delivered"
+        }
+       },
+       "who": "mrs_pip",
+       "text": "I'd sooner have had it on Friday. I shan't sleep any less, at my age.",
+       "mood": "sad"
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "What did you write?",
+       "to": 2
+      },
+      {
+       "text": "Will you do some more?",
+       "to": 3
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "do": {
+        "k": "fact",
+        "id": "w_pip"
+       }
+      },
+      {
+       "do": {
+        "k": "xp",
+        "by": 20,
+        "why": "Somebody is writing"
+       }
+      }
+     ],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "who": "mrs_pip",
+       "text": "\"Dear Maja. It was full.\" I couldn't get any further than that. So I put the key in.",
+       "mood": "sad"
+      },
+      {
+       "cue": {
+        "c": "sound",
+        "id": "paper"
+       }
+      },
+      {
+       "who": "",
+       "text": "It's the big one. It makes the envelope hang down at one end."
+      },
+      {
+       "if": {
+        "k": "letter",
+        "id": "grain",
+        "is": "delivered"
+       },
+       "do": {
+        "k": "trust",
+        "id": "mrs_pip",
+        "by": 1
+       }
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "mrs_pip",
+       "text": "I knew their boats, you know. They came in on Saturdays. I'll do the ones that had boats.",
+       "mood": "thinking"
+      }
+     ],
+     "next": 1
+    }
+   ]
+  },
+  {
+   "id": "hilda_writes",
+   "npc": "hilda_sorter",
+   "at": "talk",
+   "src": "ronja/9-answers.txt:98",
+   "days": [
+    "answers"
+   ],
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "hilda_sorter",
+       "text": "I've sorted them. Asked for one sack: nineteen. Asked for half: fourteen. Asked only if we were well: how many does that leave?",
+       "mood": "stern"
+      },
+      {
+       "who": "you",
+       "text": "Eight.",
+       "mood": "thinking"
+      },
+      {
+       "who": "hilda_sorter",
+       "text": "Eight people were hungry, and wrote to ask how WE were.",
+       "mood": "sad"
+      },
+      {
+       "if": {
+        "k": "letter",
+        "id": "tin",
+        "is": "delivered"
+       },
+       "who": "hilda_sorter",
+       "text": "I'll take those. I've written nine hundred and four letters to a man who didn't answer. I know how one starts.",
+       "mood": "calm"
+      },
+      {
+       "if": {
+        "k": "letter",
+        "id": "tin",
+        "is": "returned"
+       },
+       "who": "hilda_sorter",
+       "text": "I'll take four. It takes me longer than it did. Somebody I write to has never said what he thinks of my letters. You wouldn't know about that?",
+       "mood": "doubt"
+      },
+      {
+       "if": {
+        "k": "letter",
+        "id": "tin",
+        "is": "returned"
+       },
+       "who": "you",
+       "text": "No.",
+       "mood": "shy"
+      },
+      {
+       "if": {
+        "k": "all",
+        "of": [
+         {
+          "k": "not",
+          "c": {
+           "k": "letter",
+           "id": "tin",
+           "is": "delivered"
+          }
+         },
+         {
+          "k": "not",
+          "c": {
+           "k": "letter",
+           "id": "tin",
+           "is": "returned"
+          }
+         }
+        ]
+       },
+       "who": "hilda_sorter",
+       "text": "I'll take four. It takes me longer than it did.",
+       "mood": "calm"
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "Do you say that it's in order? First, second?",
+       "to": 2
+      },
+      {
+       "text": "Tell them that you noticed.",
+       "to": 3
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "do": {
+        "k": "fact",
+        "id": "w_hilda"
+       }
+      },
+      {
+       "do": {
+        "k": "xp",
+        "by": 20,
+        "why": "Somebody is writing"
+       }
+      }
+     ],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "who": "hilda_sorter",
+       "text": "First: no. Is there a second?",
+       "mood": "thinking"
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "hilda_sorter",
+       "text": "That's a hard thing to file, girl. \"I noticed.\" Under what?",
+       "mood": "sad"
+      },
+      {
+       "do": {
+        "k": "trust",
+        "id": "hilda_sorter",
+        "by": 1
+       }
+      }
+     ],
+     "next": 1
+    }
+   ]
+  },
+  {
+   "id": "who_decided",
+   "npc": "halla_post",
+   "at": "talk",
+   "src": "ronja/9-answers.txt:116",
+   "days": [
+    "answers"
+   ],
+   "priority": 3,
+   "body": [
+    {
+     "steps": [
+      {
+       "cue": {
+        "c": "film"
+       }
+      },
+      {
+       "cue": {
+        "c": "put",
+        "who": "halla_post",
+        "at": "table_halla8"
+       }
+      },
+      {
+       "cue": {
+        "c": "put",
+        "who": "you",
+        "at": "table_you8"
+       }
+      },
+      {
+       "cue": {
+        "c": "face",
+        "who": "you",
+        "to": "halla_post"
+       }
+      },
+      {
+       "cue": {
+        "c": "face",
+        "who": "halla_post",
+        "to": "you"
+       }
+      },
+      {
+       "cue": {
+        "c": "two",
+        "a": "you",
+        "b": "halla_post"
+       }
+      },
+      {
+       "who": "halla_post",
+       "text": "There is one here that I do not know how to do.",
+       "mood": "worried"
+      },
+      {
+       "cue": {
+        "c": "close",
+        "who": "you"
+       }
+      },
+      {
+       "cue": {
+        "c": "sound",
+        "id": "paper"
+       }
+      },
+      {
+       "cue": {
+        "c": "feel",
+        "who": "you",
+        "mood": "thinking"
+       }
+      },
+      {
+       "who": "",
+       "text": "It was four lines, in very big letters. \"I am nineteen and I am the oldest one left at home. WHO decides this? I want the NAMES. Greta.\""
+      },
+      {
+       "cue": {
+        "c": "close",
+        "who": "halla_post"
+       }
+      },
+      {
+       "who": "halla_post",
+       "text": "I have the paper. I found it in my first year. There are five names on it.",
+       "mood": "tired"
+      },
+      {
+       "cue": {
+        "c": "shot",
+        "from": [
+         5,
+         2.4,
+         -46
+        ],
+        "look": [
+         2,
+         1,
+         -49.6
+        ]
+       }
+      },
+      {
+       "cue": {
+        "c": "feel",
+        "who": "mrs_pip",
+        "mood": "worried"
+       }
+      },
+      {
+       "who": "",
+       "text": "Mrs Pip had stopped writing. She didn't look up."
+      },
+      {
+       "cue": {
+        "c": "close",
+        "who": "halla_post"
+       }
+      },
+      {
+       "if": {
+        "k": "chose",
+        "id": "told",
+        "is": "yes"
+       },
+       "who": "halla_post",
+       "text": "You told me what was behind that wall. So I'll tell you what is on this. Ragnar. Bram. Aarne. Ilmari, who winds the clock. And Mr Pip.",
+       "mood": "sad"
+      },
+      {
+       "if": {
+        "k": "chose",
+        "id": "told",
+        "is": "no"
+       },
+       "who": "halla_post",
+       "text": "You did not tell me what was behind that wall. I'll tell you what is on this, all the same. Ragnar. Bram. Aarne. Ilmari, who winds the clock. And Mr Pip.",
+       "mood": "sad"
+      },
+      {
+       "cue": {
+        "c": "two",
+        "a": "you",
+        "b": "halla_post"
+       }
+      },
+      {
+       "who": "you",
+       "text": "Three of them live here. They'd be... Greta SHOUTS, Halla.",
+       "mood": "doubt"
+      },
+      {
+       "cue": {
+        "c": "close",
+        "who": "halla_post"
+       }
+      },
+      {
+       "who": "halla_post",
+       "text": "You know those people over there. I do not. What do I write?",
+       "mood": "worried"
+      },
+      {
+       "cue": {
+        "c": "two",
+        "a": "you",
+        "b": "halla_post"
+       }
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "All five. She asked who.",
+       "to": 2,
+       "big": {
+        "id": "five",
+        "is": "named"
+       }
+      },
+      {
+       "text": "Write \"the council\". Leave the names out.",
+       "to": 3,
+       "big": {
+        "id": "five",
+        "is": "left"
+       }
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "cue": {
+        "c": "close",
+        "who": "halla_post"
+       }
+      },
+      {
+       "who": "halla_post",
+       "text": "I will do some of the others now. There is nobody at the counter. I have put up a sign.",
+       "mood": "calm"
+      },
+      {
+       "cue": {
+        "c": "close",
+        "who": "you"
+       }
+      },
+      {
+       "cue": {
+        "c": "feel",
+        "who": "you",
+        "mood": "shocked"
+       }
+      },
+      {
+       "who": "",
+       "text": "She has never put up a sign."
+      },
+      {
+       "do": {
+        "k": "fact",
+        "id": "who_done"
+       }
+      },
+      {
+       "do": {
+        "k": "xp",
+        "by": 40,
+        "why": "Greta has her answer"
+       }
+      },
+      {
+       "cue": {
+        "c": "gone",
+        "who": "you"
+       }
+      }
+     ],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "do": {
+        "k": "big",
+        "id": "five",
+        "is": "named"
+       }
+      },
+      {
+       "cue": {
+        "c": "close",
+        "who": "halla_post"
+       }
+      },
+      {
+       "who": "halla_post",
+       "text": "Then she shall have it.",
+       "mood": "brave"
+      },
+      {
+       "who": "",
+       "text": "She wrote them down one under the other. She pressed so hard that the table moved."
+      },
+      {
+       "cue": {
+        "c": "close",
+        "who": "mrs_pip"
+       }
+      },
+      {
+       "who": "mrs_pip",
+       "text": "It's Aksel with a K, dear. Aksel Pip. He'd want it right.",
+       "mood": "sad"
+      },
+      {
+       "do": {
+        "k": "fact",
+        "id": "names_sent"
+       }
+      },
+      {
+       "do": {
+        "k": "trust",
+        "id": "halla_post",
+        "by": 1
+       }
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "do": {
+        "k": "big",
+        "id": "five",
+        "is": "left"
+       }
+      },
+      {
+       "cue": {
+        "c": "close",
+        "who": "halla_post"
+       }
+      },
+      {
+       "cue": {
+        "c": "feel",
+        "who": "halla_post",
+        "mood": "doubt"
+       }
+      },
+      {
+       "who": "",
+       "text": "She wrote it. It's a short word. She sat and looked at it for longer than it took to write."
+      },
+      {
+       "cue": {
+        "c": "close",
+        "who": "mrs_pip"
+       }
+      },
+      {
+       "who": "mrs_pip",
+       "text": "Thank you, dear.",
+       "mood": "tired"
+      },
+      {
+       "do": {
+        "k": "fact",
+        "id": "names_left"
+       }
+      },
+      {
+       "do": {
+        "k": "trust",
+        "id": "mrs_pip",
+        "by": 1
+       }
+      }
+     ],
+     "next": 1
+    }
+   ]
+  },
+  {
+   "id": "bram_writes",
+   "npc": "old_bram",
+   "at": "talk",
+   "src": "ronja/9-answers.txt:169",
+   "days": [
+    "answers"
+   ],
+   "priority": 3,
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "old_bram",
+       "text": "WRITING, is it? Best hand on this coast! I once wrote a...",
+       "mood": "happy"
+      },
+      {
+       "cue": {
+        "c": "feel",
+        "who": "old_bram",
+        "mood": "sad"
+       }
+      },
+      {
+       "who": "",
+       "text": "You hold out one. It says: \"We have a boat. We can fetch it.\" He reads it, and he looks at a rope."
+      },
+      {
+       "who": "old_bram",
+       "text": "Six of these.",
+       "mood": "sad"
+      },
+      {
+       "who": "you",
+       "text": "Six what?",
+       "mood": "doubt"
+      },
+      {
+       "who": "old_bram",
+       "text": "Had boats. So did I.",
+       "mood": "sad"
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "She never broke. Write that.",
+       "to": 2
+      },
+      {
+       "text": "You could go over and SAY it.",
+       "to": 3
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "do": {
+        "k": "fact",
+        "id": "w_bram"
+       }
+      },
+      {
+       "do": {
+        "k": "xp",
+        "by": 20,
+        "why": "Somebody is writing"
+       }
+      }
+     ],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "who": "old_bram",
+       "text": "Just that?",
+       "mood": "doubt"
+      },
+      {
+       "who": "you",
+       "text": "Just that. With your name.",
+       "mood": "brave"
+      },
+      {
+       "who": "",
+       "text": "He writes it six times. It's three words, and after that comes \"Bram\", very small."
+      },
+      {
+       "do": {
+        "k": "trust",
+        "id": "old_bram",
+        "by": 1
+       }
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "cue": {
+        "c": "feel",
+        "who": "old_bram",
+        "mood": "shocked"
+       }
+      },
+      {
+       "who": "",
+       "text": "He looks round at the mail boat. She's got weed on the ropes, forty years of it."
+      },
+      {
+       "who": "old_bram",
+       "text": "Three knots, I did.",
+       "mood": "thinking"
+      },
+      {
+       "who": "",
+       "text": "Then he takes the pencil out of your hand, and he does six."
+      },
+      {
+       "do": {
+        "k": "fact",
+        "id": "bram_asked"
+       }
+      }
+     ],
+     "next": 1
+    }
+   ]
+  },
+  {
+   "id": "eino_writes",
+   "npc": "eino_fisher",
+   "at": "talk",
+   "src": "ronja/9-answers.txt:192",
+   "days": [
+    "answers"
+   ],
+   "priority": 3,
+   "body": [
+    {
+     "steps": [
+      {
+       "cue": {
+        "c": "feel",
+        "who": "eino_fisher",
+        "mood": "calm"
+       }
+      },
+      {
+       "who": "",
+       "text": "You tell him what it's for. He wipes his hand on his trousers, and holds it out for the pencil."
+      },
+      {
+       "who": "you",
+       "text": "You were six. You don't have to. It wasn't you.",
+       "mood": "warm"
+      },
+      {
+       "who": "eino_fisher",
+       "text": "No.",
+       "mood": "calm"
+      },
+      {
+       "who": "",
+       "text": "He takes the ones that children wrote. There are four of them. He puts the same thing on every one, and gives them back."
+      },
+      {
+       "who": "",
+       "text": "\"I was hungry here as well. I never knew you were. Eino.\""
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "That's the best one yet.",
+       "to": 2
+      },
+      {
+       "text": "That's three whole sentences, Eino.",
+       "to": 3
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "do": {
+        "k": "fact",
+        "id": "w_eino"
+       }
+      },
+      {
+       "do": {
+        "k": "xp",
+        "by": 20,
+        "why": "Somebody is writing"
+       }
+      }
+     ],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "who": "eino_fisher",
+       "text": "Cold out. Go on.",
+       "mood": "shy"
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "eino_fisher",
+       "text": "Two.",
+       "mood": "doubt"
+      }
+     ],
+     "next": 1
+    }
+   ]
+  },
+  {
+   "id": "vesa_writes",
+   "npc": "vesa_teacher",
+   "at": "talk",
+   "src": "ronja/9-answers.txt:208",
+   "days": [
+    "answers"
+   ],
+   "priority": 3,
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "vesa_teacher",
+       "text": "Forty years late? We can do that, we're always... feet, Otto... how many can I have?",
+       "mood": "happy"
+      },
+      {
+       "who": "you",
+       "text": "How many have you GOT?",
+       "mood": "happy"
+      },
+      {
+       "who": "vesa_teacher",
+       "text": "Nine who can write. Ten with Otto.",
+       "mood": "thinking"
+      },
+      {
+       "cue": {
+        "c": "sound",
+        "id": "paper"
+       }
+      },
+      {
+       "who": "",
+       "text": "It takes the time that it takes nine people to find a pencil. Then there are nine letters, and one of them has a horse on it."
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "Can I read one?",
+       "to": 2
+      },
+      {
+       "text": "What did you tell them?",
+       "to": 3
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "who": "",
+       "text": "There's a tenth one, folded very small. It says \"sorry from Otto\", and a drawing of the inside of a granary."
+      },
+      {
+       "do": {
+        "k": "fact",
+        "id": "w_vesa"
+       }
+      },
+      {
+       "do": {
+        "k": "xp",
+        "by": 20,
+        "why": "Somebody is writing"
+       }
+      }
+     ],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "who": "",
+       "text": "\"Dear Fog Point. I am eight. If I had a sack I would give you it. What did you have for lunch instead?\""
+      },
+      {
+       "who": "vesa_teacher",
+       "text": "I didn't help them. I'd have said it was too... I'd have crossed that out.",
+       "mood": "sad"
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "vesa_teacher",
+       "text": "What happened. I thought there'd be questions. There was just one. \"Why didn't you write back?\" ...I've only been here nine years.",
+       "mood": "doubt"
+      }
+     ],
+     "next": 1
+    }
+   ]
+  },
+  {
+   "id": "rasmus_writes",
+   "npc": "rasmus_clerk",
+   "at": "talk",
+   "src": "ronja/9-answers.txt:225",
+   "days": [
+    "answers"
+   ],
+   "priority": 3,
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "rasmus_clerk",
+       "text": "Okay, so I've done one! It's eleven pages! It was going to be \"yes, we got it\", and then I thought, they'll want to know about the rack!",
+       "mood": "happy"
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "Eleven pages is a parcel, Rasmus.",
+       "to": 2
+      },
+      {
+       "text": "They've waited forty years. Give them eleven pages.",
+       "to": 3
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "who": "rasmus_clerk",
+       "text": "I've got a short one as well. It says \"I'm sorry it was behind a rack.\" Is that enough? Is it? I'll do another.",
+       "mood": "thinking"
+      },
+      {
+       "do": {
+        "k": "fact",
+        "id": "w_rasmus"
+       }
+      },
+      {
+       "do": {
+        "k": "xp",
+        "by": 20,
+        "why": "Somebody is writing"
+       }
+      }
+     ],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "who": "rasmus_clerk",
+       "text": "Is it? I could take out the mouse. No. The mouse is important.",
+       "mood": "doubt"
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "rasmus_clerk",
+       "text": "That's what I thought! That's page nine!",
+       "mood": "happy"
+      },
+      {
+       "do": {
+        "k": "trust",
+        "id": "rasmus_clerk",
+        "by": 1
+       }
+      }
+     ],
+     "next": 1
+    }
+   ]
+  },
+  {
+   "id": "lind_pens",
+   "npc": "ronja_lindqvist",
+   "at": "talk",
+   "src": "ronja/9-answers.txt:239",
+   "days": [
+    "answers"
+   ],
+   "if": {
+    "k": "fact",
+    "id": "got_sack"
+   },
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "ronja_lindqvist",
+       "text": "Good morning, Ronja. I hear that people are writing. You'll run out of pens.",
+       "mood": "calm"
+      },
+      {
+       "who": "",
+       "text": "He's holding a box of them. They're good ones. They've got the company's name on."
+      },
+      {
+       "who": "you",
+       "text": "What do you want for them?",
+       "mood": "angry"
+      },
+      {
+       "who": "ronja_lindqvist",
+       "text": "Nothing. If somebody writes to us, they have an answer in three days. It's usually no. But they have it.",
+       "mood": "calm"
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "Thank you. I'll take them.",
+       "to": 2
+      },
+      {
+       "text": "They'd have had an answer from YOU in three days?",
+       "to": 3
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "if": {
+        "k": "fact",
+        "id": "one_missing"
+       },
+       "who": "",
+       "text": "The corner of an old envelope is sticking out of his pocket. He sees you looking. He buttons it."
+      }
+     ],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "who": "ronja_lindqvist",
+       "text": "You're welcome. Do tell them who gave you the pens.",
+       "mood": "thinking"
+      },
+      {
+       "do": {
+        "k": "fact",
+        "id": "pens"
+       }
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "ronja_lindqvist",
+       "text": "Yes. \"We regret that we can't help you.\" And then they'd have written to somebody else, in time.",
+       "mood": "sad"
+      },
+      {
+       "who": "",
+       "text": "That was the worst thing that anybody said all day, and he was only being accurate."
+      }
+     ],
+     "next": 1
+    }
+   ]
+  },
+  {
+   "id": "bruno_writes",
+   "npc": "ronja_bruno",
+   "at": "talk",
+   "src": "ronja/9-answers.txt:254",
+   "days": [
+    "answers"
+   ],
+   "priority": 2,
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "ronja_bruno",
+       "text": "Can't spell.",
+       "mood": "thinking"
+      },
+      {
+       "who": "you",
+       "text": "What would you say, if you could?",
+       "mood": "warm"
+      },
+      {
+       "who": "ronja_bruno",
+       "text": "\"I carried it. I didn't ask.\"",
+       "mood": "sad"
+      },
+      {
+       "who": "",
+       "text": "You write it down for him. He looks at it from quite a long way off. Then he carries the empty mail sacks in, all of them, in one go."
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "That isn't one of the forty-one, Bruno.",
+       "to": 2
+      },
+      {
+       "text": "Will you stand in the line, when the boat goes?",
+       "to": 3
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "do": {
+        "k": "fact",
+        "id": "w_bruno"
+       }
+      }
+     ],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "who": "ronja_bruno",
+       "text": "No. Put it in.",
+       "mood": "calm"
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "ronja_bruno",
+       "text": "I'm stood.",
+       "mood": "calm"
+      }
+     ],
+     "next": 1
+    }
+   ]
+  },
+  {
+   "id": "aarne_reads",
+   "npc": "aarne_keeper",
+   "at": "talk",
+   "src": "ronja/9-answers.txt:268",
+   "days": [
+    "answers"
+   ],
+   "priority": 3,
+   "body": [
+    {
+     "steps": [
+      {
+       "cue": {
+        "c": "film"
+       }
+      },
+      {
+       "cue": {
+        "c": "put",
+        "who": "aarne_keeper",
+        "at": "aarne_out"
+       }
+      },
+      {
+       "cue": {
+        "c": "put",
+        "who": "you",
+        "at": "aarne_you9"
+       }
+      },
+      {
+       "cue": {
+        "c": "face",
+        "who": "you",
+        "to": "aarne_keeper"
+       }
+      },
+      {
+       "cue": {
+        "c": "face",
+        "who": "aarne_keeper",
+        "to": "you"
+       }
+      },
+      {
+       "cue": {
+        "c": "shot",
+        "from": [
+         -80.8,
+         9.2,
+         -56.6
+        ],
+        "look": [
+         -86,
+         8.5,
+         -62
+        ]
+       }
+      },
+      {
+       "who": "aarne_keeper",
+       "text": "Wind north-west, rising. Glass falling. You've been running.",
+       "mood": "calm"
+      },
+      {
+       "cue": {
+        "c": "close",
+        "who": "you"
+       }
+      },
+      {
+       "if": {
+        "k": "chose",
+        "id": "order",
+        "is": "told"
+       },
+       "who": "you",
+       "text": "You know that he knows.",
+       "mood": "worried"
+      },
+      {
+       "if": {
+        "k": "chose",
+        "id": "order",
+        "is": "spared"
+       },
+       "who": "you",
+       "text": "I've got something from Torsti. It's a bit late.",
+       "mood": "worried"
+      },
+      {
+       "cue": {
+        "c": "close",
+        "who": "aarne_keeper"
+       }
+      },
+      {
+       "if": {
+        "k": "chose",
+        "id": "order",
+        "is": "told"
+       },
+       "who": "aarne_keeper",
+       "text": "I KNOW IT WAS YOU. GOOD NIGHT. Sunday, 2200 to 2201. It's in the log.",
+       "mood": "sad"
+      },
+      {
+       "if": {
+        "k": "chose",
+        "id": "order",
+        "is": "spared"
+       },
+       "who": "aarne_keeper",
+       "text": "Torsti doesn't write. He signals.",
+       "mood": "doubt"
+      },
+      {
+       "cue": {
+        "c": "sound",
+        "id": "paper"
+       }
+      },
+      {
+       "who": "",
+       "text": "I gave it to him. He held it out at arm's length, and then he went and stood where there was more light."
+      },
+      {
+       "cue": {
+        "c": "close",
+        "who": "aarne_keeper"
+       }
+      },
+      {
+       "who": "aarne_keeper",
+       "text": "\"Can I light it for that one night. If it's yes, give me three long.\"",
+       "mood": "doubt"
+      },
+      {
+       "cue": {
+        "c": "close",
+        "who": "you"
+       }
+      },
+      {
+       "who": "you",
+       "text": "It was in the sack. \"By hand\", it says. Nobody ever brought it up to you.",
+       "mood": "sad"
+      },
+      {
+       "cue": {
+        "c": "shot",
+        "from": [
+         -82.8,
+         8.9,
+         -58.4
+        ],
+        "look": [
+         -86.2,
+         8.5,
+         -62.2
+        ]
+       }
+      },
+      {
+       "cue": {
+        "c": "feel",
+        "who": "aarne_keeper",
+        "mood": "calm"
+       }
+      },
+      {
+       "who": "",
+       "text": "He didn't say anything. He went in. He came out with an old log, and found the page, and gave it to me."
+      },
+      {
+       "cue": {
+        "c": "close",
+        "who": "you"
+       }
+      },
+      {
+       "cue": {
+        "c": "feel",
+        "who": "you",
+        "mood": "thinking"
+       }
+      },
+      {
+       "who": "",
+       "text": "\"12 December. Clear. 2130, ship standing off Fog Point. No light there. 2200, two short, one long.\""
+      },
+      {
+       "cue": {
+        "c": "feel",
+        "who": "you",
+        "mood": "shocked"
+       }
+      },
+      {
+       "who": "",
+       "text": "\"0210, ship gone south.\""
+      },
+      {
+       "who": "you",
+       "text": "You SAW it!",
+       "mood": "shocked"
+      },
+      {
+       "cue": {
+        "c": "close",
+        "who": "aarne_keeper"
+       }
+      },
+      {
+       "who": "aarne_keeper",
+       "text": "Four hours and forty minutes. I thought, he'll light it. He's not a fool. He'll light it, whatever they've told him.",
+       "mood": "sad"
+      },
+      {
+       "cue": {
+        "c": "feel",
+        "who": "aarne_keeper",
+        "mood": "crying"
+       }
+      },
+      {
+       "who": "aarne_keeper",
+       "text": "He was waiting for me.",
+       "mood": "sad"
+      },
+      {
+       "cue": {
+        "c": "two",
+        "a": "you",
+        "b": "aarne_keeper"
+       }
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "It's only three long. You could still do it.",
+       "to": 2
+      },
+      {
+       "text": "Come over with us tonight.",
+       "to": 3
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "cue": {
+        "c": "close",
+        "who": "aarne_keeper"
+       }
+      },
+      {
+       "who": "",
+       "text": "He turned round, and he looked in at the lamp. You'd have thought that he was going to ask IT."
+      },
+      {
+       "who": "aarne_keeper",
+       "text": "It's at 2200. You'd tell them that? Every night.",
+       "mood": "worried"
+      },
+      {
+       "do": {
+        "k": "fact",
+        "id": "aarne_log"
+       }
+      },
+      {
+       "do": {
+        "k": "xp",
+        "by": 60,
+        "why": "Aarne has his letter"
+       }
+      },
+      {
+       "cue": {
+        "c": "gone",
+        "who": "you"
+       }
+      }
+     ],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "who": "aarne_keeper",
+       "text": "Forty years late, that's a signal to nobody. The ship's gone.",
+       "mood": "thinking"
+      },
+      {
+       "who": "you",
+       "text": "He's still there.",
+       "mood": "brave"
+      },
+      {
+       "do": {
+        "k": "trust",
+        "id": "aarne_keeper",
+        "by": 1
+       }
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "aarne_keeper",
+       "text": "I've not been off this rock since. Somebody's got to do the light.",
+       "mood": "doubt"
+      },
+      {
+       "who": "you",
+       "text": "You could ask somebody!",
+       "mood": "brave"
+      }
+     ],
+     "next": 1
+    }
+   ]
+  },
+  {
+   "id": "aarne_after",
+   "npc": "aarne_keeper",
+   "at": "talk",
+   "src": "ronja/9-answers.txt:318",
+   "days": [
+    "answers"
+   ],
+   "if": {
+    "k": "seen",
+    "id": "aarne_reads"
+   },
+   "repeat": true,
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "aarne_keeper",
+       "text": "Meri's painted this lamp eleven times. She might know how it works.",
+       "mood": "thinking"
+      }
+     ],
+     "next": -1
+    }
+   ]
+  },
+  {
+   "id": "halla_ready",
+   "npc": "halla_post",
+   "at": "talk",
+   "src": "ronja/9-answers.txt:325",
+   "days": [
+    "answers"
+   ],
+   "if": {
+    "k": "all",
+    "of": [
+     {
+      "k": "fact",
+      "id": "aarne_log"
+     },
+     {
+      "k": "fact",
+      "id": "who_done"
+     },
+     {
+      "k": "not",
+      "c": {
+       "k": "fact",
+       "id": "line_on"
+      }
+     }
+    ]
+   },
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "halla_post",
+       "text": "He is under the cliffs with the boat, and he has asked me twice what he is waiting for. Is that all of them?",
+       "mood": "worried"
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "That's all of them. Close the bag!",
+       "to": 2
+      },
+      {
+       "text": "Not yet. There's somebody else I want to ask.",
+       "to": 3
+      }
+     ]
+    },
+    {
+     "steps": [],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "do": {
+        "k": "fact",
+        "id": "line_on"
+       }
+      },
+      {
+       "do": {
+        "k": "then",
+        "id": "line_start"
+       }
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "halla_post",
+       "text": "Then be quick. The flag on the roof has turned round.",
+       "mood": "calm"
+      },
+      {
+       "do": {
+        "k": "again"
+       }
+      }
+     ],
+     "next": 1
+    }
+   ]
+  },
+  {
+   "id": "line_start",
+   "npc": "",
+   "at": "call",
+   "src": "ronja/9-answers.txt:336",
+   "days": [
+    "answers"
+   ],
+   "body": [
+    {
+     "steps": [
+      {
+       "cue": {
+        "c": "film"
+       }
+      },
+      {
+       "cue": {
+        "c": "sound",
+        "id": "horn"
+       }
+      },
+      {
+       "cue": {
+        "c": "put",
+        "who": "ronja_np",
+        "at": "np_sea9"
+       }
+      },
+      {
+       "cue": {
+        "c": "put",
+        "who": "boat",
+        "at": "boat_sea9"
+       }
+      },
+      {
+       "cue": {
+        "c": "shot",
+        "from": [
+         -98.6,
+         10,
+         -64
+        ],
+        "look": [
+         -107.5,
+         0.5,
+         -71
+        ]
+       }
+      },
+      {
+       "who": "",
+       "text": "And that was the horn. He was casting off. Either he'd forgotten, or he'd remembered the weather."
+      },
+      {
+       "cue": {
+        "c": "put",
+        "who": "halla_post",
+        "at": "table_halla8"
+       }
+      },
+      {
+       "cue": {
+        "c": "put",
+        "who": "you",
+        "at": "table_you8"
+       }
+      },
+      {
+       "cue": {
+        "c": "close",
+        "who": "halla_post"
+       }
+      },
+      {
+       "who": "halla_post",
+       "text": "He's GOING! Ronja, he's going without it!",
+       "mood": "shocked"
+      },
+      {
+       "cue": {
+        "c": "shot",
+        "from": [
+         8,
+         2.6,
+         -41.6
+        ],
+        "look": [
+         -8,
+         1.2,
+         -46
+        ]
+       }
+      },
+      {
+       "if": {
+        "k": "fact",
+        "id": "w_bruno"
+       },
+       "who": "",
+       "text": "Then somebody lifted a cart out of the way. Bruno had been standing there since eleven o'clock. \"Left,\" he said."
+      },
+      {
+       "if": {
+        "k": "not",
+        "c": {
+         "k": "fact",
+         "id": "w_bruno"
+        }
+       },
+       "who": "",
+       "text": "There's a street, and there's a cliff, and then there's only air."
+      },
+      {
+       "cue": {
+        "c": "close",
+        "who": "you"
+       }
+      },
+      {
+       "cue": {
+        "c": "feel",
+        "who": "you",
+        "mood": "brave"
+       }
+      },
+      {
+       "who": "",
+       "text": "Up to then I'd only ever jumped off that cliff after a piece of paper."
+      },
+      {
+       "cue": {
+        "c": "gone",
+        "who": "you"
+       }
+      },
+      {
+       "if": {
+        "k": "fact",
+        "id": "w_bruno"
+       },
+       "do": {
+        "k": "timer",
+        "s": 13,
+        "id": "bag_gone",
+        "text": "The answers! Along the street, to the foot of the cliffs!"
+       }
+      },
+      {
+       "if": {
+        "k": "not",
+        "c": {
+         "k": "fact",
+         "id": "w_bruno"
+        }
+       },
+       "do": {
+        "k": "timer",
+        "s": 11,
+        "id": "bag_gone",
+        "text": "The answers! Along the street, to the foot of the cliffs!"
+       }
+      }
+     ],
+     "next": -1
+    }
+   ]
+  },
+  {
+   "id": "line_1",
+   "npc": "",
+   "at": "spot",
+   "src": "ronja/9-answers.txt:358",
+   "spot": [
+    -46,
+    0,
+    -46
+   ],
+   "look": "beacon",
+   "days": [
+    "answers"
+   ],
+   "if": {
+    "k": "all",
+    "of": [
+     {
+      "k": "fact",
+      "id": "line_on"
+     },
+     {
+      "k": "not",
+      "c": {
+       "k": "fact",
+       "id": "bag_sent"
+      }
+     }
+    ]
+   },
+   "body": [
+    {
+     "steps": [
+      {
+       "do": {
+        "k": "xp",
+        "by": 10,
+        "why": "A short cut"
+       }
+      },
+      {
+       "do": {
+        "k": "timer",
+        "s": 13,
+        "id": "bag_gone",
+        "text": "Up the crates, to the top of the cliffs!"
+       }
+      }
+     ],
+     "next": -1
+    }
+   ]
+  },
+  {
+   "id": "line_2",
+   "npc": "",
+   "at": "spot",
+   "src": "ronja/9-answers.txt:364",
+   "spot": [
+    -78.4,
+    7.5,
+    -52
+   ],
+   "look": "beacon",
+   "days": [
+    "answers"
+   ],
+   "if": {
+    "k": "all",
+    "of": [
+     {
+      "k": "seen",
+      "id": "line_1"
+     },
+     {
+      "k": "not",
+      "c": {
+       "k": "fact",
+       "id": "bag_sent"
+      }
+     }
+    ]
+   },
+   "body": [
+    {
+     "steps": [
+      {
+       "do": {
+        "k": "xp",
+        "by": 10,
+        "why": "A short cut"
+       }
+      },
+      {
+       "do": {
+        "k": "timer",
+        "s": 11,
+        "id": "bag_gone",
+        "text": "Past the lighthouse, and OFF THE EDGE! Hold jump, and glide to the boat!"
+       }
+      }
+     ],
+     "next": -1
+    }
+   ]
+  },
+  {
+   "id": "boat_leap",
+   "npc": "",
+   "at": "spot",
+   "src": "ronja/9-answers.txt:370",
+   "air": true,
+   "spot": [
+    -107.4,
+    3,
+    -70.4
+   ],
+   "look": "beacon",
+   "days": [
+    "answers"
+   ],
+   "if": {
+    "k": "all",
+    "of": [
+     {
+      "k": "seen",
+      "id": "line_2"
+     },
+     {
+      "k": "not",
+      "c": {
+       "k": "fact",
+       "id": "bag_sent"
+      }
+     }
+    ]
+   },
+   "priority": 5,
+   "body": [
+    {
+     "steps": [
+      {
+       "cue": {
+        "c": "film"
+       }
+      },
+      {
+       "do": {
+        "k": "timerOff"
+       }
+      },
+      {
+       "cue": {
+        "c": "put",
+        "who": "boat",
+        "at": "boat_near9"
+       }
+      },
+      {
+       "cue": {
+        "c": "put",
+        "who": "ronja_np",
+        "at": "np_near9"
+       }
+      },
+      {
+       "cue": {
+        "c": "put",
+        "who": "you",
+        "at": "you_near9"
+       }
+      },
+      {
+       "cue": {
+        "c": "face",
+        "who": "you",
+        "to": "ronja_np"
+       }
+      },
+      {
+       "cue": {
+        "c": "face",
+        "who": "ronja_np",
+        "to": "you"
+       }
+      },
+      {
+       "cue": {
+        "c": "sound",
+        "id": "catch"
+       }
+      },
+      {
+       "cue": {
+        "c": "shot",
+        "from": [
+         -101.6,
+         2.8,
+         -65.4
+        ],
+        "look": [
+         -107.6,
+         1,
+         -70.6
+        ]
+       }
+      },
+      {
+       "who": "",
+       "text": "I hit the deck, and the bag hit me."
+      },
+      {
+       "cue": {
+        "c": "shot",
+        "from": [
+         -105.8,
+         1.9,
+         -66.8
+        ],
+        "look": [
+         -106.5,
+         1.4,
+         -71.2
+        ]
+       }
+      },
+      {
+       "who": "ronja_np",
+       "text": "Good heavens. Miss! Is it Friday?",
+       "mood": "shocked"
+      },
+      {
+       "who": "you",
+       "text": "Tuesday. It's the... It's the post. For Fog Point.",
+       "mood": "tired"
+      },
+      {
+       "cue": {
+        "c": "feel",
+        "who": "ronja_np",
+        "mood": "worried"
+       }
+      },
+      {
+       "who": "",
+       "text": "He put his hand on the bag. He could feel how full it was."
+      },
+      {
+       "who": "ronja_np",
+       "text": "That's a good many. What did they say?",
+       "mood": "sad"
+      },
+      {
+       "who": "you",
+       "text": "They said that they got it.",
+       "mood": "warm"
+      },
+      {
+       "do": {
+        "k": "fact",
+        "id": "bag_dry"
+       }
+      },
+      {
+       "do": {
+        "k": "fact",
+        "id": "bag_sent"
+       }
+      },
+      {
+       "do": {
+        "k": "xp",
+        "by": 80,
+        "why": "The answers are in the boat"
+       }
+      },
+      {
+       "do": {
+        "k": "evening"
+       }
+      }
+     ],
+     "next": -1
+    }
+   ]
+  },
+  {
+   "id": "bag_gone",
+   "npc": "",
+   "at": "call",
+   "src": "ronja/9-answers.txt:396",
+   "days": [
+    "answers"
+   ],
+   "body": [
+    {
+     "steps": [
+      {
+       "cue": {
+        "c": "film"
+       }
+      },
+      {
+       "cue": {
+        "c": "put",
+        "who": "boat",
+        "at": "boat_near9"
+       }
+      },
+      {
+       "cue": {
+        "c": "put",
+        "who": "ronja_np",
+        "at": "np_near9"
+       }
+      },
+      {
+       "cue": {
+        "c": "put",
+        "who": "you",
+        "at": "np_below"
+       }
+      },
+      {
+       "cue": {
+        "c": "face",
+        "who": "you",
+        "to": "ronja_np"
+       }
+      },
+      {
+       "cue": {
+        "c": "sound",
+        "id": "splash"
+       }
+      },
+      {
+       "cue": {
+        "c": "shot",
+        "from": [
+         -101.6,
+         2.8,
+         -65.4
+        ],
+        "look": [
+         -107.6,
+         1,
+         -70.6
+        ]
+       }
+      },
+      {
+       "who": "",
+       "text": "The boat was twenty metres out. So I threw it. I'm not Kai. I've never claimed to be."
+      },
+      {
+       "cue": {
+        "c": "shot",
+        "from": [
+         -105.8,
+         1.9,
+         -66.8
+        ],
+        "look": [
+         -106.5,
+         1.4,
+         -71.2
+        ]
+       }
+      },
+      {
+       "cue": {
+        "c": "feel",
+        "who": "ronja_np",
+        "mood": "brave"
+       }
+      },
+      {
+       "who": "",
+       "text": "He got it with the boathook, at the second try. It had been under. Water ran out of it for quite a while."
+      },
+      {
+       "cue": {
+        "c": "close",
+        "who": "you"
+       }
+      },
+      {
+       "who": "you",
+       "text": "Is it WET?",
+       "mood": "crying"
+      },
+      {
+       "who": "ronja_np",
+       "text": "The top ones, miss. Ink's a good deal tougher than one thinks. People, too.",
+       "mood": "warm"
+      },
+      {
+       "do": {
+        "k": "fact",
+        "id": "bag_wet"
+       }
+      },
+      {
+       "do": {
+        "k": "fact",
+        "id": "bag_sent"
+       }
+      },
+      {
+       "do": {
+        "k": "xp",
+        "by": 50,
+        "why": "The answers are in the boat"
+       }
+      },
+      {
+       "do": {
+        "k": "evening"
+       }
+      }
+     ],
+     "next": -1
+    }
+   ]
+  },
+  {
+   "id": "answers_dusk",
+   "npc": "",
+   "at": "dusk",
+   "src": "ronja/9-answers.txt:417",
+   "days": [
+    "answers"
+   ],
+   "body": [
+    {
+     "steps": [
+      {
+       "cue": {
+        "c": "film"
+       }
+      },
+      {
+       "cue": {
+        "c": "black",
+        "on": true
+       }
+      },
+      {
+       "cue": {
+        "c": "light",
+        "at": 0.94
+       }
+      },
+      {
+       "do": {
+        "k": "timerOff"
+       }
+      },
+      {
+       "if": {
+        "k": "not",
+        "c": {
+         "k": "fact",
+         "id": "aarne_log"
+        }
+       },
+       "do": {
+        "k": "fact",
+        "id": "aarne_log"
+       }
+      },
+      {
+       "if": {
+        "k": "not",
+        "c": {
+         "k": "fact",
+         "id": "who_done"
+        }
+       },
+       "do": {
+        "k": "fact",
+        "id": "names_left"
+       }
+      },
+      {
+       "if": {
+        "k": "not",
+        "c": {
+         "k": "fact",
+         "id": "who_done"
+        }
+       },
+       "do": {
+        "k": "fact",
+        "id": "who_done"
+       }
+      },
+      {
+       "if": {
+        "k": "not",
+        "c": {
+         "k": "fact",
+         "id": "bag_sent"
+        }
+       },
+       "do": {
+        "k": "fact",
+        "id": "bag_wet"
+       }
+      },
+      {
+       "if": {
+        "k": "not",
+        "c": {
+         "k": "fact",
+         "id": "bag_sent"
+        }
+       },
+       "do": {
+        "k": "fact",
+        "id": "bag_sent"
+       }
+      },
+      {
+       "cue": {
+        "c": "gone",
+        "who": "table"
+       }
+      },
+      {
+       "cue": {
+        "c": "gone",
+        "who": "mail"
+       }
+      },
+      {
+       "cue": {
+        "c": "put",
+        "who": "boat",
+        "at": "boat_near9"
+       }
+      },
+      {
+       "cue": {
+        "c": "put",
+        "who": "ronja_np",
+        "at": "np_near9"
+       }
+      },
+      {
+       "cue": {
+        "c": "put",
+        "who": "you",
+        "at": "you_near9"
+       }
+      },
+      {
+       "cue": {
+        "c": "put",
+        "who": "lantern",
+        "at": "lamp_near9"
+       }
+      },
+      {
+       "cue": {
+        "c": "put",
+        "who": "meri_painter",
+        "at": "aarne_out"
+       }
+      },
+      {
+       "cue": {
+        "c": "put",
+        "who": "aarne_keeper",
+        "at": "aarne_edge9"
+       }
+      },
+      {
+       "cue": {
+        "c": "face",
+        "who": "you",
+        "to": "aarne_keeper"
+       }
+      },
+      {
+       "cue": {
+        "c": "face",
+        "who": "ronja_np",
+        "to": "aarne_keeper"
+       }
+      },
+      {
+       "cue": {
+        "c": "face",
+        "who": "meri_painter",
+        "to": "aarne_keeper"
+       }
+      },
+      {
+       "cue": {
+        "c": "wait",
+        "s": 0.8
+       }
+      },
+      {
+       "cue": {
+        "c": "black",
+        "on": false
+       }
+      },
+      {
+       "cue": {
+        "c": "shot",
+        "from": [
+         -92,
+         9.4,
+         -60.4
+        ],
+        "look": [
+         -87,
+         8.4,
+         -62.6
+        ]
+       }
+      },
+      {
+       "cue": {
+        "c": "two",
+        "a": "meri_painter",
+        "b": "aarne_keeper"
+       }
+      },
+      {
+       "who": "meri_painter",
+       "text": "Two short, one long. I'm not stupid. It's the only thing in this town that keeps still. Go AWAY, Aarne, you're in the light.",
+       "mood": "stern"
+      },
+      {
+       "cue": {
+        "c": "close",
+        "who": "aarne_keeper"
+       }
+      },
+      {
+       "cue": {
+        "c": "feel",
+        "who": "aarne_keeper",
+        "mood": "worried"
+       }
+      },
+      {
+       "who": "",
+       "text": "He had the old log under his arm. He'd written \"2140. Left station\" in it, and crossed it out, and written it again."
+      },
+      {
+       "cue": {
+        "c": "put",
+        "who": "aarne_keeper",
+        "at": "aarne_deck9"
+       }
+      },
+      {
+       "cue": {
+        "c": "face",
+        "who": "aarne_keeper",
+        "to": "you"
+       }
+      },
+      {
+       "cue": {
+        "c": "shot",
+        "from": [
+         -101.6,
+         2.8,
+         -65.4
+        ],
+        "look": [
+         -107.6,
+         1,
+         -70.6
+        ]
+       }
+      },
+      {
+       "who": "aarne_keeper",
+       "text": "Is there room?",
+       "mood": "doubt"
+      },
+      {
+       "cue": {
+        "c": "shot",
+        "from": [
+         -105.8,
+         1.9,
+         -66.8
+        ],
+        "look": [
+         -106.5,
+         1.4,
+         -71.2
+        ]
+       }
+      },
+      {
+       "who": "ronja_np",
+       "text": "There's always room for...",
+       "mood": "thinking"
+      },
+      {
+       "cue": {
+        "c": "feel",
+        "who": "ronja_np",
+        "mood": "sad"
+       }
+      },
+      {
+       "who": "",
+       "text": "He looked at Aarne for a long time. I think that they knew each other. I don't think that either of them was going to say from where."
+      },
+      {
+       "who": "ronja_np",
+       "text": "Mind your feet, please. The dog's wet.",
+       "mood": "calm"
+      },
+      {
+       "cue": {
+        "c": "black",
+        "on": true
+       }
+      },
+      {
+       "cue": {
+        "c": "gone",
+        "who": "meri_painter"
+       }
+      },
+      {
+       "cue": {
+        "c": "put",
+        "who": "boat",
+        "at": "boat_sea"
+       }
+      },
+      {
+       "cue": {
+        "c": "put",
+        "who": "ronja_np",
+        "at": "np_sea"
+       }
+      },
+      {
+       "cue": {
+        "c": "put",
+        "who": "you",
+        "at": "you_sea"
+       }
+      },
+      {
+       "cue": {
+        "c": "put",
+        "who": "aarne_keeper",
+        "at": "aarne_sea9"
+       }
+      },
+      {
+       "cue": {
+        "c": "put",
+        "who": "lantern",
+        "at": "lamp_sea"
+       }
+      },
+      {
+       "cue": {
+        "c": "face",
+        "who": "you",
+        "to": "point"
+       }
+      },
+      {
+       "cue": {
+        "c": "face",
+        "who": "aarne_keeper",
+        "to": "point"
+       }
+      },
+      {
+       "cue": {
+        "c": "wait",
+        "s": 0.8
+       }
+      },
+      {
+       "cue": {
+        "c": "black",
+        "on": false
+       }
+      },
+      {
+       "cue": {
+        "c": "shot",
+        "from": [
+         64.6,
+         2.6,
+         -309.6
+        ],
+        "look": [
+         60.6,
+         0.9,
+         -314
+        ]
+       }
+      },
+      {
+       "who": "",
+       "text": "By midnight you couldn't hear yourself think. The waves came from two sides. But there was the light on the point, as steady as a nail."
+      },
+      {
+       "cue": {
+        "c": "put",
+        "who": "flash",
+        "at": "fp_lamp"
+       }
+      },
+      {
+       "cue": {
+        "c": "shot",
+        "from": [
+         40,
+         6,
+         -330
+        ],
+        "look": [
+         -89,
+         10,
+         -380
+        ]
+       }
+      },
+      {
+       "cue": {
+        "c": "wait",
+        "s": 1.2
+       }
+      },
+      {
+       "who": "",
+       "text": "Aarne had his watch out. \"2200,\" he said."
+      },
+      {
+       "cue": {
+        "c": "shot",
+        "from": [
+         61.6,
+         1.9,
+         -310
+        ],
+        "look": [
+         60.4,
+         1.4,
+         -314.2
+        ]
+       }
+      },
+      {
+       "cue": {
+        "c": "feel",
+        "who": "aarne_keeper",
+        "mood": "warm"
+       }
+      },
+      {
+       "who": "aarne_keeper",
+       "text": "There. Two short. One...",
+       "mood": "warm"
+      },
+      {
+       "cue": {
+        "c": "gone",
+        "who": "flash"
+       }
+      },
+      {
+       "cue": {
+        "c": "shot",
+        "from": [
+         40,
+         6,
+         -330
+        ],
+        "look": [
+         -89,
+         10,
+         -380
+        ]
+       }
+      },
+      {
+       "cue": {
+        "c": "wait",
+        "s": 1.6
+       }
+      },
+      {
+       "cue": {
+        "c": "shot",
+        "from": [
+         61.6,
+         1.9,
+         -310
+        ],
+        "look": [
+         60.4,
+         1.4,
+         -314.2
+        ]
+       }
+      },
+      {
+       "cue": {
+        "c": "feel",
+        "who": "aarne_keeper",
+        "mood": "shocked"
+       }
+      },
+      {
+       "who": "",
+       "text": "We waited for the long one."
+      },
+      {
+       "who": "you",
+       "text": "Where's it GONE?",
+       "mood": "shocked"
+      },
+      {
+       "cue": {
+        "c": "black",
+        "on": true
+       }
+      },
+      {
+       "cue": {
+        "c": "title",
+        "text": "The light is out"
+       }
+      }
+     ],
+     "next": -1
+    }
+   ]
+  },
+  {
+   "id": "light_dawn",
+   "npc": "",
+   "at": "dawn",
+   "src": "ronja/10-light.txt:38",
+   "days": [
+    "light"
+   ],
+   "body": [
+    {
+     "steps": [
+      {
+       "cue": {
+        "c": "film"
+       }
+      },
+      {
+       "cue": {
+        "c": "black",
+        "on": true
+       }
+      },
+      {
+       "cue": {
+        "c": "light",
+        "at": 0.98
+       }
+      },
+      {
+       "cue": {
+        "c": "put",
+        "who": "boat",
+        "at": "boat_sea"
+       }
+      },
+      {
+       "cue": {
+        "c": "put",
+        "who": "you",
+        "at": "you_sea"
+       }
+      },
+      {
+       "cue": {
+        "c": "put",
+        "who": "ronja_np",
+        "at": "np_sea"
+       }
+      },
+      {
+       "cue": {
+        "c": "put",
+        "who": "aarne_keeper",
+        "at": "aarne_sea9"
+       }
+      },
+      {
+       "cue": {
+        "c": "put",
+        "who": "lantern",
+        "at": "lamp_sea"
+       }
+      },
+      {
+       "cue": {
+        "c": "face",
+        "who": "you",
+        "to": "point"
+       }
+      },
+      {
+       "cue": {
+        "c": "face",
+        "who": "ronja_np",
+        "to": "point"
+       }
+      },
+      {
+       "cue": {
+        "c": "face",
+        "who": "aarne_keeper",
+        "to": "point"
+       }
+      },
+      {
+       "cue": {
+        "c": "wait",
+        "s": 0.6
+       }
+      },
+      {
+       "cue": {
+        "c": "black",
+        "on": false
+       }
+      },
+      {
+       "cue": {
+        "c": "shot",
+        "from": [
+         64.6,
+         2.6,
+         -309.6
+        ],
+        "look": [
+         60.6,
+         0.9,
+         -314
+        ]
+       }
+      },
+      {
+       "who": "",
+       "text": "There wasn't any point. There wasn't any land. There was only sea, and noise, and N.P. let go of the wheel."
+      },
+      {
+       "cue": {
+        "c": "shot",
+        "from": [
+         62.2,
+         1.9,
+         -310
+        ],
+        "look": [
+         61.4,
+         1.4,
+         -314.2
+        ]
+       }
+      },
+      {
+       "who": "ronja_np",
+       "text": "Hush, please.",
+       "mood": "calm"
+      },
+      {
+       "cue": {
+        "c": "feel",
+        "who": "you",
+        "mood": "worried"
+       }
+      },
+      {
+       "who": "",
+       "text": "He shut his eyes. I thought, this is it, he's forgotten that he's in a boat."
+      },
+      {
+       "cue": {
+        "c": "sound",
+        "id": "catch"
+       }
+      },
+      {
+       "who": "ronja_np",
+       "text": "Somebody's hitting a pan, miss. That's the smokehouse door. Two to the left of it is the pier.",
+       "mood": "warm"
+      },
+      {
+       "cue": {
+        "c": "black",
+        "on": true
+       }
+      },
+      {
+       "cue": {
+        "c": "light",
+        "at": 0.05
+       }
+      },
+      {
+       "cue": {
+        "c": "gone",
+        "who": "boat"
+       }
+      },
+      {
+       "cue": {
+        "c": "gone",
+        "who": "lantern"
+       }
+      },
+      {
+       "cue": {
+        "c": "put",
+        "who": "ronja_np",
+        "at": "np_pier"
+       }
+      },
+      {
+       "cue": {
+        "c": "put",
+        "who": "you",
+        "at": "pier_you10"
+       }
+      },
+      {
+       "cue": {
+        "c": "put",
+        "who": "aarne_keeper",
+        "at": "pier_aarne10"
+       }
+      },
+      {
+       "cue": {
+        "c": "put",
+        "who": "ronja_greta",
+        "at": "pier_greta10"
+       }
+      },
+      {
+       "cue": {
+        "c": "put",
+        "who": "ronja_maja",
+        "at": "pier_maja10"
+       }
+      },
+      {
+       "cue": {
+        "c": "face",
+        "who": "you",
+        "to": "ronja_greta"
+       }
+      },
+      {
+       "cue": {
+        "c": "face",
+        "who": "ronja_greta",
+        "to": "you"
+       }
+      },
+      {
+       "cue": {
+        "c": "face",
+        "who": "aarne_keeper",
+        "to": "ronja_maja"
+       }
+      },
+      {
+       "cue": {
+        "c": "wait",
+        "s": 0.8
+       }
+      },
+      {
+       "cue": {
+        "c": "black",
+        "on": false
+       }
+      },
+      {
+       "cue": {
+        "c": "shot",
+        "from": [
+         -4,
+         2.4,
+         -314
+        ],
+        "look": [
+         3,
+         1,
+         -310
+        ]
+       }
+      },
+      {
+       "who": "ronja_greta",
+       "text": "HERE! Here, you IDIOTS! Who goes to sea in THAT? Are you wet? You're WET!",
+       "mood": "angry"
+      },
+      {
+       "cue": {
+        "c": "close",
+        "who": "you"
+       }
+      },
+      {
+       "who": "you",
+       "text": "Where's the light? What's happened to Torsti?",
+       "mood": "worried"
+      },
+      {
+       "cue": {
+        "c": "close",
+        "who": "ronja_greta"
+       }
+      },
+      {
+       "who": "ronja_greta",
+       "text": "It went at ten last night. He hasn't put it on again. He's just... He's being Torsti.",
+       "mood": "worried"
+      },
+      {
+       "cue": {
+        "c": "sound",
+        "id": "bell"
+       }
+      },
+      {
+       "cue": {
+        "c": "close",
+        "who": "ronja_maja"
+       }
+      },
+      {
+       "cue": {
+        "c": "feel",
+        "who": "ronja_maja",
+        "mood": "shocked"
+       }
+      },
+      {
+       "who": "",
+       "text": "And then Maja put her hand up, and everybody stopped talking."
+      },
+      {
+       "cue": {
+        "c": "sound",
+        "id": "bell"
+       }
+      },
+      {
+       "who": "ronja_maja",
+       "text": "That's a bell. There's a ship out there.",
+       "mood": "worried"
+      },
+      {
+       "cue": {
+        "c": "close",
+        "who": "aarne_keeper"
+       }
+      },
+      {
+       "who": "aarne_keeper",
+       "text": "That's the mail boat. That's Onni's.",
+       "mood": "shocked"
+      },
+      {
+       "cue": {
+        "c": "close",
+        "who": "you"
+       }
+      },
+      {
+       "if": {
+        "k": "fact",
+        "id": "bram_asked"
+       },
+       "who": "you",
+       "text": "BRAM! I told him to come over and SAY it! I didn't mean TONIGHT!",
+       "mood": "shocked"
+      },
+      {
+       "if": {
+        "k": "not",
+        "c": {
+         "k": "fact",
+         "id": "bram_asked"
+        }
+       },
+       "who": "you",
+       "text": "BRAM? She's been tied up for forty years!",
+       "mood": "shocked"
+      },
+      {
+       "cue": {
+        "c": "gone",
+        "who": "ronja_greta"
+       }
+      },
+      {
+       "cue": {
+        "c": "gone",
+        "who": "you"
+       }
+      },
+      {
+       "cue": {
+        "c": "gone",
+        "who": "ronja_np"
+       }
+      },
+      {
+       "cue": {
+        "c": "gone",
+        "who": "aarne_keeper"
+       }
+      },
+      {
+       "cue": {
+        "c": "gone",
+        "who": "ronja_maja"
+       }
+      },
+      {
+       "cue": {
+        "c": "put",
+        "who": "boat",
+        "at": "boat_wait10"
+       }
+      },
+      {
+       "cue": {
+        "c": "shot",
+        "from": [
+         -46,
+         5,
+         -352
+        ],
+        "look": [
+         -58,
+         0.6,
+         -384
+        ]
+       }
+      },
+      {
+       "cue": {
+        "c": "sound",
+        "id": "bell"
+       }
+      },
+      {
+       "who": "",
+       "text": "It was the dark end of the morning. You could just see her, out past the rocks, going up and down. She couldn't come in, and she couldn't turn."
+      },
+      {
+       "cue": {
+        "c": "put",
+        "who": "ronja_maja",
+        "at": "pier_maja10"
+       }
+      },
+      {
+       "cue": {
+        "c": "put",
+        "who": "ronja_greta",
+        "at": "pier_greta10"
+       }
+      },
+      {
+       "cue": {
+        "c": "close",
+        "who": "ronja_maja"
+       }
+      },
+      {
+       "cue": {
+        "c": "feel",
+        "who": "ronja_maja",
+        "mood": "sad"
+       }
+      },
+      {
+       "who": "",
+       "text": "Maja was forty-seven, and she was holding on to Greta's sleeve."
+      },
+      {
+       "who": "ronja_maja",
+       "text": "Six... Eight... You can hear it getting smaller.",
+       "mood": "crying"
+      },
+      {
+       "cue": {
+        "c": "close",
+        "who": "ronja_greta"
+       }
+      },
+      {
+       "who": "ronja_greta",
+       "text": "Not AGAIN.",
+       "mood": "shocked"
+      },
+      {
+       "do": {
+        "k": "fact",
+        "id": "ship_again"
+       }
+      },
+      {
+       "cue": {
+        "c": "gone",
+        "who": "ronja_maja"
+       }
+      },
+      {
+       "cue": {
+        "c": "gone",
+        "who": "ronja_greta"
+       }
+      },
+      {
+       "cue": {
+        "c": "put",
+        "who": "ronja_greta",
+        "at": "greta_door"
+       }
+      },
+      {
+       "cue": {
+        "c": "put",
+        "who": "aarne_keeper",
+        "at": "rock_aarne10"
+       }
+      }
+     ],
+     "next": -1
+    }
+   ]
+  },
+  {
+   "id": "torsti_foot",
+   "npc": "ronja_torsti",
+   "at": "talk",
+   "src": "ronja/10-light.txt:116",
+   "days": [
+    "light"
+   ],
+   "priority": 3,
+   "body": [
+    {
+     "steps": [
+      {
+       "cue": {
+        "c": "film"
+       }
+      },
+      {
+       "cue": {
+        "c": "put",
+        "who": "ronja_torsti",
+        "at": "rock_torsti10"
+       }
+      },
+      {
+       "cue": {
+        "c": "put",
+        "who": "aarne_keeper",
+        "at": "rock_aarne10"
+       }
+      },
+      {
+       "cue": {
+        "c": "put",
+        "who": "you",
+        "at": "rock_you10"
+       }
+      },
+      {
+       "cue": {
+        "c": "face",
+        "who": "you",
+        "to": "ronja_torsti"
+       }
+      },
+      {
+       "cue": {
+        "c": "face",
+        "who": "ronja_torsti",
+        "to": "aarne_keeper"
+       }
+      },
+      {
+       "cue": {
+        "c": "face",
+        "who": "aarne_keeper",
+        "to": "ronja_torsti"
+       }
+      },
+      {
+       "cue": {
+        "c": "shot",
+        "from": [
+         -83.6,
+         2.2,
+         -369.4
+        ],
+        "look": [
+         -88.4,
+         0.9,
+         -374.8
+        ]
+       }
+      },
+      {
+       "who": "",
+       "text": "He was leaning on the door with one boot off. There was a good deal of lighthouse lying round him."
+      },
+      {
+       "who": "ronja_torsti",
+       "text": "GOOD MORNING! I've come down. It was quicker than I meant.",
+       "mood": "happy"
+      },
+      {
+       "cue": {
+        "c": "close",
+        "who": "you"
+       }
+      },
+      {
+       "who": "you",
+       "text": "Your FOOT!",
+       "mood": "worried"
+      },
+      {
+       "cue": {
+        "c": "close",
+        "who": "ronja_torsti"
+       }
+      },
+      {
+       "who": "ronja_torsti",
+       "text": "It's only the one. The wind took the pane, and then it took the flame, and then it took the third plank, and I was...",
+       "mood": "shy"
+      },
+      {
+       "cue": {
+        "c": "feel",
+        "who": "ronja_torsti",
+        "mood": "shocked"
+       }
+      },
+      {
+       "who": "",
+       "text": "And then he saw who was standing behind me."
+      },
+      {
+       "cue": {
+        "c": "two",
+        "a": "ronja_torsti",
+        "b": "aarne_keeper"
+       }
+      },
+      {
+       "who": "",
+       "text": "They're cousins. They'd said good night to each other fourteen thousand times. Neither of them knew what the other one looked like now."
+      },
+      {
+       "cue": {
+        "c": "close",
+        "who": "aarne_keeper"
+       }
+      },
+      {
+       "who": "aarne_keeper",
+       "text": "You've gone grey.",
+       "mood": "sad"
+      },
+      {
+       "cue": {
+        "c": "close",
+        "who": "ronja_torsti"
+       }
+      },
+      {
+       "who": "ronja_torsti",
+       "text": "You've got my dad's ears.",
+       "mood": "doubt"
+      },
+      {
+       "cue": {
+        "c": "sound",
+        "id": "bell"
+       }
+      },
+      {
+       "cue": {
+        "c": "close",
+        "who": "aarne_keeper"
+       }
+      },
+      {
+       "who": "",
+       "text": "Aarne took out the letter. It was the one that began \"Can I light it\"."
+      },
+      {
+       "who": "aarne_keeper",
+       "text": "It's yes. The answer's yes. It was always... I never got it, Torsti.",
+       "mood": "crying"
+      },
+      {
+       "cue": {
+        "c": "close",
+        "who": "ronja_torsti"
+       }
+      },
+      {
+       "cue": {
+        "c": "feel",
+        "who": "ronja_torsti",
+        "mood": "crying"
+       }
+      },
+      {
+       "who": "",
+       "text": "Torsti read his own letter. He read it as if somebody else had written it, somebody young."
+      },
+      {
+       "cue": {
+        "c": "sound",
+        "id": "bell"
+       }
+      },
+      {
+       "cue": {
+        "c": "close",
+        "who": "you"
+       }
+      },
+      {
+       "who": "you",
+       "text": "There's a boat out there NOW! With people in it!",
+       "mood": "shocked"
+      },
+      {
+       "cue": {
+        "c": "two",
+        "a": "you",
+        "b": "ronja_torsti"
+       }
+      },
+      {
+       "who": "",
+       "text": "N.P.'s lantern was still burning, under my coat. One small flame, and the lens was up there. Somebody had to light it."
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "You light it, Torsti. We'll pull you up.",
+       "to": 2,
+       "big": {
+        "id": "lamp",
+        "is": "torsti"
+       }
+      },
+      {
+       "text": "Aarne. He asked you forty years ago.",
+       "to": 3,
+       "big": {
+        "id": "lamp",
+        "is": "aarne"
+       }
+      },
+      {
+       "text": "You two stay here. I'll do it.",
+       "to": 4,
+       "big": {
+        "id": "lamp",
+        "is": "you"
+       }
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "do": {
+        "k": "fact",
+        "id": "flame"
+       }
+      },
+      {
+       "do": {
+        "k": "timer",
+        "s": 8,
+        "id": "lamp_late",
+        "text": "LIGHT IT! Round the tower, by the west side!"
+       }
+      }
+     ],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "do": {
+        "k": "big",
+        "id": "lamp",
+        "is": "torsti"
+       }
+      },
+      {
+       "cue": {
+        "c": "close",
+        "who": "ronja_torsti"
+       }
+      },
+      {
+       "who": "ronja_torsti",
+       "text": "Me? Up there? They'll all SEE me.",
+       "mood": "shocked"
+      },
+      {
+       "who": "you",
+       "text": "That's what it's FOR!",
+       "mood": "brave"
+      },
+      {
+       "cue": {
+        "c": "close",
+        "who": "aarne_keeper"
+       }
+      },
+      {
+       "who": "aarne_keeper",
+       "text": "I'll take his weight. You take the rope up. Go.",
+       "mood": "brave"
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "do": {
+        "k": "big",
+        "id": "lamp",
+        "is": "aarne"
+       }
+      },
+      {
+       "cue": {
+        "c": "close",
+        "who": "aarne_keeper"
+       }
+      },
+      {
+       "cue": {
+        "c": "feel",
+        "who": "aarne_keeper",
+        "mood": "worried"
+       }
+      },
+      {
+       "who": "",
+       "text": "He looked up. He does know how high a lighthouse is."
+      },
+      {
+       "who": "aarne_keeper",
+       "text": "Visibility nil. Wind, plenty. Go on, I'm behind you.",
+       "mood": "brave"
+      },
+      {
+       "cue": {
+        "c": "close",
+        "who": "ronja_torsti"
+       }
+      },
+      {
+       "who": "ronja_torsti",
+       "text": "Mind the third one!",
+       "mood": "worried"
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "do": {
+        "k": "big",
+        "id": "lamp",
+        "is": "you"
+       }
+      },
+      {
+       "cue": {
+        "c": "close",
+        "who": "ronja_torsti"
+       }
+      },
+      {
+       "who": "ronja_torsti",
+       "text": "Trim it first. And then don't look straight at it.",
+       "mood": "warm"
+      },
+      {
+       "cue": {
+        "c": "close",
+        "who": "aarne_keeper"
+       }
+      },
+      {
+       "who": "",
+       "text": "Aarne had already sat down next to him. He was looking for a plaster."
+      }
+     ],
+     "next": 1
+    }
+   ]
+  },
+  {
+   "id": "tower_1",
+   "npc": "",
+   "at": "spot",
+   "src": "ronja/10-light.txt:174",
+   "spot": [
+    -91.7,
+    5.55,
+    -386
+   ],
+   "look": "beacon",
+   "days": [
+    "light"
+   ],
+   "if": {
+    "k": "all",
+    "of": [
+     {
+      "k": "fact",
+      "id": "flame"
+     },
+     {
+      "k": "not",
+      "c": {
+       "k": "fact",
+       "id": "lamp_lit"
+      }
+     }
+    ]
+   },
+   "body": [
+    {
+     "steps": [
+      {
+       "do": {
+        "k": "xp",
+        "by": 10,
+        "why": "A short cut"
+       }
+      },
+      {
+       "do": {
+        "k": "timer",
+        "s": 8,
+        "id": "lamp_late",
+        "text": "Up to the lamp!"
+       }
+      }
+     ],
+     "next": -1
+    }
+   ]
+  },
+  {
+   "id": "tower_2",
+   "npc": "",
+   "at": "spot",
+   "src": "ronja/10-light.txt:180",
+   "spot": [
+    -90,
+    11.3,
+    -378.8
+   ],
+   "look": "beacon",
+   "days": [
+    "light"
+   ],
+   "if": {
+    "k": "all",
+    "of": [
+     {
+      "k": "seen",
+      "id": "tower_1"
+     },
+     {
+      "k": "not",
+      "c": {
+       "k": "fact",
+       "id": "lamp_lit"
+      }
+     }
+    ]
+   },
+   "priority": 5,
+   "body": [
+    {
+     "steps": [
+      {
+       "do": {
+        "k": "fact",
+        "id": "lamp_time"
+       }
+      },
+      {
+       "do": {
+        "k": "timerOff"
+       }
+      },
+      {
+       "do": {
+        "k": "then",
+        "id": "lamp_on"
+       }
+      }
+     ],
+     "next": -1
+    }
+   ]
+  },
+  {
+   "id": "lamp_late",
+   "npc": "",
+   "at": "call",
+   "src": "ronja/10-light.txt:188",
+   "days": [
+    "light"
+   ],
+   "body": [
+    {
+     "steps": [
+      {
+       "do": {
+        "k": "fact",
+        "id": "boat_hit"
+       }
+      },
+      {
+       "do": {
+        "k": "then",
+        "id": "lamp_on"
+       }
+      }
+     ],
+     "next": -1
+    }
+   ]
+  },
+  {
+   "id": "lamp_on",
+   "npc": "",
+   "at": "call",
+   "src": "ronja/10-light.txt:193",
+   "days": [
+    "light"
+   ],
+   "body": [
+    {
+     "steps": [
+      {
+       "cue": {
+        "c": "film"
+       }
+      },
+      {
+       "cue": {
+        "c": "put",
+        "who": "you",
+        "at": "top_you"
+       }
+      },
+      {
+       "cue": {
+        "c": "put",
+        "who": "lens",
+        "at": "top_lamp"
+       }
+      },
+      {
+       "if": {
+        "k": "chose",
+        "id": "lamp",
+        "is": "torsti"
+       },
+       "cue": {
+        "c": "put",
+        "who": "ronja_torsti",
+        "at": "top_torsti"
+       }
+      },
+      {
+       "if": {
+        "k": "chose",
+        "id": "lamp",
+        "is": "aarne"
+       },
+       "cue": {
+        "c": "gone",
+        "who": "ronja_torsti"
+       }
+      },
+      {
+       "if": {
+        "k": "chose",
+        "id": "lamp",
+        "is": "aarne"
+       },
+       "cue": {
+        "c": "put",
+        "who": "aarne_keeper",
+        "at": "top_torsti"
+       }
+      },
+      {
+       "if": {
+        "k": "chose",
+        "id": "lamp",
+        "is": "you"
+       },
+       "cue": {
+        "c": "gone",
+        "who": "ronja_torsti"
+       }
+      },
+      {
+       "cue": {
+        "c": "shot",
+        "from": [
+         -84.4,
+         13,
+         -372.8
+        ],
+        "look": [
+         -90,
+         12,
+         -379.4
+        ]
+       }
+      },
+      {
+       "if": {
+        "k": "fact",
+        "id": "boat_hit"
+       },
+       "who": "",
+       "text": "My hands were so cold that it took three goes. All the time I could hear the bell, and then I could hear something else. It was wood."
+      },
+      {
+       "if": {
+        "k": "chose",
+        "id": "lamp",
+        "is": "torsti"
+       },
+       "cue": {
+        "c": "close",
+        "who": "ronja_torsti"
+       }
+      },
+      {
+       "if": {
+        "k": "chose",
+        "id": "lamp",
+        "is": "torsti"
+       },
+       "cue": {
+        "c": "feel",
+        "who": "ronja_torsti",
+        "mood": "brave"
+       }
+      },
+      {
+       "if": {
+        "k": "chose",
+        "id": "lamp",
+        "is": "torsti"
+       },
+       "who": "",
+       "text": "They'd pulled him up like a piano. He took the flame out of my hands, and he said \"good evening\" to the lamp."
+      },
+      {
+       "if": {
+        "k": "chose",
+        "id": "lamp",
+        "is": "aarne"
+       },
+       "cue": {
+        "c": "close",
+        "who": "aarne_keeper"
+       }
+      },
+      {
+       "if": {
+        "k": "chose",
+        "id": "lamp",
+        "is": "aarne"
+       },
+       "cue": {
+        "c": "feel",
+        "who": "aarne_keeper",
+        "mood": "brave"
+       }
+      },
+      {
+       "if": {
+        "k": "chose",
+        "id": "lamp",
+        "is": "aarne"
+       },
+       "who": "",
+       "text": "He came over the rail in his slippers. He lit it at the first try. Then he took his watch out, and it wasn't ten o'clock, and he put it away."
+      },
+      {
+       "if": {
+        "k": "chose",
+        "id": "lamp",
+        "is": "you"
+       },
+       "cue": {
+        "c": "close",
+        "who": "you"
+       }
+      },
+      {
+       "if": {
+        "k": "chose",
+        "id": "lamp",
+        "is": "you"
+       },
+       "cue": {
+        "c": "feel",
+        "who": "you",
+        "mood": "brave"
+       }
+      },
+      {
+       "if": {
+        "k": "chose",
+        "id": "lamp",
+        "is": "you"
+       },
+       "who": "",
+       "text": "I trimmed it first. I did look straight at it."
+      },
+      {
+       "cue": {
+        "c": "put",
+        "who": "flash",
+        "at": "top_lamp"
+       }
+      },
+      {
+       "cue": {
+        "c": "sound",
+        "id": "heart"
+       }
+      },
+      {
+       "cue": {
+        "c": "put",
+        "who": "boat",
+        "at": "boat_wait10"
+       }
+      },
+      {
+       "cue": {
+        "c": "shot",
+        "from": [
+         -104,
+         7,
+         -340
+        ],
+        "look": [
+         -80,
+         6,
+         -384
+        ]
+       }
+      },
+      {
+       "cue": {
+        "c": "wait",
+        "s": 1.4
+       }
+      },
+      {
+       "if": {
+        "k": "chose",
+        "id": "lamp",
+        "is": "torsti"
+       },
+       "who": "",
+       "text": "It was a yellow light. It went out over the rocks, and all the people on the pier turned round to see who'd done it."
+      },
+      {
+       "if": {
+        "k": "chose",
+        "id": "lamp",
+        "is": "aarne"
+       },
+       "who": "",
+       "text": "It was a white light. It was Onni's kind. It went out over the rocks as if it had always known where they were."
+      },
+      {
+       "if": {
+        "k": "chose",
+        "id": "lamp",
+        "is": "you"
+       },
+       "who": "",
+       "text": "It wasn't a very even light. It was mine. It went out over the rocks, and there they all were, much closer than anybody had thought."
+      },
+      {
+       "do": {
+        "k": "fact",
+        "id": "lamp_lit"
+       }
+      },
+      {
+       "do": {
+        "k": "xp",
+        "by": 60,
+        "why": "There is a light on the point"
+       }
+      },
+      {
+       "cue": {
+        "c": "shot",
+        "from": [
+         -62,
+         6,
+         -352
+        ],
+        "look": [
+         -60,
+         0.6,
+         -374
+        ]
+       }
+      },
+      {
+       "cue": {
+        "c": "put",
+        "who": "boat",
+        "at": "boat_rope10"
+       }
+      },
+      {
+       "if": {
+        "k": "not",
+        "c": {
+         "k": "fact",
+         "id": "boat_hit"
+        }
+       },
+       "who": "",
+       "text": "And there she was. She'd come about. But the waves had hold of her, and she was going sideways, and the rope was up here with me."
+      },
+      {
+       "if": {
+        "k": "not",
+        "c": {
+         "k": "fact",
+         "id": "boat_hit"
+        }
+       },
+       "cue": {
+        "c": "close",
+        "who": "you"
+       }
+      },
+      {
+       "if": {
+        "k": "not",
+        "c": {
+         "k": "fact",
+         "id": "boat_hit"
+        }
+       },
+       "cue": {
+        "c": "feel",
+        "who": "you",
+        "mood": "shocked"
+       }
+      },
+      {
+       "if": {
+        "k": "not",
+        "c": {
+         "k": "fact",
+         "id": "boat_hit"
+        }
+       },
+       "who": "",
+       "text": "It was eleven metres down. It was a very big boat. You'd have to be stupid to miss it."
+      },
+      {
+       "if": {
+        "k": "not",
+        "c": {
+         "k": "fact",
+         "id": "boat_hit"
+        }
+       },
+       "do": {
+        "k": "timer",
+        "s": 10,
+        "id": "rope_late",
+        "text": "THE ROPE! Off the top, hold jump, and glide on to the boat!"
+       }
+      },
+      {
+       "if": {
+        "k": "fact",
+        "id": "boat_hit"
+       },
+       "do": {
+        "k": "then",
+        "id": "boat_rocks"
+       }
+      }
+     ],
+     "next": -1
+    }
+   ]
+  },
+  {
+   "id": "rope_leap",
+   "npc": "",
+   "at": "spot",
+   "src": "ronja/10-light.txt:232",
+   "air": true,
+   "spot": [
+    -62,
+    2.8,
+    -372
+   ],
+   "look": "beacon",
+   "days": [
+    "light"
+   ],
+   "if": {
+    "k": "all",
+    "of": [
+     {
+      "k": "fact",
+      "id": "lamp_time"
+     },
+     {
+      "k": "fact",
+      "id": "lamp_lit"
+     },
+     {
+      "k": "not",
+      "c": {
+       "k": "fact",
+       "id": "ashore"
+      }
+     }
+    ]
+   },
+   "priority": 5,
+   "body": [
+    {
+     "steps": [
+      {
+       "cue": {
+        "c": "film"
+       }
+      },
+      {
+       "do": {
+        "k": "timerOff"
+       }
+      },
+      {
+       "cue": {
+        "c": "put",
+        "who": "boat",
+        "at": "boat_rope10"
+       }
+      },
+      {
+       "cue": {
+        "c": "put",
+        "who": "old_bram",
+        "at": "bram_deck10"
+       }
+      },
+      {
+       "cue": {
+        "c": "put",
+        "who": "mrs_pip",
+        "at": "pip_deck10"
+       }
+      },
+      {
+       "cue": {
+        "c": "put",
+        "who": "you",
+        "at": "you_deck10"
+       }
+      },
+      {
+       "cue": {
+        "c": "face",
+        "who": "old_bram",
+        "to": "you"
+       }
+      },
+      {
+       "cue": {
+        "c": "face",
+        "who": "mrs_pip",
+        "to": "you"
+       }
+      },
+      {
+       "cue": {
+        "c": "face",
+        "who": "you",
+        "to": "old_bram"
+       }
+      },
+      {
+       "cue": {
+        "c": "sound",
+        "id": "catch"
+       }
+      },
+      {
+       "cue": {
+        "c": "shot",
+        "from": [
+         -54.6,
+         3,
+         -367
+        ],
+        "look": [
+         -62,
+         1.2,
+         -373
+        ]
+       }
+      },
+      {
+       "who": "",
+       "text": "I came down through the rain, and I landed in the coal."
+      },
+      {
+       "cue": {
+        "c": "close",
+        "who": "old_bram"
+       }
+      },
+      {
+       "who": "old_bram",
+       "text": "BOARDED! By the POST! Give me that rope! She never broke! D'you hear me? She NEVER BROKE!",
+       "mood": "happy"
+      },
+      {
+       "cue": {
+        "c": "close",
+        "who": "mrs_pip"
+       }
+      },
+      {
+       "cue": {
+        "c": "feel",
+        "who": "mrs_pip",
+        "mood": "shy"
+       }
+      },
+      {
+       "who": "",
+       "text": "Mrs Pip was holding on to a box with one hand, and to her handbag with the other. She was eighty-four, and quite green."
+      },
+      {
+       "who": "mrs_pip",
+       "text": "Hello, dear. Is it far?",
+       "mood": "warm"
+      },
+      {
+       "do": {
+        "k": "fact",
+        "id": "boat_safe"
+       }
+      },
+      {
+       "do": {
+        "k": "fact",
+        "id": "ashore"
+       }
+      },
+      {
+       "do": {
+        "k": "xp",
+        "by": 80,
+        "why": "You brought them in"
+       }
+      },
+      {
+       "do": {
+        "k": "then",
+        "id": "on_shore"
+       }
+      }
+     ],
+     "next": -1
+    }
+   ]
+  },
+  {
+   "id": "rope_late",
+   "npc": "",
+   "at": "call",
+   "src": "ronja/10-light.txt:259",
+   "days": [
+    "light"
+   ],
+   "body": [
+    {
+     "steps": [
+      {
+       "do": {
+        "k": "fact",
+        "id": "boat_hit"
+       }
+      },
+      {
+       "do": {
+        "k": "then",
+        "id": "boat_rocks"
+       }
+      }
+     ],
+     "next": -1
+    }
+   ]
+  },
+  {
+   "id": "boat_rocks",
+   "npc": "",
+   "at": "call",
+   "src": "ronja/10-light.txt:264",
+   "days": [
+    "light"
+   ],
+   "body": [
+    {
+     "steps": [
+      {
+       "cue": {
+        "c": "film"
+       }
+      },
+      {
+       "cue": {
+        "c": "put",
+        "who": "boat",
+        "at": "boat_rocks10"
+       }
+      },
+      {
+       "cue": {
+        "c": "put",
+        "who": "you",
+        "at": "shore_you10"
+       }
+      },
+      {
+       "cue": {
+        "c": "put",
+        "who": "old_bram",
+        "at": "bram_wade10"
+       }
+      },
+      {
+       "cue": {
+        "c": "put",
+        "who": "mrs_pip",
+        "at": "shore_pip10"
+       }
+      },
+      {
+       "cue": {
+        "c": "put",
+        "who": "ronja_greta",
+        "at": "shore_greta10"
+       }
+      },
+      {
+       "cue": {
+        "c": "put",
+        "who": "ronja_sanna",
+        "at": "shore_sanna10"
+       }
+      },
+      {
+       "cue": {
+        "c": "sound",
+        "id": "splash"
+       }
+      },
+      {
+       "cue": {
+        "c": "shot",
+        "from": [
+         -72,
+         3,
+         -349
+        ],
+        "look": [
+         -79,
+         0.8,
+         -357
+        ]
+       }
+      },
+      {
+       "who": "",
+       "text": "She came in on her side, on the stones, and she stopped there. It isn't deep. But it was cold, and it was dark, and there were people in it."
+      },
+      {
+       "cue": {
+        "c": "shot",
+        "from": [
+         -76.8,
+         1.8,
+         -349.4
+        ],
+        "look": [
+         -80.4,
+         1,
+         -353.4
+        ]
+       }
+      },
+      {
+       "cue": {
+        "c": "feel",
+        "who": "ronja_greta",
+        "mood": "angry"
+       }
+      },
+      {
+       "who": "",
+       "text": "And they went in. All of Fog Point did. They went in up to the neck in their good coats, and they took hold of anybody they could reach."
+      },
+      {
+       "cue": {
+        "c": "close",
+        "who": "ronja_greta"
+       }
+      },
+      {
+       "who": "ronja_greta",
+       "text": "Got you! I've GOT you! You're all BONES! Who's been feeding you?",
+       "mood": "angry"
+      },
+      {
+       "cue": {
+        "c": "close",
+        "who": "mrs_pip"
+       }
+      },
+      {
+       "who": "mrs_pip",
+       "text": "Nobody, dear. I'm from Onni.",
+       "mood": "shy"
+      },
+      {
+       "cue": {
+        "c": "feel",
+        "who": "ronja_greta",
+        "mood": "shocked"
+       }
+      },
+      {
+       "cue": {
+        "c": "close",
+        "who": "ronja_greta"
+       }
+      },
+      {
+       "who": "",
+       "text": "Greta had her by both arms. She didn't let go."
+      },
+      {
+       "cue": {
+        "c": "close",
+        "who": "old_bram"
+       }
+      },
+      {
+       "who": "old_bram",
+       "text": "She's broken.",
+       "mood": "sad"
+      },
+      {
+       "cue": {
+        "c": "close",
+        "who": "you"
+       }
+      },
+      {
+       "cue": {
+        "c": "feel",
+        "who": "you",
+        "mood": "sad"
+       }
+      },
+      {
+       "who": "",
+       "text": "He'd waited forty years for that to be true."
+      },
+      {
+       "do": {
+        "k": "fact",
+        "id": "ashore"
+       }
+      },
+      {
+       "do": {
+        "k": "xp",
+        "by": 50,
+        "why": "Everybody is ashore"
+       }
+      },
+      {
+       "do": {
+        "k": "then",
+        "id": "on_shore"
+       }
+      }
+     ],
+     "next": -1
+    }
+   ]
+  },
+  {
+   "id": "on_shore",
+   "npc": "",
+   "at": "call",
+   "src": "ronja/10-light.txt:296",
+   "days": [
+    "light"
+   ],
+   "body": [
+    {
+     "steps": [
+      {
+       "cue": {
+        "c": "film"
+       }
+      },
+      {
+       "cue": {
+        "c": "black",
+        "on": true
+       }
+      },
+      {
+       "cue": {
+        "c": "gone",
+        "who": "boat"
+       }
+      },
+      {
+       "cue": {
+        "c": "gone",
+        "who": "flash"
+       }
+      },
+      {
+       "cue": {
+        "c": "light",
+        "at": 0.3
+       }
+      },
+      {
+       "cue": {
+        "c": "put",
+        "who": "you",
+        "at": "shore_you10"
+       }
+      },
+      {
+       "cue": {
+        "c": "put",
+        "who": "old_bram",
+        "at": "shore_bram10"
+       }
+      },
+      {
+       "cue": {
+        "c": "put",
+        "who": "mrs_pip",
+        "at": "shore_pip10"
+       }
+      },
+      {
+       "cue": {
+        "c": "put",
+        "who": "ronja_greta",
+        "at": "shore_greta10"
+       }
+      },
+      {
+       "cue": {
+        "c": "put",
+        "who": "ronja_maja",
+        "at": "shore_maja10"
+       }
+      },
+      {
+       "cue": {
+        "c": "put",
+        "who": "ronja_sanna",
+        "at": "shore_sanna10"
+       }
+      },
+      {
+       "cue": {
+        "c": "put",
+        "who": "ronja_timo",
+        "at": "shore_timo10"
+       }
+      },
+      {
+       "cue": {
+        "c": "put",
+        "who": "aarne_keeper",
+        "at": "shore_aarne10"
+       }
+      },
+      {
+       "cue": {
+        "c": "put",
+        "who": "ronja_torsti",
+        "at": "shore_torsti10"
+       }
+      },
+      {
+       "cue": {
+        "c": "face",
+        "who": "you",
+        "to": "ronja_greta"
+       }
+      },
+      {
+       "cue": {
+        "c": "face",
+        "who": "mrs_pip",
+        "to": "ronja_greta"
+       }
+      },
+      {
+       "cue": {
+        "c": "face",
+        "who": "old_bram",
+        "to": "ronja_greta"
+       }
+      },
+      {
+       "cue": {
+        "c": "face",
+        "who": "ronja_greta",
+        "to": "mrs_pip"
+       }
+      },
+      {
+       "cue": {
+        "c": "face",
+        "who": "ronja_maja",
+        "to": "mrs_pip"
+       }
+      },
+      {
+       "cue": {
+        "c": "face",
+        "who": "ronja_sanna",
+        "to": "old_bram"
+       }
+      },
+      {
+       "cue": {
+        "c": "face",
+        "who": "ronja_timo",
+        "to": "you"
+       }
+      },
+      {
+       "cue": {
+        "c": "face",
+        "who": "aarne_keeper",
+        "to": "ronja_greta"
+       }
+      },
+      {
+       "cue": {
+        "c": "face",
+        "who": "ronja_torsti",
+        "to": "ronja_greta"
+       }
+      },
+      {
+       "cue": {
+        "c": "wait",
+        "s": 0.8
+       }
+      },
+      {
+       "cue": {
+        "c": "black",
+        "on": false
+       }
+      },
+      {
+       "cue": {
+        "c": "shot",
+        "from": [
+         -74.8,
+         2.8,
+         -346.4
+        ],
+        "look": [
+         -81,
+         0.9,
+         -352
+        ]
+       }
+      },
+      {
+       "who": "",
+       "text": "Then it got light, and there we were. Four from Onni, and all of Fog Point, and about two metres of beach in between."
+      },
+      {
+       "cue": {
+        "c": "close",
+        "who": "ronja_sanna"
+       }
+      },
+      {
+       "who": "ronja_sanna",
+       "text": "Well. That's their faces.",
+       "mood": "thinking"
+      },
+      {
+       "cue": {
+        "c": "close",
+        "who": "ronja_greta"
+       }
+      },
+      {
+       "who": "ronja_greta",
+       "text": "So which of you DECIDED it?",
+       "mood": "stern"
+      },
+      {
+       "if": {
+        "k": "chose",
+        "id": "five",
+        "is": "named"
+       },
+       "cue": {
+        "c": "sound",
+        "id": "paper"
+       }
+      },
+      {
+       "if": {
+        "k": "chose",
+        "id": "five",
+        "is": "named"
+       },
+       "who": "",
+       "text": "I gave her the letter. She read it out loud, because she does everything out loud. \"Ragnar. Bram. Aarne. Ilmari. Aksel Pip.\""
+      },
+      {
+       "if": {
+        "k": "chose",
+        "id": "five",
+        "is": "named"
+       },
+       "cue": {
+        "c": "close",
+        "who": "old_bram"
+       }
+      },
+      {
+       "if": {
+        "k": "chose",
+        "id": "five",
+        "is": "named"
+       },
+       "who": "old_bram",
+       "text": "Bram. That's me.",
+       "mood": "sad"
+      },
+      {
+       "if": {
+        "k": "chose",
+        "id": "five",
+        "is": "named"
+       },
+       "cue": {
+        "c": "close",
+        "who": "aarne_keeper"
+       }
+      },
+      {
+       "if": {
+        "k": "chose",
+        "id": "five",
+        "is": "named"
+       },
+       "who": "aarne_keeper",
+       "text": "Aarne. Present.",
+       "mood": "sad"
+      },
+      {
+       "if": {
+        "k": "chose",
+        "id": "five",
+        "is": "named"
+       },
+       "cue": {
+        "c": "close",
+        "who": "mrs_pip"
+       }
+      },
+      {
+       "if": {
+        "k": "chose",
+        "id": "five",
+        "is": "named"
+       },
+       "who": "mrs_pip",
+       "text": "He's dead. But I had the key.",
+       "mood": "sad"
+      },
+      {
+       "if": {
+        "k": "chose",
+        "id": "five",
+        "is": "named"
+       },
+       "cue": {
+        "c": "close",
+        "who": "ronja_greta"
+       }
+      },
+      {
+       "if": {
+        "k": "chose",
+        "id": "five",
+        "is": "named"
+       },
+       "cue": {
+        "c": "feel",
+        "who": "ronja_greta",
+        "mood": "doubt"
+       }
+      },
+      {
+       "if": {
+        "k": "chose",
+        "id": "five",
+        "is": "named"
+       },
+       "who": "",
+       "text": "She'd got a whole speech ready. She'd had it ready since she was nineteen. I watched her look for the start of it."
+      },
+      {
+       "if": {
+        "k": "chose",
+        "id": "five",
+        "is": "named"
+       },
+       "who": "ronja_greta",
+       "text": "You WROTE it. You wrote it all down. You could have said it was the sea.",
+       "mood": "sad"
+      },
+      {
+       "if": {
+        "k": "chose",
+        "id": "five",
+        "is": "left"
+       },
+       "cue": {
+        "c": "sound",
+        "id": "paper"
+       }
+      },
+      {
+       "if": {
+        "k": "chose",
+        "id": "five",
+        "is": "left"
+       },
+       "who": "",
+       "text": "I gave her the letter. She read it out loud, because she does everything out loud. \"The council.\""
+      },
+      {
+       "if": {
+        "k": "chose",
+        "id": "five",
+        "is": "left"
+       },
+       "cue": {
+        "c": "close",
+        "who": "ronja_greta"
+       }
+      },
+      {
+       "if": {
+        "k": "chose",
+        "id": "five",
+        "is": "left"
+       },
+       "who": "ronja_greta",
+       "text": "The COUNCIL? I asked for NAMES! I underlined it!",
+       "mood": "angry"
+      },
+      {
+       "if": {
+        "k": "chose",
+        "id": "five",
+        "is": "left"
+       },
+       "cue": {
+        "c": "close",
+        "who": "you"
+       }
+      },
+      {
+       "if": {
+        "k": "chose",
+        "id": "five",
+        "is": "left"
+       },
+       "cue": {
+        "c": "feel",
+        "who": "you",
+        "mood": "shy"
+       }
+      },
+      {
+       "if": {
+        "k": "chose",
+        "id": "five",
+        "is": "left"
+       },
+       "who": "",
+       "text": "I could have died. And then somebody pushed past me with a handbag."
+      },
+      {
+       "if": {
+        "k": "chose",
+        "id": "five",
+        "is": "left"
+       },
+       "cue": {
+        "c": "close",
+        "who": "mrs_pip"
+       }
+      },
+      {
+       "if": {
+        "k": "chose",
+        "id": "five",
+        "is": "left"
+       },
+       "who": "mrs_pip",
+       "text": "Aksel Pip. My husband. He had the key, and then I had it. They thought that I'd be upset.",
+       "mood": "brave"
+      },
+      {
+       "if": {
+        "k": "chose",
+        "id": "five",
+        "is": "left"
+       },
+       "cue": {
+        "c": "close",
+        "who": "old_bram"
+       }
+      },
+      {
+       "if": {
+        "k": "chose",
+        "id": "five",
+        "is": "left"
+       },
+       "who": "old_bram",
+       "text": "Bram.",
+       "mood": "sad"
+      },
+      {
+       "if": {
+        "k": "chose",
+        "id": "five",
+        "is": "left"
+       },
+       "cue": {
+        "c": "close",
+        "who": "aarne_keeper"
+       }
+      },
+      {
+       "if": {
+        "k": "chose",
+        "id": "five",
+        "is": "left"
+       },
+       "who": "aarne_keeper",
+       "text": "Aarne.",
+       "mood": "sad"
+      },
+      {
+       "if": {
+        "k": "chose",
+        "id": "five",
+        "is": "left"
+       },
+       "cue": {
+        "c": "close",
+        "who": "ronja_greta"
+       }
+      },
+      {
+       "if": {
+        "k": "chose",
+        "id": "five",
+        "is": "left"
+       },
+       "cue": {
+        "c": "feel",
+        "who": "ronja_greta",
+        "mood": "doubt"
+       }
+      },
+      {
+       "if": {
+        "k": "chose",
+        "id": "five",
+        "is": "left"
+       },
+       "who": "ronja_greta",
+       "text": "There. Was that so HARD?",
+       "mood": "tired"
+      },
+      {
+       "cue": {
+        "c": "two",
+        "a": "ronja_torsti",
+        "b": "aarne_keeper"
+       }
+      },
+      {
+       "who": "ronja_torsti",
+       "text": "He's with me.",
+       "mood": "brave"
+      },
+      {
+       "cue": {
+        "c": "shot",
+        "from": [
+         -74.8,
+         2.8,
+         -346.4
+        ],
+        "look": [
+         -81,
+         0.9,
+         -352
+        ]
+       }
+      },
+      {
+       "who": "",
+       "text": "Nobody shook hands. It wasn't like that. But Greta said that it was no weather to stand about in, and nobody said that she hadn't meant all of us."
+      },
+      {
+       "cue": {
+        "c": "close",
+        "who": "you"
+       }
+      },
+      {
+       "cue": {
+        "c": "feel",
+        "who": "you",
+        "mood": "thinking"
+       }
+      },
+      {
+       "who": "",
+       "text": "I still had the bag. And they still had a rule, on the chapel wall. It didn't say anything about beaches. It said doorsteps."
+      },
+      {
+       "cue": {
+        "c": "black",
+        "on": true
+       }
+      },
+      {
+       "do": {
+        "k": "fact",
+        "id": "faced"
+       }
+      },
+      {
+       "if": {
+        "k": "fact",
+        "id": "boat_hit"
+       },
+       "cue": {
+        "c": "put",
+        "who": "boat",
+        "at": "boat_rocks10"
+       }
+      },
+      {
+       "if": {
+        "k": "fact",
+        "id": "boat_safe"
+       },
+       "cue": {
+        "c": "put",
+        "who": "boat",
+        "at": "boat_moor"
+       }
+      },
+      {
+       "cue": {
+        "c": "put",
+        "who": "ronja_greta",
+        "at": "greta_door"
+       }
+      },
+      {
+       "cue": {
+        "c": "put",
+        "who": "ronja_maja",
+        "at": "maja_stall"
+       }
+      },
+      {
+       "cue": {
+        "c": "put",
+        "who": "ronja_sanna",
+        "at": "sanna_door"
+       }
+      },
+      {
+       "cue": {
+        "c": "put",
+        "who": "ronja_timo",
+        "at": "timo_step"
+       }
+      },
+      {
+       "cue": {
+        "c": "put",
+        "who": "mrs_pip",
+        "at": "pip_stall10"
+       }
+      },
+      {
+       "cue": {
+        "c": "put",
+        "who": "old_bram",
+        "at": "bram_pier10"
+       }
+      },
+      {
+       "cue": {
+        "c": "put",
+        "who": "aarne_keeper",
+        "at": "rock_aarne10"
+       }
+      },
+      {
+       "cue": {
+        "c": "put",
+        "who": "ronja_torsti",
+        "at": "rock_torsti10"
+       }
+      },
+      {
+       "cue": {
+        "c": "put",
+        "who": "you",
+        "at": "road_you10"
+       }
+      },
+      {
+       "cue": {
+        "c": "black",
+        "on": false
+       }
+      }
+     ],
+     "next": -1
+    }
+   ]
+  },
+  {
+   "id": "greta_door10",
+   "npc": "ronja_greta",
+   "at": "talk",
+   "src": "ronja/10-light.txt:380",
+   "days": [
+    "light"
+   ],
+   "if": {
+    "k": "fact",
+    "id": "ashore"
+   },
+   "priority": 3,
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "ronja_greta",
+       "text": "I'm shut.",
+       "mood": "stern"
+      },
+      {
+       "cue": {
+        "c": "sound",
+        "id": "bell"
+       }
+      },
+      {
+       "who": "",
+       "text": "The door is wide open behind her. Somebody from Onni is in there, with a blanket on, being fed."
+      },
+      {
+       "who": "you",
+       "text": "I've got one for you. It's an answer.",
+       "mood": "brave"
+      },
+      {
+       "who": "ronja_greta",
+       "text": "You've GIVEN me mine.",
+       "mood": "doubt"
+      },
+      {
+       "who": "you",
+       "text": "That was to you. This one's to your mum.",
+       "mood": "warm"
+      },
+      {
+       "cue": {
+        "c": "feel",
+        "who": "ronja_greta",
+        "mood": "shocked"
+       }
+      },
+      {
+       "who": "",
+       "text": "It's from Hilda. \"First: I noticed that your letters stopped. Second: I didn't ask why. I ought to have. H.\""
+      },
+      {
+       "if": {
+        "k": "fact",
+        "id": "bag_wet"
+       },
+       "who": "",
+       "text": "The bottom line has run. You have to read it out to her."
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "You don't have to take it in.",
+       "to": 2
+      },
+      {
+       "text": "Shall I put it on the step?",
+       "to": 3
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "who": "",
+       "text": "She holds it in both hands, just outside the door. She's standing exactly on the line."
+      },
+      {
+       "who": "ronja_greta",
+       "text": "I signed that rule. I can't be the first. Ask the boy.",
+       "mood": "worried"
+      }
+     ],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "who": "ronja_greta",
+       "text": "No. I know I don't. ...Read it again.",
+       "mood": "sad"
+      },
+      {
+       "do": {
+        "k": "trust",
+        "id": "ronja_greta",
+        "by": 1
+       }
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "ronja_greta",
+       "text": "On the STEP? In this weather? It'll blow away!",
+       "mood": "stern"
+      }
+     ],
+     "next": 1
+    }
+   ]
+  },
+  {
+   "id": "sanna_door10",
+   "npc": "ronja_sanna",
+   "at": "talk",
+   "src": "ronja/10-light.txt:401",
+   "days": [
+    "light"
+   ],
+   "if": {
+    "k": "all",
+    "of": [
+     {
+      "k": "fact",
+      "id": "ashore"
+     },
+     {
+      "k": "not",
+      "c": {
+       "k": "fact",
+       "id": "taken_in"
+      }
+     }
+    ]
+   },
+   "priority": 3,
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "ronja_sanna",
+       "text": "I know. I know. If we take it, we've broken the one thing that they asked of us. It's his house as well, though.",
+       "mood": "tired"
+      },
+      {
+       "who": "",
+       "text": "She looks at the window next door. Then she takes one step to the side, so that she isn't in front of the door any more."
+      }
+     ],
+     "next": -1
+    }
+   ]
+  },
+  {
+   "id": "timo_door10",
+   "npc": "ronja_timo",
+   "at": "talk",
+   "src": "ronja/10-light.txt:408",
+   "days": [
+    "light"
+   ],
+   "if": {
+    "k": "fact",
+    "id": "ashore"
+   },
+   "priority": 4,
+   "body": [
+    {
+     "steps": [
+      {
+       "cue": {
+        "c": "film"
+       }
+      },
+      {
+       "cue": {
+        "c": "put",
+        "who": "ronja_timo",
+        "at": "timo_film10"
+       }
+      },
+      {
+       "cue": {
+        "c": "put",
+        "who": "ronja_sanna",
+        "at": "sanna_door"
+       }
+      },
+      {
+       "cue": {
+        "c": "put",
+        "who": "you",
+        "at": "timo_you"
+       }
+      },
+      {
+       "cue": {
+        "c": "face",
+        "who": "you",
+        "to": "ronja_timo"
+       }
+      },
+      {
+       "cue": {
+        "c": "face",
+        "who": "ronja_timo",
+        "to": "you"
+       }
+      },
+      {
+       "cue": {
+        "c": "face",
+        "who": "ronja_sanna",
+        "to": "ronja_timo"
+       }
+      },
+      {
+       "cue": {
+        "c": "two",
+        "a": "you",
+        "b": "ronja_timo"
+       }
+      },
+      {
+       "who": "",
+       "text": "He'd combed his hair with water. He was standing up very straight."
+      },
+      {
+       "who": "you",
+       "text": "Something today, sir.",
+       "mood": "brave"
+      },
+      {
+       "cue": {
+        "c": "close",
+        "who": "ronja_timo"
+       }
+      },
+      {
+       "who": "ronja_timo",
+       "text": "Who's it from?",
+       "mood": "worried"
+      },
+      {
+       "cue": {
+        "c": "close",
+        "who": "you"
+       }
+      },
+      {
+       "cue": {
+        "c": "sound",
+        "id": "paper"
+       }
+      },
+      {
+       "who": "you",
+       "text": "It says \"Otto\". It's a drawing.",
+       "mood": "thinking"
+      },
+      {
+       "cue": {
+        "c": "close",
+        "who": "ronja_timo"
+       }
+      },
+      {
+       "who": "ronja_timo",
+       "text": "I don't know any Otto.",
+       "mood": "thinking"
+      },
+      {
+       "cue": {
+        "c": "two",
+        "a": "you",
+        "b": "ronja_timo"
+       }
+      },
+      {
+       "who": "you",
+       "text": "Nobody does.",
+       "mood": "happy"
+      },
+      {
+       "cue": {
+        "c": "shot",
+        "from": [
+         -61.4,
+         1.7,
+         -331.6
+        ],
+        "look": [
+         -66,
+         1,
+         -336.4
+        ]
+       }
+      },
+      {
+       "cue": {
+        "c": "feel",
+        "who": "ronja_timo",
+        "mood": "doubt"
+       }
+      },
+      {
+       "who": "",
+       "text": "He looked at his mum. She was looking at the sky, very hard. All down the road there were people in their doorways, and nobody was saying anything."
+      },
+      {
+       "cue": {
+        "c": "close",
+        "who": "ronja_timo"
+       }
+      },
+      {
+       "who": "ronja_timo",
+       "text": "Yes, please, postman.",
+       "mood": "brave"
+      },
+      {
+       "cue": {
+        "c": "sound",
+        "id": "heart"
+       }
+      },
+      {
+       "who": "",
+       "text": "And he took it, and he turned round, and he went in with it. Over the step. One foot, and then the other one."
+      },
+      {
+       "cue": {
+        "c": "gone",
+        "who": "ronja_timo"
+       }
+      },
+      {
+       "cue": {
+        "c": "close",
+        "who": "you"
+       }
+      },
+      {
+       "cue": {
+        "c": "feel",
+        "who": "you",
+        "mood": "crying"
+       }
+      },
+      {
+       "who": "",
+       "text": "I'd carried post for ten days. That was the first letter that anybody had ever taken from me and not looked sorry."
+      },
+      {
+       "cue": {
+        "c": "shot",
+        "from": [
+         -61.4,
+         1.7,
+         -331.6
+        ],
+        "look": [
+         -66,
+         1,
+         -336.4
+        ]
+       }
+      },
+      {
+       "cue": {
+        "c": "feel",
+        "who": "ronja_sanna",
+        "mood": "shy"
+       }
+      },
+      {
+       "who": "",
+       "text": "\"It's got a HORSE in it!\" somebody shouted, inside."
+      },
+      {
+       "do": {
+        "k": "fact",
+        "id": "taken_in"
+       }
+      },
+      {
+       "do": {
+        "k": "xp",
+        "by": 100,
+        "why": "A letter from Onni was taken in"
+       }
+      },
+      {
+       "cue": {
+        "c": "shot",
+        "from": [
+         -56,
+         3,
+         -326
+        ],
+        "look": [
+         -44,
+         1,
+         -316
+        ]
+       }
+      },
+      {
+       "who": "",
+       "text": "Then a door banged, over the road. \"Well, is there one for US?\" And then all the others."
+      },
+      {
+       "cue": {
+        "c": "put",
+        "who": "ronja_timo",
+        "at": "timo_step"
+       }
+      }
+     ],
+     "next": -1
+    }
+   ]
+  },
+  {
+   "id": "greta_in",
+   "npc": "ronja_greta",
+   "at": "talk",
+   "src": "ronja/10-light.txt:451",
+   "days": [
+    "light"
+   ],
+   "if": {
+    "k": "all",
+    "of": [
+     {
+      "k": "fact",
+      "id": "taken_in"
+     },
+     {
+      "k": "seen",
+      "id": "greta_door10"
+     }
+    ]
+   },
+   "priority": 5,
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "ronja_greta",
+       "text": "He's in! He's TAKEN it! Ha! Hold my haddock!",
+       "mood": "happy"
+      },
+      {
+       "cue": {
+        "c": "sound",
+        "id": "heart"
+       }
+      },
+      {
+       "who": "",
+       "text": "She goes in with her letter. She comes out again without it, and wipes her hands, and there's nothing on them."
+      },
+      {
+       "who": "ronja_greta",
+       "text": "It's on the shelf. Next to where the lens was. Eat something!",
+       "mood": "warm"
+      },
+      {
+       "do": {
+        "k": "xp",
+        "by": 20,
+        "why": "One more"
+       }
+      }
+     ],
+     "next": -1
+    }
+   ]
+  },
+  {
+   "id": "maja_answer",
+   "npc": "ronja_maja",
+   "at": "talk",
+   "src": "ronja/10-light.txt:462",
+   "days": [
+    "light"
+   ],
+   "if": {
+    "k": "fact",
+    "id": "ashore"
+   },
+   "priority": 4,
+   "body": [
+    {
+     "steps": [
+      {
+       "cue": {
+        "c": "film"
+       }
+      },
+      {
+       "cue": {
+        "c": "put",
+        "who": "ronja_maja",
+        "at": "maja_stall"
+       }
+      },
+      {
+       "cue": {
+        "c": "put",
+        "who": "mrs_pip",
+        "at": "pip_stall10"
+       }
+      },
+      {
+       "cue": {
+        "c": "put",
+        "who": "you",
+        "at": "maja_you"
+       }
+      },
+      {
+       "cue": {
+        "c": "face",
+        "who": "ronja_maja",
+        "to": "mrs_pip"
+       }
+      },
+      {
+       "cue": {
+        "c": "face",
+        "who": "mrs_pip",
+        "to": "ronja_maja"
+       }
+      },
+      {
+       "cue": {
+        "c": "face",
+        "who": "you",
+        "to": "ronja_maja"
+       }
+      },
+      {
+       "cue": {
+        "c": "two",
+        "a": "mrs_pip",
+        "b": "ronja_maja"
+       }
+      },
+      {
+       "who": "",
+       "text": "I'd got it in my hand. But Mrs Pip was there already. She'd walked up from the shore by herself, with her hip."
+      },
+      {
+       "who": "mrs_pip",
+       "text": "Are you the one with the shells, dear?",
+       "mood": "worried"
+      },
+      {
+       "cue": {
+        "c": "close",
+        "who": "ronja_maja"
+       }
+      },
+      {
+       "who": "ronja_maja",
+       "text": "Haddock's four. Herring's...",
+       "mood": "calm"
+      },
+      {
+       "cue": {
+        "c": "feel",
+        "who": "ronja_maja",
+        "mood": "shocked"
+       }
+      },
+      {
+       "who": "",
+       "text": "She stopped. She'd lost count."
+      },
+      {
+       "cue": {
+        "c": "close",
+        "who": "mrs_pip"
+       }
+      },
+      {
+       "cue": {
+        "c": "sound",
+        "id": "paper"
+       }
+      },
+      {
+       "who": "",
+       "text": "\"Dear Maja,\" it says. \"It was full.\" And then there's the key, because Mrs Pip couldn't think of any more words."
+      },
+      {
+       "if": {
+        "k": "fact",
+        "id": "bag_wet"
+       },
+       "who": "",
+       "text": "The ink had run. It didn't matter. It's quite a big key."
+      },
+      {
+       "cue": {
+        "c": "close",
+        "who": "ronja_maja"
+       }
+      },
+      {
+       "cue": {
+        "c": "feel",
+        "who": "ronja_maja",
+        "mood": "thinking"
+       }
+      },
+      {
+       "who": "",
+       "text": "Maja weighed it in her hand. She weighs everything."
+      },
+      {
+       "who": "ronja_maja",
+       "text": "Four hundred and twelve. I counted them through the crack. I was thirty-eight, and I stood there and I counted sacks.",
+       "mood": "sad"
+      },
+      {
+       "cue": {
+        "c": "close",
+        "who": "mrs_pip"
+       }
+      },
+      {
+       "who": "mrs_pip",
+       "text": "I'd have given you one. I'd have given you ten. Nobody told me that you'd asked.",
+       "mood": "crying"
+      },
+      {
+       "cue": {
+        "c": "close",
+        "who": "ronja_maja"
+       }
+      },
+      {
+       "who": "ronja_maja",
+       "text": "I know. I've known that for nine years. I ought to have said so.",
+       "mood": "crying"
+      },
+      {
+       "cue": {
+        "c": "two",
+        "a": "mrs_pip",
+        "b": "ronja_maja"
+       }
+      },
+      {
+       "who": "",
+       "text": "Then Mrs Pip looked in her handbag, and took out a small yellow shell."
+      },
+      {
+       "who": "mrs_pip",
+       "text": "This is yours. You said that it was the second best.",
+       "mood": "shy"
+      },
+      {
+       "cue": {
+        "c": "close",
+        "who": "ronja_maja"
+       }
+      },
+      {
+       "cue": {
+        "c": "feel",
+        "who": "ronja_maja",
+        "mood": "doubt"
+       }
+      },
+      {
+       "who": "ronja_maja",
+       "text": "I've still got the best one. I was saving it for if you answered.",
+       "mood": "warm"
+      },
+      {
+       "cue": {
+        "c": "sound",
+        "id": "heart"
+       }
+      },
+      {
+       "cue": {
+        "c": "shot",
+        "from": [
+         -46.6,
+         1.7,
+         -291.4
+        ],
+        "look": [
+         -50,
+         1.1,
+         -286.8
+        ]
+       }
+      },
+      {
+       "who": "",
+       "text": "She keeps it in the till. She has kept it in the till for forty years. She didn't ask for anything for it."
+      },
+      {
+       "do": {
+        "k": "trust",
+        "id": "ronja_maja",
+        "by": 2
+       }
+      },
+      {
+       "do": {
+        "k": "xp",
+        "by": 80,
+        "why": "Maja has her answer"
+       }
+      }
+     ],
+     "next": -1
+    }
+   ]
+  },
+  {
+   "id": "empty_house",
+   "npc": "",
+   "at": "spot",
+   "src": "ronja/10-light.txt:505",
+   "spot": [
+    -77,
+    0,
+    -334.6
+   ],
+   "look": "letterbox",
+   "days": [
+    "light"
+   ],
+   "if": {
+    "k": "fact",
+    "id": "ashore"
+   },
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "",
+       "text": "There's one left over. \"The Aalto family, the last house.\" There's a letterbox. There's grass growing out of it."
+      },
+      {
+       "who": "",
+       "text": "Vesa's class wrote this one. It's the one with \"What did you have for lunch instead?\""
+      },
+      {
+       "who": "you",
+       "text": "They've gone?",
+       "mood": "doubt"
+      },
+      {
+       "who": "",
+       "text": "Somebody has scratched it into the door frame, a long time ago. \"GONE OVER THE PASS. MARCH.\" And under that, smaller: \"In case there's post.\""
+      },
+      {
+       "cue": {
+        "c": "feel",
+        "who": "you",
+        "mood": "sad"
+       }
+      },
+      {
+       "who": "",
+       "text": "You try the letterbox. Then you take the letter out again, and put it in your front pocket."
+      },
+      {
+       "do": {
+        "k": "fact",
+        "id": "empty_door"
+       }
+      },
+      {
+       "do": {
+        "k": "xp",
+        "by": 40,
+        "why": "You found the one that is missing"
+       }
+      }
+     ],
+     "next": -1
+    }
+   ]
+  },
+  {
+   "id": "bram_pier",
+   "npc": "old_bram",
+   "at": "talk",
+   "src": "ronja/10-light.txt:517",
+   "days": [
+    "light"
+   ],
+   "if": {
+    "k": "fact",
+    "id": "ashore"
+   },
+   "body": [
+    {
+     "steps": [
+      {
+       "if": {
+        "k": "fact",
+        "id": "boat_safe"
+       },
+       "who": "old_bram",
+       "text": "Nine knots, she did! Eleven! Sideways! They've asked me when I'm coming back. I said Tuesday. It's always Tuesday!",
+       "mood": "happy"
+      },
+      {
+       "if": {
+        "k": "fact",
+        "id": "boat_hit"
+       },
+       "who": "old_bram",
+       "text": "Two planks. Greta's lot say they'll have her off by Friday. They didn't ask me what I'd pay.",
+       "mood": "sad"
+      },
+      {
+       "if": {
+        "k": "fact",
+        "id": "boat_hit"
+       },
+       "who": "old_bram",
+       "text": "I said Tuesday, then. It was always Tuesday.",
+       "mood": "doubt"
+      }
+     ],
+     "next": -1
+    }
+   ]
+  },
+  {
+   "id": "pip_after",
+   "npc": "mrs_pip",
+   "at": "talk",
+   "src": "ronja/10-light.txt:524",
+   "days": [
+    "light"
+   ],
+   "if": {
+    "k": "seen",
+    "id": "maja_answer"
+   },
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "mrs_pip",
+       "text": "She's given me a herring, dear. She wouldn't take a penny. I think that's bad, isn't it? I think I'm supposed to be worried.",
+       "mood": "warm"
+      }
+     ],
+     "next": -1
+    }
+   ]
+  },
+  {
+   "id": "cousins",
+   "npc": "ronja_torsti",
+   "at": "talk",
+   "src": "ronja/10-light.txt:529",
+   "days": [
+    "light"
+   ],
+   "if": {
+    "k": "fact",
+    "id": "ashore"
+   },
+   "priority": 5,
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "ronja_torsti",
+       "text": "GOOD MORNING! ...This is my cousin.",
+       "mood": "happy"
+      },
+      {
+       "if": {
+        "k": "chose",
+        "id": "lamp",
+        "is": "torsti"
+       },
+       "who": "ronja_torsti",
+       "text": "Somebody waved. When I'd lit it. I waved with the wrong hand, I had the matches in it.",
+       "mood": "shy"
+      },
+      {
+       "if": {
+        "k": "chose",
+        "id": "lamp",
+        "is": "aarne"
+       },
+       "who": "ronja_torsti",
+       "text": "He's trimmed it all wrong. I'm not going to say anything. It's only been forty years.",
+       "mood": "warm"
+      },
+      {
+       "if": {
+        "k": "chose",
+        "id": "lamp",
+        "is": "you"
+       },
+       "who": "ronja_torsti",
+       "text": "You looked straight at it. You've still got the spot in your eyes. It goes. It takes about a week.",
+       "mood": "warm"
+      }
+     ],
+     "next": -1
+    }
+   ]
+  },
+  {
+   "id": "cousins_aarne",
+   "npc": "aarne_keeper",
+   "at": "talk",
+   "src": "ronja/10-light.txt:538",
+   "days": [
+    "light"
+   ],
+   "if": {
+    "k": "fact",
+    "id": "ashore"
+   },
+   "priority": 5,
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "aarne_keeper",
+       "text": "Wind dropping. Visibility good. He takes four sugars. I'd put him down as two.",
+       "mood": "calm"
+      },
+      {
+       "who": "aarne_keeper",
+       "text": "Three long, you said. I've still got that to send. I'd just like to be sure that they're looking.",
+       "mood": "thinking"
+      }
+     ],
+     "next": -1
+    }
+   ]
+  },
+  {
+   "id": "light_dusk",
+   "npc": "",
+   "at": "dusk",
+   "src": "ronja/10-light.txt:546",
+   "days": [
+    "light"
+   ],
+   "body": [
+    {
+     "steps": [
+      {
+       "cue": {
+        "c": "film"
+       }
+      },
+      {
+       "do": {
+        "k": "timerOff"
+       }
+      },
+      {
+       "cue": {
+        "c": "black",
+        "on": true
+       }
+      },
+      {
+       "if": {
+        "k": "not",
+        "c": {
+         "k": "fact",
+         "id": "ashore"
+        }
+       },
+       "who": "",
+       "text": "It was a long day. They got the lamp lit in the end, all of them together, and the mail boat came in on her side, and Fog Point went into the sea to fetch her."
+      },
+      {
+       "if": {
+        "k": "not",
+        "c": {
+         "k": "fact",
+         "id": "ashore"
+        }
+       },
+       "do": {
+        "k": "fact",
+        "id": "lamp_lit"
+       }
+      },
+      {
+       "if": {
+        "k": "not",
+        "c": {
+         "k": "fact",
+         "id": "ashore"
+        }
+       },
+       "do": {
+        "k": "fact",
+        "id": "boat_hit"
+       }
+      },
+      {
+       "if": {
+        "k": "not",
+        "c": {
+         "k": "fact",
+         "id": "ashore"
+        }
+       },
+       "do": {
+        "k": "fact",
+        "id": "ashore"
+       }
+      },
+      {
+       "if": {
+        "k": "not",
+        "c": {
+         "k": "fact",
+         "id": "taken_in"
+        }
+       },
+       "who": "",
+       "text": "And at five to six a boy with wet hair came running down to the shore. \"Is there one for me?\" he said. And he took it home, and he took it in."
+      },
+      {
+       "if": {
+        "k": "not",
+        "c": {
+         "k": "fact",
+         "id": "taken_in"
+        }
+       },
+       "do": {
+        "k": "fact",
+        "id": "taken_in"
+       }
+      },
+      {
+       "cue": {
+        "c": "light",
+        "at": 0.9
+       }
+      },
+      {
+       "cue": {
+        "c": "gone",
+        "who": "ronja_np"
+       }
+      },
+      {
+       "cue": {
+        "c": "gone",
+        "who": "mrs_pip"
+       }
+      },
+      {
+       "cue": {
+        "c": "gone",
+        "who": "old_bram"
+       }
+      },
+      {
+       "cue": {
+        "c": "gone",
+        "who": "ronja_sanna"
+       }
+      },
+      {
+       "cue": {
+        "c": "gone",
+        "who": "ronja_maja"
+       }
+      },
+      {
+       "cue": {
+        "c": "gone",
+        "who": "ronja_greta"
+       }
+      },
+      {
+       "cue": {
+        "c": "put",
+        "who": "ronja_torsti",
+        "at": "top_torsti"
+       }
+      },
+      {
+       "cue": {
+        "c": "put",
+        "who": "aarne_keeper",
+        "at": "top_aarne10"
+       }
+      },
+      {
+       "cue": {
+        "c": "put",
+        "who": "you",
+        "at": "top_you"
+       }
+      },
+      {
+       "cue": {
+        "c": "put",
+        "who": "lens",
+        "at": "top_lamp"
+       }
+      },
+      {
+       "cue": {
+        "c": "face",
+        "who": "aarne_keeper",
+        "to": "ronja_torsti"
+       }
+      },
+      {
+       "cue": {
+        "c": "face",
+        "who": "ronja_torsti",
+        "to": "aarne_keeper"
+       }
+      },
+      {
+       "cue": {
+        "c": "face",
+        "who": "you",
+        "to": "ronja_torsti"
+       }
+      },
+      {
+       "cue": {
+        "c": "wait",
+        "s": 0.6
+       }
+      },
+      {
+       "cue": {
+        "c": "black",
+        "on": false
+       }
+      },
+      {
+       "cue": {
+        "c": "shot",
+        "from": [
+         -84.4,
+         13,
+         -372.8
+        ],
+        "look": [
+         -90,
+         12,
+         -379.4
+        ]
+       }
+      },
+      {
+       "if": {
+        "k": "not",
+        "c": {
+         "k": "chose",
+         "id": "lamp",
+         "is": "torsti"
+        }
+       },
+       "who": "",
+       "text": "We'd pulled Torsti up as well, foot and all. He said that he'd come down once that day already, and it was only fair."
+      },
+      {
+       "who": "",
+       "text": "Two minutes to six. Halla had said that one was enough. But Halla was in Onni, and we were here, and there's no telephone at Fog Point that works in a wind."
+      },
+      {
+       "cue": {
+        "c": "close",
+        "who": "you"
+       }
+      },
+      {
+       "who": "you",
+       "text": "How do we TELL them?",
+       "mood": "shocked"
+      },
+      {
+       "cue": {
+        "c": "close",
+        "who": "aarne_keeper"
+       }
+      },
+      {
+       "cue": {
+        "c": "feel",
+        "who": "aarne_keeper",
+        "mood": "thinking"
+       }
+      },
+      {
+       "who": "",
+       "text": "He'd been waiting for somebody to ask."
+      },
+      {
+       "who": "aarne_keeper",
+       "text": "Three long. It means yes.",
+       "mood": "brave"
+      },
+      {
+       "cue": {
+        "c": "gone",
+        "who": "you"
+       }
+      },
+      {
+       "cue": {
+        "c": "gone",
+        "who": "ronja_torsti"
+       }
+      },
+      {
+       "cue": {
+        "c": "gone",
+        "who": "aarne_keeper"
+       }
+      },
+      {
+       "cue": {
+        "c": "shot",
+        "from": [
+         -104,
+         7,
+         -340
+        ],
+        "look": [
+         -88,
+         8,
+         -382
+        ]
+       }
+      },
+      {
+       "cue": {
+        "c": "put",
+        "who": "flash",
+        "at": "top_lamp"
+       }
+      },
+      {
+       "cue": {
+        "c": "wait",
+        "s": 1.3
+       }
+      },
+      {
+       "cue": {
+        "c": "gone",
+        "who": "flash"
+       }
+      },
+      {
+       "cue": {
+        "c": "wait",
+        "s": 0.4
+       }
+      },
+      {
+       "cue": {
+        "c": "put",
+        "who": "flash",
+        "at": "top_lamp"
+       }
+      },
+      {
+       "cue": {
+        "c": "wait",
+        "s": 1.3
+       }
+      },
+      {
+       "cue": {
+        "c": "gone",
+        "who": "flash"
+       }
+      },
+      {
+       "cue": {
+        "c": "wait",
+        "s": 0.4
+       }
+      },
+      {
+       "cue": {
+        "c": "put",
+        "who": "flash",
+        "at": "top_lamp"
+       }
+      },
+      {
+       "cue": {
+        "c": "wait",
+        "s": 1.3
+       }
+      },
+      {
+       "cue": {
+        "c": "gone",
+        "who": "flash"
+       }
+      },
+      {
+       "do": {
+        "k": "fact",
+        "id": "three_sent"
+       }
+      },
+      {
+       "cue": {
+        "c": "black",
+        "on": true
+       }
+      },
+      {
+       "cue": {
+        "c": "light",
+        "at": 0.88
+       }
+      },
+      {
+       "cue": {
+        "c": "gone",
+        "who": "lens"
+       }
+      },
+      {
+       "cue": {
+        "c": "put",
+        "who": "halla_post",
+        "at": "vote_halla"
+       }
+      },
+      {
+       "cue": {
+        "c": "put",
+        "who": "ronja_lindqvist",
+        "at": "vote_lind10"
+       }
+      },
+      {
+       "cue": {
+        "c": "put",
+        "who": "hilda_sorter",
+        "at": "vote_hilda10"
+       }
+      },
+      {
+       "cue": {
+        "c": "put",
+        "who": "rasmus_clerk",
+        "at": "vote_rasmus10"
+       }
+      },
+      {
+       "cue": {
+        "c": "face",
+        "who": "halla_post",
+        "to": "ronja_lindqvist"
+       }
+      },
+      {
+       "cue": {
+        "c": "face",
+        "who": "ronja_lindqvist",
+        "to": "halla_post"
+       }
+      },
+      {
+       "cue": {
+        "c": "face",
+        "who": "hilda_sorter",
+        "to": "halla_post"
+       }
+      },
+      {
+       "cue": {
+        "c": "face",
+        "who": "rasmus_clerk",
+        "to": "halla_post"
+       }
+      },
+      {
+       "cue": {
+        "c": "wait",
+        "s": 0.8
+       }
+      },
+      {
+       "cue": {
+        "c": "black",
+        "on": false
+       }
+      },
+      {
+       "cue": {
+        "c": "shot",
+        "from": [
+         16.4,
+         2.6,
+         -4.2
+        ],
+        "look": [
+         11.4,
+         1,
+         -9.6
+        ]
+       }
+      },
+      {
+       "who": "",
+       "text": "This part I've only got from Rasmus, so take off about a third. The whole town was there. Lindqvist had brought a paper. The clock had struck."
+      },
+      {
+       "cue": {
+        "c": "close",
+        "who": "ronja_lindqvist"
+       }
+      },
+      {
+       "who": "ronja_lindqvist",
+       "text": "Good evening. I'll be brief. A post office is as good as its routes. This one has none.",
+       "mood": "calm"
+      },
+      {
+       "if": {
+        "k": "fact",
+        "id": "one_missing"
+       },
+       "cue": {
+        "c": "sound",
+        "id": "paper"
+       }
+      },
+      {
+       "if": {
+        "k": "fact",
+        "id": "one_missing"
+       },
+       "who": "ronja_lindqvist",
+       "text": "I have a letter here. It's the shortest one. \"Is anybody there?\"",
+       "mood": "sad"
+      },
+      {
+       "if": {
+        "k": "fact",
+        "id": "one_missing"
+       },
+       "who": "",
+       "text": "He'd meant to say something after that. He didn't. Nobody coughed."
+      },
+      {
+       "if": {
+        "k": "fact",
+        "id": "one_missing"
+       },
+       "cue": {
+        "c": "close",
+        "who": "hilda_sorter"
+       }
+      },
+      {
+       "if": {
+        "k": "fact",
+        "id": "one_missing"
+       },
+       "who": "hilda_sorter",
+       "text": "Yes.",
+       "mood": "brave"
+      },
+      {
+       "if": {
+        "k": "fact",
+        "id": "one_missing"
+       },
+       "who": "",
+       "text": "She went up and took it out of his hand. \"I'll see to that one,\" she said."
+      },
+      {
+       "cue": {
+        "c": "sound",
+        "id": "catch"
+       }
+      },
+      {
+       "cue": {
+        "c": "put",
+        "who": "meri_painter",
+        "at": "vote_meri10"
+       }
+      },
+      {
+       "cue": {
+        "c": "face",
+        "who": "meri_painter",
+        "to": "halla_post"
+       }
+      },
+      {
+       "cue": {
+        "c": "shot",
+        "from": [
+         16.4,
+         2.4,
+         -4.4
+        ],
+        "look": [
+         12.6,
+         1.1,
+         -9.4
+        ]
+       }
+      },
+      {
+       "who": "",
+       "text": "And then Meri came in, with paint on her, and pushed somebody off a chair by the chin."
+      },
+      {
+       "cue": {
+        "c": "close",
+        "who": "meri_painter"
+       }
+      },
+      {
+       "who": "meri_painter",
+       "text": "Three long! From the point! YELLOW! I've never SEEN such a yellow! He said that three long is \"yes\"! Yes WHAT?",
+       "mood": "happy"
+      },
+      {
+       "cue": {
+        "c": "close",
+        "who": "halla_post"
+       }
+      },
+      {
+       "cue": {
+        "c": "feel",
+        "who": "halla_post",
+        "mood": "crying"
+       }
+      },
+      {
+       "who": "",
+       "text": "Rasmus says that Halla straightened her stamp. Then she straightened it back."
+      },
+      {
+       "who": "halla_post",
+       "text": "Yes, they've taken it in. That is a route.",
+       "mood": "brave"
+      },
+      {
+       "cue": {
+        "c": "close",
+        "who": "rasmus_clerk"
+       }
+      },
+      {
+       "cue": {
+        "c": "feel",
+        "who": "rasmus_clerk",
+        "mood": "shocked"
+       }
+      },
+      {
+       "who": "",
+       "text": "Rasmus says that he didn't say anything at all."
+      },
+      {
+       "cue": {
+        "c": "close",
+        "who": "ronja_lindqvist"
+       }
+      },
+      {
+       "cue": {
+        "c": "feel",
+        "who": "ronja_lindqvist",
+        "mood": "thinking"
+       }
+      },
+      {
+       "who": "ronja_lindqvist",
+       "text": "I said that there was no route. Now there is one. So what I asked you to vote on isn't true any more, and I can't ask it.",
+       "mood": "calm"
+      },
+      {
+       "who": "",
+       "text": "He folded up his paper. He'd have to write another one, he said, and he'd see us all in spring."
+      },
+      {
+       "if": {
+        "k": "fact",
+        "id": "owe_lindqvist"
+       },
+       "who": "ronja_lindqvist",
+       "text": "Do tell Ronja that I haven't had my two minutes. I'll keep them. They'll be worth more by then.",
+       "mood": "warm"
+      },
+      {
+       "do": {
+        "k": "fact",
+        "id": "route_open"
+       }
+      },
+      {
+       "do": {
+        "k": "xp",
+        "by": 100,
+        "why": "A route is open"
+       }
+      },
+      {
+       "cue": {
+        "c": "black",
+        "on": true
+       }
+      },
+      {
+       "cue": {
+        "c": "gone",
+        "who": "halla_post"
+       }
+      },
+      {
+       "cue": {
+        "c": "gone",
+        "who": "ronja_lindqvist"
+       }
+      },
+      {
+       "cue": {
+        "c": "gone",
+        "who": "hilda_sorter"
+       }
+      },
+      {
+       "cue": {
+        "c": "gone",
+        "who": "rasmus_clerk"
+       }
+      },
+      {
+       "cue": {
+        "c": "gone",
+        "who": "meri_painter"
+       }
+      },
+      {
+       "cue": {
+        "c": "light",
+        "at": 0.12
+       }
+      },
+      {
+       "cue": {
+        "c": "put",
+        "who": "ronja_aatos",
+        "at": "door"
+       }
+      },
+      {
+       "cue": {
+        "c": "put",
+        "who": "ronja_halme",
+        "at": "meet"
+       }
+      },
+      {
+       "cue": {
+        "c": "wait",
+        "s": 0.8
+       }
+      },
+      {
+       "cue": {
+        "c": "black",
+        "on": false
+       }
+      },
+      {
+       "cue": {
+        "c": "shot",
+        "from": [
+         -36.4,
+         1.9,
+         -287.8
+        ],
+        "look": [
+         -30.4,
+         1,
+         -285.6
+        ]
+       }
+      },
+      {
+       "who": "",
+       "text": "On Thursday Halla signed for Road 11. She did it in ink. Nineteen doors."
+      },
+      {
+       "cue": {
+        "c": "sound",
+        "id": "paper"
+       }
+      },
+      {
+       "cue": {
+        "c": "close",
+        "who": "ronja_aatos"
+       }
+      },
+      {
+       "if": {
+        "k": "chose",
+        "id": "boxes",
+        "is": "refused"
+       },
+       "who": "",
+       "text": "It was Halme who brought the paper. He'd asked if she needed a van. He'd sort of brought his own."
+      },
+      {
+       "if": {
+        "k": "not",
+        "c": {
+         "k": "chose",
+         "id": "boxes",
+         "is": "refused"
+        }
+       },
+       "who": "",
+       "text": "It was Halme who brought the paper. He'd driven all night. It wasn't his round, he said. It was sort of on the way."
+      },
+      {
+       "who": "ronja_aatos",
+       "text": "From Onni. \"The answer is yes. Please do ask me why. H., Postmaster.\"",
+       "mood": "doubt"
+      },
+      {
+       "cue": {
+        "c": "feel",
+        "who": "ronja_aatos",
+        "mood": "crying"
+       }
+      },
+      {
+       "who": "",
+       "text": "He read it standing up. Then he undid his bag, and did it up again. And then he looked at the clock, because he was four minutes late."
+      },
+      {
+       "cue": {
+        "c": "black",
+        "on": true
+       }
+      },
+      {
+       "cue": {
+        "c": "gone",
+        "who": "ronja_aatos"
+       }
+      },
+      {
+       "cue": {
+        "c": "gone",
+        "who": "ronja_halme"
+       }
+      },
+      {
+       "cue": {
+        "c": "light",
+        "at": 0.8
+       }
+      },
+      {
+       "cue": {
+        "c": "put",
+        "who": "hilda_sorter",
+        "at": "hilda_sit8"
+       }
+      },
+      {
+       "cue": {
+        "c": "put",
+        "who": "chair",
+        "at": "hilda_chair8"
+       }
+      },
+      {
+       "cue": {
+        "c": "put",
+        "who": "you",
+        "at": "hilda_you8"
+       }
+      },
+      {
+       "cue": {
+        "c": "face",
+        "who": "you",
+        "to": "hilda_sorter"
+       }
+      },
+      {
+       "cue": {
+        "c": "face",
+        "who": "hilda_sorter",
+        "to": "you"
+       }
+      },
+      {
+       "cue": {
+        "c": "wait",
+        "s": 0.8
+       }
+      },
+      {
+       "cue": {
+        "c": "black",
+        "on": false
+       }
+      },
+      {
+       "cue": {
+        "c": "two",
+        "a": "you",
+        "b": "hilda_sorter"
+       }
+      },
+      {
+       "who": "",
+       "text": "And on Friday I came home to Onni with the first bag from outside in forty years. It had thirty-one letters in it. I knew thirty of them."
+      },
+      {
+       "cue": {
+        "c": "close",
+        "who": "you"
+       }
+      },
+      {
+       "who": "you",
+       "text": "There's one for you. I don't know who put it in.",
+       "mood": "doubt"
+      },
+      {
+       "cue": {
+        "c": "close",
+        "who": "hilda_sorter"
+       }
+      },
+      {
+       "who": "hilda_sorter",
+       "text": "No stamp. No sender. Whose hand would you say that...",
+       "mood": "thinking"
+      },
+      {
+       "cue": {
+        "c": "sound",
+        "id": "paper"
+       }
+      },
+      {
+       "cue": {
+        "c": "feel",
+        "who": "hilda_sorter",
+        "mood": "shocked"
+       }
+      },
+      {
+       "who": "",
+       "text": "She knew it before it was out of the bag."
+      },
+      {
+       "cue": {
+        "c": "close",
+        "who": "you"
+       }
+      },
+      {
+       "cue": {
+        "c": "feel",
+        "who": "you",
+        "mood": "worried"
+       }
+      },
+      {
+       "who": "",
+       "text": "It was one line. It leaned, on the long letters."
+      },
+      {
+       "cue": {
+        "c": "shot",
+        "from": [
+         -22.4,
+         1.9,
+         -47.4
+        ],
+        "look": [
+         -19,
+         0.9,
+         -51
+        ]
+       }
+      },
+      {
+       "cue": {
+        "c": "sound",
+        "id": "heart"
+       }
+      },
+      {
+       "who": "",
+       "text": "\"Is the post in?\""
+      },
+      {
+       "cue": {
+        "c": "feel",
+        "who": "hilda_sorter",
+        "mood": "crying"
+       }
+      },
+      {
+       "cue": {
+        "c": "wait",
+        "s": 1.2
+       }
+      },
+      {
+       "cue": {
+        "c": "close",
+        "who": "hilda_sorter"
+       }
+      },
+      {
+       "who": "hilda_sorter",
+       "text": "That's Ragnar.",
+       "mood": "crying"
+      },
+      {
+       "cue": {
+        "c": "black",
+        "on": true
+       }
+      },
+      {
+       "cue": {
+        "c": "title",
+        "text": "End of the second part"
+       }
+      }
+     ],
+     "next": -1
+    }
+   ]
   }
  ],
  "letters": [
@@ -29609,7 +37522,7 @@
      }
     ]
    },
-   "src": "ronja/0-story.txt:511"
+   "src": "ronja/0-story.txt:624"
   },
   {
    "id": "tin",
@@ -29794,7 +37707,7 @@
      }
     ]
    },
-   "src": "ronja/0-story.txt:554"
+   "src": "ronja/0-story.txt:667"
   },
   {
    "id": "grain",
@@ -30452,7 +38365,7 @@
      }
     ]
    },
-   "src": "ronja/0-story.txt:588"
+   "src": "ronja/0-story.txt:701"
   },
   {
    "id": "notice",
@@ -30770,32 +38683,60 @@
  ],
  "endings": [
   {
-   "id": "three_sacks",
-   "title": "The good place",
+   "id": "second_part",
+   "title": "Is the post in?",
    "text": [
-    "You slept in the boat, under the blanket. It is mostly dog.",
+    "Fog Point takes the post. The mail boat goes on Tuesdays. It's in the timetable, in ink.",
     {
      "if": {
       "k": "chose",
-      "id": "order",
-      "is": "told"
+      "id": "lamp",
+      "is": "torsti"
      },
-     "text": "There was a piece of paper in your front pocket. You kept putting your hand on it, to see if it was still there."
+     "text": "There's a yellow light on the point again. He says good morning to it, and people say good morning to him."
     },
     {
      "if": {
       "k": "chose",
-      "id": "order",
-      "is": "spared"
+      "id": "lamp",
+      "is": "aarne"
      },
-     "text": "You'd told an old man something that wasn't true, to be kind. It had taken him about a second."
+     "text": "There's a white light on the point. Aarne went over for one night, and he has sent for his other slippers."
     },
-    "Forty-one letters, and the flaps still down. If Fog Point could see that, it would only have to look.",
-    "And the one person who knows where they are had asked you your name twice since the lighthouse.",
-    "The rest comes with the next post."
+    {
+     "if": {
+      "k": "chose",
+      "id": "lamp",
+      "is": "you"
+     },
+     "text": "There's a light on the point. It's a bit uneven. They've asked if they may leave it as you had it."
+    },
+    {
+     "if": {
+      "k": "fact",
+      "id": "boat_hit"
+     },
+     "text": "Fog Point is mending Onni's boat. They're very rude about how she was built."
+    },
+    {
+     "if": {
+      "k": "fact",
+      "id": "owe_lindqvist"
+     },
+     "text": "You owe a man two minutes. He never forgets, and he never lies."
+    },
+    {
+     "if": {
+      "k": "fact",
+      "id": "empty_door"
+     },
+     "text": "There's a letter in your front pocket for some people who went over the pass. \"In case there's post.\""
+    },
+    "And under Hilda's chair there's a sack for the Skerries. It has never been opened.",
+    "Somebody wrote one line to Hilda, and put it in your bag, between Fog Point and Onni. There were only three of you in that boat."
    ],
    "more": true,
-   "src": "ronja/0-story.txt:691"
+   "src": "ronja/10-light.txt:695"
   }
  ],
  "stands": {
@@ -31852,6 +39793,411 @@
    "yaw": 3.4907,
    "name": "Mrs Pip's front door"
   },
+  "table_you9": {
+   "pos": [
+    4.6,
+    0,
+    -46.4
+   ],
+   "yaw": 3.4907,
+   "name": "Mrs Pip's front door"
+  },
+  "vesa_school": {
+   "pos": [
+    -18.5,
+    0,
+    -82
+   ],
+   "yaw": 0.0,
+   "name": "the school"
+  },
+  "bruno_street9": {
+   "pos": [
+    -5,
+    0,
+    -47.6
+   ],
+   "yaw": 0.5236,
+   "name": "the street behind the canal"
+  },
+  "aarne_you9": {
+   "pos": [
+    -84.6,
+    7.5,
+    -60.8
+   ],
+   "yaw": -2.2689,
+   "name": "the lighthouse in Onni"
+  },
+  "aarne_edge9": {
+   "pos": [
+    -88.6,
+    7.5,
+    -61.6
+   ],
+   "yaw": 1.0472,
+   "name": "the lighthouse in Onni"
+  },
+  "boat_sea9": {
+   "pos": [
+    -108,
+    -0.35,
+    -71
+   ],
+   "yaw": 3.1416,
+   "name": "the water under the cliffs"
+  },
+  "np_sea9": {
+   "pos": [
+    -106.8,
+    0.72,
+    -71
+   ],
+   "yaw": 1.5708,
+   "name": "the boat"
+  },
+  "boat_near9": {
+   "pos": [
+    -108,
+    -0.35,
+    -71
+   ],
+   "yaw": 1.5708,
+   "name": "the water under the cliffs"
+  },
+  "np_near9": {
+   "pos": [
+    -105.6,
+    0.72,
+    -70.8
+   ],
+   "yaw": -1.5708,
+   "name": "the boat"
+  },
+  "you_near9": {
+   "pos": [
+    -107.1,
+    0.72,
+    -71.2
+   ],
+   "yaw": 1.5708,
+   "name": "the boat"
+  },
+  "lamp_near9": {
+   "pos": [
+    -105.1,
+    1.25,
+    -70.1
+   ],
+   "yaw": 0.0,
+   "name": "the boat"
+  },
+  "aarne_deck9": {
+   "pos": [
+    -106.2,
+    0.72,
+    -72
+   ],
+   "yaw": 0.0,
+   "name": "the boat"
+  },
+  "aarne_sea9": {
+   "pos": [
+    59.4,
+    0.72,
+    -313.6
+   ],
+   "yaw": 1.5708,
+   "name": "the boat"
+  },
+  "pier_you10": {
+   "pos": [
+    2.6,
+    0,
+    -310.6
+   ],
+   "yaw": -2.0944,
+   "name": "the pier"
+  },
+  "pier_greta10": {
+   "pos": [
+    0.4,
+    0,
+    -311
+   ],
+   "yaw": 1.0472,
+   "name": "the pier"
+  },
+  "pier_maja10": {
+   "pos": [
+    -1.4,
+    0,
+    -309.4
+   ],
+   "yaw": 1.5708,
+   "name": "the pier"
+  },
+  "pier_aarne10": {
+   "pos": [
+    4.2,
+    0,
+    -309.4
+   ],
+   "yaw": -1.5708,
+   "name": "the pier"
+  },
+  "rock_torsti10": {
+   "pos": [
+    -89.2,
+    0,
+    -374.9
+   ],
+   "yaw": 0.5236,
+   "name": "the foot of the lighthouse"
+  },
+  "rock_aarne10": {
+   "pos": [
+    -87,
+    0,
+    -374
+   ],
+   "yaw": -1.5708,
+   "name": "the foot of the lighthouse"
+  },
+  "rock_you10": {
+   "pos": [
+    -88,
+    0,
+    -372.6
+   ],
+   "yaw": 3.1416,
+   "name": "the foot of the lighthouse"
+  },
+  "top_aarne10": {
+   "pos": [
+    -88.2,
+    11.3,
+    -379.5
+   ],
+   "yaw": -1.3963,
+   "name": "the top of the lighthouse"
+  },
+  "boat_wait10": {
+   "pos": [
+    -56,
+    -0.35,
+    -386
+   ],
+   "yaw": 0.3491,
+   "name": "the water"
+  },
+  "boat_rope10": {
+   "pos": [
+    -62,
+    -0.35,
+    -373
+   ],
+   "yaw": 1.0472,
+   "name": "the water"
+  },
+  "boat_rocks10": {
+   "pos": [
+    -79,
+    -0.35,
+    -358.6
+   ],
+   "yaw": 1.7453,
+   "name": "the shore by the lighthouse"
+  },
+  "bram_deck10": {
+   "pos": [
+    -63.4,
+    0.72,
+    -372.4
+   ],
+   "yaw": 1.0472,
+   "name": "the mail boat"
+  },
+  "pip_deck10": {
+   "pos": [
+    -60.8,
+    0.72,
+    -371.4
+   ],
+   "yaw": -1.0472,
+   "name": "the mail boat"
+  },
+  "you_deck10": {
+   "pos": [
+    -61.8,
+    0.72,
+    -370.8
+   ],
+   "yaw": -2.618,
+   "name": "the mail boat"
+  },
+  "bram_wade10": {
+   "pos": [
+    -79.6,
+    -0.5,
+    -355.6
+   ],
+   "yaw": 0.0,
+   "name": "the shore by the lighthouse"
+  },
+  "shore_you10": {
+   "pos": [
+    -78.6,
+    0,
+    -350.4
+   ],
+   "yaw": -1.5708,
+   "name": "the shore by the lighthouse"
+  },
+  "shore_pip10": {
+   "pos": [
+    -80,
+    0,
+    -352.6
+   ],
+   "yaw": -1.0472,
+   "name": "the shore by the lighthouse"
+  },
+  "shore_bram10": {
+   "pos": [
+    -78.6,
+    0,
+    -353.6
+   ],
+   "yaw": -1.0472,
+   "name": "the shore by the lighthouse"
+  },
+  "shore_aarne10": {
+   "pos": [
+    -81.4,
+    0,
+    -354
+   ],
+   "yaw": -0.5236,
+   "name": "the shore by the lighthouse"
+  },
+  "shore_torsti10": {
+   "pos": [
+    -82.9,
+    0,
+    -353.9
+   ],
+   "yaw": 0.0,
+   "name": "the shore by the lighthouse"
+  },
+  "shore_greta10": {
+   "pos": [
+    -81.6,
+    0,
+    -350.4
+   ],
+   "yaw": 2.0944,
+   "name": "the shore by the lighthouse"
+  },
+  "shore_maja10": {
+   "pos": [
+    -83,
+    0,
+    -351.4
+   ],
+   "yaw": 2.0944,
+   "name": "the shore by the lighthouse"
+  },
+  "shore_sanna10": {
+   "pos": [
+    -82.6,
+    0,
+    -348.8
+   ],
+   "yaw": 2.2689,
+   "name": "the shore by the lighthouse"
+  },
+  "shore_timo10": {
+   "pos": [
+    -80.6,
+    0,
+    -348.6
+   ],
+   "yaw": 2.0944,
+   "name": "the shore by the lighthouse"
+  },
+  "timo_film10": {
+   "pos": [
+    -64.6,
+    0,
+    -336.9
+   ],
+   "yaw": 0.0,
+   "name": "the second house from the lighthouse"
+  },
+  "road_you10": {
+   "pos": [
+    -72,
+    0,
+    -345
+   ],
+   "yaw": 0.5236,
+   "name": "the road"
+  },
+  "pip_stall10": {
+   "pos": [
+    -49,
+    0,
+    -285
+   ],
+   "yaw": -1.9199,
+   "name": "the fish stall"
+  },
+  "bram_pier10": {
+   "pos": [
+    -8,
+    0,
+    -309.6
+   ],
+   "yaw": 1.0472,
+   "name": "the pier"
+  },
+  "vote_lind10": {
+   "pos": [
+    9.6,
+    0,
+    -9.6
+   ],
+   "yaw": 1.5708,
+   "name": "the post office"
+  },
+  "vote_hilda10": {
+   "pos": [
+    11,
+    0,
+    -7.4
+   ],
+   "yaw": 3.1416,
+   "name": "the post office"
+  },
+  "vote_rasmus10": {
+   "pos": [
+    15,
+    0,
+    -10.4
+   ],
+   "yaw": -1.7453,
+   "name": "the post office"
+  },
+  "vote_meri10": {
+   "pos": [
+    13.8,
+    0,
+    -7.8
+   ],
+   "yaw": 3.1416,
+   "name": "the post office"
+  },
   "beam_onni": {
    "pos": [
     -90,
@@ -32805,12 +41151,182 @@
      }
     },
     {
-     "ask": "WHAT would make Fog Point take the post again?"
+     "ask": "WHAT would make Fog Point take the post again?",
+     "told": "An answer. They all asked something, and nobody has ever told them. So one each, by name, from the people in Onni who didn't write back.",
+     "if": {
+      "k": "fact",
+      "id": "one_each"
+     }
+    },
+    {
+     "ask": "WILL they take it in?",
+     "told": "Yes. Timo was the first. He took a letter from Onni in over the step, and after that everybody wanted one.",
+     "if": {
+      "k": "fact",
+      "id": "taken_in"
+     }
     }
    ],
+   "count": {
+    "of": 41,
+    "word": "answered",
+    "parts": [
+     {
+      "n": 8,
+      "if": {
+       "k": "all",
+       "of": [
+        {
+         "k": "fact",
+         "id": "w_pip"
+        },
+        {
+         "k": "letter",
+         "id": "grain",
+         "is": "delivered"
+        }
+       ]
+      }
+     },
+     {
+      "n": 5,
+      "if": {
+       "k": "all",
+       "of": [
+        {
+         "k": "fact",
+         "id": "w_pip"
+        },
+        {
+         "k": "not",
+         "c": {
+          "k": "letter",
+          "id": "grain",
+          "is": "delivered"
+         }
+        }
+       ]
+      }
+     },
+     {
+      "n": 8,
+      "if": {
+       "k": "all",
+       "of": [
+        {
+         "k": "fact",
+         "id": "w_hilda"
+        },
+        {
+         "k": "letter",
+         "id": "tin",
+         "is": "delivered"
+        }
+       ]
+      }
+     },
+     {
+      "n": 4,
+      "if": {
+       "k": "all",
+       "of": [
+        {
+         "k": "fact",
+         "id": "w_hilda"
+        },
+        {
+         "k": "not",
+         "c": {
+          "k": "letter",
+          "id": "tin",
+          "is": "delivered"
+         }
+        }
+       ]
+      }
+     },
+     {
+      "n": 9,
+      "if": {
+       "k": "fact",
+       "id": "w_vesa"
+      }
+     },
+     {
+      "n": 6,
+      "if": {
+       "k": "fact",
+       "id": "w_bram"
+      }
+     },
+     {
+      "n": 4,
+      "if": {
+       "k": "fact",
+       "id": "w_eino"
+      }
+     },
+     {
+      "n": 2,
+      "if": {
+       "k": "fact",
+       "id": "w_rasmus"
+      }
+     },
+     {
+      "n": 1,
+      "if": {
+       "k": "all",
+       "of": [
+        {
+         "k": "fact",
+         "id": "w_rasmus"
+        },
+        {
+         "k": "not",
+         "c": {
+          "k": "fact",
+          "id": "one_missing"
+         }
+        }
+       ]
+      }
+     },
+     {
+      "n": 1,
+      "if": {
+       "k": "fact",
+       "id": "who_done"
+      }
+     },
+     {
+      "n": 2,
+      "if": {
+       "k": "seen",
+       "id": "who_decided"
+      }
+     }
+    ],
+    "if": {
+     "k": "fact",
+     "id": "one_each"
+    }
+   },
    "if": {
-    "k": "fact",
-    "id": "asked_back"
+    "k": "all",
+    "of": [
+     {
+      "k": "fact",
+      "id": "asked_back"
+     },
+     {
+      "k": "not",
+      "c": {
+       "k": "fact",
+       "id": "route_open"
+      }
+     }
+    ]
    }
   }
  ],
@@ -33511,6 +42027,133 @@
    "if": {
     "k": "fact",
     "id": "van_late"
+   }
+  },
+  {
+   "text": "You sent Greta the names of the five who voted.",
+   "so": [
+    {
+     "text": "One of them is Aarne. He's in the boat with you."
+    },
+    {
+     "text": "She read them out on the beach, and every one who was there said \"here\".",
+     "if": {
+      "k": "seen",
+      "id": "on_shore"
+     }
+    }
+   ],
+   "if": {
+    "k": "chose",
+    "id": "five",
+    "is": "named"
+   }
+  },
+  {
+   "text": "You left the five names out of Greta's answer.",
+   "so": [
+    {
+     "text": "Mrs Pip thanked you for it."
+    },
+    {
+     "text": "Greta was furious. So Mrs Pip said the names herself.",
+     "if": {
+      "k": "seen",
+      "id": "on_shore"
+     }
+    }
+   ],
+   "if": {
+    "k": "chose",
+    "id": "five",
+    "is": "left"
+   }
+  },
+  {
+   "text": "You got the answers to the boat in time.",
+   "so": [
+    {
+     "text": "Every one of them is dry."
+    }
+   ],
+   "if": {
+    "k": "fact",
+    "id": "bag_dry"
+   }
+  },
+  {
+   "text": "The boat had cast off before you got there with the answers.",
+   "so": [
+    {
+     "text": "The bag fell in the sea, and N.P. fished it out. Some of the ink has run."
+    }
+   ],
+   "if": {
+    "k": "fact",
+    "id": "bag_wet"
+   }
+  },
+  {
+   "text": "You had Torsti pulled up the lighthouse, to light it himself.",
+   "so": [
+    {
+     "text": "Everybody saw who it was. Somebody waved."
+    }
+   ],
+   "if": {
+    "k": "chose",
+    "id": "lamp",
+    "is": "torsti"
+   }
+  },
+  {
+   "text": "You let Aarne light the lamp that he once had put out.",
+   "so": [
+    {
+     "text": "He sent Onni his three long from there, forty years late."
+    }
+   ],
+   "if": {
+    "k": "chose",
+    "id": "lamp",
+    "is": "aarne"
+   }
+  },
+  {
+   "text": "You lit the lamp yourself.",
+   "so": [
+    {
+     "text": "The two cousins sat at the bottom, and had to talk to each other."
+    }
+   ],
+   "if": {
+    "k": "chose",
+    "id": "lamp",
+    "is": "you"
+   }
+  },
+  {
+   "text": "You got the light on and the rope over in time.",
+   "so": [
+    {
+     "text": "Bram's boat came in without a scratch."
+    }
+   ],
+   "if": {
+    "k": "fact",
+    "id": "boat_safe"
+   }
+  },
+  {
+   "text": "The mail boat went on the rocks before anybody could stop it.",
+   "so": [
+    {
+     "text": "Fog Point went into the sea and fetched everybody out."
+    }
+   ],
+   "if": {
+    "k": "fact",
+    "id": "boat_hit"
    }
   }
  ],

@@ -13,7 +13,7 @@ const copy = (): StoryContent => JSON.parse(JSON.stringify(demo)) as StoryConten
 describe('every story', () => {
   it.each(stories.map((s) => [s.id, s] as const))('%s: everything is reached, nothing is a dead end, and every big choice ends', (_, s) => {
     expect(checkStory(s)).toEqual([]);
-  }, 30_000);
+  }, 150_000); // over four thousand plays from the first day to the last
 
   it.each(stories.map((s) => [s.id, s] as const))('%s: a bot plays it to an ending on every seed, and the same way twice', (_, s) => {
     for (let seed = 1; seed <= 200; seed++) {

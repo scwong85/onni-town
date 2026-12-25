@@ -128,7 +128,7 @@ export function openStory(o: StoryOptions): StoryMode {
     if (at) skillScreen(at, { courier: c.courier, get: () => state, morning: shape, learn: (id) => { state = learnSkill(tree, state, id); }, forget: (id) => { state = forgetSkill(tree, state, id, shape); } });
   };
   /** The question, on the cards. */
-  const asked = (s: StoryState) => { const q = questionNow(c, s); return q ? `<p class="st-ask"><span>${words(q.text)}</span><b>${daysTo(q)}</b></p>` : ''; };
+  const asked = (s: StoryState) => { const q = questionNow(c, s); return q ? `<p class="st-ask"><span>${words(q.text)}</span><b>${daysTo(q)}</b>${q.count ? `<b class="st-count">${words(q.count)}</b>` : ''}</p>` : ''; };
   const again = () => { state = newStory(c, Math.floor(Math.random() * 2 ** 31)); o.keep(state); dawn(); };
 
   let starting = false;
@@ -388,7 +388,7 @@ export function openStory(o: StoryOptions): StoryMode {
       if (goal && goalChip.dataset.text !== goal) { goalChip.dataset.text = goal; goalChip.innerHTML = words(goal); }
       const q = goal ? questionNow(c, play!.run.state, play!.env(host.world)) : undefined;
       asking.style.display = q ? '' : 'none';
-      put(asking, q ? `<span>${words(q.text)}</span><b>${daysTo(q)}</b>` : '');
+      put(asking, q ? `<span>${words(q.text)}</span><b>${daysTo(q)}</b>${q.count ? `<b class="st-count">${words(q.count)}</b>` : ''}` : '');
       const now = performance.now(), quiet = on_ && !page && !talking && !left;
       if (quiet && foundLeft > 0) foundLeft -= Math.min(100, now - foundAt);
       foundAt = now;

@@ -28,6 +28,15 @@ describe('the way to the answer', () => {
     expect(trailBefore(c, s).map((q) => q.text)).toEqual([c.questions![0]!.text]);
     expect(trailBefore(c, with_(['asked', 'm_day']))).toEqual([]);
   });
+  it('a question can have a number beside it: the sum of what holds', () => {
+    const asked = ['asked', 'answered', 'asked_back'], at = { day: 'answers', n: 9 }, q = (facts: string[], more = {}) => questionNow(c, with_([...asked, ...facts], { ...at, ...more }))!.count;
+    expect(q([])).toBeUndefined();
+    expect(q(['one_each'])).toBe('0 of 41 answered');
+    expect(q(['one_each', 'w_vesa', 'w_eino'])).toBe('13 of 41 answered');
+    const all = ['one_each', 'w_pip', 'w_hilda', 'w_vesa', 'w_bram', 'w_eino', 'w_rasmus', 'who_done'], best = { seen: { who_decided: 9 }, letters: { grain: { at: 'delivered' as const }, tin: { at: 'delivered' as const } } };
+    expect(q(all, best)).toBe('41 of 41 answered');
+    expect(q([...all, 'one_missing'], best)).toBe('40 of 41 answered');
+  });
   it('keeps what is on it, and what was done, out of the small notes', () => {
     expect(notesOf(c, with_(['m_day', 'owned', 'cup', 'asked']))).toEqual(['cup']);
   });
@@ -40,16 +49,17 @@ describe('what was done, and what came of it', () => {
     expect(deedsNow(c, { ...s, seen: { harbour_dawn: 2 } })[0]!.so).toHaveLength(1);
   });
   it('by the end every big choice has come to something, however it was made', () => {
-    for (const [i, forced] of combinations(c).entries()) {
+    for (const [i, forced] of combinations(c, 1024).entries()) {
       const s = playBot(c, i + 1, { forced }).state, deeds = deedsNow(c, s);
       expect(deeds.length).toBeGreaterThan(5);
       for (const d of deeds) if (!/in time\.$/.test(d.text)) expect(d.so.length, `${d.text} (${JSON.stringify(forced)})`).toBeGreaterThan(0);
       expect(trailBefore(c, s)[0]!.steps.every((x) => x.told), 'the first question is answered in full').toBe(true);
-      // The second one is on its way: an answer that isn't written yet stays open.
-      expect(trailNow(c, s).map((x) => Boolean(x.told))).toEqual([true, true, true, true, false]);
-      expect(questionNow(c, s)?.left).toBe(2);
+      // So is the second one, on its last day: then there is nothing left to ask.
+      expect(trailNow(c, s).every((x) => x.told), 'the second question is answered in full').toBe(true);
+      expect(trailNow(c, s)).toHaveLength(6);
+      expect(questionNow(c, s)).toBeUndefined();
     }
-  }, 60_000); // every combination of choices, played to the end
+  }, 60_000); // a thousand combinations of choices, played to the end (the checker's test plays four times as many)
   it('a choice that will be remembered says so, and small talk does not', () => {
     const at = (id: string, day: string) => {
       const run = newRun({ ...with_(['m_day', 'm_wall']), day });

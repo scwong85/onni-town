@@ -167,6 +167,20 @@ class Story:
                 if m[3]:
                     q["if"] = self.cond(at, m[3])
             self.late.append(late)
+        elif m := re.fullmatch(r"count\s+(\d+)\s+(\w+)(?:\s+if\s+([^:]+))?:", t):
+            if not self.out.get("questions"):
+                raise Mistake(at, "a count comes after the question that it stands beside")
+            count = {"of": int(m[1]), "word": m[2], "parts": []}
+            self.out["questions"][-1]["count"] = count
+            def counted(m=m, count=count):
+                if m[3]:
+                    count["if"] = self.cond(at, m[3])
+                for x in body:
+                    y = re.fullmatch(r"(\d+)\s+if\s+(.+)", x.text)
+                    if not y:
+                        raise Mistake(x.at, "under a count come lines like `8 if fact w_hilda`")
+                    count["parts"].append({"n": int(y[1]), "if": self.cond(x.at, y[2])})
+            self.late.append(counted)
         elif m := re.fullmatch(r"trail:\s*([^=]+\?)", t):
             # Its answer comes in a part that isn't written yet.
             if not self.out.get("questions"):
@@ -205,7 +219,7 @@ class Story:
                     "flag": "`flag id`", "question": "`question by friday noon if fact asked: Why did it stop?`", "trail": "`trail if fact a: What broke? = Nothing did.`", "deed": "`deed if chose who friend: You stood by her.`", "side": "`side id: Name`", "clock": "`clock id 4: Name`", "day": "`day id quiet: Title`", "letter": "`letter id: Name`", "ending": "`ending id: Title`",
                     "scene": "`scene id with aino`, `scene id at dawn`, `scene id at dusk`, `scene id at call`, `scene id at spot x y z shell` or `scene id at air x y z beacon`"}.get(word)
             raise Mistake(at, f"write it like this: {hint}" if hint else f"I don't know what `{t[:40]}` is" + (" (should it be indented?)" if re.match(rf"({ID}:|[>*!=@\[]|->)", t) else ""))
-        if body and not re.match(r"(day|letter|ending|scene|person|deed)\b", t):
+        if body and not re.match(r"(day|letter|ending|scene|person|deed|count)\b", t):
             raise Mistake(body[0].at, f"nothing belongs under `{t.split()[0]}`")
 
     # ---- conditions and effects ----
@@ -642,7 +656,7 @@ def main():
     src, out = option("--src", ROOT / "story"), option("--out", DATA / "story")
     facts, errors, made = known(), [], {}
     for folder in sorted(p for p in src.iterdir() if p.is_dir()):
-        files = sorted(folder.glob("*.txt"))
+        files = sorted(folder.glob("*.txt"), key=lambda f: (int((re.match(r"\d+", f.stem) or [0])[0]), f.stem))
         if not files:
             continue
         s = Story(folder.name, files, facts)

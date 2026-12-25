@@ -291,3 +291,55 @@ describe('the run of day 8', () => {
     }
   });
 });
+
+/** Days 9 and 10: from point to point, a jump at whatever stands higher, and the jump held on the last leap. No skills. */
+async function course(day: 'answers' | 'light', at: { from: [number, number, number]; first: string; facts: string[]; way: [number, number, number][]; legs: string[]; leap?: (x: number, z: number) => boolean }, slack = 0) {
+  const n = book.days.findIndex((d) => d.id === day) + 1, s = { ...newStory(book, 5), day, n }, w = await createWorld(1, 1, { plan: planStoryDay(book, s), dayLength: 600 });
+  setCourier(w, 0, { courier: 'ronja', ...skillKit(skillTree('ronja'), s), snacks: [] });
+  const play = playStory(book, s), p = w.state.players[0]!, spare: number[] = [];
+  w.story = play;
+  play.run.dawned = true;
+  for (const id of at.facts) play.run.state.facts[id] = { from: '', n };
+  play.run.timer = { left: Math.min(...given(at.first)) * TICK_RATE, total: 600, id: at.first, text: '' };
+  teleportPlayer(w, 0, { x: at.from[0], y: at.from[1] + CAPSULE_CENTER_Y + 0.05, z: at.from[2] });
+  let k = 0, held = 0, still = 0, left = 0, ticks = 0, last = { x: 0, z: 0 };
+  const seen = () => at.legs.filter((id) => play.run.state.seen[id]).length;
+  for (; ticks < 60 * TICK_RATE && seen() < at.legs.length && !play.run.state.seen[at.first]; ticks++) {
+    if (seen() > spare.length) spare.push(Number(left.toFixed(1)));
+    left = (play.run.timer?.left ?? 0) / TICK_RATE;
+    const to = at.way[k]!, top = p.pos.y - CAPSULE_CENTER_Y, dx = to[0] - p.pos.x, dz = to[2] - p.pos.z, d = Math.hypot(dx, dz) || 1, end = k === at.way.length - 1;
+    if (d < 1.1 && p.grounded && top > to[1] - 0.3 && !end) k++;
+    still = Math.hypot(p.pos.x - last.x, p.pos.z - last.z) < 0.03 ? still + 1 : 0;
+    last = { x: p.pos.x, z: p.pos.z };
+    // At the edge of what they stand on, with something higher still to reach.
+    const on = book.days[n - 1]!.blocks!.find((b) => Math.abs(top - b.pos[1]!) < 0.3 && Math.abs(p.pos.x - b.pos[0]!) < b.size[0]! / 2 && Math.abs(p.pos.z - b.pos[2]!) < b.size[2]! / 2);
+    const edge = on && to[1] > top + 0.4 && (Math.abs(p.pos.x + (dx / d) * (0.3 + slack) - on.pos[0]!) > on.size[0]! / 2 || Math.abs(p.pos.z + (dz / d) * (0.3 + slack) - on.pos[2]!) > on.size[2]! / 2);
+    if (p.grounded && (edge || (!on && to[1] > top + 0.4 && d < 3.4 - slack) || still > 4 || (end && at.leap?.(p.pos.x, p.pos.z)))) held = end && at.leap ? 400 : 20;
+    run(w, 1, frame({ moveX: dx / d, moveZ: dz / d, buttons: held-- > 0 ? Button.JUMP : 0 }));
+  }
+  if (seen() > spare.length) spare.push(Number(left.toFixed(1)));
+  return { won: seen() === at.legs.length, spare, secs: ticks / TICK_RATE, at: [p.pos.x, p.pos.y - CAPSULE_CENTER_Y, p.pos.z].map((v) => Number(v.toFixed(1))), k };
+}
+const tight = (r: Awaited<ReturnType<typeof course>>) => {
+  expect(r, JSON.stringify(r)).toMatchObject({ won: true });
+  expect(Math.min(...r.spare), JSON.stringify(r)).toBeGreaterThan(2);
+  expect(Math.min(...r.spare), JSON.stringify(r)).toBeLessThan(6);
+};
+
+describe('the runs of days 9 and 10 can be won with no skills, but not by much', () => {
+  it('day 9: the street, the cliffs, and off the edge', async () => {
+    for (const slack of [0, 0.6]) tight(await course('answers', {
+      from: [2.9, 0, -47], first: 'bag_gone', facts: ['line_on'], legs: ['line_1', 'line_2', 'boat_leap'], leap: (x) => x < -99.2,
+      way: [[0, 0, -45.5], [-14, 1.2, -44], [-30.4, 1.6, -43.6], [-46, 0, -46], [-56, 0, -44.6], [-64.6, 0, -48], [-68, 1.25, -51.2], [-71, 2.5, -51], [-71.5, 3.75, -53], [-74, 5, -51.2], [-74.6, 6.25, -53], [-78.4, 7.5, -52], [-99, 7.5, -68], [-107.4, 3, -70.4]],
+    }, slack));
+  });
+  it('day 10: round the tower with the flame', async () => {
+    for (const slack of [0, 0.4]) tight(await course('light', {
+      from: [-88, 0, -372.6], first: 'lamp_late', facts: ['flame', 'ship_again'], legs: ['tower_1', 'tower_2'],
+      way: [[-92.6, 0, -375.6], [-92.6, 1.85, -378.3], [-94.1, 3.7, -382], [-91.7, 5.55, -386], [-88.1, 7.4, -386], [-85.9, 9.25, -382], [-89, 11.3, -378.8], [-90, 11.3, -378.8]],
+    }, slack));
+  });
+  it('day 10: off the top of it, on to the boat', async () => {
+    tight(await course('light', { from: [-89.2, 11.3, -378.7], first: 'rope_late', facts: ['lamp_time', 'lamp_lit'], legs: ['rope_leap'], leap: (x) => x > -88.3, way: [[-62, 2.8, -372]] }));
+  });
+});

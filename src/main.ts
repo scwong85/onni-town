@@ -28,7 +28,7 @@ import { icon } from './ui/icons';
 import { districtLabel } from './ui/places';
 import { homeRoomInfo, setHomeRoom, setPetStage, showHome } from './ui/home';
 import { courierTheme, dayOutcome, localTip, newRun, openShop, ROUND, roundPlanOptions, runPets, setStory, settleDay, takeDawnKeepsake, takeDawnPick, takeDawnSafety, type RunState } from './sim/round';
-import { RoundBar, setCourierPortraits, setDresser, showBriefing, showDawnKeepsake, showDawnPick, showNewRun, showRoundEnd, showRoundResults, showRoundLog, showRoundShop, showTitle, showWardrobe, type Closable } from './ui/round';
+import { TITLE_STORY, RoundBar, setCourierPortraits, setDresser, showBriefing, showDawnKeepsake, showDawnPick, showNewRun, showRoundEnd, showRoundResults, showRoundLog, showRoundShop, showTitle, showWardrobe, type Closable } from './ui/round';
 import { setStage } from './ui/wardrobe';
 import { isPetKind, type PetKind, type ShopId } from './sim/content';
 import { ShopPanel } from './ui/shop';
@@ -132,7 +132,7 @@ const isGuest = Boolean(roomParam) && !(e2e && params.get('host') === '1');
  * `?mode=endless` (the older browser tests).
  */
 /**
- * Story mode, still being built: only `?story=<id>` opens it, and only then are its text, rules and screens fetched.
+ * Story mode: `?story=<id>` opens it (the title's Story button goes there), and only then are its text, rules and screens fetched.
  * Solo only: with a room in the link it says so.
  */
 const stories = import.meta.glob<{ default: unknown }>('./data/story/*.json');
@@ -730,7 +730,7 @@ async function boot() {
     try { setCourierPortraits(renderer.portraits()); } catch (err) { console.warn('courier portraits', err); }
     try { setDresser((c, l) => renderer.dressed(c, l)); } catch (err) { console.warn('try-on', err); }
     show(showTitle({
-      save, onNew: newRunScreen, onFreePlay: () => { location.href = `${menuUrl()}?mode=endless`; }, onResetFree: () => { persist(resetFreePlay(save)); toTitle(); }, onSettings: settings.toggle, onHelp: () => { showTutorial(input.lastDevice); },
+      save, onNew: newRunScreen, onStory: () => { location.href = `${menuUrl()}?story=${TITLE_STORY}`; }, onFreePlay: () => { location.href = `${menuUrl()}?mode=endless`; }, onResetFree: () => { persist(resetFreePlay(save)); toTitle(); }, onSettings: settings.toggle, onHelp: () => { showTutorial(input.lastDevice); },
       onWardrobe: () => show(showWardrobe(save, persist, toTitle), 'title'),
       // M27: the house from the title: craft and arrange any time (no evening points needed).
       onHome: () => {

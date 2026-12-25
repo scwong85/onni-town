@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-24 — Story mode: days 9 and 10, the end of part 2, and a button on the title
+
+- **Story button on the title.** It opens the story, or goes on with it, and says at which day. The link `?story=ronja` works as before.
+- **Days 9 and 10** end part 2: ten days in all. Both have a run with short clocks; a test wins each with 2 to 6 seconds to spare, without skills.
+- The question on screen can have a number beside it that grows during the day (`count` in `docs/story-writing.md`).
+- The checker plays every combination of choices, now over four thousand, so its test takes about a minute. No save or protocol change.
+
 ## 2026-12-24 — Story mode: day 8
 
 - **Day 8.** A round again, with a run of its own. It has four short clocks; a test wins each with 3 to 6 seconds left, without skills. The story now waits for day 9.

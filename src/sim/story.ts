@@ -116,7 +116,8 @@ export interface Ending { id: string; title: string; text: (string | { if: Cond;
 /** Someone or somewhere of the story's own, not in the town's files: see `openBook`. */
 export type StoryPerson = Pick<NpcDef, 'id' | 'name' | 'title' | 'look'>;
 /** `trail`: the way to its answer, in order: a smaller question, and what the courier knows once `if` holds (without one the answer is in a part still to come). */
-export interface Question { text: string; by: number; when: string; if?: Cond; trail: { ask: string; told?: string; if?: Cond }[] }
+/** `count`: a number that everybody can see beside it ("12 of 41 answered"): the sum of the parts that hold. */
+export interface Question { text: string; by: number; when: string; if?: Cond; count?: { of: number; word: string; if?: Cond; parts: { n: number; if: Cond }[] }; trail: { ask: string; told?: string; if?: Cond }[] }
 export interface StoryContent {
   id: string; title: string; courier: string;
   /** The animal along from the first day. A story has its own: the ones the player has met in the town stay there. */
@@ -526,9 +527,10 @@ export const goalNow = (c: StoryContent, s: StoryState, env: StoryEnv = CALM): s
   return d.goals?.filter((g) => holds(g.if, s, env)).pop()?.text ?? d.goal;
 };
 /** The story's question, while it is open, and how many days are left. */
-export const questionNow = (c: StoryContent, s: StoryState, env: StoryEnv = CALM): { text: string; left: number; when: string } | undefined => {
+export const questionNow = (c: StoryContent, s: StoryState, env: StoryEnv = CALM): { text: string; left: number; when: string; count?: string } | undefined => {
   const day = c.days.findIndex((d) => d.id === s.day) + 1, q = c.questions?.filter((x) => holds(x.if, s, env) && x.by >= day).pop();
-  return q && { text: q.text, left: q.by - day, when: q.when };
+  const n = q?.count && holds(q.count.if, s, env) ? q.count : undefined;
+  return q && { text: q.text, left: q.by - day, when: q.when, ...(n ? { count: `${n.parts.reduce((k, x) => k + (holds(x.if, s, env) ? x.n : 0), 0)} of ${n.of} ${n.word}` } : {}) };
 };
 export interface TrailStep { ask: string; told?: string; missed?: boolean }
 const knows = (x: Question['trail'][number], s: StoryState): boolean => Boolean(x.told) && holds(x.if, s, CALM);

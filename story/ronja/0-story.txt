@@ -177,6 +177,53 @@ stand table_pip8 0.2 0 -49.4 60: Mrs Pip's front door
 stand table_hilda8 2 0 -50.3 0: Mrs Pip's front door
 stand table_halla8 3.5 0 -49.2 -70: Mrs Pip's front door
 stand table_you8 2.9 0 -47.4 200: Mrs Pip's front door
+# Day 9: along the street behind the canal, up the cliffs by the crates, and off the edge to a boat under the lighthouse.
+stand table_you9 4.6 0 -46.4 200: Mrs Pip's front door
+stand vesa_school -18.5 0 -82 0: the school
+stand bruno_street9 -5 0 -47.6 30: the street behind the canal
+stand aarne_you9 -84.6 7.5 -60.8 -130: the lighthouse in Onni
+stand aarne_edge9 -88.6 7.5 -61.6 60: the lighthouse in Onni
+stand boat_sea9 -108 -0.35 -71 180: the water under the cliffs
+stand np_sea9 -106.8 0.72 -71 90: the boat
+stand boat_near9 -108 -0.35 -71 90: the water under the cliffs
+stand np_near9 -105.6 0.72 -70.8 -90: the boat
+stand you_near9 -107.1 0.72 -71.2 90: the boat
+stand lamp_near9 -105.1 1.25 -70.1 0: the boat
+stand aarne_deck9 -106.2 0.72 -72 0: the boat
+stand aarne_sea9 59.4 0.72 -313.6 90: the boat
+# Day 10: the gale at Fog Point.
+stand pier_you10 2.6 0 -310.6 -120: the pier
+stand pier_greta10 0.4 0 -311 60: the pier
+stand pier_maja10 -1.4 0 -309.4 90: the pier
+stand pier_aarne10 4.2 0 -309.4 -90: the pier
+stand rock_torsti10 -89.2 0 -374.9 30: the foot of the lighthouse
+stand rock_aarne10 -87 0 -374 -90: the foot of the lighthouse
+stand rock_you10 -88 0 -372.6 180: the foot of the lighthouse
+stand top_aarne10 -88.2 11.3 -379.5 -80: the top of the lighthouse
+stand boat_wait10 -56 -0.35 -386 20: the water
+stand boat_rope10 -62 -0.35 -373 60: the water
+stand boat_rocks10 -79 -0.35 -358.6 100: the shore by the lighthouse
+stand bram_deck10 -63.4 0.72 -372.4 60: the mail boat
+stand pip_deck10 -60.8 0.72 -371.4 -60: the mail boat
+stand you_deck10 -61.8 0.72 -370.8 -150: the mail boat
+stand bram_wade10 -79.6 -0.5 -355.6 0: the shore by the lighthouse
+stand shore_you10 -78.6 0 -350.4 -90: the shore by the lighthouse
+stand shore_pip10 -80 0 -352.6 -60: the shore by the lighthouse
+stand shore_bram10 -78.6 0 -353.6 -60: the shore by the lighthouse
+stand shore_aarne10 -81.4 0 -354 -30: the shore by the lighthouse
+stand shore_torsti10 -82.9 0 -353.9 0: the shore by the lighthouse
+stand shore_greta10 -81.6 0 -350.4 120: the shore by the lighthouse
+stand shore_maja10 -83 0 -351.4 120: the shore by the lighthouse
+stand shore_sanna10 -82.6 0 -348.8 130: the shore by the lighthouse
+stand shore_timo10 -80.6 0 -348.6 120: the shore by the lighthouse
+stand timo_film10 -64.6 0 -336.9 0: the second house from the lighthouse
+stand road_you10 -72 0 -345 30: the road
+stand pip_stall10 -49 0 -285 -110: the fish stall
+stand bram_pier10 -8 0 -309.6 60: the pier
+stand vote_lind10 9.6 0 -9.6 90: the post office
+stand vote_hilda10 11 0 -7.4 180: the post office
+stand vote_rasmus10 15 0 -10.4 -100: the post office
+stand vote_meri10 13.8 0 -7.8 180: the post office
 stand beam_onni -90 18.8 -66 0: the lighthouse in Onni
 stand vote_halla 12.5 0 -11.4 0: the post office
 stand vote_you 13.4 0 -9 200: the post office
@@ -283,12 +330,25 @@ trail if fact why: So WHY stop the post? = Hungry people all along the coast wro
 trail if fact m_child: Who is M., who asked before you? = The child who wrote the brown letter. M. asked Onni for one sack, got no answer, and came back years later to find out why.
 
 # Part 2. The vote is on day 10, a Wednesday. An answer that isn't written yet has no `=`.
-question by 10 six o'clock if fact asked_back: Why does Fog Point send every letter back?
+question by light six o'clock if fact asked_back, not fact route_open: Why does Fog Point send every letter back?
 trail if fact all_signed: WHO sends them back? = All of them. Every house in Fog Point has signed the same rule: nothing from Onni crosses the doorstep.
 trail if fact m_knows: WHAT do they think happened? = That Onni read all forty-one of their letters, and didn't care. Maja knows that the town was never told. She has kept it to herself for nine years.
 trail if fact lamp_letter: WHY has Maja never told them? = Torsti put his lamp out that winter, and a ship full of flour turned back. He had an order from Onni. His own cousin wrote it, so he asked Maja not to say.
 trail if fact got_sack: WHERE are the forty-one letters? = In your bag. They stood behind a stove in the old postmaster's house, and then behind the seat of the company's van. The town has never read them.
-trail: WHAT would make Fog Point take the post again?
+trail if fact one_each: WHAT would make Fog Point take the post again? = An answer. They all asked something, and nobody has ever told them. So one each, by name, from the people in Onni who didn't write back.
+count 41 answered if fact one_each:
+  8 if fact w_pip, letter grain delivered
+  5 if fact w_pip, not letter grain delivered
+  8 if fact w_hilda, letter tin delivered
+  4 if fact w_hilda, not letter tin delivered
+  9 if fact w_vesa
+  6 if fact w_bram
+  4 if fact w_eino
+  2 if fact w_rasmus
+  1 if fact w_rasmus, not fact one_missing
+  1 if fact who_done
+  2 if seen who_decided
+trail if fact taken_in: WILL they take it in? = Yes. Timo was the first. He took a letter from Onni in over the step, and after that everybody wanted one.
 
 # What you did that mattered, and what came of it. The replies and letters that lead here are marked when they are on offer.
 deed if fact saved: You got Mrs Saari's pills to her in time.
@@ -387,6 +447,28 @@ deed if fact van_late: You didn't catch Lindqvist's van in time.
   so if fact read_one: He had read one of the letters by the time you got there.
   so if not fact read_one: Bruno stood in front of it. But Lindqvist kept one letter.
 
+deed if chose five named: You sent Greta the names of the five who voted.
+  so: One of them is Aarne. He's in the boat with you.
+  so if seen on_shore: She read them out on the beach, and every one who was there said "here".
+deed if chose five left: You left the five names out of Greta's answer.
+  so: Mrs Pip thanked you for it.
+  so if seen on_shore: Greta was furious. So Mrs Pip said the names herself.
+deed if fact bag_dry: You got the answers to the boat in time.
+  so: Every one of them is dry.
+deed if fact bag_wet: The boat had cast off before you got there with the answers.
+  so: The bag fell in the sea, and N.P. fished it out. Some of the ink has run.
+
+deed if chose lamp torsti: You had Torsti pulled up the lighthouse, to light it himself.
+  so: Everybody saw who it was. Somebody waved.
+deed if chose lamp aarne: You let Aarne light the lamp that he once had put out.
+  so: He sent Onni his three long from there, forty years late.
+deed if chose lamp you: You lit the lamp yourself.
+  so: The two cousins sat at the bottom, and had to talk to each other.
+deed if fact boat_safe: You got the light on and the rope over in time.
+  so: Bram's boat came in without a scratch.
+deed if fact boat_hit: The mail boat went on the rocks before anybody could stop it.
+  so: Fog Point went into the sea and fetched everybody out.
+
 # Known, and kept in the notes, under the rest.
 fact cup: Every day for twenty years Mrs Saari has put out coffee for Grandpa. He keeps handing it back.
 fact round_closed: The company closes Grandpa's road on Friday. Then there is no post there, for anyone.
@@ -472,7 +554,38 @@ fact lens_whole: The lens is back in the lighthouse.
 fact lens_chipped: The lens is back in the lighthouse, with one corner missing.
 fact three_sacks: There were three sacks of letters. N.P. hid one of them himself. He can't remember where.
 
+fact names_sent: Five people voted to stop the post: Ragnar, Bram, Aarne, Ilmari who winds the clock, and Mr Pip.
+fact aarne_log: Aarne saw the flour ship. It waited for four hours and forty minutes, and he wrote it in the log.
+fact empty_door: One family that wrote has gone. "Over the pass. March. In case there's post." You still have their answer.
+fact ship_again: Onni's mail boat lay off the point in the dark, as the flour ship did.
+fact three_sent: Three long means yes. Aarne sent it at last.
+fact pens: Lindqvist gave the town a box of pens, for nothing. "They'd have had an answer from us in three days."
+
 # Remembered, never shown.
+flag flame
+flag lamp_lit
+flag lamp_time
+flag ashore
+flag faced
+flag taken_in
+flag route_open
+flag boat_hit
+flag boat_safe
+flag one_each
+flag names_left
+flag who_done
+flag line_on
+flag bag_sent
+flag bag_dry
+flag bag_wet
+flag bram_asked
+flag w_pip
+flag w_hilda
+flag w_vesa
+flag w_bram
+flag w_eino
+flag w_rasmus
+flag w_bruno
 flag fp_truth
 flag roofs
 flag on_van
@@ -688,14 +801,6 @@ letter grain: The brown letter
     > You shut the bag. The buckle takes you two goes.
     pip (sad): You know where I live, dear.
 
-ending three_sacks: The good place
-  more
-  > You slept in the boat, under the blanket. It is mostly dog.
-  [if chose order told] > There was a piece of paper in your front pocket. You kept putting your hand on it, to see if it was still there.
-  [if chose order spared] > You'd told an old man something that wasn't true, to be kind. It had taken him about a second.
-  > Forty-one letters, and the flaps still down. If Fog Point could see that, it would only have to look.
-  > And the one person who knows where they are had asked you your name twice since the lighthouse.
-  > The rest comes with the next post.
 fact under_her: N.P.'s notebook: "Sacks. One: opened. Two: the house. Three: under her."
 fact vote_wednesday: The town votes on Wednesday at six o'clock. If Fog Point has taken in one letter from Onni by then, that is a route.
 fact three_labels: Bram carried three mail sacks up to the sorting room that winter: Fog Point, the Skerries, the Pass.

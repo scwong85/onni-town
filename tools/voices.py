@@ -7,7 +7,7 @@ from pathlib import Path
 
 story, who = (sys.argv[1:] + ["ronja", ""][len(sys.argv) - 1:])[:2]
 said = defaultdict(list)
-for f in sorted((Path(__file__).parent.parent / "story" / story).glob("*.txt")):
+for f in sorted((Path(__file__).parent.parent / "story" / story).glob("*.txt"), key=lambda f: (int((re.match(r"\d+", f.stem) or [0])[0]), f.stem)):
     for line in f.read_text(encoding="utf-8").splitlines():
         s = re.sub(r"^\s*(\[[^\]]*\]\s*)*", "", line)
         m = re.match(r"([a-z]+)(?: \([a-z, ]+\))?: (.+)", s)

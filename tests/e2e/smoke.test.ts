@@ -3427,6 +3427,33 @@ describe('Onboarding: the guide, the Deliver-to card and the day clock', () => {
     expect(errors).toEqual([]);
   }, 240_000);
 
+  it('the title has a Story button that opens the story, and goes on with it where it was', async () => {
+    const { page, errors } = await open(BASE);
+    expect(await page.textContent('#title-story')).toMatch(/^Story/);
+    await page.click('#title-story');
+    await page.waitForSelector('#story-dawn #st-start', { timeout: 60_000 });
+    expect(page.url()).toContain('story=ronja');
+    await page.click('#st-title');
+    await page.waitForSelector('#title #new-run');
+    expect(page.url()).not.toContain('story=');
+    // With a story under way it says where; keyboard.
+    await page.evaluate(() => {
+      const s = (window as any).__onni.save();
+      s.story = { ronja: { story: 'ronja', seed: 5, n: 3, day: 'granary', past: ['home', 'harbour'], facts: {}, trust: {}, sides: {}, clocks: {}, letters: {}, seen: {}, choices: {}, tasks: {}, xp: 0, points: 0, taught: [], skills: {} } };
+      localStorage.setItem('onni.save', JSON.stringify(s));
+    });
+    await page.reload();
+    await page.waitForSelector('#title-story');
+    expect(await page.textContent('#title-story')).toBe('Story (go on: day 3)');
+    await snap(page, '120-title-story');
+    await page.focus('#title-story');
+    await page.keyboard.press('Enter');
+    await page.waitForSelector('#story-dawn #st-start', { timeout: 60_000 });
+    expect(await page.textContent('#story-dawn')).toMatch(/day 3\b/i);
+    expect(errors).toEqual([]);
+    await page.close();
+  }, 240_000);
+
   it('the title has a Free play button that opens the endless day, and its morning card goes Back to rounds', async () => {
     const { page, errors } = await open(`${BASE}?seed=36`);
     await page.waitForSelector('#free-play');
@@ -3956,17 +3983,21 @@ describe('Story mode (framework)', () => {
     expect(errors).toEqual([]);
     await page.close();
   }, 900_000);
-  // From a save, so that it can run on its own: what somebody who gave every letter and sold nothing has by then.
-  it('?story=ronja: part 2, to the last card there is', async () => {
-    const { page, errors } = await open(BASE);
-    await page.evaluate(() => {
+  const PART_1 = ['asked', 'answered', 'm_day', 'stopped', 'full', 'why', 'kept', 'saved', 'owned', 'juho_safe', 'm_child', 'maja', 'deal', 'address'];
+  /** The morning of a later day, from a save written by hand. */
+  const atDay = async (page: Page, at: { n: number; day: string; past: string[]; facts: string[]; choices: Record<string, string> }) => {
+    await page.evaluate((a) => {
       const s = (window as any).__onni.save();
-      const facts = ['asked', 'answered', 'm_day', 'stopped', 'full', 'why', 'kept', 'saved', 'owned', 'juho_safe', 'm_child', 'maja', 'deal', 'address'];
-      s.story = { ronja: { story: 'ronja', seed: 5, n: 6, day: 'fogpoint', past: ['home', 'harbour', 'granary', 'cliffs', 'hill'], facts: Object.fromEntries(facts.map((id) => [id, { from: '', n: 5 }])), trust: {}, sides: {}, clocks: {}, letters: { notice: { at: 'delivered' }, old: { at: 'delivered' }, tin: { at: 'delivered' }, grain: { at: 'delivered' } }, seen: {}, choices: { answer: 'kept', leaving: 'promise', told: 'yes', boxes: 'lost' }, animal: 'seal', tasks: { cliffs: 'passed' }, xp: 700, points: 0, taught: ['hook'], skills: { legs: 1 } } };
+      s.story = { ronja: { story: 'ronja', seed: 5, ...a, facts: Object.fromEntries(a.facts.map((id) => [id, { from: '', n: a.n - 1 }])), trust: {}, sides: {}, clocks: {}, letters: { notice: { at: 'delivered' }, old: { at: 'delivered' }, tin: { at: 'delivered' }, grain: { at: 'delivered' } }, seen: {}, animal: 'seal', tasks: { cliffs: 'passed' }, xp: 700, points: 0, taught: ['hook'], skills: { legs: 1 } } };
       localStorage.setItem('onni.save', JSON.stringify(s));
-    });
+    }, at);
     await page.goto(`${BASE}?story=ronja&seed=5`);
     await page.waitForSelector('#st-start', { timeout: 60_000 });
+  };
+  // From a save, so that it can run on its own: what somebody who gave every letter and sold nothing has by then.
+  it('?story=ronja: part 2, days 6 to 8', async () => {
+    const { page, errors } = await open(BASE);
+    await atDay(page, { n: 6, day: 'fogpoint', past: ['home', 'harbour', 'granary', 'cliffs', 'hill'], facts: PART_1, choices: { answer: 'kept', leaving: 'promise', told: 'yes', boxes: 'lost' } });
     const { story, meet, spot, morning, evening } = teller(page);
     // Day 6: the second question, and seven letters in the wind.
     await morning();
@@ -4033,12 +4064,64 @@ describe('Story mode (framework)', () => {
     expect(await page.evaluate(() => document.querySelector<HTMLElement>('#story-done')!.offsetHeight)).toBe(0);
     await page.evaluate(() => { for (const q of (window as any).__onni.world.state.parcels.slice(0, 3)) q.delivered = true; });
     await evening();
+    expect(await page.evaluate(() => (window as any).__onni.save().story.ronja.past)).toHaveLength(8);
+    expect(errors).toEqual([]);
+    await page.close();
+  }, 900_000);
+  it('?story=ronja: part 2, from day 9 to the last card there is', async () => {
+    const { page, errors } = await open(BASE);
+    await atDay(page, {
+      n: 9, day: 'answers', past: ['home', 'harbour', 'granary', 'cliffs', 'hill', 'fogpoint', 'lamp', 'sacks'],
+      facts: [...PART_1, 'asked_back', 'm_knows', 'caught_all', 'lamp_letter', 'order_told', 'lens_whole', 'under_her', 'three_labels', 'sack_three', 'got_sack', 'roofs', 'on_van', 'one_missing'],
+      choices: { answer: 'kept', leaving: 'promise', told: 'yes', boxes: 'lost', bag: 'onni', order: 'spared', swap: 'short' },
+    });
+    const { story, read, meet, spot, morning, evening } = teller(page);
+    // Day 9: the number beside the question, and a run through the town.
+    const past = async (ids: string[]) => {
+      for (const id of ids) {
+        const [x, y, z] = await page.evaluate((n) => (window as any).__onni.world.story.content.scenes.find((s: any) => s.id === n).spot, id);
+        await teleport(page, x, y + 0.97, z);
+        await page.waitForFunction((n) => (window as any).__onni.world.story.run.state.seen[n], id, { timeout: 10_000 });
+      }
+    };
+    await morning();
+    const count = () => page.evaluate(() => document.querySelector('#story-question .st-count')?.textContent ?? '');
+    const before = parseInt(await count(), 10);
+    await meet('mrs_pip', 'Pip');
+    expect(await count()).toMatch(/^\d+ of 41 answered$/);
+    expect(parseInt(await count(), 10)).toBeGreaterThan(before);
+    await meet('aarne_keeper', 'Aarne');
+    await meet('halla_post', 'Halla', ['All five']);
+    expect(await story((r) => r.state.choices.five)).toBe('named');
+    await snap(page, '119-story-count');
+    await meet('halla_post', 'Halla', ['Close the bag']);
+    await page.waitForSelector('#story-timer', { state: 'visible' });
+    await past(['line_1', 'line_2']);
+    await spot('boat_leap');
+    expect(await story((r) => Boolean(r.state.facts.bag_sent && !r.state.facts.bag_wet))).toBe(true);
+    await evening();
+    // Day 10: up, off again, and three doors.
+    await morning();
+    await meet('ronja_torsti', 'Torsti', ['I\'ll do it']);
+    await page.waitForSelector('#story-timer', { state: 'visible' });
+    await past(['tower_1', 'tower_2']);
+    await read(); // the film at the top
+    await page.waitForSelector('#story-timer', { state: 'visible' });
+    await snap(page, '119-story-gale');
+    await spot('rope_leap');
+    expect(await story((r) => [r.state.choices.lamp, Boolean(r.state.facts.boat_safe), Boolean(r.timer)])).toEqual(['you', true, false]);
+    await meet('ronja_greta', 'Greta');
+    await meet('ronja_timo', 'Timo');
+    expect(await story((r) => Boolean(r.state.facts.taken_in))).toBe(true);
+    await meet('ronja_maja', 'Maja');
+    await spot('empty_house');
+    await evening();
     await page.waitForSelector('#story-ending[data-ending]');
     expect(await page.$$eval('#story-ending .st-so', (els) => els.length)).toBeGreaterThan(5); // what the choices led to
     await snap(page, '119-story-end');
     const save = await page.evaluate(() => (window as any).__onni.save().story.ronja);
     expect(save.ended).toBeTruthy();
-    expect(save.past).toHaveLength(8);
+    expect(save.past).toHaveLength(10);
     expect(errors).toEqual([]);
     await page.close();
   }, 900_000);

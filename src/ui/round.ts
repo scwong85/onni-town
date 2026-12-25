@@ -86,12 +86,17 @@ const districtName = districtLabel;
 
 // ---- Title -------------------------------------------------------------------------------------
 
+/** The story the title's button opens. */
+export const TITLE_STORY = 'ronja';
+
 export interface TitleOptions {
   save: PlayerSave;
   onContinue?: () => void;
   onNew: () => void;
   /** Free play (the endless day with your own Stamp book): the page reloads into `?mode=endless`. */
   onFreePlay?: () => void;
+  /** Story mode: the page reloads into `?story=ronja`, at the morning the story is at. */
+  onStory?: () => void;
   /** Free play: wipe its progress (after a confirmation here); the title is shown again. */
   onResetFree?: () => void;
   onWardrobe: () => void;
@@ -131,6 +136,8 @@ export function showTitle(o: TitleOptions): Closable {
   const r = s.run;
   // The best line of each courier played (M18).
   const best = courierDefs.some((c) => s.meta.couriers[c.id]);
+  const tale = s.story[TITLE_STORY];
+  const at = !tale ? "Ronja's ten days" : tale.ended ? `${tale.past.length} days played` : `go on: day ${tale.n}`;
   const pic = o.courier ? portraits[o.courier] : undefined;
   const root = el(`<div class="card title-card"><div class="title-side">
     <div class="title-head">${LOGO}${pic ? `<img class="title-courier" src="${pic}" alt="">` : ''}</div>
@@ -142,7 +149,8 @@ export function showTitle(o: TitleOptions): Closable {
     <div class="menu-group" id="menu-play">
       ${r ? `<button class="btn" id="continue-run">Continue run <span class="muted">(day ${r.day} of ${ROUND.days})</span></button>` : ''}
       <button class="btn" id="new-run"${r ? ' style="background:#6fa8dc"' : ''}>New run <span class="muted">(five-day round)</span></button>
-      ${o.onFreePlay ? '<button class="btn small" id="free-play">Free play <span class="muted">(no rounds, your own Stamps)</span></button>' : ''}
+      <div class="menu-pair">${o.onStory ? `<button class="btn small" id="title-story">Story <span class="muted">(${at})</span></button>` : ''}
+      ${o.onFreePlay ? '<button class="btn small" id="free-play">Free play <span class="muted">(your own Stamps)</span></button>' : ''}</div>
       ${o.onResetFree && hasFreeProgress(s) ? '<button class="btn tiny secondary" id="reset-free">Start free play over…</button>' : ''}
     </div>
     <div class="menu-tiles" id="menu-keep">
@@ -161,6 +169,7 @@ export function showTitle(o: TitleOptions): Closable {
   </div>`, 'title');
   if (o.onContinue) on(root, '#continue-run', o.onContinue);
   on(root, '#new-run', o.onNew);
+  if (o.onStory) on(root, '#title-story', o.onStory);
   if (o.onFreePlay) on(root, '#free-play', o.onFreePlay);
   if (o.onResetFree) {
     const reset = o.onResetFree;

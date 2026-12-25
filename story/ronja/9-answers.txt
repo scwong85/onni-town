@@ -1,0 +1,484 @@
+# ---- Day 9, Tuesday: a hand-over. What would make Fog Point take the post? ----
+# An answer: one each, forty years late, from the people who didn't write it then. The day is spent asking people to write.
+# How many of the 41 get one is on screen, and is the courier's own doing. Nobody has to be asked but Aarne.
+
+day answers handover: Tuesday: forty-one answers
+  task: none
+  recap: You have Fog Point's letters, forty years late. The town votes tomorrow at six. If Fog Point has taken in one letter from Onni by then, the post office is safe, and so is Grandpa's road. But they send everything back.
+  start: table_you9
+  place pip: table_pip8
+  place hilda: table_hilda8
+  place halla: table_halla8
+  place eino: eino_net
+  place bram: boat_bram8
+  place vesa: vesa_school
+  place aarne: aarne_out
+  place lindqvist: lind_canal
+  place np: nowhere
+  place bruno: bruno_street9
+  place halme: nowhere
+  block crate: -14 1.2 -44 1.4 1.2 5
+  block crate: -30.4 1.6 -43.4 2 1.6 5
+  block crate: -67.9 1.25 -52 2.4 1.25 3.4
+  block crate: -71.5 3.75 -53.1 2.4 1.25 1.8
+  block crate: -74.5 6.25 -53.1 2.4 1.25 1.8
+  goal: Get the town to write! Ask at the table, at the school, on the quays. And Aarne has to see his letter, up at the lighthouse.
+  goal if fact aarne_log, not fact who_done: Ask as many people as you like. Somebody at the table has a question for you, too.
+  goal if fact aarne_log, fact who_done: Ask as many people as you like. When you've got enough answers, tell Halla that you're ready.
+  goal if fact line_on: THE BAG! To the cliffs, up the crates, and off the edge to the boat!
+  goal if fact bag_sent: The answers are in the boat. Finish the day when you're ready to go with them.
+  until: fact bag_sent
+
+scene answers_dawn at dawn
+  day: answers
+  @ film
+  @ black on
+  @ light 0.06
+  @ put table table_box8
+  @ put mail table_mail8
+  @ put you table_you8
+  @ put halla table_halla8
+  @ put hilda table_hilda8
+  @ put pip table_pip8
+  @ face you halla
+  @ face halla you
+  @ face hilda you
+  @ face pip you
+  @ wait 0.6
+  @ black off
+  @ shot 5.6 3.1 -45.4 look 1.6 0.9 -49.8
+  > I'd slept with my face on number twenty-six. It had come off on my cheek, backwards.
+  @ close halla
+  halla (calm): I have written a letter. "To the people of Fog Point. The post office regrets." I can have it copied forty-one times by noon.
+  @ close you
+  you (doubt): Regrets WHAT?
+  @ close halla
+  halla (stern): It does not say. That is how one writes them.
+  @ close you
+  @ feel you thinking
+  @ sound paper
+  > I pulled one out of the heap. "Can we fetch it ourselves?" And another. "What would you want for half a sack?" And another.
+  you (shocked): They're all QUESTIONS!
+  @ two you halla
+  you (brave): They didn't ask if you regret. They asked how much for HALF. And nobody's ever told them!
+  @ close hilda
+  hilda (thinking): First: a question wants an answer. Second: forty-one people have asked one. So how many answers is that, would you say?
+  @ close you
+  you (happy): Forty-one! One each! With their NAMES on!
+  ! fact one_each
+  ! xp 60 You know what they are waiting for
+  @ close halla
+  @ feel halla worried
+  > Halla looked at her letter. Then she turned it over, and there was a lot of room on the back.
+  halla (worried): And who is to write them?
+  @ close you
+  you (brave): The ones who didn't.
+  @ shot -6 2.2 -43 look 0 1 -49
+  > The boat had to leave before the wind got up. I had till then. And there was one more letter, which wasn't Onni's to answer. It was Aarne's.
+  @ gone you
+
+# The table.
+scene pip_writes with pip
+  day: answers
+  [if letter grain delivered] pip (sad): I've done hers, dear. I did it on Friday, when you'd gone. I've done it nine times since.
+  [if letter grain delivered] > There's a small yellow shell lying on the envelope, so that it won't blow away.
+  [if not letter grain delivered] pip (tired): I read the brown one last night. You'd had that in your bag, dear.
+  [if not letter grain delivered] you (sad): Yes.
+  [if not letter grain delivered] pip (sad): I'd sooner have had it on Friday. I shan't sleep any less, at my age.
+  * What did you write?
+    pip (sad): "Dear Maja. It was full." I couldn't get any further than that. So I put the key in.
+    @ sound paper
+    > It's the big one. It makes the envelope hang down at one end.
+    [if letter grain delivered] ! trust pip +1
+  * Will you do some more?
+    pip (thinking): I knew their boats, you know. They came in on Saturdays. I'll do the ones that had boats.
+  ! fact w_pip
+  ! xp 20 Somebody is writing
+
+scene hilda_writes with hilda
+  day: answers
+  hilda (stern): I've sorted them. Asked for one sack: nineteen. Asked for half: fourteen. Asked only if we were well: how many does that leave?
+  you (thinking): Eight.
+  hilda (sad): Eight people were hungry, and wrote to ask how WE were.
+  [if letter tin delivered] hilda (calm): I'll take those. I've written nine hundred and four letters to a man who didn't answer. I know how one starts.
+  [if letter tin returned] hilda (doubt): I'll take four. It takes me longer than it did. Somebody I write to has never said what he thinks of my letters. You wouldn't know about that?
+  [if letter tin returned] you (shy): No.
+  [if not letter tin delivered, not letter tin returned] hilda (calm): I'll take four. It takes me longer than it did.
+  * Do you say that it's in order? First, second?
+    hilda (thinking): First: no. Is there a second?
+  * Tell them that you noticed.
+    hilda (sad): That's a hard thing to file, girl. "I noticed." Under what?
+    ! trust hilda +1
+  ! fact w_hilda
+  ! xp 20 Somebody is writing
+
+# Which one can't be answered honestly without the five names? The one that asks who.
+scene who_decided with halla
+  day: answers
+  priority: 3
+  @ film
+  @ put halla table_halla8
+  @ put you table_you8
+  @ face you halla
+  @ face halla you
+  @ two you halla
+  halla (worried): There is one here that I do not know how to do.
+  @ close you
+  @ sound paper
+  @ feel you thinking
+  > It was four lines, in very big letters. "I am nineteen and I am the oldest one left at home. WHO decides this? I want the NAMES. Greta."
+  @ close halla
+  halla (tired): I have the paper. I found it in my first year. There are five names on it.
+  @ shot 5 2.4 -46 look 2 1 -49.6
+  @ feel pip worried
+  > Mrs Pip had stopped writing. She didn't look up.
+  @ close halla
+  [if chose told yes] halla (sad): You told me what was behind that wall. So I'll tell you what is on this. Ragnar. Bram. Aarne. Ilmari, who winds the clock. And Mr Pip.
+  [if chose told no] halla (sad): You did not tell me what was behind that wall. I'll tell you what is on this, all the same. Ragnar. Bram. Aarne. Ilmari, who winds the clock. And Mr Pip.
+  @ two you halla
+  you (doubt): Three of them live here. They'd be... Greta SHOUTS, Halla.
+  @ close halla
+  halla (worried): You know those people over there. I do not. What do I write?
+  @ two you halla
+  * [big five=named] All five. She asked who.
+    @ close halla
+    halla (brave): Then she shall have it.
+    > She wrote them down one under the other. She pressed so hard that the table moved.
+    @ close pip
+    pip (sad): It's Aksel with a K, dear. Aksel Pip. He'd want it right.
+    ! fact names_sent
+    ! trust halla +1
+  * [big five=left] Write "the council". Leave the names out.
+    @ close halla
+    @ feel halla doubt
+    > She wrote it. It's a short word. She sat and looked at it for longer than it took to write.
+    @ close pip
+    pip (tired): Thank you, dear.
+    ! fact names_left
+    ! trust pip +1
+  @ close halla
+  halla (calm): I will do some of the others now. There is nobody at the counter. I have put up a sign.
+  @ close you
+  @ feel you shocked
+  > She has never put up a sign.
+  ! fact who_done
+  ! xp 40 Greta has her answer
+  @ gone you
+
+# Round the town.
+scene bram_writes with bram
+  day: answers
+  priority: 3
+  bram (happy): WRITING, is it? Best hand on this coast! I once wrote a...
+  @ feel bram sad
+  > You hold out one. It says: "We have a boat. We can fetch it." He reads it, and he looks at a rope.
+  bram (sad): Six of these.
+  you (doubt): Six what?
+  bram (sad): Had boats. So did I.
+  * She never broke. Write that.
+    bram (doubt): Just that?
+    you (brave): Just that. With your name.
+    > He writes it six times. It's three words, and after that comes "Bram", very small.
+    ! trust bram +1
+  * You could go over and SAY it.
+    @ feel bram shocked
+    > He looks round at the mail boat. She's got weed on the ropes, forty years of it.
+    bram (thinking): Three knots, I did.
+    > Then he takes the pencil out of your hand, and he does six.
+    ! fact bram_asked
+  ! fact w_bram
+  ! xp 20 Somebody is writing
+
+scene eino_writes with eino
+  day: answers
+  priority: 3
+  @ feel eino calm
+  > You tell him what it's for. He wipes his hand on his trousers, and holds it out for the pencil.
+  you (warm): You were six. You don't have to. It wasn't you.
+  eino (calm): No.
+  > He takes the ones that children wrote. There are four of them. He puts the same thing on every one, and gives them back.
+  > "I was hungry here as well. I never knew you were. Eino."
+  * That's the best one yet.
+    eino (shy): Cold out. Go on.
+  * That's three whole sentences, Eino.
+    eino (doubt): Two.
+  ! fact w_eino
+  ! xp 20 Somebody is writing
+
+scene vesa_writes with vesa
+  day: answers
+  priority: 3
+  vesa (happy): Forty years late? We can do that, we're always... feet, Otto... how many can I have?
+  you (happy): How many have you GOT?
+  vesa (thinking): Nine who can write. Ten with Otto.
+  @ sound paper
+  > It takes the time that it takes nine people to find a pencil. Then there are nine letters, and one of them has a horse on it.
+  * Can I read one?
+    > "Dear Fog Point. I am eight. If I had a sack I would give you it. What did you have for lunch instead?"
+    vesa (sad): I didn't help them. I'd have said it was too... I'd have crossed that out.
+  * What did you tell them?
+    vesa (doubt): What happened. I thought there'd be questions. There was just one. "Why didn't you write back?" ...I've only been here nine years.
+  > There's a tenth one, folded very small. It says "sorry from Otto", and a drawing of the inside of a granary.
+  ! fact w_vesa
+  ! xp 20 Somebody is writing
+
+scene rasmus_writes with rasmus
+  day: answers
+  priority: 3
+  rasmus (happy): Okay, so I've done one! It's eleven pages! It was going to be "yes, we got it", and then I thought, they'll want to know about the rack!
+  * Eleven pages is a parcel, Rasmus.
+    rasmus (doubt): Is it? I could take out the mouse. No. The mouse is important.
+  * They've waited forty years. Give them eleven pages.
+    rasmus (happy): That's what I thought! That's page nine!
+    ! trust rasmus +1
+  rasmus (thinking): I've got a short one as well. It says "I'm sorry it was behind a rack." Is that enough? Is it? I'll do another.
+  ! fact w_rasmus
+  ! xp 20 Somebody is writing
+
+# He never lies, and he has a point.
+scene lind_pens with lindqvist
+  day: answers
+  if: fact got_sack
+  lindqvist (calm): Good morning, Ronja. I hear that people are writing. You'll run out of pens.
+  > He's holding a box of them. They're good ones. They've got the company's name on.
+  you (angry): What do you want for them?
+  lindqvist (calm): Nothing. If somebody writes to us, they have an answer in three days. It's usually no. But they have it.
+  * Thank you. I'll take them.
+    lindqvist (thinking): You're welcome. Do tell them who gave you the pens.
+    ! fact pens
+  * They'd have had an answer from YOU in three days?
+    lindqvist (sad): Yes. "We regret that we can't help you." And then they'd have written to somebody else, in time.
+    > That was the worst thing that anybody said all day, and he was only being accurate.
+  [if fact one_missing] > The corner of an old envelope is sticking out of his pocket. He sees you looking. He buttons it.
+
+scene bruno_writes with bruno
+  day: answers
+  priority: 2
+  bruno (thinking): Can't spell.
+  you (warm): What would you say, if you could?
+  bruno (sad): "I carried it. I didn't ask."
+  > You write it down for him. He looks at it from quite a long way off. Then he carries the empty mail sacks in, all of them, in one go.
+  * That isn't one of the forty-one, Bruno.
+    bruno (calm): No. Put it in.
+  * Will you stand in the line, when the boat goes?
+    bruno (calm): I'm stood.
+  ! fact w_bruno
+
+# A log keeps what nobody asked about.
+scene aarne_reads with aarne
+  day: answers
+  priority: 3
+  @ film
+  @ put aarne aarne_out
+  @ put you aarne_you9
+  @ face you aarne
+  @ face aarne you
+  @ shot -80.8 9.2 -56.6 look -86 8.5 -62
+  aarne (calm): Wind north-west, rising. Glass falling. You've been running.
+  @ close you
+  [if chose order told] you (worried): You know that he knows.
+  [if chose order spared] you (worried): I've got something from Torsti. It's a bit late.
+  @ close aarne
+  [if chose order told] aarne (sad): I KNOW IT WAS YOU. GOOD NIGHT. Sunday, 2200 to 2201. It's in the log.
+  [if chose order spared] aarne (doubt): Torsti doesn't write. He signals.
+  @ sound paper
+  > I gave it to him. He held it out at arm's length, and then he went and stood where there was more light.
+  @ close aarne
+  aarne (doubt): "Can I light it for that one night. If it's yes, give me three long."
+  @ close you
+  you (sad): It was in the sack. "By hand", it says. Nobody ever brought it up to you.
+  @ shot -82.8 8.9 -58.4 look -86.2 8.5 -62.2
+  @ feel aarne calm
+  > He didn't say anything. He went in. He came out with an old log, and found the page, and gave it to me.
+  @ close you
+  @ feel you thinking
+  > "12 December. Clear. 2130, ship standing off Fog Point. No light there. 2200, two short, one long."
+  @ feel you shocked
+  > "0210, ship gone south."
+  you (shocked): You SAW it!
+  @ close aarne
+  aarne (sad): Four hours and forty minutes. I thought, he'll light it. He's not a fool. He'll light it, whatever they've told him.
+  @ feel aarne crying
+  aarne (sad): He was waiting for me.
+  @ two you aarne
+  * It's only three long. You could still do it.
+    aarne (thinking): Forty years late, that's a signal to nobody. The ship's gone.
+    you (brave): He's still there.
+    ! trust aarne +1
+  * Come over with us tonight.
+    aarne (doubt): I've not been off this rock since. Somebody's got to do the light.
+    you (brave): You could ask somebody!
+  @ close aarne
+  > He turned round, and he looked in at the lamp. You'd have thought that he was going to ask IT.
+  aarne (worried): It's at 2200. You'd tell them that? Every night.
+  ! fact aarne_log
+  ! xp 60 Aarne has his letter
+  @ gone you
+
+scene aarne_after with aarne
+  day: answers
+  if: seen aarne_reads
+  again: daily
+  aarne (thinking): Meri's painted this lamp eleven times. She might know how it works.
+
+# When there are enough: that's for the courier to say.
+scene halla_ready with halla
+  day: answers
+  if: fact aarne_log, fact who_done, not fact line_on
+  halla (worried): He is under the cliffs with the boat, and he has asked me twice what he is waiting for. Is that all of them?
+  * That's all of them. Close the bag!
+    ! fact line_on
+    ! then line_start
+  * Not yet. There's somebody else I want to ask.
+    halla (calm): Then be quick. The flag on the roof has turned round.
+    ! again
+
+scene line_start at call
+  day: answers
+  @ film
+  @ sound horn
+  @ put np np_sea9
+  @ put boat boat_sea9
+  @ shot -98.6 10 -64 look -107.5 0.5 -71
+  > And that was the horn. He was casting off. Either he'd forgotten, or he'd remembered the weather.
+  @ put halla table_halla8
+  @ put you table_you8
+  @ close halla
+  halla (shocked): He's GOING! Ronja, he's going without it!
+  @ shot 8 2.6 -41.6 look -8 1.2 -46
+  [if fact w_bruno] > Then somebody lifted a cart out of the way. Bruno had been standing there since eleven o'clock. "Left," he said.
+  [if not fact w_bruno] > There's a street, and there's a cliff, and then there's only air.
+  @ close you
+  @ feel you brave
+  > Up to then I'd only ever jumped off that cliff after a piece of paper.
+  @ gone you
+  [if fact w_bruno] ! timer 13 bag_gone: The answers! Along the street, to the foot of the cliffs!
+  [if not fact w_bruno] ! timer 11 bag_gone: The answers! Along the street, to the foot of the cliffs!
+
+scene line_1 at spot -46 0 -46 beacon
+  day: answers
+  if: fact line_on, not fact bag_sent
+  ! xp 10 A short cut
+  ! timer 13 bag_gone: Up the crates, to the top of the cliffs!
+
+scene line_2 at spot -78.4 7.5 -52 beacon
+  day: answers
+  if: seen line_1, not fact bag_sent
+  ! xp 10 A short cut
+  ! timer 11 bag_gone: Past the lighthouse, and OFF THE EDGE! Hold jump, and glide to the boat!
+
+scene boat_leap at air -107.4 3 -70.4 beacon
+  day: answers
+  if: seen line_2, not fact bag_sent
+  priority: 5
+  @ film
+  ! timer off
+  @ put boat boat_near9
+  @ put np np_near9
+  @ put you you_near9
+  @ face you np
+  @ face np you
+  @ sound catch
+  @ shot -101.6 2.8 -65.4 look -107.6 1 -70.6
+  > I hit the deck, and the bag hit me.
+  @ shot -105.8 1.9 -66.8 look -106.5 1.4 -71.2
+  np (shocked): Good heavens. Miss! Is it Friday?
+  you (tired): Tuesday. It's the... It's the post. For Fog Point.
+  @ feel np worried
+  > He put his hand on the bag. He could feel how full it was.
+  np (sad): That's a good many. What did they say?
+  you (warm): They said that they got it.
+  ! fact bag_dry
+  ! fact bag_sent
+  ! xp 80 The answers are in the boat
+  ! evening
+
+scene bag_gone at call
+  day: answers
+  @ film
+  @ put boat boat_near9
+  @ put np np_near9
+  @ put you np_below
+  @ face you np
+  @ sound splash
+  @ shot -101.6 2.8 -65.4 look -107.6 1 -70.6
+  > The boat was twenty metres out. So I threw it. I'm not Kai. I've never claimed to be.
+  @ shot -105.8 1.9 -66.8 look -106.5 1.4 -71.2
+  @ feel np brave
+  > He got it with the boathook, at the second try. It had been under. Water ran out of it for quite a while.
+  @ close you
+  you (crying): Is it WET?
+  np (warm): The top ones, miss. Ink's a good deal tougher than one thinks. People, too.
+  ! fact bag_wet
+  ! fact bag_sent
+  ! xp 50 The answers are in the boat
+  ! evening
+
+scene answers_dusk at dusk
+  day: answers
+  @ film
+  @ black on
+  @ light 0.94
+  ! timer off
+  [if not fact aarne_log] ! fact aarne_log
+  [if not fact who_done] ! fact names_left
+  [if not fact who_done] ! fact who_done
+  [if not fact bag_sent] ! fact bag_wet
+  [if not fact bag_sent] ! fact bag_sent
+  @ gone table
+  @ gone mail
+  @ put boat boat_near9
+  @ put np np_near9
+  @ put you you_near9
+  @ put lantern lamp_near9
+  @ put meri aarne_out
+  @ put aarne aarne_edge9
+  @ face you aarne
+  @ face np aarne
+  @ face meri aarne
+  @ wait 0.8
+  @ black off
+  @ shot -92 9.4 -60.4 look -87 8.4 -62.6
+  @ two meri aarne
+  meri (stern): Two short, one long. I'm not stupid. It's the only thing in this town that keeps still. Go AWAY, Aarne, you're in the light.
+  @ close aarne
+  @ feel aarne worried
+  > He had the old log under his arm. He'd written "2140. Left station" in it, and crossed it out, and written it again.
+  @ put aarne aarne_deck9
+  @ face aarne you
+  @ shot -101.6 2.8 -65.4 look -107.6 1 -70.6
+  aarne (doubt): Is there room?
+  @ shot -105.8 1.9 -66.8 look -106.5 1.4 -71.2
+  np (thinking): There's always room for...
+  @ feel np sad
+  > He looked at Aarne for a long time. I think that they knew each other. I don't think that either of them was going to say from where.
+  np (calm): Mind your feet, please. The dog's wet.
+  @ black on
+  @ gone meri
+  @ put boat boat_sea
+  @ put np np_sea
+  @ put you you_sea
+  @ put aarne aarne_sea9
+  @ put lantern lamp_sea
+  @ face you point
+  @ face aarne point
+  @ wait 0.8
+  @ black off
+  @ shot 64.6 2.6 -309.6 look 60.6 0.9 -314
+  > By midnight you couldn't hear yourself think. The waves came from two sides. But there was the light on the point, as steady as a nail.
+  @ put flash fp_lamp
+  @ shot 40 6 -330 look -89 10 -380
+  @ wait 1.2
+  > Aarne had his watch out. "2200," he said.
+  @ shot 61.6 1.9 -310 look 60.4 1.4 -314.2
+  @ feel aarne warm
+  aarne (warm): There. Two short. One...
+  @ gone flash
+  @ shot 40 6 -330 look -89 10 -380
+  @ wait 1.6
+  @ shot 61.6 1.9 -310 look 60.4 1.4 -314.2
+  @ feel aarne shocked
+  > We waited for the long one.
+  you (shocked): Where's it GONE?
+  @ black on
+  @ title The light is out
