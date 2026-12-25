@@ -3851,11 +3851,20 @@ describe('Story mode (framework)', () => {
   /** What a player does in a story, for the two parts of it. */
   const teller = (page: Page) => {
     const story = <T>(f: (run: any) => T) => page.evaluate(`(${f.toString()})(window.__onni.world.story.run)`) as Promise<T>;
+    /**
+     * A film also reads on by itself, so on a slow machine the last key press can land just after its end, and start a
+     * chat with whoever stands next to the courier (Wilma's neighbour, on her first morning). Read that to its end too.
+     */
+    const hush = async () => {
+      const chat = () => page.evaluate(() => { const o = (window as any).__onni, c = o.world.state.players[0].scene; return Boolean(c && !c.story && !o.world.story.run.talk); });
+      await page.waitForTimeout(150);
+      for (let i = 0; i < 20 && await chat(); i++) { await page.keyboard.press('KeyE', { delay: 60 }); await page.waitForTimeout(150); }
+    };
     /** Read to the end of the conversation: the first reply, unless one of `say` is on offer. */
     const read = async (say: readonly string[] = []) => {
       await page.waitForFunction(() => Boolean((window as any).__onni.world.story?.run.talk), undefined, { timeout: 20_000 });
       for (let i = 0; i < 200; i++) {
-        if (!await story((r) => Boolean(r.talk))) return;
+        if (!await story((r) => Boolean(r.talk))) { await hush(); return; }
         const replies = await page.$$eval('#dialogue [data-reply]', (els) => els.map((e) => e.textContent ?? ''));
         const k = Math.max(0, replies.findIndex((t) => say.some((x) => t.includes(x))));
         await page.keyboard.press(replies.length ? `Digit${k + 1}` : 'KeyE', { delay: 60 });
