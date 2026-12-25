@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-25 — Research: small-town life
+
+- `docs/plans/R-town-life.md`, for review: free play as a life in town with the mail as your job, what the engine already has for it, what it lacks, and a test week. Nothing is built.
+
 ## 2026-12-25 — Research: playing without steering, or in turns
 
 - `docs/plans/R-passive-and-turn-based.md`, for review: what other games do, a check on 32 of our days (going to the nearest stop was the best plan on one of them), and four ways to do it. Nothing is built.
