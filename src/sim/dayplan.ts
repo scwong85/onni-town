@@ -1,4 +1,5 @@
 import { taskDef, taskHaunt } from './tasks';
+import type { Stray } from './town';
 import market from '../data/market.json';
 import kites from '../data/kites.json';
 import icefair from '../data/icefair.json';
@@ -92,6 +93,8 @@ export interface PlannedParcel {
   /** A message in a bottle: which story its note tells (surprises.json). */
   story?: number;
   /** A letter of story mode: it stays in the bag until its courier decides what to do with it. */
+  /** A piece of a town day's written mail (sim/town.ts). */
+  post?: string;
   letter?: { id: string; name: string; /** Nobody knows who it is for yet: what is on the envelope. */ hint?: string };
 }
 
@@ -171,7 +174,7 @@ export const FAR_DUE_SECONDS = 120;
 
 /** Everything about a day that the seed decides. Plain data: the host sends it to guests as is. */
 /** Something put in the way for a day of a story: `pos` is the middle of its top. */
-export interface StoryBlock { /** `tide` is water that comes in while a countdown runs: nothing to stand on. */ kind: 'crate' | 'raft' | 'skiff' | 'pole' | 'plank' | 'stone' | 'tide'; pos: [number, number, number]; size: [number, number, number] }
+export interface StoryBlock { /** `tide` is water that comes in while a countdown runs: nothing to stand on. */ kind: 'crate' | 'raft' | 'skiff' | 'pole' | 'plank' | 'stone' | 'tide' | 'slot'; pos: [number, number, number]; size: [number, number, number] }
 
 export interface DayPlan {
   /** M32: the district the day dawns in and where couriers stand (a respawn, a join and the first frame use it); absent: the Harbour spawn. */
@@ -199,7 +202,9 @@ export interface DayPlan {
   /** A day of story mode; without a clock, only the courier (or the story) ends it. */
   story?: { clock: boolean; /** The day is somewhere else, under this name. */ place?: string; /** The light has turned to evening. */ late?: boolean; /** A cut scene, and the things it left standing. */ stage?: Stage; /** The faces of the talk going on. */ cast?: Cast;
     /** Things to run and jump over, only today. */ blocks?: StoryBlock[];
-    /** How far the tide is in, 0 to 1 (days with a `tide` block). */ tide?: number; };
+    /** How far the tide is in, 0 to 1 (days with a `tide` block). */ tide?: number;
+    /** Town life: a Hook in the water, glints on it, and an animal of nobody's. */
+    line?: { x: number; y: number; z: number; bite: boolean }; glints?: [number, number][]; stray?: Stray & { kind: string }; door?: [number, number, number]; };
   /** F2: today is a Festival (free play). */
   festival?: { id: string; name: string };
   /** Pets that came along today, one per courier at most (M13). */

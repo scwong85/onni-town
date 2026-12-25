@@ -1,0 +1,6423 @@
+{
+ "id": "town",
+ "title": "A week in town",
+ "courier": "self",
+ "facts": {
+  "slot": "The Blue Door, Canal Row, is a letter slot in a bare wall. There's no door.",
+  "gone": "Whatever goes into that slot is gone by morning.",
+  "weekly": "One letter a week for the Blue Door, always on a Monday. Halla has counted 311.",
+  "jetty": "Eino's jetty went in a storm. He needs three pieces of driftwood, and somebody else to say so.",
+  "petals": "Saga's new rose came with no name on it, and the wind takes its petals.",
+  "names": "Saga has a list of names for the rose. All of them are crossed out.",
+  "bench": "Elsa writes on the bench by the fountain in the evenings, under the street lamp. Her window at home is dark.",
+  "cups": "Noora has two customers in the evening, and puts out three cups.",
+  "kite": "Lumi's kite is caught on the clock. The reel went into the canal.",
+  "lights": "Lumi writes down every light in town, and the minute it goes out.",
+  "lantern": "Somebody with a lantern was at the slot last night.",
+  "price": "Marit buys old letters. Love letters are cheap. \"Sorry\" letters are dear, because nobody parts with them.",
+  "pages": "Marit's books got wet on the boat. She pegs the pages up like washing.",
+  "cat": "A ginger cat sleeps under the slot. It belongs to nobody, and knows it.",
+  "key": "A house key on a blue ribbon was in the canal, outside the café.",
+  "posted_blue": "",
+  "posted_blue_day": "",
+  "eino_hammer": "",
+  "saga_signed": "",
+  "saga_nameless": "",
+  "elsa_signed": "",
+  "elsa_nameless": "",
+  "noora_said_no": ""
+ },
+ "clocks": {},
+ "sides": {},
+ "days": [
+  {
+   "id": "mon",
+   "shape": "town",
+   "title": "Monday",
+   "src": "town/1-monday.txt:2",
+   "goal": "Halla has the day's mail. After that, the day is yours.",
+   "recap": "New town, new job. The post office gave you the room upstairs, a satchel, and a Hook on a line.",
+   "goals": [
+    {
+     "if": {
+      "k": "have",
+      "id": "blue_letter"
+     },
+     "text": "One letter is for the Blue Door, on Canal Row, next to the café."
+    },
+    {
+     "if": {
+      "k": "fact",
+      "id": "posted_blue_day"
+     },
+     "text": "Nothing you have to do. Have a look round. Your own bed ends the day."
+    }
+   ],
+   "weather": "clear",
+   "start": "counter",
+   "routes": {
+    "halla_post": [
+     {
+      "at": 0.0,
+      "haunt": "home",
+      "doing": "sorting the mail"
+     },
+     {
+      "at": 0.45,
+      "haunt": "fountain_lunch_b",
+      "doing": "having lunch with Aino"
+     },
+     {
+      "at": 0.55,
+      "haunt": "home",
+      "doing": "sorting the mail"
+     }
+    ],
+    "saga_florist": [
+     {
+      "at": 0.0,
+      "haunt": "home",
+      "doing": "arranging flowers"
+     },
+     {
+      "at": 0.42,
+      "haunt": "flowerbeds",
+      "doing": "talking to the flowerbeds"
+     },
+     {
+      "at": 0.6,
+      "haunt": "home",
+      "doing": "arranging flowers"
+     }
+    ],
+    "elsa_bees": [
+     {
+      "at": 0.0,
+      "haunt": "home",
+      "doing": "tending her hives"
+     },
+     {
+      "at": 0.34,
+      "haunt": "flowerbeds",
+      "doing": "counting bees"
+     },
+     {
+      "at": 0.52,
+      "haunt": "home",
+      "doing": "jarring honey"
+     },
+     {
+      "at": 0.74,
+      "haunt": "lamp_bench",
+      "doing": "writing on her knee"
+     }
+    ],
+    "noora_barista": [
+     {
+      "at": 0.0,
+      "haunt": "home",
+      "doing": "making coffee"
+     },
+     {
+      "at": 0.3,
+      "haunt": "cafe_terrace",
+      "doing": "wiping the tables"
+     },
+     {
+      "at": 0.45,
+      "haunt": "home",
+      "doing": "making coffee"
+     },
+     {
+      "at": 0.74,
+      "haunt": "cafe_terrace",
+      "doing": "laying a table"
+     }
+    ],
+    "lumi_tinker": [
+     {
+      "at": 0.0,
+      "haunt": "home",
+      "doing": "tinkering"
+     },
+     {
+      "at": 0.24,
+      "haunt": "clock_square_e",
+      "doing": "looking up"
+     },
+     {
+      "at": 0.5,
+      "haunt": "home",
+      "doing": "tinkering"
+     }
+    ],
+    "aino_baker": [
+     {
+      "at": 0.0,
+      "haunt": "home",
+      "doing": "baking"
+     },
+     {
+      "at": 0.45,
+      "haunt": "fountain_lunch_a",
+      "doing": "having lunch with Halla"
+     },
+     {
+      "at": 0.55,
+      "haunt": "home",
+      "doing": "baking"
+     }
+    ],
+    "old_bram": [
+     {
+      "at": 0.0,
+      "haunt": "home",
+      "doing": "sweeping the same leaf back and forth"
+     },
+     {
+      "at": 0.14,
+      "haunt": "canal_steps",
+      "doing": "fishing"
+     },
+     {
+      "at": 0.62,
+      "haunt": "bench_w",
+      "doing": "dozing"
+     },
+     {
+      "at": 0.73,
+      "haunt": "home",
+      "doing": "not cooking"
+     }
+    ]
+   },
+   "absent": [
+    "marit_books"
+   ],
+   "mail": [
+    {
+     "id": "rose",
+     "def": "odd_parcel",
+     "to": "saga_florist"
+    },
+    {
+     "id": "cogs",
+     "def": "cog_box",
+     "to": "lumi_tinker"
+    },
+    {
+     "id": "coffee",
+     "def": "coffee_tin",
+     "to": "noora_barista"
+    }
+   ],
+   "blocks": [
+    {
+     "kind": "slot",
+     "pos": [
+      6.5,
+      2.5,
+      -55
+     ],
+     "size": [
+      5.6,
+      2.5,
+      0.4
+     ]
+    }
+   ]
+  },
+  {
+   "id": "tue",
+   "shape": "town",
+   "title": "Tuesday",
+   "src": "town/2-tuesday.txt:2",
+   "goal": "Halla has the day's mail. There's a boat in, too.",
+   "recap": "It has blown all night. Something on the roof has been trying to get in, or possibly out.",
+   "goals": [
+    {
+     "if": {
+      "k": "all",
+      "of": [
+       {
+        "k": "fact",
+        "id": "posted_blue"
+       },
+       {
+        "k": "not",
+        "c": {
+         "k": "seen",
+         "id": "slot_empty"
+        }
+       }
+      ]
+     },
+     "text": "You put a letter in that wall yesterday. You could see if it's still there."
+    },
+    {
+     "if": {
+      "k": "seen",
+      "id": "slot_empty"
+     },
+     "text": "Nothing you have to do. Have a look round. Your own bed ends the day."
+    }
+   ],
+   "weather": "gale",
+   "start": "counter",
+   "routes": {
+    "halla_post": [
+     {
+      "at": 0.0,
+      "haunt": "home",
+      "doing": "sorting the mail"
+     },
+     {
+      "at": 0.45,
+      "haunt": "fountain_lunch_b",
+      "doing": "having lunch with Aino"
+     },
+     {
+      "at": 0.55,
+      "haunt": "home",
+      "doing": "sorting the mail"
+     }
+    ],
+    "saga_florist": [
+     {
+      "at": 0.0,
+      "haunt": "home",
+      "doing": "standing between a rose and the wind"
+     },
+     {
+      "at": 0.55,
+      "haunt": "flowerbeds",
+      "doing": "counting Geralds"
+     },
+     {
+      "at": 0.7,
+      "haunt": "home",
+      "doing": "standing between a rose and the wind"
+     }
+    ],
+    "elsa_bees": [
+     {
+      "at": 0.0,
+      "haunt": "home",
+      "doing": "tying down the hives"
+     },
+     {
+      "at": 0.4,
+      "haunt": "fountain_chat_a",
+      "doing": "sitting down for a moment"
+     },
+     {
+      "at": 0.52,
+      "haunt": "home",
+      "doing": "tending her hives"
+     },
+     {
+      "at": 0.74,
+      "haunt": "lamp_bench",
+      "doing": "writing on her knee"
+     }
+    ],
+    "noora_barista": [
+     {
+      "at": 0.0,
+      "haunt": "home",
+      "doing": "making coffee"
+     },
+     {
+      "at": 0.3,
+      "haunt": "cafe_terrace",
+      "doing": "catching napkins"
+     },
+     {
+      "at": 0.45,
+      "haunt": "home",
+      "doing": "making coffee"
+     },
+     {
+      "at": 0.74,
+      "haunt": "cafe_terrace",
+      "doing": "laying a table"
+     }
+    ],
+    "lumi_tinker": [
+     {
+      "at": 0.0,
+      "haunt": "clock_square_e",
+      "doing": "measuring the wind with a sock"
+     },
+     {
+      "at": 0.4,
+      "haunt": "home",
+      "doing": "tinkering"
+     },
+     {
+      "at": 0.55,
+      "haunt": "clock_square_e",
+      "doing": "looking up"
+     },
+     {
+      "at": 0.72,
+      "haunt": "home",
+      "doing": "tinkering"
+     }
+    ],
+    "aino_baker": [
+     {
+      "at": 0.0,
+      "haunt": "home",
+      "doing": "baking"
+     },
+     {
+      "at": 0.45,
+      "haunt": "fountain_lunch_a",
+      "doing": "having lunch with Halla"
+     },
+     {
+      "at": 0.55,
+      "haunt": "home",
+      "doing": "baking"
+     }
+    ],
+    "old_bram": [
+     {
+      "at": 0.0,
+      "haunt": "home",
+      "doing": "holding on to his hat"
+     },
+     {
+      "at": 0.14,
+      "haunt": "canal_steps",
+      "doing": "fishing"
+     },
+     {
+      "at": 0.62,
+      "haunt": "home",
+      "doing": "not cooking"
+     }
+    ],
+    "marit_books": [
+     {
+      "at": 0.0,
+      "haunt": "crate",
+      "doing": "pegging up pages"
+     },
+     {
+      "at": 0.6,
+      "haunt": "bench_w",
+      "doing": "reading"
+     },
+     {
+      "at": 0.7,
+      "haunt": "crate",
+      "doing": "packing up her books"
+     }
+    ]
+   },
+   "mail": [
+    {
+     "id": "specs",
+     "def": "glasses_case",
+     "to": "aino_baker"
+    },
+    {
+     "id": "jars",
+     "def": "honey_jars",
+     "to": "elsa_bees"
+    },
+    {
+     "id": "tackle",
+     "def": "tackle_box",
+     "to": "old_bram"
+    },
+    {
+     "id": "book",
+     "def": "reserved_book",
+     "to": "marit_books"
+    }
+   ],
+   "blocks": [
+    {
+     "kind": "slot",
+     "pos": [
+      6.5,
+      2.5,
+      -55
+     ],
+     "size": [
+      5.6,
+      2.5,
+      0.4
+     ]
+    }
+   ]
+  }
+ ],
+ "scenes": [
+  {
+   "id": "mon_dawn",
+   "npc": "",
+   "at": "dawn",
+   "src": "town/1-monday.txt:22",
+   "days": [
+    "mon"
+   ],
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "halla_post",
+       "text": "You are the new one. You are four minutes early. I have written it down."
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "Is that good?",
+       "to": 2
+      },
+      {
+       "text": "I couldn't sleep. The room creaks.",
+       "to": 3
+      },
+      {
+       "text": "Good morning to you too.",
+       "to": 4
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "who": "halla_post",
+       "text": "There are three parcels on the counter and one letter in my hand. This is the letter."
+      },
+      {
+       "who": "",
+       "text": "It's a small envelope. \"The Blue Door, Canal Row.\" No name on the back."
+      },
+      {
+       "who": "halla_post",
+       "text": "Canal Row is over the bridge, beside the café. You put it in the slot."
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "Who lives there?",
+       "to": 6
+      },
+      {
+       "text": "No sender?",
+       "to": 7
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "who": "halla_post",
+       "text": "It is four minutes."
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "halla_post",
+       "text": "It does. The third stair is the worst. I do not repair it. It tells me who is up."
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "halla_post",
+       "text": "Yes."
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "do": {
+        "k": "give",
+        "id": "blue_letter"
+       }
+      },
+      {
+       "who": "halla_post",
+       "text": "The Hook was your predecessor's. It takes parcels, railings and, I am told, fish. Your own door is the one on the left there."
+      },
+      {
+       "who": "halla_post",
+       "text": "Nobody will hurry you. When it is dark you go to bed. That is the whole of the rule book. I wrote it myself."
+      }
+     ],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "who": "halla_post",
+       "text": "You put it in the slot."
+      }
+     ],
+     "next": 5
+    },
+    {
+     "steps": [
+      {
+       "who": "halla_post",
+       "text": "No. I asked, the first year. Nobody had an answer, and the postage is always right."
+      }
+     ],
+     "next": 5
+    }
+   ]
+  },
+  {
+   "id": "halla_again",
+   "npc": "halla_post",
+   "at": "talk",
+   "src": "town/1-monday.txt:43",
+   "days": [
+    "mon"
+   ],
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "halla_post",
+       "text": "You have a question. You are standing like a question."
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [],
+     "next": -1,
+     "ask": [
+      {
+       "text": "How often does the Blue Door get a letter?",
+       "if": {
+        "k": "not",
+        "c": {
+         "k": "fact",
+         "id": "weekly"
+        }
+       },
+       "to": 3
+      },
+      {
+       "text": "What do people do here, when they've finished?",
+       "to": 4
+      },
+      {
+       "text": "Nothing. I'm just standing.",
+       "to": 5
+      }
+     ]
+    },
+    {
+     "steps": [],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "who": "halla_post",
+       "text": "Every Monday. I count things. This one is number three hundred and eleven."
+      },
+      {
+       "who": "you",
+       "text": "And nobody has ever come in to ask about them?"
+      },
+      {
+       "who": "halla_post",
+       "text": "People come in to complain. Nobody has complained."
+      },
+      {
+       "do": {
+        "k": "fact",
+        "id": "weekly"
+       }
+      },
+      {
+       "go": 1
+      }
+     ],
+     "next": 2
+    },
+    {
+     "steps": [
+      {
+       "who": "halla_post",
+       "text": "They find things on the ground and make other things of them. They fish. They ask each other to supper and are surprised when it is fish."
+      },
+      {
+       "who": "halla_post",
+       "text": "There is paper on your shelf. If you want someone to come, you write it down and hand it to them. That is what paper is for."
+      }
+     ],
+     "next": 2
+    },
+    {
+     "steps": [
+      {
+       "who": "halla_post",
+       "text": "Then stand to the left. The door opens outwards."
+      }
+     ],
+     "next": 2
+    }
+   ]
+  },
+  {
+   "id": "halla_tin",
+   "npc": "halla_post",
+   "at": "show",
+   "src": "town/1-monday.txt:59",
+   "item": "sandwich_tin",
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "",
+       "text": "Halla opens it, looks at the half sandwich, and closes it again."
+      },
+      {
+       "who": "halla_post",
+       "text": "That is mine. It went off the bridge in March."
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "Half a sandwich?",
+       "to": 2
+      },
+      {
+       "text": "Do you want to… keep the sandwich?",
+       "to": 3
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "do": {
+        "k": "take",
+        "id": "sandwich_tin"
+       }
+      },
+      {
+       "do": {
+        "k": "trust",
+        "id": "halla_post",
+        "by": 1
+       }
+      },
+      {
+       "who": "halla_post",
+       "text": "You did not have to bring it. It's… it is a good tin. Thank you."
+      }
+     ],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "who": "halla_post",
+       "text": "I had eaten the other half."
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "halla_post",
+       "text": "Egg. No."
+      }
+     ],
+     "next": 1
+    }
+   ]
+  },
+  {
+   "id": "halla_blue",
+   "npc": "halla_post",
+   "at": "show",
+   "src": "town/1-monday.txt:70",
+   "item": "blue_letter",
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "halla_post",
+       "text": "Yes. I gave you that. Over the bridge, beside the café, in the slot."
+      }
+     ],
+     "next": -1
+    }
+   ]
+  },
+  {
+   "id": "halla_any",
+   "npc": "halla_post",
+   "at": "show",
+   "src": "town/1-monday.txt:73",
+   "item": "any",
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "halla_post",
+       "text": "{item}. Is it lost property? If it is lost property there is a form."
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "No, I made it. Or found it. It's mine.",
+       "to": 2
+      },
+      {
+       "text": "What's on the form?",
+       "to": 3
+      }
+     ]
+    },
+    {
+     "steps": [],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "who": "halla_post",
+       "text": "Then it is not lost, and I can say that I like it."
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "halla_post",
+       "text": "\"What is it\" and \"Whose is it\". Most people get stuck on the second one."
+      }
+     ],
+     "next": 1
+    }
+   ]
+  },
+  {
+   "id": "saga_rose",
+   "npc": "saga_florist",
+   "at": "mail",
+   "src": "town/1-monday.txt:81",
+   "item": "rose",
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "saga_florist",
+       "text": "Oh, a parcel with no name on it. My favourite kind. Hold this. No, that. Now hold both."
+      },
+      {
+       "who": "",
+       "text": "Under the paper is a rose in a pot, in one very serious bud."
+      },
+      {
+       "who": "saga_florist",
+       "text": "Well, look at you. Who sent you? She isn't telling. Good for her."
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "Roses don't usually come by post.",
+       "to": 2
+      },
+      {
+       "text": "What sort is it?",
+       "to": 3
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "who": "saga_florist",
+       "text": "She needs a name before tonight. A rose without a name just sulks. Come back and I'll have found it. You're the new post, aren't you? You've got post elbows."
+      },
+      {
+       "do": {
+        "k": "trust",
+        "id": "saga_florist",
+        "by": 1
+       }
+      }
+     ],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "who": "saga_florist",
+       "text": "Everything comes by post if you're stubborn enough. I once posted a cousin."
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "saga_florist",
+       "text": "No label, no note, no idea. I'm in love."
+      }
+     ],
+     "next": 1
+    }
+   ]
+  },
+  {
+   "id": "saga_names",
+   "npc": "saga_florist",
+   "at": "talk",
+   "src": "town/1-monday.txt:92",
+   "days": [
+    "mon"
+   ],
+   "if": {
+    "k": "seen",
+    "id": "saga_rose"
+   },
+   "priority": 1,
+   "when": {
+    "time": [
+     "afternoon",
+     "evening"
+    ]
+   },
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "saga_florist",
+       "text": "Don't say anything. I'm at \"Dorothea\" and I hate it."
+      },
+      {
+       "who": "",
+       "text": "There's a list on the counter. Every name on it is crossed out, some of them twice."
+      },
+      {
+       "do": {
+        "k": "fact",
+        "id": "names"
+       }
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "What was wrong with \"Captain\"?",
+       "to": 2
+      },
+      {
+       "text": "Maybe she'll tell you herself.",
+       "to": 3
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "who": "saga_florist",
+       "text": "The flowerbeds are all \"Gerald\", by the way. All of them. It saves time."
+      }
+     ],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "who": "saga_florist",
+       "text": "She doesn't look as if she'd go down with the ship. She looks as if she'd write to the owners."
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "saga_florist",
+       "text": "She won't, I've asked. Grandmother says I'm up half the night talking to her. As if Grandmother slept."
+      }
+     ],
+     "next": 1
+    }
+   ]
+  },
+  {
+   "id": "saga_first",
+   "npc": "saga_florist",
+   "at": "talk",
+   "src": "town/1-monday.txt:106",
+   "days": [
+    "mon"
+   ],
+   "if": {
+    "k": "not",
+    "c": {
+     "k": "seen",
+     "id": "saga_rose"
+    }
+   },
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "saga_florist",
+       "text": "New face, big bag. Don't tell me. You're either the post or the slowest burglar in town."
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "The post. Is there anything you need?",
+       "to": 2
+      },
+      {
+       "text": "How do you know I'm not a burglar?",
+       "to": 3
+      }
+     ]
+    },
+    {
+     "steps": [],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "who": "saga_florist",
+       "text": "Ooh, dangerous question. Ask me again when I've thought of something expensive."
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "saga_florist",
+       "text": "You wiped your feet."
+      }
+     ],
+     "next": 1
+    }
+   ]
+  },
+  {
+   "id": "saga_bell",
+   "npc": "saga_florist",
+   "at": "show",
+   "src": "town/1-monday.txt:115",
+   "item": "glass_bell",
+   "if": {
+    "k": "seen",
+    "id": "saga_rose"
+   },
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "",
+       "text": "You put it over the rose, to see. It fits as if somebody had measured."
+      },
+      {
+       "who": "",
+       "text": "The petals stop moving. Saga doesn't say anything for quite a long time, for Saga."
+      },
+      {
+       "who": "saga_florist",
+       "text": "Where did you get this?"
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "From me. I made it.",
+       "to": 2
+      },
+      {
+       "text": "It came in the mail. No name on it.",
+       "to": 3
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "who": "saga_florist",
+       "text": "I was going to bring her in tonight and pretend it was for my sake."
+      },
+      {
+       "do": {
+        "k": "take",
+        "id": "glass_bell"
+       }
+      },
+      {
+       "do": {
+        "k": "trust",
+        "id": "saga_florist",
+        "by": 2
+       }
+      },
+      {
+       "who": "saga_florist",
+       "text": "Go on, go away, I've got a rose to shout good night at. She can't hear me now. It'll have to be mime."
+      }
+     ],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "who": "saga_florist",
+       "text": "You made it. Out of what, the beach? You did, didn't you. It's still got sand in."
+      },
+      {
+       "do": {
+        "k": "fact",
+        "id": "saga_signed"
+       }
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "saga_florist",
+       "text": "Another one with no name. That's two now. She'll think it's normal."
+      },
+      {
+       "do": {
+        "k": "fact",
+        "id": "saga_nameless"
+       }
+      }
+     ],
+     "next": 1
+    }
+   ]
+  },
+  {
+   "id": "saga_blue",
+   "npc": "saga_florist",
+   "at": "show",
+   "src": "town/1-monday.txt:131",
+   "item": "blue_letter",
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "saga_florist",
+       "text": "\"The Blue Door\". Ha! There was one. It was so blue you could hear it."
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "What happened to it?",
+       "to": 2
+      },
+      {
+       "text": "Why \"not Grandmother\"?",
+       "to": 3
+      }
+     ]
+    },
+    {
+     "steps": [],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "who": "saga_florist",
+       "text": "Somebody painted the wall. I was fourteen, I was busy being tragic about something else. Ask someone old. Not Grandmother."
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "",
+       "text": "She picks a leaf off something that had no dead leaves on it."
+      },
+      {
+       "who": "saga_florist",
+       "text": "Because it's Monday."
+      }
+     ],
+     "next": 1
+    }
+   ]
+  },
+  {
+   "id": "saga_key",
+   "npc": "saga_florist",
+   "at": "show",
+   "src": "town/1-monday.txt:139",
+   "item": "blue_key",
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "",
+       "text": "Saga turns the key over. Then she rubs the ribbon with her thumb, where the knot has kept the colour."
+      },
+      {
+       "who": "saga_florist",
+       "text": "That's not ribbon blue. That's a *paint* blue. Somebody dipped it to match. I'd give that a name, if it were mine."
+      }
+     ],
+     "next": -1
+    }
+   ]
+  },
+  {
+   "id": "saga_any",
+   "npc": "saga_florist",
+   "at": "show",
+   "src": "town/1-monday.txt:143",
+   "item": "any",
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "saga_florist",
+       "text": "Is that {item}? Hello. What's it called?"
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "It isn't called anything.",
+       "to": 2
+      },
+      {
+       "text": "What would you call it?",
+       "to": 3
+      }
+     ]
+    },
+    {
+     "steps": [],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "who": "saga_florist",
+       "text": "Then it's Gerald, until further notice."
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "saga_florist",
+       "text": "Something with a title. Everything's better with a title. \"Lady\" costs nothing."
+      }
+     ],
+     "next": 1
+    }
+   ]
+  },
+  {
+   "id": "saga_invite",
+   "npc": "saga_florist",
+   "at": "show",
+   "src": "town/1-monday.txt:150",
+   "item": "invite",
+   "if": {
+    "k": "not",
+    "c": {
+     "k": "seen",
+     "id": "saga_supper"
+    }
+   },
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "saga_florist",
+       "text": "\"Supper. Upstairs. You.\" It's not *long*, is it? I've had longer notes from the milk."
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "Will you come?",
+       "to": 2
+      },
+      {
+       "text": "Another night, maybe.",
+       "to": 3
+      }
+     ]
+    },
+    {
+     "steps": [],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "who": "saga_florist",
+       "text": "I'm already deciding which flowers you don't have a vase for. When the lamps come on. Don't tidy, I'll only be disappointed in both of us."
+      },
+      {
+       "do": {
+        "k": "guest",
+        "id": "saga_florist"
+       }
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "saga_florist",
+       "text": "You can't un-invite a person with a hat this good. But fine. Ask me again."
+      },
+      {
+       "do": {
+        "k": "again"
+       }
+      }
+     ],
+     "next": 1
+    }
+   ]
+  },
+  {
+   "id": "elsa_first",
+   "npc": "elsa_bees",
+   "at": "talk",
+   "src": "town/1-monday.txt:161",
+   "days": [
+    "mon"
+   ],
+   "when": {
+    "time": [
+     "morning",
+     "midday",
+     "afternoon"
+    ]
+   },
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "",
+       "text": "Elsa holds up one finger. You wait. Four bees come home, one after another."
+      },
+      {
+       "who": "elsa_bees",
+       "text": "There. Now I have all of them, and I can say good morning properly. You are the new post."
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "Do you count them every day?",
+       "to": 2
+      },
+      {
+       "text": "I'm {name}. How do you do?",
+       "to": 3
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "who": "elsa_bees",
+       "text": "Are you eating? You young ones live on air and buns. Take this. It is last summer's, so it is mostly clover."
+      },
+      {
+       "do": {
+        "k": "give",
+        "id": "honey"
+       }
+      },
+      {
+       "do": {
+        "k": "trust",
+        "id": "elsa_bees",
+        "by": 1
+       }
+      },
+      {
+       "who": "elsa_bees",
+       "text": "You may bring back the jar. There is no hurry about the jar."
+      }
+     ],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "who": "elsa_bees",
+       "text": "Only the last few. The others I trust."
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "elsa_bees",
+       "text": "I do well enough. I shall tell them your name. It is polite to tell bees things. They hear it from somebody else otherwise."
+      }
+     ],
+     "next": 1
+    }
+   ]
+  },
+  {
+   "id": "elsa_bench",
+   "npc": "elsa_bees",
+   "at": "talk",
+   "src": "town/1-monday.txt:175",
+   "days": [
+    "mon"
+   ],
+   "when": {
+    "time": [
+     "evening"
+    ]
+   },
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "",
+       "text": "She is writing on her knee, under the street lamp, with her coat buttoned to the top. She turns the page face down."
+      },
+      {
+       "who": "elsa_bees",
+       "text": "Good evening. You have found me out. I am a person who sits on benches."
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "Isn't it a bit dark for that?",
+       "to": 2
+      },
+      {
+       "text": "Aren't you cold?",
+       "to": 3
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "do": {
+        "k": "fact",
+        "id": "bench"
+       }
+      },
+      {
+       "who": "elsa_bees",
+       "text": "It is only a short thing. It is always the short ones that take the evening."
+      }
+     ],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "who": "elsa_bees",
+       "text": "The town leaves this lamp on all night. The one I have at home gives up when it hears me sit down."
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "elsa_bees",
+       "text": "I am the right amount of cold. If I were warm I should write too much."
+      }
+     ],
+     "next": 1
+    }
+   ]
+  },
+  {
+   "id": "elsa_lamp",
+   "npc": "elsa_bees",
+   "at": "show",
+   "src": "town/1-monday.txt:187",
+   "item": "reading_lamp",
+   "if": {
+    "k": "fact",
+    "id": "bench"
+   },
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "",
+       "text": "She lights it with one of her own matches. It makes a small green room, just big enough for two hands and a page."
+      },
+      {
+       "who": "elsa_bees",
+       "text": "Well, now. Who has been so kind?"
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "I have. I saw you on the bench.",
+       "to": 2
+      },
+      {
+       "text": "I don't know. There wasn't a name on it.",
+       "to": 3
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "do": {
+        "k": "take",
+        "id": "reading_lamp"
+       }
+      },
+      {
+       "do": {
+        "k": "trust",
+        "id": "elsa_bees",
+        "by": 2
+       }
+      },
+      {
+       "who": "elsa_bees",
+       "text": "I shall put it in the window. Then if you are ever out late you will know that somebody else is up."
+      }
+     ],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "who": "elsa_bees",
+       "text": "You saw me, and you went home and made something. Most people see me and tell me I shall catch cold."
+      },
+      {
+       "do": {
+        "k": "fact",
+        "id": "elsa_signed"
+       }
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "",
+       "text": "She looks at the lamp, and at you, and at the lamp."
+      },
+      {
+       "who": "elsa_bees",
+       "text": "No name. I see. That is a thing a person does when they would like to be kind and are not sure they are allowed."
+      },
+      {
+       "do": {
+        "k": "fact",
+        "id": "elsa_nameless"
+       }
+      }
+     ],
+     "next": 1
+    }
+   ]
+  },
+  {
+   "id": "elsa_blue",
+   "npc": "elsa_bees",
+   "at": "show",
+   "src": "town/1-monday.txt:202",
+   "item": "blue_letter",
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "",
+       "text": "Elsa looks at the envelope for exactly as long as it takes a bee to cross the garden."
+      },
+      {
+       "who": "elsa_bees",
+       "text": "That one goes in the slot, I believe."
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "Do you know who it's for?",
+       "to": 2
+      },
+      {
+       "text": "It's neat handwriting.",
+       "to": 3
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "who": "",
+       "text": "She goes and stands very close to the nearest hive. You can hear her talking, but not what she says."
+      }
+     ],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "who": "elsa_bees",
+       "text": "It says so on the front, petal."
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "elsa_bees",
+       "text": "Is it? I expect they learned it at school."
+      }
+     ],
+     "next": 1
+    }
+   ]
+  },
+  {
+   "id": "elsa_any",
+   "npc": "elsa_bees",
+   "at": "show",
+   "src": "town/1-monday.txt:211",
+   "item": "any",
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "elsa_bees",
+       "text": "Let me see it in the light. {item}. Yes. That has been looked after by somebody, or it is about to be."
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "Would the bees like it?",
+       "to": 2
+      },
+      {
+       "text": "I thought I'd put it on my shelf.",
+       "to": 3
+      }
+     ]
+    },
+    {
+     "steps": [],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "who": "elsa_bees",
+       "text": "They have looked, and it is not a flower. But they were brought up not to say so."
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "elsa_bees",
+       "text": "A good place. One should have something to come home to that does not ask how it went."
+      }
+     ],
+     "next": 1
+    }
+   ]
+  },
+  {
+   "id": "elsa_invite",
+   "npc": "elsa_bees",
+   "at": "show",
+   "src": "town/1-monday.txt:218",
+   "item": "invite",
+   "if": {
+    "k": "not",
+    "c": {
+     "k": "seen",
+     "id": "elsa_supper"
+    }
+   },
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "",
+       "text": "She reads it all the way through, and then once more, though it is only one line."
+      },
+      {
+       "who": "elsa_bees",
+       "text": "It is a long time since I had one of these with my name on it. When?"
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "Tonight, when the lamps come on.",
+       "to": 2
+      },
+      {
+       "text": "I only wanted to ask if you'd like to, some time.",
+       "to": 3
+      }
+     ]
+    },
+    {
+     "steps": [],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "who": "elsa_bees",
+       "text": "Then I shall come tonight. I walk slowly, but I start early."
+      },
+      {
+       "do": {
+        "k": "guest",
+        "id": "elsa_bees"
+       }
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "elsa_bees",
+       "text": "I should like to. Some time is a good time. Tell me when it turns into a day."
+      },
+      {
+       "do": {
+        "k": "again"
+       }
+      }
+     ],
+     "next": 1
+    }
+   ]
+  },
+  {
+   "id": "noora_coffee",
+   "npc": "noora_barista",
+   "at": "mail",
+   "src": "town/1-monday.txt:230",
+   "item": "coffee",
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "noora_barista",
+       "text": "You're the post. You're upright, and so is the coffee. That's two better than last year."
+      },
+      {
+       "who": "",
+       "text": "She smells the tin, once, and puts it on a shelf where all the labels face the same way."
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "Nice place.",
+       "to": 2
+      },
+      {
+       "text": "Do I get one?",
+       "to": 3
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "who": "noora_barista",
+       "text": "If there's anything for next door, there isn't a next door. It's a wall."
+      }
+     ],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "who": "noora_barista",
+       "text": "It's a room with cups in."
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "noora_barista",
+       "text": "You get one. It's on the counter. Don't thank me, it was made for someone who left."
+      }
+     ],
+     "next": 1
+    }
+   ]
+  },
+  {
+   "id": "noora_first",
+   "npc": "noora_barista",
+   "at": "talk",
+   "src": "town/1-monday.txt:239",
+   "days": [
+    "mon"
+   ],
+   "if": {
+    "k": "not",
+    "c": {
+     "k": "seen",
+     "id": "noora_coffee"
+    }
+   },
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "noora_barista",
+       "text": "We're open. That's what the door means."
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "What's good here?",
+       "to": 2
+      },
+      {
+       "text": "Just looking.",
+       "to": 3
+      }
+     ]
+    },
+    {
+     "steps": [],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "who": "noora_barista",
+       "text": "The coffee, when it gets here. You're the post. I'm not saying anything."
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "noora_barista",
+       "text": "Look for as long as you like. Chairs are for people who've finished looking."
+      }
+     ],
+     "next": 1
+    }
+   ]
+  },
+  {
+   "id": "noora_cups",
+   "npc": "noora_barista",
+   "at": "talk",
+   "src": "town/1-monday.txt:248",
+   "days": [
+    "mon"
+   ],
+   "priority": 1,
+   "when": {
+    "time": [
+     "evening"
+    ]
+   },
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "",
+       "text": "The terrace is empty, except for two people sharing a newspaper. Noora puts down two cups. She stops, and puts down a third at the little table by the wall."
+      },
+      {
+       "do": {
+        "k": "fact",
+        "id": "cups"
+       }
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "Are you expecting someone?",
+       "to": 2
+      },
+      {
+       "text": "Who's the third one for?",
+       "to": 3
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "who": "",
+       "text": "She turns the handle to the left, the way you would for a left-handed person."
+      },
+      {
+       "who": "noora_barista",
+       "text": "We close in an hour. You're not in the way. Don't make it weird."
+      }
+     ],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "who": "noora_barista",
+       "text": "No."
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "noora_barista",
+       "text": "The table. It looks stupid without one."
+      }
+     ],
+     "next": 1
+    }
+   ]
+  },
+  {
+   "id": "noora_blue",
+   "npc": "noora_barista",
+   "at": "show",
+   "src": "town/1-monday.txt:261",
+   "item": "blue_letter",
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "noora_barista",
+       "text": "Slot's outside."
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "Do you ever see anyone come for them?",
+       "to": 2
+      },
+      {
+       "text": "I just thought, as you're next door…",
+       "to": 3
+      }
+     ]
+    },
+    {
+     "steps": [],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "who": "noora_barista",
+       "text": "I sell coffee. I see cups."
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "noora_barista",
+       "text": "Everyone's next door to something."
+      }
+     ],
+     "next": 1
+    }
+   ]
+  },
+  {
+   "id": "noora_key",
+   "npc": "noora_barista",
+   "at": "show",
+   "src": "town/1-monday.txt:268",
+   "item": "blue_key",
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "",
+       "text": "Noora reaches out for it, and then finds something to do with that hand."
+      },
+      {
+       "who": "noora_barista",
+       "text": "Where did you get that?"
+      },
+      {
+       "do": {
+        "k": "fact",
+        "id": "key"
+       }
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "Out of the canal. Just outside.",
+       "to": 2
+      },
+      {
+       "text": "Do you know what it opens?",
+       "to": 3
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "who": "noora_barista",
+       "text": "Hang it on a nail or something. I'm busy."
+      },
+      {
+       "who": "",
+       "text": "There is nobody in the café."
+      }
+     ],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "who": "noora_barista",
+       "text": "Things fall in. It's a canal."
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "noora_barista",
+       "text": "Not any more."
+      }
+     ],
+     "next": 1
+    }
+   ]
+  },
+  {
+   "id": "noora_any",
+   "npc": "noora_barista",
+   "at": "show",
+   "src": "town/1-monday.txt:279",
+   "item": "any",
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "noora_barista",
+       "text": "What's that?"
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "{item}. What do you think?",
+       "to": 2
+      },
+      {
+       "text": "Nothing.",
+       "to": 3
+      }
+     ]
+    },
+    {
+     "steps": [],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "who": "noora_barista",
+       "text": "I think you've got sand on my counter."
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "noora_barista",
+       "text": "It's a nice nothing. Mind the cups with it."
+      }
+     ],
+     "next": 1
+    }
+   ]
+  },
+  {
+   "id": "noora_invite",
+   "npc": "noora_barista",
+   "at": "show",
+   "src": "town/1-monday.txt:286",
+   "item": "invite",
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "noora_barista",
+       "text": "No."
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "It's only supper.",
+       "to": 2
+      },
+      {
+       "text": "That's all right.",
+       "to": 3
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "who": "",
+       "text": "She doesn't give it back at once, though."
+      },
+      {
+       "who": "noora_barista",
+       "text": "I'm open late. That's all. Ask someone who's shut."
+      },
+      {
+       "do": {
+        "k": "fact",
+        "id": "noora_said_no"
+       }
+      }
+     ],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "who": "noora_barista",
+       "text": "I know what it is. I can read. It's nicely written. No."
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "noora_barista",
+       "text": "Yes, it is."
+      }
+     ],
+     "next": 1
+    }
+   ]
+  },
+  {
+   "id": "lumi_cogs",
+   "npc": "lumi_tinker",
+   "at": "mail",
+   "src": "town/1-monday.txt:297",
+   "item": "cogs",
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "lumi_tinker",
+       "text": "Forty-one cogs. I ordered forty. There's one that's nobody's. That's the best one."
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "How did you count them that fast?",
+       "to": 2
+      },
+      {
+       "text": "What are you making?",
+       "to": 3
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "who": "lumi_tinker",
+       "text": "Ninety-four steps from the bridge to here. You did it in about a hundred and ten. You'll get better."
+      }
+     ],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "who": "lumi_tinker",
+       "text": "I didn't, I weighed them with my hand. My hand's accurate to two cogs."
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "lumi_tinker",
+       "text": "One, a thing that says when the ferry's late. Two, a thing that says when *I'm* late. Two is harder. It never shuts up."
+      }
+     ],
+     "next": 1
+    }
+   ]
+  },
+  {
+   "id": "lumi_first",
+   "npc": "lumi_tinker",
+   "at": "talk",
+   "src": "town/1-monday.txt:305",
+   "days": [
+    "mon"
+   ],
+   "if": {
+    "k": "not",
+    "c": {
+     "k": "seen",
+     "id": "lumi_cogs"
+    }
+   },
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "lumi_tinker",
+       "text": "You're new. I've got you down as \"new\", with the time. Do you have my cogs? You walk like somebody with cogs."
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "Not on me. What else have you got down?",
+       "to": 2
+      },
+      {
+       "text": "What does a walk with cogs look like?",
+       "to": 3
+      }
+     ]
+    },
+    {
+     "steps": [],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "who": "lumi_tinker",
+       "text": "Everything. Boats, lamps, sneezes. Sneezes was a phase."
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "lumi_tinker",
+       "text": "Careful, with a rattle."
+      }
+     ],
+     "next": 1
+    }
+   ]
+  },
+  {
+   "id": "lumi_kite",
+   "npc": "lumi_tinker",
+   "at": "talk",
+   "src": "town/1-monday.txt:314",
+   "days": [
+    "mon"
+   ],
+   "if": {
+    "k": "any",
+    "of": [
+     {
+      "k": "seen",
+      "id": "lumi_cogs"
+     },
+     {
+      "k": "seen",
+      "id": "lumi_first"
+     }
+    ]
+   },
+   "priority": 1,
+   "when": {
+    "time": [
+     "midday",
+     "afternoon",
+     "evening"
+    ]
+   },
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "",
+       "text": "Lumi is looking straight up. On the minute hand of the town clock there is something red, with a tail."
+      },
+      {
+       "who": "lumi_tinker",
+       "text": "My kite. It goes round once an hour. At twenty past it looks as if it's flying."
+      },
+      {
+       "do": {
+        "k": "fact",
+        "id": "kite"
+       }
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "Can't you get it down?",
+       "to": 2
+      },
+      {
+       "text": "How long has it been there?",
+       "to": 3
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "who": "lumi_tinker",
+       "text": "Grandfather says the clock is eleven seconds slow because of the tail. He hasn't told anyone. I'm not supposed to have told you."
+      }
+     ],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "who": "lumi_tinker",
+       "text": "I could. But I haven't got the reel. The string snapped, the reel went over the café and I heard a splash. No reel, no kite. It's just laundry."
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "lumi_tinker",
+       "text": "Nine days. It's done the whole clock two hundred and sixteen times. That's more than most kites."
+      }
+     ],
+     "next": 1
+    }
+   ]
+  },
+  {
+   "id": "lumi_lights",
+   "npc": "lumi_tinker",
+   "at": "talk",
+   "src": "town/1-monday.txt:328",
+   "days": [
+    "mon"
+   ],
+   "when": {
+    "time": [
+     "evening"
+    ]
+   },
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "lumi_tinker",
+       "text": "Shh. Bakery, out. That's seven minutes early. Aino's in a mood or in bed."
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "You write down when people put their lights out?",
+       "to": 2
+      },
+      {
+       "text": "Good night, Lumi.",
+       "to": 3
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "who": "lumi_tinker",
+       "text": "There's one that moves. I don't know how to write that one down."
+      }
+     ],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "who": "lumi_tinker",
+       "text": "Every light, every night. Not *why*. I'm not nosy. I only want the numbers."
+      },
+      {
+       "do": {
+        "k": "fact",
+        "id": "lights"
+       }
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "lumi_tinker",
+       "text": "You're the third light on the post office side. You're a new line. I had to rule it myself."
+      },
+      {
+       "do": {
+        "k": "fact",
+        "id": "lights"
+       }
+      }
+     ],
+     "next": 1
+    }
+   ]
+  },
+  {
+   "id": "lumi_broken",
+   "npc": "lumi_tinker",
+   "at": "show",
+   "src": "town/1-monday.txt:340",
+   "item": "kite_reel",
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "lumi_tinker",
+       "text": "That's it! That's my reel! It's… oh. It's got one handle. It had two. You can't wind with one, it just goes round and hits you."
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "I could try to mend it.",
+       "to": 2
+      },
+      {
+       "text": "Sorry. It was like that when I found it.",
+       "to": 3
+      }
+     ]
+    },
+    {
+     "steps": [],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "who": "lumi_tinker",
+       "text": "Could you? It has to be wood, and as long as my hand. This hand. The other one's shorter."
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "lumi_tinker",
+       "text": "It's all right. It's still a reel. It's just a reel that needs somebody."
+      }
+     ],
+     "next": 1
+    }
+   ]
+  },
+  {
+   "id": "lumi_mended",
+   "npc": "lumi_tinker",
+   "at": "show",
+   "src": "town/1-monday.txt:347",
+   "item": "kite_reel_mended",
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "",
+       "text": "Lumi winds it forwards, then backwards, then forwards with her eyes shut."
+      },
+      {
+       "who": "lumi_tinker",
+       "text": "It's better than before. Before, it clicked. I thought clicking was normal."
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "I made the handle from driftwood.",
+       "to": 2
+      },
+      {
+       "text": "Can you get your kite now?",
+       "to": 3
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "do": {
+        "k": "take",
+        "id": "kite_reel_mended"
+       }
+      },
+      {
+       "do": {
+        "k": "trust",
+        "id": "lumi_tinker",
+        "by": 2
+       }
+      },
+      {
+       "who": "lumi_tinker",
+       "text": "I'll say when. It won't be sudden. I'm making a list for it."
+      }
+     ],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "who": "lumi_tinker",
+       "text": "Then it's been to sea and it's been to me. I'm writing that on the side."
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "lumi_tinker",
+       "text": "Not till there's wind *and* somebody to hold the string. Wind I can calculate."
+      }
+     ],
+     "next": 1
+    }
+   ]
+  },
+  {
+   "id": "lumi_blue",
+   "npc": "lumi_tinker",
+   "at": "show",
+   "src": "town/1-monday.txt:358",
+   "item": "blue_letter",
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "lumi_tinker",
+       "text": "Oh, one of those. They're always the same weight. Eight grams. That's one page, both sides, and somebody who presses hard."
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "You weigh the letters?",
+       "to": 2
+      },
+      {
+       "text": "Where do they go?",
+       "to": 3
+      }
+     ]
+    },
+    {
+     "steps": [],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "who": "lumi_tinker",
+       "text": "I weigh everything Halla lets me hold. She's stopped letting me hold much."
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "lumi_tinker",
+       "text": "In the slot. After that I haven't got a number for it, and it's very annoying."
+      }
+     ],
+     "next": 1
+    }
+   ]
+  },
+  {
+   "id": "lumi_any",
+   "npc": "lumi_tinker",
+   "at": "show",
+   "src": "town/1-monday.txt:365",
+   "item": "any",
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "lumi_tinker",
+       "text": "Can I hold it? {item}. About as heavy as four eggs. Everything's about something in eggs."
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "How heavy am I?",
+       "to": 2
+      },
+      {
+       "text": "What would you use it for?",
+       "to": 3
+      }
+     ]
+    },
+    {
+     "steps": [],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "who": "lumi_tinker",
+       "text": "One thousand and something. I'd have to know how full your bag is."
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "lumi_tinker",
+       "text": "I'd take it apart. Then I'd be sorry. Then I'd know how it works. It's a good order."
+      }
+     ],
+     "next": 1
+    }
+   ]
+  },
+  {
+   "id": "lumi_invite",
+   "npc": "lumi_tinker",
+   "at": "show",
+   "src": "town/1-monday.txt:372",
+   "item": "invite",
+   "if": {
+    "k": "not",
+    "c": {
+     "k": "seen",
+     "id": "lumi_supper"
+    }
+   },
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "lumi_tinker",
+       "text": "Supper, with me? I'll have to ask Grandfather. I've asked him. He says yes. I asked him this morning in case."
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "In case of what?",
+       "to": 2
+      },
+      {
+       "text": "Actually, let me find out what's for supper first.",
+       "to": 3
+      }
+     ]
+    },
+    {
+     "steps": [],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "who": "lumi_tinker",
+       "text": "In case of supper. What time do the lamps come on? I know what time. I'm asking if you do."
+      },
+      {
+       "do": {
+        "k": "guest",
+        "id": "lumi_tinker"
+       }
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "lumi_tinker",
+       "text": "That's sensible. I'd eat anything except a surprise."
+      },
+      {
+       "do": {
+        "k": "again"
+       }
+      }
+     ],
+     "next": 1
+    }
+   ]
+  },
+  {
+   "id": "aino_first",
+   "npc": "aino_baker",
+   "at": "talk",
+   "src": "town/1-monday.txt:383",
+   "days": [
+    "mon"
+   ],
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "aino_baker",
+       "text": "You're the new one from upstairs at Halla's! Has she fed you? She hasn't. She thinks a biscuit is a meal if you break it in two."
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "I had four minutes of breakfast.",
+       "to": 2
+      },
+      {
+       "text": "I can cook a bit.",
+       "to": 3
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "who": "aino_baker",
+       "text": "Here, a bag of flour and my buns on the back of it. It's my mother's recipe. She'd want you to have it, and she'd want you to get it wrong the first time."
+      },
+      {
+       "do": {
+        "k": "give",
+        "id": "flour"
+       }
+      },
+      {
+       "do": {
+        "k": "dish",
+        "id": "cardamom_buns"
+       }
+      },
+      {
+       "do": {
+        "k": "trust",
+        "id": "aino_baker",
+        "by": 1
+       }
+      },
+      {
+       "who": "aino_baker",
+       "text": "You'll need honey. Not sugar. If you use sugar, don't tell me."
+      }
+     ],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "who": "aino_baker",
+       "text": "Four minutes! Sit. No, you're working. Stand, then, and eat this."
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "aino_baker",
+       "text": "Good! What can you cook?"
+      },
+      {
+       "who": "you",
+       "text": "Bread. And butter."
+      },
+      {
+       "who": "aino_baker",
+       "text": "That's shopping, love."
+      }
+     ],
+     "next": 1
+    }
+   ]
+  },
+  {
+   "id": "aino_blue",
+   "npc": "aino_baker",
+   "at": "show",
+   "src": "town/1-monday.txt:398",
+   "item": "blue_letter",
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "aino_baker",
+       "text": "Still? Goodness. I used to do that street's bread. They had a big order, and she always gave me my coffee in the same… Well. It was a nice house to walk past."
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "What happened to them?",
+       "to": 2
+      },
+      {
+       "text": "She? Who was she?",
+       "to": 3
+      }
+     ]
+    },
+    {
+     "steps": [],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "who": "aino_baker",
+       "text": "They went. It was very quick. I'd already baked it all. Four loaves, and nobody's."
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "aino_baker",
+       "text": "Look at me, standing here with my mouth open and the oven too. Off you go!"
+      }
+     ],
+     "next": 1
+    }
+   ]
+  },
+  {
+   "id": "aino_any",
+   "npc": "aino_baker",
+   "at": "show",
+   "src": "town/1-monday.txt:405",
+   "item": "any",
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "aino_baker",
+       "text": "Ooh, {item}! Is it for the table or for the wall?"
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "For the wall.",
+       "to": 2
+      },
+      {
+       "text": "I haven't decided.",
+       "to": 3
+      }
+     ]
+    },
+    {
+     "steps": [],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "who": "aino_baker",
+       "text": "Good. I'd have put a bun on it."
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "aino_baker",
+       "text": "I've a drawer for things like that. It's got a string in it that was my father's. No idea."
+      }
+     ],
+     "next": 1
+    }
+   ]
+  },
+  {
+   "id": "bram_first",
+   "npc": "old_bram",
+   "at": "talk",
+   "src": "town/1-monday.txt:412",
+   "days": [
+    "mon"
+   ],
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "old_bram",
+       "text": "Stand still. You'll frighten her. Forty pounds if she's an ounce, and she's been looking at my hook since breakfast."
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "Forty pounds? In a canal?",
+       "to": 2
+      },
+      {
+       "text": "I've got a hook too.",
+       "to": 3
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "who": "",
+       "text": "He smiles. There's a gap at the side, and he covers it with his hand at once."
+      },
+      {
+       "who": "old_bram",
+       "text": "Lost a tooth in there. Gold. Twenty-four carats, the size of a plum. I've been fishing for it for a month. Don't tell Aino. She thinks I like fish."
+      }
+     ],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "who": "old_bram",
+       "text": "Fifty, now I think of it. She's been eating."
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "old_bram",
+       "text": "So you have! Same trick, only yours comes back. Stand at the edge, face the water, let her go, and then don't move a whisker till she pulls."
+      }
+     ],
+     "next": 1
+    }
+   ]
+  },
+  {
+   "id": "bram_tooth",
+   "npc": "old_bram",
+   "at": "show",
+   "src": "town/1-monday.txt:422",
+   "item": "gold_tooth",
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "old_bram",
+       "text": "That's her! That's… she's smaller than I remember."
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "It's about the size of a tooth.",
+       "to": 2
+      },
+      {
+       "text": "Twenty-four carats, you said.",
+       "to": 3
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "who": "",
+       "text": "He turns his back, does something with a great deal of effort, and turns round smiling."
+      },
+      {
+       "do": {
+        "k": "take",
+        "id": "gold_tooth"
+       }
+      },
+      {
+       "do": {
+        "k": "trust",
+        "id": "old_bram",
+        "by": 1
+       }
+      },
+      {
+       "who": "old_bram",
+       "text": "How's that? You've made an old man able to eat a crust again. I'd been telling people I'd gone off them."
+      }
+     ],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "who": "old_bram",
+       "text": "Things shrink in water. It's well known."
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "old_bram",
+       "text": "Brass, with ambitions."
+      }
+     ],
+     "next": 1
+    }
+   ]
+  },
+  {
+   "id": "bram_any",
+   "npc": "old_bram",
+   "at": "show",
+   "src": "town/1-monday.txt:433",
+   "item": "any",
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "old_bram",
+       "text": "{item}! I had one of those off the Azores. Three times that size. We had to tie it to the mast."
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "What happened to it?",
+       "to": 2
+      },
+      {
+       "text": "Really?",
+       "to": 3
+      }
+     ]
+    },
+    {
+     "steps": [],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "who": "old_bram",
+       "text": "The mast left with it."
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "old_bram",
+       "text": "No."
+      }
+     ],
+     "next": 1
+    }
+   ]
+  },
+  {
+   "id": "eino_first",
+   "npc": "eino_fisher",
+   "at": "talk",
+   "src": "town/1-monday.txt:440",
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "eino_fisher",
+       "text": "Post."
+      },
+      {
+       "who": "you",
+       "text": "Good morning. Yes."
+      },
+      {
+       "who": "eino_fisher",
+       "text": "Bridge is long."
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "What's wrong with the bridge?",
+       "to": 2
+      },
+      {
+       "text": "Was there something here before?",
+       "to": 3
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "who": "eino_fisher",
+       "text": "Jetty. Storm. Three good bits of wood would do it."
+      },
+      {
+       "do": {
+        "k": "fact",
+        "id": "jetty"
+       }
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "I could find some.",
+       "to": 5
+      },
+      {
+       "text": "Couldn't you find three bits of wood?",
+       "to": 6
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "who": "eino_fisher",
+       "text": "Nothing. It's over there."
+      },
+      {
+       "who": "",
+       "text": "He looks at the Grand Bridge, a good way off to the left. Then he looks straight across the water, which is a great deal shorter."
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "",
+       "text": "He nods at two posts sticking up out of the water, and lets you look at them for a while."
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "eino_fisher",
+       "text": "You eat? Fish soup. Two fish. Water. Salt. Don't stir. Bram stirs."
+      },
+      {
+       "do": {
+        "k": "dish",
+        "id": "fish_soup"
+       }
+      }
+     ],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "who": "eino_fisher",
+       "text": "Hm."
+      },
+      {
+       "who": "",
+       "text": "It is a very warm \"Hm\"."
+      }
+     ],
+     "next": 4
+    },
+    {
+     "steps": [
+      {
+       "who": "eino_fisher",
+       "text": "Then it'd be my jetty."
+      }
+     ],
+     "next": 4
+    }
+   ]
+  },
+  {
+   "id": "eino_wood",
+   "npc": "eino_fisher",
+   "at": "talk",
+   "src": "town/1-monday.txt:459",
+   "if": {
+    "k": "all",
+    "of": [
+     {
+      "k": "fact",
+      "id": "jetty"
+     },
+     {
+      "k": "have",
+      "id": "driftwood",
+      "min": 3
+     },
+     {
+      "k": "not",
+      "c": {
+       "k": "built",
+       "id": "jetty"
+      }
+     },
+     {
+      "k": "not",
+      "c": {
+       "k": "fact",
+       "id": "eino_hammer"
+      }
+     }
+    ]
+   },
+   "priority": 2,
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "eino_fisher",
+       "text": "Wood."
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "It's for the jetty. Three good bits.",
+       "to": 2
+      },
+      {
+       "text": "I need it for something else today.",
+       "to": 3
+      }
+     ]
+    },
+    {
+     "steps": [],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "do": {
+        "k": "take",
+        "id": "driftwood",
+        "n": 3
+       }
+      },
+      {
+       "do": {
+        "k": "build",
+        "id": "jetty"
+       }
+      },
+      {
+       "do": {
+        "k": "fact",
+        "id": "eino_hammer"
+       }
+      },
+      {
+       "do": {
+        "k": "trust",
+        "id": "eino_fisher",
+        "by": 1
+       }
+      },
+      {
+       "who": "eino_fisher",
+       "text": "Tomorrow. It'll stand."
+      },
+      {
+       "who": "",
+       "text": "He is already holding a hammer. You didn't see where from."
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "eino_fisher",
+       "text": "Hm."
+      },
+      {
+       "do": {
+        "k": "again"
+       }
+      }
+     ],
+     "next": 1
+    }
+   ]
+  },
+  {
+   "id": "eino_any",
+   "npc": "eino_fisher",
+   "at": "show",
+   "src": "town/1-monday.txt:474",
+   "item": "any",
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "",
+       "text": "Eino looks at it for some time."
+      },
+      {
+       "who": "eino_fisher",
+       "text": "{item}."
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "Yes.",
+       "to": 2
+      },
+      {
+       "text": "Do you like it?",
+       "to": 3
+      }
+     ]
+    },
+    {
+     "steps": [],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "who": "eino_fisher",
+       "text": "Yes."
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "eino_fisher",
+       "text": "It's dry. That's good."
+      }
+     ],
+     "next": 1
+    }
+   ]
+  },
+  {
+   "id": "ilmari_first",
+   "npc": "ilmari_clock",
+   "at": "talk",
+   "src": "town/1-monday.txt:482",
+   "days": [
+    "mon"
+   ],
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "",
+       "text": "Ilmari looks at his watch, at the clock, and at his watch again."
+      },
+      {
+       "who": "ilmari_clock",
+       "text": "Good morning. It is two minutes past… it is about two minutes past. You'll be the new post. Your predecessor was very nearly on time for nine years."
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "Is the clock right?",
+       "to": 2
+      },
+      {
+       "text": "There's something on the minute hand.",
+       "to": 3
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "who": "ilmari_clock",
+       "text": "A clock can carry a good deal. One oils it a little more, that's all."
+      }
+     ],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "who": "ilmari_clock",
+       "text": "The clock is *perfectly*… Has my granddaughter been talking to you?"
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "ilmari_clock",
+       "text": "Is there? I hadn't… Yes. It's red. I said that we'd leave it until she asks me to take it down. She hasn't asked."
+      }
+     ],
+     "next": 1
+    }
+   ]
+  },
+  {
+   "id": "ilmari_any",
+   "npc": "ilmari_clock",
+   "at": "show",
+   "src": "town/1-monday.txt:492",
+   "item": "any",
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "ilmari_clock",
+       "text": "{item}. How interesting. And it doesn't tick at all?"
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "Not so far.",
+       "to": 2
+      },
+      {
+       "text": "Should it?",
+       "to": 3
+      }
+     ]
+    },
+    {
+     "steps": [],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "who": "ilmari_clock",
+       "text": "How restful."
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "ilmari_clock",
+       "text": "No, no. Only one always hopes."
+      }
+     ],
+     "next": 1
+    }
+   ]
+  },
+  {
+   "id": "slot_first",
+   "npc": "",
+   "at": "spot",
+   "src": "town/1-monday.txt:500",
+   "spot": [
+    6.5,
+    0,
+    -53.6
+   ],
+   "look": "mark",
+   "if": {
+    "k": "have",
+    "id": "blue_letter"
+   },
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "",
+       "text": "Between Mrs Pip's house and the café there is a wall where a house should be. It has been painted the same white as nothing in particular."
+      },
+      {
+       "who": "",
+       "text": "In the middle, at the height of your hand, is a brass slot. It's the only thing on the wall that anybody polishes."
+      },
+      {
+       "do": {
+        "k": "fact",
+        "id": "slot"
+       }
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "Put the letter in.",
+       "to": 2
+      },
+      {
+       "text": "Knock first.",
+       "to": 3
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "who": "",
+       "text": "On the ground under the slot there's a warm place, with orange hairs in it."
+      }
+     ],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "who": "",
+       "text": "You hear it land. It doesn't fall far, and it lands on something soft."
+      },
+      {
+       "do": {
+        "k": "take",
+        "id": "blue_letter"
+       }
+      },
+      {
+       "do": {
+        "k": "fact",
+        "id": "posted_blue"
+       }
+      },
+      {
+       "do": {
+        "k": "fact",
+        "id": "posted_blue_day"
+       }
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "",
+       "text": "You knock on a wall. The wall is all right about it."
+      },
+      {
+       "who": "",
+       "text": "You put the letter in. It doesn't fall far, and it lands on something soft."
+      },
+      {
+       "do": {
+        "k": "take",
+        "id": "blue_letter"
+       }
+      },
+      {
+       "do": {
+        "k": "fact",
+        "id": "posted_blue"
+       }
+      },
+      {
+       "do": {
+        "k": "fact",
+        "id": "posted_blue_day"
+       }
+      }
+     ],
+     "next": 1
+    }
+   ]
+  },
+  {
+   "id": "mon_dusk",
+   "npc": "",
+   "at": "dusk",
+   "src": "town/1-monday.txt:518",
+   "days": [
+    "mon"
+   ],
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "",
+       "text": "Your window looks over the canal. The café goes dark, and then the house with the clock."
+      },
+      {
+       "who": "",
+       "text": "Then there is one small light, low down, where the wall is. It stops. It stays about as long as it takes to pick something up."
+      },
+      {
+       "if": {
+        "k": "have",
+        "id": "blue_letter"
+       },
+       "who": "",
+       "text": "The letter for the Blue Door is still in your bag. Whoever it was goes away again."
+      },
+      {
+       "who": "",
+       "text": "When you've got the window open there's only the canal."
+      },
+      {
+       "do": {
+        "k": "fact",
+        "id": "lantern"
+       }
+      }
+     ],
+     "next": -1
+    }
+   ]
+  },
+  {
+   "id": "tue_dawn",
+   "npc": "",
+   "at": "dawn",
+   "src": "town/2-tuesday.txt:23",
+   "days": [
+    "tue"
+   ],
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "halla_post",
+       "text": "Good morning. You came down on the third stair. I heard."
+      },
+      {
+       "who": "halla_post",
+       "text": "Four things today. One is for Marit, who is not from here. She comes on the ferry when there is a sea, because nobody else will and she gets the whole bench."
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "What does she do here?",
+       "to": 2
+      },
+      {
+       "text": "I saw a light last night. By the wall.",
+       "to": 3
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "if": {
+        "k": "any",
+        "of": [
+         {
+          "k": "fact",
+          "id": "elsa_signed"
+         },
+         {
+          "k": "fact",
+          "id": "elsa_nameless"
+         }
+        ]
+       },
+       "who": "halla_post",
+       "text": "There was a green light in the window by the hives until one o'clock. Lumi came in to tell me. Lumi was *very* pleased."
+      },
+      {
+       "who": "halla_post",
+       "text": "Hold on to your hat. If you have not got a hat, hold on to the letters."
+      }
+     ],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "who": "halla_post",
+       "text": "She sells books that she has read. She will tell you how they end if you are not quick."
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "",
+       "text": "Halla lines up four parcels that were already in a line."
+      },
+      {
+       "who": "halla_post",
+       "text": "I go to bed at nine. What I do not see I do not have to write down."
+      }
+     ],
+     "next": 1
+    }
+   ]
+  },
+  {
+   "id": "slot_empty",
+   "npc": "",
+   "at": "spot",
+   "src": "town/2-tuesday.txt:35",
+   "spot": [
+    6.5,
+    0,
+    -53.6
+   ],
+   "look": "mark",
+   "days": [
+    "tue"
+   ],
+   "if": {
+    "k": "fact",
+    "id": "posted_blue"
+   },
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "",
+       "text": "The brass is cold. You lift the flap and look in."
+      },
+      {
+       "who": "",
+       "text": "There is a shelf inside, with a folded tea towel on it, so that things land softly. There's nothing on the tea towel."
+      },
+      {
+       "do": {
+        "k": "fact",
+        "id": "gone"
+       }
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "Say hello through the slot.",
+       "to": 2
+      },
+      {
+       "text": "Feel for the back of it.",
+       "to": 3
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "who": "",
+       "text": "The tea towel is clean. Somebody washes it."
+      }
+     ],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "who": "",
+       "text": "\"Hello,\" you say to a wall. The wind says something back, but it isn't about that."
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "",
+       "text": "Your fingers find wood, and then an edge, and then a hinge. It opens from the other side."
+      }
+     ],
+     "next": 1
+    }
+   ]
+  },
+  {
+   "id": "cat_near",
+   "npc": "",
+   "at": "call",
+   "src": "town/2-tuesday.txt:48",
+   "days": [
+    "tue"
+   ],
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "",
+       "text": "You stand still. The cat looks at your boots, at your knees, and at the place in the air where you might have a fish."
+      },
+      {
+       "if": {
+        "k": "have",
+        "id": "fish"
+       },
+       "who": "",
+       "text": "You do have a fish. This is the best thing that anybody has said to it all week."
+      },
+      {
+       "who": "",
+       "text": "It gets up, stretches one leg at a time, and walks into your shin on purpose."
+      },
+      {
+       "do": {
+        "k": "fact",
+        "id": "cat"
+       }
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "Stroke it.",
+       "to": 2
+      },
+      {
+       "text": "Say good morning and leave it at that.",
+       "to": 3
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "if": {
+        "k": "have",
+        "id": "fish"
+       },
+       "do": {
+        "k": "take",
+        "id": "fish"
+       }
+      }
+     ],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "who": "",
+       "text": "It lets you do that three times. The fourth would have been too many, and it tells you so."
+      },
+      {
+       "do": {
+        "k": "animal",
+        "id": "cat"
+       }
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "",
+       "text": "It thinks well of this. When you walk on, there are more feet than yours."
+      },
+      {
+       "do": {
+        "k": "animal",
+        "id": "cat"
+       }
+      }
+     ],
+     "next": 1
+    }
+   ]
+  },
+  {
+   "id": "marit_book",
+   "npc": "marit_books",
+   "at": "mail",
+   "src": "town/2-tuesday.txt:63",
+   "item": "book",
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "",
+       "text": "Between the lamp post and the crate there's a line with pages on it, held up by clothes pegs. Page 212 is trying to leave."
+      },
+      {
+       "who": "marit_books",
+       "text": "Catch her! \"It was the best of times, it was the worst of weather.\""
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "That's not how it goes.",
+       "to": 2
+      },
+      {
+       "text": "What happened to them?",
+       "to": 3
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "do": {
+        "k": "fact",
+        "id": "pages"
+       }
+      },
+      {
+       "who": "marit_books",
+       "text": "And here's my reserved book, come home. \"Not wanted after all.\" That's what they wrote. It would do for all of us, wouldn't it? Marit. I have a crate and an opinion."
+      },
+      {
+       "do": {
+        "k": "trust",
+        "id": "marit_books",
+        "by": 1
+       }
+      }
+     ],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "who": "marit_books",
+       "text": "It is today."
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "marit_books",
+       "text": "The boat happened. Half a chapter over the side and the rest as soft as cake. I can sell a wet poem. Nobody wants a wet detective."
+      }
+     ],
+     "next": 1
+    }
+   ]
+  },
+  {
+   "id": "marit_first",
+   "npc": "marit_books",
+   "at": "talk",
+   "src": "town/2-tuesday.txt:74",
+   "days": [
+    "tue"
+   ],
+   "if": {
+    "k": "not",
+    "c": {
+     "k": "seen",
+     "id": "marit_book"
+    }
+   },
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "marit_books",
+       "text": "\"Call me Ishmael.\" No, call me Marit. He's somewhere down at the bottom, getting damp."
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "Are the books all right?",
+       "to": 2
+      },
+      {
+       "text": "What are the pegs for?",
+       "to": 3
+      }
+     ]
+    },
+    {
+     "steps": [],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "who": "marit_books",
+       "text": "They were on the boat's wet side. All the sides were the wet side."
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "marit_books",
+       "text": "Chapter nine."
+      }
+     ],
+     "next": 1
+    }
+   ]
+  },
+  {
+   "id": "marit_letters",
+   "npc": "marit_books",
+   "at": "talk",
+   "src": "town/2-tuesday.txt:83",
+   "days": [
+    "tue"
+   ],
+   "if": {
+    "k": "any",
+    "of": [
+     {
+      "k": "seen",
+      "id": "marit_book"
+     },
+     {
+      "k": "seen",
+      "id": "marit_first"
+     }
+    ]
+   },
+   "priority": 1,
+   "when": {
+    "time": [
+     "midday",
+     "afternoon",
+     "evening"
+    ]
+   },
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "marit_books",
+       "text": "If you ever come across old letters in your line of work, I buy them. Not to be wicked. People like to read a thing that somebody meant."
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "What do you pay?",
+       "to": 2
+      },
+      {
+       "text": "They're not mine to sell.",
+       "to": 3
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "who": "marit_books",
+       "text": "I go when the boat goes. In this wind that means \"supper\" or \"Friday\"."
+      }
+     ],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "who": "marit_books",
+       "text": "Love letters, almost nothing. There's a flood of them. \"Wish you were here\", less than the stamp."
+      },
+      {
+       "who": "marit_books",
+       "text": "But a good \"I'm sorry\", now… I've had two of those in twenty years. Nobody sells one. They're either kept or never sent."
+      },
+      {
+       "do": {
+        "k": "fact",
+        "id": "price"
+       }
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "marit_books",
+       "text": "That's the right answer. \"Neither a borrower nor a postman be.\""
+      },
+      {
+       "who": "marit_books",
+       "text": "It's only that I never see the good ones, the ones that say sorry. Two in twenty years. People keep those."
+      },
+      {
+       "do": {
+        "k": "fact",
+        "id": "price"
+       }
+      }
+     ],
+     "next": 1
+    }
+   ]
+  },
+  {
+   "id": "marit_mark",
+   "npc": "marit_books",
+   "at": "show",
+   "src": "town/2-tuesday.txt:99",
+   "item": "bookmark",
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "marit_books",
+       "text": "Oh, that's *you*, is it? I've been on page 340 since the spring because of you. I couldn't remember if I had or not."
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "\"This is as far as I got.\"",
+       "to": 2
+      },
+      {
+       "text": "Where did you leave it?",
+       "to": 3
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "do": {
+        "k": "take",
+        "id": "bookmark"
+       }
+      },
+      {
+       "do": {
+        "k": "trust",
+        "id": "marit_books",
+        "by": 1
+       }
+      }
+     ],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "who": "marit_books",
+       "text": "I've had it since I was nine. It's always been true."
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "marit_books",
+       "text": "In a sentence. It must have got out."
+      }
+     ],
+     "next": 1
+    }
+   ]
+  },
+  {
+   "id": "marit_blue",
+   "npc": "marit_books",
+   "at": "show",
+   "src": "town/2-tuesday.txt:108",
+   "item": "blue_letter",
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "marit_books",
+       "text": "Is it for sale?"
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "No!",
+       "to": 2
+      }
+     ]
+    },
+    {
+     "steps": [],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "who": "marit_books",
+       "text": "Good. I'd have thought less of us both."
+      }
+     ],
+     "next": 1
+    }
+   ]
+  },
+  {
+   "id": "marit_key",
+   "npc": "marit_books",
+   "at": "show",
+   "src": "town/2-tuesday.txt:113",
+   "item": "blue_key",
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "marit_books",
+       "text": "\"A key without a door is only a small hammer.\" Somebody said that. It may have been me, in 1998."
+      }
+     ],
+     "next": -1
+    }
+   ]
+  },
+  {
+   "id": "marit_any",
+   "npc": "marit_books",
+   "at": "show",
+   "src": "town/2-tuesday.txt:116",
+   "item": "any",
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "marit_books",
+       "text": "{item}! I've a book about those. The {item} did it. I'm sorry. I always do that."
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "Now I don't need to read it.",
+       "to": 2
+      },
+      {
+       "text": "How do you sell anything?",
+       "to": 3
+      }
+     ]
+    },
+    {
+     "steps": [],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "who": "marit_books",
+       "text": "You do. You don't know why it did it."
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "marit_books",
+       "text": "Slowly."
+      }
+     ],
+     "next": 1
+    }
+   ]
+  },
+  {
+   "id": "bookmark_found",
+   "npc": "",
+   "at": "spot",
+   "src": "town/2-tuesday.txt:124",
+   "spot": [
+    2.6,
+    0,
+    20.4
+   ],
+   "look": "feather",
+   "days": [
+    "tue"
+   ],
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "",
+       "text": "It isn't a leaf, though it was dancing with some. It's a bookmark, with a very small coffee ring on one corner."
+      },
+      {
+       "do": {
+        "k": "give",
+        "id": "bookmark"
+       }
+      }
+     ],
+     "next": -1
+    }
+   ]
+  },
+  {
+   "id": "saga_petals",
+   "npc": "saga_florist",
+   "at": "talk",
+   "src": "town/2-tuesday.txt:130",
+   "days": [
+    "tue"
+   ],
+   "if": {
+    "k": "not",
+    "c": {
+     "k": "seen",
+     "id": "saga_bell"
+    }
+   },
+   "priority": 1,
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "",
+       "text": "There are three petals on the step. Saga is standing in the doorway with her arms out, like a door."
+      },
+      {
+       "who": "saga_florist",
+       "text": "Don't let the wind see her. It's had three petals already, and it's coming back for the hat."
+      },
+      {
+       "do": {
+        "k": "fact",
+        "id": "petals"
+       }
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "Can't you take her inside?",
+       "to": 2
+      },
+      {
+       "text": "What does she need?",
+       "to": 3
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "who": "saga_florist",
+       "text": "I've crossed out \"Gale\". It felt rude."
+      },
+      {
+       "do": {
+        "k": "fact",
+        "id": "names"
+       }
+      }
+     ],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "who": "saga_florist",
+       "text": "She goes yellow inside. I tried it for an hour. She leaned on the window like a prisoner."
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "saga_florist",
+       "text": "Light, with no weather in it. If you find a shop that sells that, get me two."
+      }
+     ],
+     "next": 1
+    }
+   ]
+  },
+  {
+   "id": "saga_after",
+   "npc": "saga_florist",
+   "at": "talk",
+   "src": "town/2-tuesday.txt:144",
+   "days": [
+    "tue"
+   ],
+   "if": {
+    "k": "seen",
+    "id": "saga_bell"
+   },
+   "priority": 1,
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "saga_florist",
+       "text": "She's opened! Half. She's opened *half*, she's teasing me, I'm so proud."
+      },
+      {
+       "who": "",
+       "text": "Under the glass bell the rose is a dark, serious red. Outside it a whole hat goes by."
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "Has she got a name yet?",
+       "to": 2
+      },
+      {
+       "text": "I told you she'd let you know.",
+       "to": 3
+      }
+     ]
+    },
+    {
+     "steps": [],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "who": "saga_florist",
+       "text": "Nearly. It's on the tip of my trowel. You'll be told. There'll be an announcement."
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "saga_florist",
+       "text": "You did not, and yes, you did. Take a Gerald. Take two, they're cheap."
+      },
+      {
+       "do": {
+        "k": "give",
+        "id": "flower",
+        "n": 2
+       }
+      }
+     ],
+     "next": 1
+    }
+   ]
+  },
+  {
+   "id": "elsa_jars",
+   "npc": "elsa_bees",
+   "at": "mail",
+   "src": "town/2-tuesday.txt:157",
+   "item": "jars",
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "elsa_bees",
+       "text": "The jars. And not one of them broken, on a day like this. You carry things as if they were somebody's."
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "They are somebody's.",
+       "to": 2
+      },
+      {
+       "text": "It's a very windy day for bees.",
+       "to": 3
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "do": {
+        "k": "give",
+        "id": "honey"
+       }
+      },
+      {
+       "do": {
+        "k": "trust",
+        "id": "elsa_bees",
+        "by": 1
+       }
+      },
+      {
+       "who": "elsa_bees",
+       "text": "This one is for you, and this time I mean the jar as well."
+      }
+     ],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "who": "elsa_bees",
+       "text": "Quite so."
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "elsa_bees",
+       "text": "They are indoors, playing cards. I have told them about you."
+      }
+     ],
+     "next": 1
+    }
+   ]
+  },
+  {
+   "id": "elsa_wind",
+   "npc": "elsa_bees",
+   "at": "talk",
+   "src": "town/2-tuesday.txt:167",
+   "days": [
+    "tue"
+   ],
+   "if": {
+    "k": "any",
+    "of": [
+     {
+      "k": "seen",
+      "id": "elsa_first"
+     },
+     {
+      "k": "seen",
+      "id": "elsa_jars"
+     }
+    ]
+   },
+   "when": {
+    "time": [
+     "midday",
+     "afternoon"
+    ]
+   },
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "elsa_bees",
+       "text": "My granddaughter is holding up the wind with her arms. I can see her from here. She gets it from me. We are a family that would sooner stand in a door than ask for one."
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "Is she all right?",
+       "to": 2
+      },
+      {
+       "text": "What do you worry about?",
+       "to": 3
+      }
+     ]
+    },
+    {
+     "steps": [],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "who": "elsa_bees",
+       "text": "She has a rose. It is a very good thing to be worried about. It leaves no room for the others."
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "elsa_bees",
+       "text": "Whether the post has been. There. Now I need not."
+      }
+     ],
+     "next": 1
+    }
+   ]
+  },
+  {
+   "id": "elsa_first_tue",
+   "npc": "elsa_bees",
+   "at": "talk",
+   "src": "town/2-tuesday.txt:177",
+   "days": [
+    "tue"
+   ],
+   "if": {
+    "k": "all",
+    "of": [
+     {
+      "k": "not",
+      "c": {
+       "k": "seen",
+       "id": "elsa_first"
+      }
+     },
+     {
+      "k": "not",
+      "c": {
+       "k": "seen",
+       "id": "elsa_jars"
+      }
+     }
+    ]
+   },
+   "when": {
+    "time": [
+     "morning"
+    ]
+   },
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "elsa_bees",
+       "text": "You are the new post. I meant to say good morning to you yesterday, and then it was evening. Good morning, for both days."
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "Good morning, twice.",
+       "to": 2
+      }
+     ]
+    },
+    {
+     "steps": [],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "who": "elsa_bees",
+       "text": "There. Now we are level."
+      }
+     ],
+     "next": 1
+    }
+   ]
+  },
+  {
+   "id": "elsa_bench_tue",
+   "npc": "elsa_bees",
+   "at": "talk",
+   "src": "town/2-tuesday.txt:185",
+   "days": [
+    "tue"
+   ],
+   "if": {
+    "k": "all",
+    "of": [
+     {
+      "k": "not",
+      "c": {
+       "k": "seen",
+       "id": "elsa_lamp"
+      }
+     },
+     {
+      "k": "not",
+      "c": {
+       "k": "seen",
+       "id": "elsa_bench"
+      }
+     }
+    ]
+   },
+   "when": {
+    "time": [
+     "evening"
+    ]
+   },
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "",
+       "text": "Under the street lamp by the fountain Elsa is writing, with one boot on the paper to keep it there."
+      },
+      {
+       "do": {
+        "k": "fact",
+        "id": "bench"
+       }
+      },
+      {
+       "who": "elsa_bees",
+       "text": "Do not mind me. The light at home is no good, and this one is free."
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "In this wind?",
+       "to": 2
+      },
+      {
+       "text": "Can I hold a corner?",
+       "to": 3
+      }
+     ]
+    },
+    {
+     "steps": [],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "who": "elsa_bees",
+       "text": "It does make me brief."
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "",
+       "text": "You hold a corner. She doesn't write while you do. She says it is very well held."
+      }
+     ],
+     "next": 1
+    }
+   ]
+  },
+  {
+   "id": "elsa_lamp_after",
+   "npc": "elsa_bees",
+   "at": "talk",
+   "src": "town/2-tuesday.txt:197",
+   "days": [
+    "tue"
+   ],
+   "if": {
+    "k": "seen",
+    "id": "elsa_lamp"
+   },
+   "priority": 1,
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "elsa_bees",
+       "text": "I wrote at my own table last night. I had forgotten that it has a drawer."
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "What's in the drawer?",
+       "to": 2
+      }
+     ]
+    },
+    {
+     "steps": [],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "who": "elsa_bees",
+       "text": "Envelopes, mostly. One buys them by the hundred. It seemed a great many at the time."
+      }
+     ],
+     "next": 1
+    }
+   ]
+  },
+  {
+   "id": "noora_napkins",
+   "npc": "noora_barista",
+   "at": "talk",
+   "src": "town/2-tuesday.txt:206",
+   "days": [
+    "tue"
+   ],
+   "when": {
+    "time": [
+     "morning",
+     "midday",
+     "afternoon"
+    ]
+   },
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "noora_barista",
+       "text": "Forty napkins out there this morning. I've got eleven. If you see a white bird, it's mine."
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "Do you want a hand?",
+       "to": 2
+      },
+      {
+       "text": "There's a cat outside your wall.",
+       "to": 3
+      }
+     ]
+    },
+    {
+     "steps": [],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "who": "noora_barista",
+       "text": "I want a lid for the sky."
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "",
+       "text": "She goes on folding. She folds the same napkin twice."
+      },
+      {
+       "who": "noora_barista",
+       "text": "It's not my wall. It likes the skin off the milk. Not that I'd know."
+      }
+     ],
+     "next": 1
+    }
+   ]
+  },
+  {
+   "id": "noora_cups_tue",
+   "npc": "noora_barista",
+   "at": "talk",
+   "src": "town/2-tuesday.txt:216",
+   "days": [
+    "tue"
+   ],
+   "if": {
+    "k": "not",
+    "c": {
+     "k": "seen",
+     "id": "noora_cups"
+    }
+   },
+   "priority": 1,
+   "when": {
+    "time": [
+     "evening"
+    ]
+   },
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "",
+       "text": "In a wind that has taken the chairs, Noora is putting out cups. Two for the two customers, and a third at the little table by the wall, with a spoon in it to hold it down."
+      },
+      {
+       "do": {
+        "k": "fact",
+        "id": "cups"
+       }
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "Who's that one for?",
+       "to": 2
+      },
+      {
+       "text": "It'll blow away.",
+       "to": 3
+      }
+     ]
+    },
+    {
+     "steps": [],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "who": "noora_barista",
+       "text": "Nobody. Nobody takes two sugars."
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "noora_barista",
+       "text": "It hasn't yet."
+      }
+     ],
+     "next": 1
+    }
+   ]
+  },
+  {
+   "id": "lumi_wind",
+   "npc": "lumi_tinker",
+   "at": "talk",
+   "src": "town/2-tuesday.txt:229",
+   "days": [
+    "tue"
+   ],
+   "when": {
+    "time": [
+     "morning",
+     "midday"
+    ]
+   },
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "lumi_tinker",
+       "text": "Eleven metres a second! The sock's gone completely flat! Sideways flat, I mean, that's the good kind."
+      },
+      {
+       "if": {
+        "k": "not",
+        "c": {
+         "k": "fact",
+         "id": "kite"
+        }
+       },
+       "who": "",
+       "text": "She points straight up, at the minute hand of the town clock. There's a red kite on it, by the tail."
+      },
+      {
+       "if": {
+        "k": "not",
+        "c": {
+         "k": "fact",
+         "id": "kite"
+        }
+       },
+       "who": "lumi_tinker",
+       "text": "That's my kite. The reel fell in the canal behind the café. So it's going round and round without me."
+      },
+      {
+       "do": {
+        "k": "fact",
+        "id": "kite"
+       }
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "Is that good kite weather?",
+       "to": 2
+      },
+      {
+       "text": "What's the most you've ever measured?",
+       "to": 3
+      }
+     ]
+    },
+    {
+     "steps": [],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "who": "lumi_tinker",
+       "text": "It's *perfect* kite weather. I've got everything except the kite, the reel and somebody. That's one out of four, if you count weather."
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "lumi_tinker",
+       "text": "Twenty-six. The sock left."
+      }
+     ],
+     "next": 1
+    }
+   ]
+  },
+  {
+   "id": "lumi_ready",
+   "npc": "lumi_tinker",
+   "at": "talk",
+   "src": "town/2-tuesday.txt:241",
+   "days": [
+    "tue"
+   ],
+   "if": {
+    "k": "all",
+    "of": [
+     {
+      "k": "seen",
+      "id": "lumi_mended"
+     },
+     {
+      "k": "seen",
+      "id": "lumi_wind"
+     }
+    ]
+   },
+   "priority": 1,
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "lumi_tinker",
+       "text": "I've done the list. One, reel: yes. Two, wind: yes. Three, kite: Grandfather says tomorrow, at noon, because both hands are up then and he can reach. Four."
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "What's four?",
+       "to": 2
+      },
+      {
+       "text": "Tomorrow, then.",
+       "to": 3
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "do": {
+        "k": "trust",
+        "id": "lumi_tinker",
+        "by": 1
+       }
+      }
+     ],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "who": "lumi_tinker",
+       "text": "Four is you. If you've got hands tomorrow. You've had them every day so far."
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "lumi_tinker",
+       "text": "I didn't even ask yet! I had a whole sentence."
+      }
+     ],
+     "next": 1
+    }
+   ]
+  },
+  {
+   "id": "aino_specs",
+   "npc": "aino_baker",
+   "at": "mail",
+   "src": "town/2-tuesday.txt:253",
+   "item": "specs",
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "aino_baker",
+       "text": "My glasses! Put them there. No, give them here. Oh, *there* you are. You're much younger than I thought."
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "Have you been baking without them?",
+       "to": 2
+      },
+      {
+       "text": "What did you think I looked like?",
+       "to": 3
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "who": "",
+       "text": "She reads the jar beside her, and then the jar beside that, and puts one of them quietly into the bin."
+      },
+      {
+       "who": "aino_baker",
+       "text": "Tell Eino I'm sorry about his birthday cake. Tell him it was *supposed* to be sea salt."
+      }
+     ],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "who": "aino_baker",
+       "text": "Only since Friday. Why, has somebody said something?"
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "aino_baker",
+       "text": "Tall. But that might have been the coat stand."
+      }
+     ],
+     "next": 1
+    }
+   ]
+  },
+  {
+   "id": "aino_tue",
+   "npc": "aino_baker",
+   "at": "talk",
+   "src": "town/2-tuesday.txt:262",
+   "days": [
+    "tue"
+   ],
+   "if": {
+    "k": "seen",
+    "id": "aino_specs"
+   },
+   "when": {
+    "time": [
+     "midday",
+     "afternoon"
+    ]
+   },
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "aino_baker",
+       "text": "Has anybody been up those stairs of yours to eat yet? A table doesn't count as a table till two people have leaned on it."
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "Who should I ask?",
+       "to": 2
+      },
+      {
+       "text": "I'd only have bread and butter.",
+       "to": 3
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "do": {
+        "k": "give",
+        "id": "flour"
+       }
+      }
+     ],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "who": "aino_baker",
+       "text": "Somebody who'll say they're too busy. They're the hungry ones. Here, more flour. In case it goes well."
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "aino_baker",
+       "text": "Bread and butter is a *very* good supper, if you put it on a plate. Take some flour anyway."
+      }
+     ],
+     "next": 1
+    }
+   ]
+  },
+  {
+   "id": "bram_tackle",
+   "npc": "old_bram",
+   "at": "mail",
+   "src": "town/2-tuesday.txt:273",
+   "item": "tackle",
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "old_bram",
+       "text": "My tackle box! There's a lure in here that caught a shark in '71. Let me show you. Put your hand… no, better not."
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "A shark? Here?",
+       "to": 2
+      },
+      {
+       "text": "What do you catch with it now?",
+       "to": 3
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "if": {
+        "k": "not",
+        "c": {
+         "k": "seen",
+         "id": "bram_tooth"
+        }
+       },
+       "who": "",
+       "text": "He laughs with his hand over his mouth."
+      },
+      {
+       "who": "old_bram",
+       "text": "Wind's in the west. They bite like dogs in a west wind. If yours pulls and you're looking at the clouds, she's gone. Look at the *water*."
+      }
+     ],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "who": "old_bram",
+       "text": "It was passing through."
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "old_bram",
+       "text": "My sleeve."
+      }
+     ],
+     "next": 1
+    }
+   ]
+  },
+  {
+   "id": "eino_done",
+   "npc": "eino_fisher",
+   "at": "talk",
+   "src": "town/2-tuesday.txt:283",
+   "days": [
+    "tue"
+   ],
+   "if": {
+    "k": "built",
+    "id": "jetty"
+   },
+   "priority": 2,
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "",
+       "text": "There's a jetty. Three of the boards are paler than the others."
+      },
+      {
+       "who": "eino_fisher",
+       "text": "Stands."
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "It's a good jetty.",
+       "to": 2
+      },
+      {
+       "text": "Now I can go straight over.",
+       "to": 3
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "who": "eino_fisher",
+       "text": "Fish. You take it. It's extra."
+      },
+      {
+       "do": {
+        "k": "give",
+        "id": "fish",
+        "n": 2
+       }
+      }
+     ],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "who": "eino_fisher",
+       "text": "It's wood."
+      },
+      {
+       "who": "",
+       "text": "He walks to the end of it, and back, and to the end again."
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "eino_fisher",
+       "text": "That's what it's for."
+      }
+     ],
+     "next": 1
+    }
+   ]
+  },
+  {
+   "id": "tue_dusk",
+   "npc": "",
+   "at": "dusk",
+   "src": "town/2-tuesday.txt:297",
+   "days": [
+    "tue"
+   ],
+   "body": [
+    {
+     "steps": [
+      {
+       "if": {
+        "k": "any",
+        "of": [
+         {
+          "k": "fact",
+          "id": "elsa_signed"
+         },
+         {
+          "k": "fact",
+          "id": "elsa_nameless"
+         }
+        ]
+       },
+       "who": "",
+       "text": "Across the town, over the hives, there's a small green window. It's still lit when you lie down."
+      },
+      {
+       "if": {
+        "k": "all",
+        "of": [
+         {
+          "k": "not",
+          "c": {
+           "k": "fact",
+           "id": "elsa_signed"
+          }
+         },
+         {
+          "k": "not",
+          "c": {
+           "k": "fact",
+           "id": "elsa_nameless"
+          }
+         }
+        ]
+       },
+       "who": "",
+       "text": "The street lamp by the fountain stays on all night. Somebody is still sitting under it when you lie down."
+      },
+      {
+       "if": {
+        "k": "seen",
+        "id": "saga_bell"
+       },
+       "who": "",
+       "text": "By the flower shop something round catches the moon, and holds on to it."
+      },
+      {
+       "if": {
+        "k": "had",
+        "id": "blue_key"
+       },
+       "who": "",
+       "text": "You hang the key up. The ribbon is a colour that you've seen today, but you can't think where."
+      },
+      {
+       "who": "",
+       "text": "The third stair creaks. You're the only one in the house. Then something small and rather heavy lies down on your feet."
+      }
+     ],
+     "next": -1
+    }
+   ]
+  },
+  {
+   "id": "saga_supper",
+   "npc": "saga_florist",
+   "at": "supper",
+   "src": "town/3-suppers.txt:2",
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "",
+       "text": "Saga has brought flowers, and a jar to put them in, and an extra jar."
+      },
+      {
+       "who": "saga_florist",
+       "text": "So this is it. It's got a *slope*. I love it. If you drop a pea in here you'll meet it again by the door."
+      },
+      {
+       "if": {
+        "k": "dish",
+        "id": "fish_soup"
+       },
+       "who": "saga_florist",
+       "text": "Is that Eino's soup? You've been let in on the soup? It took me nineteen years and I had to cry."
+      },
+      {
+       "if": {
+        "k": "dish",
+        "id": "cardamom_buns"
+       },
+       "who": "saga_florist",
+       "text": "Cardamom buns. Aino's. You can tell from the step where nothing happens. You did wait, didn't you? You waited."
+      },
+      {
+       "if": {
+        "k": "dish",
+        "id": "bread"
+       },
+       "who": "saga_florist",
+       "text": "Bread and butter! On a *plate*! Do you know how long it is since anyone just gave me bread and butter?"
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "Do you always give things names?",
+       "to": 2
+      },
+      {
+       "text": "Is your grandmother well?",
+       "to": 3
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "who": "saga_florist",
+       "text": "I came here when I was fourteen, with one bag. Grandmother gave me a bed and a flowerbed on the same day. She said one of them was for crying in and she'd let me choose."
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "Which one did you choose?",
+       "to": 5
+      },
+      {
+       "text": "Why did you stay?",
+       "to": 6
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "who": "saga_florist",
+       "text": "Always. I had a doll called Table. Things with names don't get thrown out, have you noticed? You can't throw out a Gerald."
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "saga_florist",
+       "text": "She's well. She's always well. She's so well that you can't get anything else out of her."
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "",
+       "text": "She has another piece. She looks at the window over the canal for a while."
+      },
+      {
+       "who": "saga_florist",
+       "text": "It got quiet here once, you know. One summer. Everybody was very polite. I hate polite. I started singing at people."
+      },
+      {
+       "who": "saga_florist",
+       "text": "Anyway! Your pea's come back."
+      },
+      {
+       "do": {
+        "k": "trust",
+        "id": "saga_florist",
+        "by": 1
+       }
+      }
+     ],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "who": "saga_florist",
+       "text": "Why d'you think they're so well watered?"
+      }
+     ],
+     "next": 4
+    },
+    {
+     "steps": [
+      {
+       "who": "saga_florist",
+       "text": "I'd named everything by then."
+      }
+     ],
+     "next": 4
+    }
+   ]
+  },
+  {
+   "id": "elsa_supper",
+   "npc": "elsa_bees",
+   "at": "supper",
+   "src": "town/3-suppers.txt:22",
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "",
+       "text": "You hear her on the stairs a good while before she knocks. She steps over the third one without looking."
+      },
+      {
+       "who": "elsa_bees",
+       "text": "I know this house. Your stair has been like that since I was a girl. We used to post apples up it."
+      },
+      {
+       "if": {
+        "k": "dish",
+        "id": "fish_soup"
+       },
+       "who": "elsa_bees",
+       "text": "Eino's soup. And you have not stirred it. Bram will be so disappointed."
+      },
+      {
+       "if": {
+        "k": "dish",
+        "id": "cardamom_buns"
+       },
+       "who": "elsa_bees",
+       "text": "That is my honey. How nice. I so seldom meet it again."
+      },
+      {
+       "if": {
+        "k": "dish",
+        "id": "bread"
+       },
+       "who": "elsa_bees",
+       "text": "Bread and butter. That is what one gives to people one means to see again. For the others there is cake."
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "Is it warm enough for you?",
+       "to": 2
+      },
+      {
+       "text": "What did you post up the stairs?",
+       "to": 3
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "who": "elsa_bees",
+       "text": "May I ask you something? You are the post, so you will know. When you put a letter in at a door. Do you ever hear, afterwards, what became of it?"
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "No. I only bring them.",
+       "to": 5
+      },
+      {
+       "text": "Sometimes. When someone writes back.",
+       "to": 6
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "who": "elsa_bees",
+       "text": "It is quite warm. You must not mind my coat. It comes to supper with me."
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "elsa_bees",
+       "text": "Apples, and once a hedgehog. The postmaster of that day had no sense of humour. He had a hedgehog, though, after that."
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "",
+       "text": "She turns her cup so that the handle is to the left, and then to the right again."
+      },
+      {
+       "who": "elsa_bees",
+       "text": "I said something in a loud voice once. I have not got a loud voice, so people remember it. Is there any more in the pot?"
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "There is.",
+       "to": 8
+      },
+      {
+       "text": "I could make some more.",
+       "to": 9
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "who": "elsa_bees",
+       "text": "No. I thought not. It must be a peaceful sort of job."
+      }
+     ],
+     "next": 4
+    },
+    {
+     "steps": [
+      {
+       "who": "elsa_bees",
+       "text": "Ah. When someone writes back."
+      }
+     ],
+     "next": 4
+    },
+    {
+     "steps": [
+      {
+       "who": "elsa_bees",
+       "text": "This was a very good supper. It went on for exactly as long as it was."
+      },
+      {
+       "do": {
+        "k": "trust",
+        "id": "elsa_bees",
+        "by": 1
+       }
+      }
+     ],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "who": "",
+       "text": "There is. She holds the cup with both hands until it's gone."
+      }
+     ],
+     "next": 7
+    },
+    {
+     "steps": [
+      {
+       "who": "elsa_bees",
+       "text": "Then I should have to stay until it was ready. Yes. Do."
+      }
+     ],
+     "next": 7
+    }
+   ]
+  },
+  {
+   "id": "lumi_supper",
+   "npc": "lumi_tinker",
+   "at": "supper",
+   "src": "town/3-suppers.txt:46",
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "",
+       "text": "Lumi has brought a spoon, \"in case\", and a sock, for the wind."
+      },
+      {
+       "who": "lumi_tinker",
+       "text": "Eleven stairs. One's got a voice. I like that one. Which is your chair? I'll have the other one, then I'm not in your numbers."
+      },
+      {
+       "if": {
+        "k": "dish",
+        "id": "fish_soup"
+       },
+       "who": "lumi_tinker",
+       "text": "Two fish. I can tell. I had one eye and you had one, so that's two we know of."
+      },
+      {
+       "if": {
+        "k": "dish",
+        "id": "cardamom_buns"
+       },
+       "who": "lumi_tinker",
+       "text": "These have got twenty-seven folds. Aino's have twenty-four. Yours have got *more bun*."
+      },
+      {
+       "if": {
+        "k": "dish",
+        "id": "bread"
+       },
+       "who": "lumi_tinker",
+       "text": "Bread and butter's my best. It's the same every time. Not much is."
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "What does your grandfather have for supper?",
+       "to": 2
+      },
+      {
+       "text": "Why do you write the lights down?",
+       "to": 3
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "who": "lumi_tinker",
+       "text": "I had a line for the wall once. By the café. It didn't have any lamps, so I crossed it out. Then I had to un-cross it."
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "When was that?",
+       "to": 5
+      },
+      {
+       "text": "Is that the light that moves?",
+       "to": 6
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "who": "lumi_tinker",
+       "text": "Toast. Every day at six minutes past seven. If it's five past he waits."
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "lumi_tinker",
+       "text": "So that somebody knows. If a lamp's on at three at night and nobody's written it down, it's just somebody sitting there."
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "lumi_tinker",
+       "text": "Can I see out of your window? Just for the log. I won't touch the glass. I'll touch it a bit."
+      },
+      {
+       "do": {
+        "k": "fact",
+        "id": "lights"
+       }
+      },
+      {
+       "do": {
+        "k": "trust",
+        "id": "lumi_tinker",
+        "by": 1
+       }
+      }
+     ],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "who": "lumi_tinker",
+       "text": "I can't say, it's data. It isn't finished. You can't say data when it isn't finished, people get hold of it."
+      }
+     ],
+     "next": 4
+    },
+    {
+     "steps": [
+      {
+       "who": "lumi_tinker",
+       "text": "You *listened*. Nobody listens to the lights. Yes. It's never the same minute. I've got a hundred and four, and there isn't any pattern except Monday."
+      }
+     ],
+     "next": 4
+    }
+   ]
+  }
+ ],
+ "letters": [],
+ "endings": [
+  {
+   "id": "so_far",
+   "title": "Two days of seven",
+   "text": [
+    "That's as far as it goes for now. The kettle is still warm.",
+    "Wednesday isn't written yet. You can play Monday and Tuesday again, and do other things."
+   ],
+   "more": true,
+   "src": "town/0-town.txt:54"
+  }
+ ],
+ "life": {
+  "things": [
+   {
+    "id": "driftwood",
+    "name": "Driftwood",
+    "icon": "🪵",
+    "kind": "mat",
+    "about": "Salt-white and dry. It has been somewhere."
+   },
+   {
+    "id": "sea_glass",
+    "name": "Sea glass",
+    "icon": "🔹",
+    "kind": "mat",
+    "about": "Somebody's bottle, once. The sea has taken the corners off."
+   },
+   {
+    "id": "shell",
+    "name": "Shell",
+    "icon": "🐚",
+    "kind": "mat",
+    "about": "Nobody home."
+   },
+   {
+    "id": "wool",
+    "name": "Tuft of wool",
+    "icon": "🧶",
+    "kind": "mat",
+    "about": "The sheep are up on the hill. The wool gets about more than they do."
+   },
+   {
+    "id": "flower",
+    "name": "Wild flowers",
+    "icon": "🌼",
+    "kind": "mat",
+    "about": "Growing where nobody planted them."
+   },
+   {
+    "id": "fish",
+    "name": "Fish",
+    "icon": "🐟",
+    "kind": "mat",
+    "about": "It looks as surprised as you are."
+   },
+   {
+    "id": "flour",
+    "name": "Bag of flour",
+    "icon": "🌾",
+    "kind": "mat",
+    "about": "From Aino. It says DO NOT WASTE, in pencil, twice."
+   },
+   {
+    "id": "honey",
+    "name": "Honey",
+    "icon": "🍯",
+    "kind": "mat",
+    "about": "From Elsa. The lid is tied down with string."
+   },
+   {
+    "id": "blue_letter",
+    "name": "Letter for the Blue Door",
+    "icon": "✉️",
+    "kind": "lost",
+    "about": "\"The Blue Door, Canal Row.\" No name on the back."
+   },
+   {
+    "id": "gold_tooth",
+    "name": "Gold tooth",
+    "icon": "🦷",
+    "kind": "lost",
+    "about": "Heavier than it looks. Somebody is chewing on the other side.",
+    "place": "shelf"
+   },
+   {
+    "id": "sandwich_tin",
+    "name": "Sandwich tin",
+    "icon": "🥪",
+    "kind": "lost",
+    "about": "Inside: half a sandwich, cut dead straight. You closed it again.",
+    "place": "shelf"
+   },
+   {
+    "id": "kite_reel",
+    "name": "Snapped reel",
+    "icon": "🧵",
+    "kind": "lost",
+    "about": "A reel with a great deal of string on it, and one handle. There were two. \"L.\" is scratched on the side."
+   },
+   {
+    "id": "kite_reel_mended",
+    "name": "Mended reel",
+    "icon": "🧵",
+    "kind": "gift",
+    "about": "It turns again. The new handle is a different colour from the old one.",
+    "from": {
+     "kite_reel": 1,
+     "driftwood": 1
+    },
+    "after": "kite_reel",
+    "place": "shelf",
+    "model": "reel"
+   },
+   {
+    "id": "blue_key",
+    "name": "Key on a ribbon",
+    "icon": "🗝️",
+    "kind": "lost",
+    "about": "A house key. The ribbon was blue, before the canal had it.",
+    "place": "wall"
+   },
+   {
+    "id": "bookmark",
+    "name": "Bookmark",
+    "icon": "🔖",
+    "kind": "lost",
+    "about": "It says: THIS IS AS FAR AS I GOT.",
+    "place": "wall"
+   },
+   {
+    "id": "odd_boot",
+    "name": "One boot",
+    "icon": "🥾",
+    "kind": "lost",
+    "about": "A left one. It is not yours. You checked.",
+    "place": "shelf"
+   },
+   {
+    "id": "glass_bell",
+    "name": "Glass bell",
+    "icon": "🔔",
+    "kind": "gift",
+    "about": "A little dome of sea glass on a wooden ring. Light goes in and wind doesn't.",
+    "from": {
+     "sea_glass": 2,
+     "driftwood": 1
+    },
+    "place": "shelf",
+    "model": "bell"
+   },
+   {
+    "id": "reading_lamp",
+    "name": "Reading lamp",
+    "icon": "🪔",
+    "kind": "gift",
+    "about": "Green glass over a wool wick. Enough for one page at a time.",
+    "from": {
+     "sea_glass": 2,
+     "wool": 1
+    },
+    "place": "shelf",
+    "model": "lamp"
+   },
+   {
+    "id": "wind_chime",
+    "name": "Wind chime",
+    "icon": "🎐",
+    "kind": "gift",
+    "about": "Shells on a string. It plays one song, and only when it feels like it.",
+    "from": {
+     "shell": 3,
+     "driftwood": 1
+    },
+    "place": "wall",
+    "model": "chime"
+   },
+   {
+    "id": "cat_bed",
+    "name": "A bed for something small",
+    "icon": "🧺",
+    "kind": "thing",
+    "about": "You don't have anything small. You have made it a bed.",
+    "from": {
+     "wool": 2,
+     "driftwood": 1
+    },
+    "place": "floor",
+    "model": "petbed"
+   },
+   {
+    "id": "rag_rug",
+    "name": "Rag rug",
+    "icon": "🟥",
+    "kind": "thing",
+    "about": "It is nearly round.",
+    "from": {
+     "wool": 3
+    },
+    "place": "floor",
+    "model": "rug"
+   },
+   {
+    "id": "flower_jar",
+    "name": "Flowers in a jar",
+    "icon": "💐",
+    "kind": "thing",
+    "about": "The jar makes it official.",
+    "from": {
+     "flower": 2,
+     "sea_glass": 1
+    },
+    "place": "shelf",
+    "model": "jar"
+   }
+  ],
+  "dishes": [
+   {
+    "id": "bread",
+    "name": "Bread and butter",
+    "icon": "🍞",
+    "about": "There is always bread and butter.",
+    "from": {},
+    "known": true
+   },
+   {
+    "id": "fish_soup",
+    "name": "Fish soup",
+    "icon": "🍲",
+    "about": "Eino's. Two fish. He says nothing else goes in, and looks at Bram's house while he says it.",
+    "from": {
+     "fish": 2
+    }
+   },
+   {
+    "id": "cardamom_buns",
+    "name": "Cardamom buns",
+    "icon": "🥐",
+    "about": "Aino's, written on the back of a flour bag. Step four is only \"Wait.\"",
+    "from": {
+     "flour": 1,
+     "honey": 1
+    }
+   }
+  ],
+  "kit": [
+   {
+    "stat": "canAirJump",
+    "op": "flag",
+    "value": 0
+   },
+   {
+    "stat": "canWallKick",
+    "op": "flag",
+    "value": 0
+   },
+   {
+    "stat": "canDash",
+    "op": "flag",
+    "value": 0
+   },
+   {
+    "stat": "canGust",
+    "op": "flag",
+    "value": 0
+   },
+   {
+    "stat": "satchel",
+    "op": "add",
+    "value": 8
+   },
+   {
+    "stat": "sortingOffice",
+    "op": "flag",
+    "value": 1
+   }
+  ],
+  "builds": [
+   {
+    "id": "jetty",
+    "name": "Eino's jetty",
+    "shortcut": "eino_jetty"
+   }
+  ],
+  "sunk": [
+   {
+    "thing": "gold_tooth",
+    "days": [
+     "mon",
+     "tue"
+    ],
+    "at": [
+     -27,
+     -24.6
+    ],
+    "reach": 3.2
+   },
+   {
+    "thing": "sandwich_tin",
+    "days": [
+     "mon",
+     "tue"
+    ],
+    "at": [
+     12.5,
+     -24.8
+    ],
+    "reach": 3.2
+   },
+   {
+    "thing": "kite_reel",
+    "days": [
+     "mon",
+     "tue"
+    ],
+    "at": [
+     4,
+     -33.4
+    ],
+    "reach": 3.2
+   },
+   {
+    "thing": "blue_key",
+    "days": [
+     "tue"
+    ],
+    "at": [
+     13,
+     -33.4
+    ],
+    "reach": 3.2
+   }
+  ],
+  "water": {
+   "fish": 5,
+   "driftwood": 3,
+   "sea_glass": 2,
+   "shell": 2,
+   "odd_boot": 1
+  },
+  "door": [
+   8.9,
+   0,
+   -13.2
+  ],
+  "slots": [
+   {
+    "id": "shelf1",
+    "kind": "shelf",
+    "at": [
+     -2.72,
+     1.42,
+     -0.55
+    ],
+    "face": 1.5708
+   },
+   {
+    "id": "shelf2",
+    "kind": "shelf",
+    "at": [
+     -2.72,
+     1.42,
+     0.0
+    ],
+    "face": 1.5708
+   },
+   {
+    "id": "shelf3",
+    "kind": "shelf",
+    "at": [
+     0.15,
+     1.02,
+     -2.3
+    ],
+    "face": 0
+   },
+   {
+    "id": "wall1",
+    "kind": "wall",
+    "at": [
+     -1.75,
+     1.75,
+     -2.44
+    ],
+    "face": 0
+   },
+   {
+    "id": "wall2",
+    "kind": "wall",
+    "at": [
+     1.35,
+     1.75,
+     -2.44
+    ],
+    "face": 0
+   },
+   {
+    "id": "floor1",
+    "kind": "floor",
+    "at": [
+     -0.9,
+     0,
+     -1.2
+    ],
+    "face": 0.3
+   },
+   {
+    "id": "floor2",
+    "kind": "floor",
+    "at": [
+     0.4,
+     0,
+     0.5
+    ],
+    "face": 0
+   }
+  ],
+  "stray": {
+   "kind": "cat",
+   "sits": [
+    7.4,
+    0,
+    -53.9,
+    0
+   ],
+   "hides": [
+    -7,
+    0,
+    -52.6
+   ],
+   "near": "cat_near",
+   "days": [
+    "mon",
+    "tue"
+   ]
+  },
+  "finds": {
+   "count": 16,
+   "kinds": {
+    "driftwood": 5,
+    "sea_glass": 4,
+    "wool": 4,
+    "shell": 3,
+    "flower": 3
+   }
+  }
+ },
+ "town": [
+  "cafe"
+ ],
+ "stands": {
+  "counter": {
+   "pos": [
+    12.5,
+    0,
+    -9.6
+   ],
+   "yaw": 3.1416,
+   "name": "Halla's counter"
+  },
+  "lamp_bench": {
+   "pos": [
+    -3.2,
+    0,
+    29
+   ],
+   "yaw": 1.5708,
+   "name": "the bench under the lamp"
+  },
+  "jetty_end": {
+   "pos": [
+    19.4,
+    0,
+    -20.6
+   ],
+   "yaw": 3.1416,
+   "name": "the jetty posts"
+  },
+  "crate": {
+   "pos": [
+    -7.4,
+    0,
+    36.4
+   ],
+   "yaw": 3.1416,
+   "name": "Marit's crate"
+  }
+ },
+ "questions": [
+  {
+   "text": "Who takes the letters for the Blue Door?",
+   "by": 7,
+   "when": "Sunday",
+   "trail": [
+    {
+     "ask": "How long has it been going on?",
+     "told": "Six years of Mondays. Halla has counted 311 letters.",
+     "if": {
+      "k": "fact",
+      "id": "weekly"
+     }
+    },
+    {
+     "ask": "When are they taken?",
+     "told": "At night. Somebody with a lantern.",
+     "if": {
+      "k": "fact",
+      "id": "lantern"
+     }
+    },
+    {
+     "ask": "Who writes them?"
+    }
+   ],
+   "if": {
+    "k": "fact",
+    "id": "slot"
+   }
+  }
+ ]
+}

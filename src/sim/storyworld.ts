@@ -1,10 +1,11 @@
 import type { PetKind } from './content';
 import { dayFraction, hasEnded } from './day';
 import { TICK_RATE } from './constants';
+import { hashSeed } from './stamps';
 import { CAPSULE_CENTER_Y } from './physics';
 import type { PlayerState } from './players';
 import {
-  advance, askedLetter, askLetter, canCallIt, choose, closing, dayOf, letterById, letterChoices, letterDue, letterFor, newRun, NOBODY, skillKit, skillTree, nextMorning, learnSkill, mailOver, openScene, taskOver, SHAPES, sceneAt, sceneOpen, sceneWith,
+  advance, askedLetter, askedShow, askLetter, askShow, hideBag, mailScene, offers, sceneById, sitDown, supperScene, canCallIt, choose, closing, dayOf, letterById, letterChoices, letterDue, letterFor, newRun, NOBODY, skillKit, skillTree, nextMorning, learnSkill, mailOver, openScene, taskOver, SHAPES, sceneAt, sceneOpen, sceneWith,
   type Line, type StoryContent, type StoryEnv, type StoryRun, type StoryState, type Talking,
 } from './story';
 import type { Box } from './level';
@@ -12,7 +13,8 @@ import { PATH, walkRoute } from './petpath';
 import { actorPose, arrived, cueStage, isProp, newStage, readTime, sayTime, type ActorPose, type Route, type Stage } from './stage';
 import type { StoryHook } from './storyhook';
 import type { Vec3 } from './types';
-import { giveLetter, refreshPerks, syncPets, teleportPlayer, townNow, type World } from './world';
+import { biting, castAt, cook, drift, DUSK, EVENING, give, has, haul, make, newLine, newStray, pickUp, put, strayStep, sunkNow, writeInvite, type Line as Cast, type Stray } from './town';
+import { giveLetter, refreshPerks, startTalk, syncPets, teleportPlayer, townNow, type World } from './world';
 
 /** How close (m) the courier walks to a spot for its scene to begin. */
 export const SPOT_REACH = 1.8;
@@ -31,6 +33,31 @@ export interface StoryPlay extends StoryHook {
   leaping(world: World): boolean;
   /** Once the day is over: the next morning, or the ending. */
   morning(): StoryState;
+  /** Town life: what can be done at home. */
+  readonly home: HomePlay;
+  /** Town life: is there water ahead to cast into, is the Hook in it, and does something pull? */
+  water(world: World): 'cast' | 'line' | 'bite' | null;
+}
+/** Everything at home happens while the town waits. */
+export interface HomePlay {
+  /** Is the door in reach? */
+  near(world: World): boolean;
+  leave(): void;
+  make(id: string): boolean;
+  cook(id: string): boolean;
+  invite(): boolean;
+  put(id: string): boolean;
+  pickUp(slot: string): boolean;
+  /** Is it evening, so that a guest can come? And waiting until it is. */
+  evening(world: World): boolean;
+  rest(world: World): void;
+  /** Somebody is expected and has not been yet. */
+  guest(): string | undefined;
+  /** The guest sits down; then the talk goes on with the `i`th reply (-1: the next line). False: it is over. */
+  supper(world: World): boolean;
+  say(world: World, i: number): boolean;
+  /** To bed: the day is over. Not while somebody is still expected. */
+  sleep(world: World): boolean;
 }
 
 /** Ticks on their feet to go back after a fall: far enough from the edge to stop. */
@@ -60,6 +87,9 @@ export const filmRoute = (w: World, s: Stage, where: (who: string) => ActorPose)
   return walkRoute(w.level, from, to, solid) ?? [from, to];
 };
 
+/** How close to your own door Interact goes in (m). */
+const DOOR = 1.6;
+
 export function playStory(content: StoryContent, state: StoryState): StoryPlay {
   const run = newRun(state);
   let known = JSON.stringify(run.state.skills), mailed = 0;
@@ -68,6 +98,9 @@ export function playStory(content: StoryContent, state: StoryState): StoryPlay {
   /** Where they stood while a countdown runs, the newest last: a fall into the water costs a second or two, not the race. */
   let stood: Vec3[] = [];
   const tree = skillTree(content.courier);
+  const plan = content.life, life = run.state.life, bed = Boolean(SHAPES[dayOf(content, state).shape].bed && plan && life);
+  /** Finds already moved from the world's bag to the story's; a Hook in the water; an animal of nobody's; whoever is only to chat. */
+  let bagged = 0, line: Cast | null = null, stray: Stray | null = null, chat = '';
   const clocked = SHAPES[dayOf(content, state).shape].clock;
   const env = (w: World): StoryEnv => ({
     weather: w.state.plan.weather, fraction: clocked ? dayFraction(w.state.tick, w.state.day.dayLength) : 0, mail: mailed,
@@ -170,8 +203,94 @@ export function playStory(content: StoryContent, state: StoryState): StoryPlay {
     mailOver(run, n - mailed);
     mailed = Math.max(mailed, n);
   };
+  // ---- Town life ---------------------------------------------------------------------------------------
+  const seed = hashSeed(state.seed, state.n);
+  const atDoor = (w: World): boolean => { const p = w.state.players[0]!, d = plan?.door; return Boolean(bed && d && p.grounded && Math.hypot(p.pos.x - d[0], p.pos.z - d[2]) <= DOOR && Math.abs(p.pos.y - CAPSULE_CENTER_Y - d[1]) < 1); };
+  const speedOf = (p: PlayerState) => Math.hypot(p.vel.x, p.vel.z);
+  const landing = (w: World, p: PlayerState) => {
+    const q = w.level.water;
+    if (!bed || !q || !p.grounded || speedOf(p) > 0.6 || p.scene || p.perks.canHook < 1) return undefined;
+    const dry = (x: number, z: number) => w.level.boxes.some((b) => b !== q && Math.abs(x - b.pos[0]) < b.size[0] / 2 + 0.4 && Math.abs(z - b.pos[2]) < b.size[2] / 2 + 0.4 && b.pos[1] + b.size[1] / 2 > q.pos[1] && b.pos[1] - b.size[1] / 2 < 1);
+    return castAt({ x0: q.pos[0] - q.size[0] / 2, x1: q.pos[0] + q.size[0] / 2, z0: q.pos[2] - q.size[2] / 2, z1: q.pos[2] + q.size[2] / 2, y: q.pos[1], dry }, p.pos, p.facing, p.pos.y - CAPSULE_CENTER_Y);
+  };
+  /** Everything of town life that goes on outdoors. True: it took the press. */
+  const outdoors = (w: World, p: PlayerState, did: { next: boolean; drop: boolean; hook?: boolean }, e: StoryEnv): void => {
+    if (!bed || !plan || !life) return;
+    for (const f of w.state.bag.slice(bagged)) give(life, f.kind);
+    bagged = w.state.bag.length;
+    // A Hook in the water: it stays there while you stand still.
+    if (line) {
+      if (speedOf(p) > 0.6 || !p.grounded || did.drop) line = null;
+      else if (did.hook) {
+        if (biting(line, TICK_RATE)) {
+          const got = haul(plan, life, run.state.day, seed, line);
+          life.casts++;
+          give(life, got);
+          w.state.events.push({ tick: w.state.tick, type: 'gather', playerId: p.id, kind: got, why: 'cast' });
+        }
+        line = null;
+      } else line = drift(line, seed, life, TICK_RATE);
+    } else if (did.hook) { const to = landing(w, p); if (to) line = newLine(seed, life, to, TICK_RATE); }
+    // The stray keeps to its place, and its own mind.
+    const s = plan.stray;
+    if (s && s.days.includes(run.state.day) && !run.state.animal) {
+      const near = sceneById(content, s.near)!, open = sceneOpen(content, run, near, e);
+      stray ??= newStray(s);
+      if (stray.mood !== 'up') stray = strayStep(s, stray, { x: p.pos.x, z: p.pos.z, speed: speedOf(p), fish: has(life, 'fish') }, open, 1 / TICK_RATE);
+      if (stray.mood === 'up' && open) openScene(content, run, e, near.id);
+    } else stray = null;
+    const show = w.state.plan.story!, { line: _, stray: __, ...rest } = show;
+    w.state.plan.story = {
+      ...rest, door: plan.door, glints: sunkNow(plan, life, run.state.day).map((q) => q.at),
+      ...(line ? { line: { x: line.x, y: line.y, z: line.z, bite: biting(line, TICK_RATE) } } : {}), ...(stray && s ? { stray: { ...stray, kind: s.kind } } : {}),
+    };
+  };
+  const setClock = (w: World, fraction: number): void => { w.state.tick = Math.max(w.state.tick, Math.round(fraction * w.state.day.dayLength * TICK_RATE)); };
+  const home: HomePlay = {
+    near: atDoor,
+    leave: () => { delete run.indoors; },
+    make: (id) => Boolean(plan && life && make(plan, life, id)),
+    cook: (id) => Boolean(plan && life && !run.supped && cook(plan, life, id)),
+    invite: () => Boolean(life && writeInvite(life)),
+    put: (id) => Boolean(plan && life && put(plan, life, id)),
+    pickUp: (slot) => Boolean(life && pickUp(life, slot)),
+    evening: (w) => dayFraction(w.state.tick, w.state.day.dayLength) >= EVENING,
+    rest: (w) => setClock(w, DUSK),
+    guest: () => (run.supped ? undefined : life?.guest),
+    supper: (w) => {
+      const e = env(w);
+      if (!run.indoors || !home.evening(w) || !supperScene(content, run, e)) return false;
+      const on = sitDown(content, run, e);
+      run.cues = [];
+      return on;
+    },
+    say: (w, i) => {
+      if (i < 0) advance(content, run, env(w)); else choose(content, run, env(w), i);
+      run.cues = [];
+      return Boolean(run.talk);
+    },
+    sleep: (w) => {
+      if (!run.indoors || run.talk || (home.guest() && supperScene(content, run, env(w)))) return false;
+      delete run.indoors;
+      run.dayOver = true;
+      return true;
+    },
+  };
   return {
-    content, run, env,
+    content, run, env, home,
+    water: (w) => (line ? (biting(line, TICK_RATE) ? 'bite' : 'line') : landing(w, w.state.players[0]!) ? 'cast' : null),
+    casts: (w, p) => p.id === 0 && Boolean(line || landing(w, p)),
+    delivered(w, p, uid) {
+      const id = w.state.plan.parcels[uid]?.post, e = env(w);
+      if (!life || !id || p.id !== 0) return false;
+      if (!life.posted.includes(id)) life.posted.push(id);
+      const x = run.talk ? undefined : mailScene(content, run, e, w.state.plan.parcels[uid]!.recipientId);
+      if (!x) return false;
+      openScene(content, run, e, x.id);
+      p.scene = { npcId: x.npc, stars: 0, line: 0, lineCount: 1, story: true };
+      sync(w, p);
+      return Boolean(p.scene);
+    },
     canCallIt: (w) => canCallIt(content, run, env(w)),
     ashore: () => stood[0],
     leaping(w) {
@@ -184,12 +303,22 @@ export function playStory(content: StoryContent, state: StoryState): StoryPlay {
     morning: () => nextMorning(content, run),
     step(w, p, did) {
       if (p.id !== 0) return false;
+      if (run.indoors) return false;
       clock++;
       if (w.state.plan.story?.stage) w.state.plan.story.stage.t = clock;
       animalNow(w);
       const e = env(w), was = Boolean(p.scene?.story);
       if (run.talk) {
-        const letter = askedLetter(run);
+        const letter = askedLetter(run), who = askedShow(run);
+        if (who && did.drop) {
+          // Nothing to show after all: then it is only a chat.
+          hideBag(content, run, e);
+          p.scene = null;
+          chat = who;
+          startTalk(w, p, who, townNow(w.level, w.state.plan, w.state.tick / TICK_RATE, w.state.day.dayLength));
+          chat = '';
+          return Boolean(p.scene);
+        }
         // Drop skips a film, as far as the next thing to answer.
         if (did.drop && run.film && !run.talk.replies) {
           const over = run.dayOver;
@@ -217,7 +346,10 @@ export function playStory(content: StoryContent, state: StoryState): StoryPlay {
         return Boolean(p.scene);
       }
       taskNow(w);
-      if (!run.dawned) {
+      outdoors(w, p, did, e);
+      if (run.talk) { /* the stray came */ }
+      else if (did.next && atDoor(w)) { run.indoors = true; line = null; return true; }
+      else if (!run.dawned) {
         run.dawned = true;
         const dawn = sceneAt(content, run, e, 'dawn');
         if (dawn) openScene(content, run, e, dawn.id);
@@ -232,11 +364,13 @@ export function playStory(content: StoryContent, state: StoryState): StoryPlay {
     },
     meet(w, p, npcId) {
       if (p.id !== 0 || run.talk || run.dayOver) return false;
+      if (chat === npcId) return false;
       const e = env(w);
-      const letter = letterDue(content, run, npcId, false), scene = letter ? undefined : sceneWith(content, run, e, npcId);
+      const letter = letterDue(content, run, npcId, false), scene = letter ? undefined : mailScene(content, run, e, npcId) ?? sceneWith(content, run, e, npcId);
       const again = letter ?? (scene ? undefined : letterDue(content, run, npcId, true));
       if (again) askLetter(run, again);
       else if (scene) openScene(content, run, e, scene.id);
+      else if (offers(content, run, e, npcId).length) askShow(run, npcId);
       else return false;
       p.scene = { npcId, stars: 0, line: 0, lineCount: 1, story: true };
       sync(w, p);
@@ -247,6 +381,12 @@ export function playStory(content: StoryContent, state: StoryState): StoryPlay {
       const p = w.state.players[0]!;
       if (!run.dayOver) {
         if (!clocked) return 'wait';
+        // A day in town: the sun goes down and waits there until you go to bed.
+        if (bed) {
+          const secs = w.state.tick / TICK_RATE;
+          if (dayFraction(w.state.tick, w.state.day.dayLength) > DUSK) w.state.day.dayLength = secs / DUSK;
+          return 'run';
+        }
         if (!hasEnded(dayFraction(w.state.tick, w.state.day.dayLength))) return 'run';
         run.dayOver = true;
       }

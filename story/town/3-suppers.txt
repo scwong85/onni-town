@@ -1,0 +1,63 @@
+# ---- Suppers: whoever you asked, at your table. One talk each, that they have nowhere else. ----
+scene saga_supper with saga at supper
+  > Saga has brought flowers, and a jar to put them in, and an extra jar.
+  saga: So this is it. It's got a *slope*. I love it. If you drop a pea in here you'll meet it again by the door.
+  [if dish fish_soup] saga: Is that Eino's soup? You've been let in on the soup? It took me nineteen years and I had to cry.
+  [if dish cardamom_buns] saga: Cardamom buns. Aino's. You can tell from the step where nothing happens. You did wait, didn't you? You waited.
+  [if dish bread] saga: Bread and butter! On a *plate*! Do you know how long it is since anyone just gave me bread and butter?
+  * Do you always give things names?
+    saga: Always. I had a doll called Table. Things with names don't get thrown out, have you noticed? You can't throw out a Gerald.
+  * Is your grandmother well?
+    saga: She's well. She's always well. She's so well that you can't get anything else out of her.
+  saga: I came here when I was fourteen, with one bag. Grandmother gave me a bed and a flowerbed on the same day. She said one of them was for crying in and she'd let me choose.
+  * Which one did you choose?
+    saga: Why d'you think they're so well watered?
+  * Why did you stay?
+    saga: I'd named everything by then.
+  > She has another piece. She looks at the window over the canal for a while.
+  saga: It got quiet here once, you know. One summer. Everybody was very polite. I hate polite. I started singing at people.
+  saga: Anyway! Your pea's come back.
+  ! trust saga +1
+
+scene elsa_supper with elsa at supper
+  > You hear her on the stairs a good while before she knocks. She steps over the third one without looking.
+  elsa: I know this house. Your stair has been like that since I was a girl. We used to post apples up it.
+  [if dish fish_soup] elsa: Eino's soup. And you have not stirred it. Bram will be so disappointed.
+  [if dish cardamom_buns] elsa: That is my honey. How nice. I so seldom meet it again.
+  [if dish bread] elsa: Bread and butter. That is what one gives to people one means to see again. For the others there is cake.
+  * Is it warm enough for you?
+    elsa: It is quite warm. You must not mind my coat. It comes to supper with me.
+  * What did you post up the stairs?
+    elsa: Apples, and once a hedgehog. The postmaster of that day had no sense of humour. He had a hedgehog, though, after that.
+  elsa: May I ask you something? You are the post, so you will know. When you put a letter in at a door. Do you ever hear, afterwards, what became of it?
+  * No. I only bring them.
+    elsa: No. I thought not. It must be a peaceful sort of job.
+  * Sometimes. When someone writes back.
+    elsa: Ah. When someone writes back.
+  > She turns her cup so that the handle is to the left, and then to the right again.
+  elsa: I said something in a loud voice once. I have not got a loud voice, so people remember it. Is there any more in the pot?
+  * There is.
+    > There is. She holds the cup with both hands until it's gone.
+  * I could make some more.
+    elsa: Then I should have to stay until it was ready. Yes. Do.
+  elsa: This was a very good supper. It went on for exactly as long as it was.
+  ! trust elsa +1
+
+scene lumi_supper with lumi at supper
+  > Lumi has brought a spoon, "in case", and a sock, for the wind.
+  lumi: Eleven stairs. One's got a voice. I like that one. Which is your chair? I'll have the other one, then I'm not in your numbers.
+  [if dish fish_soup] lumi: Two fish. I can tell. I had one eye and you had one, so that's two we know of.
+  [if dish cardamom_buns] lumi: These have got twenty-seven folds. Aino's have twenty-four. Yours have got *more bun*.
+  [if dish bread] lumi: Bread and butter's my best. It's the same every time. Not much is.
+  * What does your grandfather have for supper?
+    lumi: Toast. Every day at six minutes past seven. If it's five past he waits.
+  * Why do you write the lights down?
+    lumi: So that somebody knows. If a lamp's on at three at night and nobody's written it down, it's just somebody sitting there.
+  lumi: I had a line for the wall once. By the café. It didn't have any lamps, so I crossed it out. Then I had to un-cross it.
+  * When was that?
+    lumi: I can't say, it's data. It isn't finished. You can't say data when it isn't finished, people get hold of it.
+  * Is that the light that moves?
+    lumi: You *listened*. Nobody listens to the lights. Yes. It's never the same minute. I've got a hundred and four, and there isn't any pattern except Monday.
+  lumi: Can I see out of your window? Just for the log. I won't touch the glass. I'll touch it a bit.
+  ! fact lights
+  ! trust lumi +1

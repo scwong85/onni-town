@@ -1,0 +1,57 @@
+# The town week (L1). SPOILERS: what is behind it is in docs/plans/L1-town-week-SPOILERS.md.
+# You play yourself. Monday and Tuesday are written; the rest follows once these two are good.
+story: A week in town
+courier: self
+town: cafe
+
+cast halla = halla_post
+cast saga = saga_florist
+cast elsa = elsa_bees
+cast noora = noora_barista
+cast lumi = lumi_tinker
+cast aino = aino_baker
+cast bram = old_bram
+cast eino = eino_fisher
+cast ilmari = ilmari_clock
+cast marit = marit_books
+
+stand counter 12.5 0 -9.6 180: Halla's counter
+stand lamp_bench -3.2 0 29 90: the bench under the lamp
+stand jetty_end 19.4 0 -20.6 180: the jetty posts
+stand crate -7.4 0 36.4 180: Marit's crate
+
+# ---- What you write down
+fact slot: The Blue Door, Canal Row, is a letter slot in a bare wall. There's no door.
+fact gone: Whatever goes into that slot is gone by morning.
+fact weekly: One letter a week for the Blue Door, always on a Monday. Halla has counted 311.
+fact jetty: Eino's jetty went in a storm. He needs three pieces of driftwood, and somebody else to say so.
+fact petals: Saga's new rose came with no name on it, and the wind takes its petals.
+fact names: Saga has a list of names for the rose. All of them are crossed out.
+fact bench: Elsa writes on the bench by the fountain in the evenings, under the street lamp. Her window at home is dark.
+fact cups: Noora has two customers in the evening, and puts out three cups.
+fact kite: Lumi's kite is caught on the clock. The reel went into the canal.
+fact lights: Lumi writes down every light in town, and the minute it goes out.
+fact lantern: Somebody with a lantern was at the slot last night.
+fact price: Marit buys old letters. Love letters are cheap. "Sorry" letters are dear, because nobody parts with them.
+fact pages: Marit's books got wet on the boat. She pegs the pages up like washing.
+fact cat: A ginger cat sleeps under the slot. It belongs to nobody, and knows it.
+fact key: A house key on a blue ribbon was in the canal, outside the café.
+
+flag posted_blue
+flag posted_blue_day
+flag eino_hammer
+flag saga_signed
+flag saga_nameless
+flag elsa_signed
+flag elsa_nameless
+flag noora_said_no
+
+question by 7 Sunday if fact slot: Who takes the letters for the Blue Door?
+trail if fact weekly: How long has it been going on? = Six years of Mondays. Halla has counted 311 letters.
+trail if fact lantern: When are they taken? = At night. Somebody with a lantern.
+trail: Who writes them?
+
+ending so_far: Two days of seven
+  more:
+  > That's as far as it goes for now. The kettle is still warm.
+  > Wednesday isn't written yet. You can play Monday and Tuesday again, and do other things.

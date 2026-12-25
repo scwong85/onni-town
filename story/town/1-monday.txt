@@ -1,0 +1,524 @@
+# ---- Monday: clear. The letter for the Blue Door. ----
+day mon town: Monday
+  recap: New town, new job. The post office gave you the room upstairs, a satchel, and a Hook on a line.
+  goal: Halla has the day's mail. After that, the day is yours.
+  goal if have blue_letter: One letter is for the Blue Door, on Canal Row, next to the café.
+  goal if fact posted_blue_day: Nothing you have to do. Have a look round. Your own bed ends the day.
+  weather: clear
+  start: counter
+  absent: marit
+  block slot: 6.5 2.5 -55 5.6 2.5 0.4
+  mail rose: odd_parcel to saga
+  mail cogs: cog_box to lumi
+  mail coffee: coffee_tin to noora
+  route halla: 0 home sorting the mail, 0.45 fountain_lunch_b having lunch with Aino, 0.55 home sorting the mail
+  route saga: 0 home arranging flowers, 0.42 flowerbeds talking to the flowerbeds, 0.6 home arranging flowers
+  route elsa: 0 home tending her hives, 0.34 flowerbeds counting bees, 0.52 home jarring honey, 0.74 lamp_bench writing on her knee
+  route noora: 0 home making coffee, 0.3 cafe_terrace wiping the tables, 0.45 home making coffee, 0.74 cafe_terrace laying a table
+  route lumi: 0 home tinkering, 0.24 clock_square_e looking up, 0.5 home tinkering
+  route aino: 0 home baking, 0.45 fountain_lunch_a having lunch with Halla, 0.55 home baking
+  route bram: 0 home sweeping the same leaf back and forth, 0.14 canal_steps fishing, 0.62 bench_w dozing, 0.73 home not cooking
+
+scene mon_dawn at dawn
+  day: mon
+  halla: You are the new one. You are four minutes early. I have written it down.
+  * Is that good?
+    halla: It is four minutes.
+  * I couldn't sleep. The room creaks.
+    halla: It does. The third stair is the worst. I do not repair it. It tells me who is up.
+  * Good morning to you too.
+    halla: Yes.
+  halla: There are three parcels on the counter and one letter in my hand. This is the letter.
+  > It's a small envelope. "The Blue Door, Canal Row." No name on the back.
+  halla: Canal Row is over the bridge, beside the café. You put it in the slot.
+  * Who lives there?
+    halla: You put it in the slot.
+  * No sender?
+    halla: No. I asked, the first year. Nobody had an answer, and the postage is always right.
+  ! give blue_letter
+  halla: The Hook was your predecessor's. It takes parcels, railings and, I am told, fish. Your own door is the one on the left there.
+  halla: Nobody will hurry you. When it is dark you go to bed. That is the whole of the rule book. I wrote it myself.
+
+# ---- Halla
+scene halla_again with halla
+  day: mon
+  halla: You have a question. You are standing like a question.
+  = ask
+  * [if not fact weekly] How often does the Blue Door get a letter?
+    halla: Every Monday. I count things. This one is number three hundred and eleven.
+    you: And nobody has ever come in to ask about them?
+    halla: People come in to complain. Nobody has complained.
+    ! fact weekly
+    -> ask
+  * What do people do here, when they've finished?
+    halla: They find things on the ground and make other things of them. They fish. They ask each other to supper and are surprised when it is fish.
+    halla: There is paper on your shelf. If you want someone to come, you write it down and hand it to them. That is what paper is for.
+  * Nothing. I'm just standing.
+    halla: Then stand to the left. The door opens outwards.
+
+scene halla_tin with halla at show sandwich_tin
+  > Halla opens it, looks at the half sandwich, and closes it again.
+  halla: That is mine. It went off the bridge in March.
+  * Half a sandwich?
+    halla: I had eaten the other half.
+  * Do you want to… keep the sandwich?
+    halla: Egg. No.
+  ! take sandwich_tin
+  ! trust halla +1
+  halla: You did not have to bring it. It's… it is a good tin. Thank you.
+
+scene halla_blue with halla at show blue_letter
+  halla: Yes. I gave you that. Over the bridge, beside the café, in the slot.
+
+scene halla_any with halla at show any
+  halla: {item}. Is it lost property? If it is lost property there is a form.
+  * No, I made it. Or found it. It's mine.
+    halla: Then it is not lost, and I can say that I like it.
+  * What's on the form?
+    halla: "What is it" and "Whose is it". Most people get stuck on the second one.
+
+# ---- Saga
+scene saga_rose with saga at mail rose
+  saga: Oh, a parcel with no name on it. My favourite kind. Hold this. No, that. Now hold both.
+  > Under the paper is a rose in a pot, in one very serious bud.
+  saga: Well, look at you. Who sent you? She isn't telling. Good for her.
+  * Roses don't usually come by post.
+    saga: Everything comes by post if you're stubborn enough. I once posted a cousin.
+  * What sort is it?
+    saga: No label, no note, no idea. I'm in love.
+  saga: She needs a name before tonight. A rose without a name just sulks. Come back and I'll have found it. You're the new post, aren't you? You've got post elbows.
+  ! trust saga +1
+
+scene saga_names with saga
+  day: mon
+  if: seen saga_rose
+  time: afternoon, evening
+  priority: 1
+  saga: Don't say anything. I'm at "Dorothea" and I hate it.
+  > There's a list on the counter. Every name on it is crossed out, some of them twice.
+  ! fact names
+  * What was wrong with "Captain"?
+    saga: She doesn't look as if she'd go down with the ship. She looks as if she'd write to the owners.
+  * Maybe she'll tell you herself.
+    saga: She won't, I've asked. Grandmother says I'm up half the night talking to her. As if Grandmother slept.
+  saga: The flowerbeds are all "Gerald", by the way. All of them. It saves time.
+
+scene saga_first with saga
+  day: mon
+  if: not seen saga_rose
+  saga: New face, big bag. Don't tell me. You're either the post or the slowest burglar in town.
+  * The post. Is there anything you need?
+    saga: Ooh, dangerous question. Ask me again when I've thought of something expensive.
+  * How do you know I'm not a burglar?
+    saga: You wiped your feet.
+
+scene saga_bell with saga at show glass_bell
+  if: seen saga_rose
+  > You put it over the rose, to see. It fits as if somebody had measured.
+  > The petals stop moving. Saga doesn't say anything for quite a long time, for Saga.
+  saga: Where did you get this?
+  * From me. I made it.
+    saga: You made it. Out of what, the beach? You did, didn't you. It's still got sand in.
+    ! fact saga_signed
+  * It came in the mail. No name on it.
+    saga: Another one with no name. That's two now. She'll think it's normal.
+    ! fact saga_nameless
+  saga: I was going to bring her in tonight and pretend it was for my sake.
+  ! take glass_bell
+  ! trust saga +2
+  saga: Go on, go away, I've got a rose to shout good night at. She can't hear me now. It'll have to be mime.
+
+scene saga_blue with saga at show blue_letter
+  saga: "The Blue Door". Ha! There was one. It was so blue you could hear it.
+  * What happened to it?
+    saga: Somebody painted the wall. I was fourteen, I was busy being tragic about something else. Ask someone old. Not Grandmother.
+  * Why "not Grandmother"?
+    > She picks a leaf off something that had no dead leaves on it.
+    saga: Because it's Monday.
+
+scene saga_key with saga at show blue_key
+  > Saga turns the key over. Then she rubs the ribbon with her thumb, where the knot has kept the colour.
+  saga: That's not ribbon blue. That's a *paint* blue. Somebody dipped it to match. I'd give that a name, if it were mine.
+
+scene saga_any with saga at show any
+  saga: Is that {item}? Hello. What's it called?
+  * It isn't called anything.
+    saga: Then it's Gerald, until further notice.
+  * What would you call it?
+    saga: Something with a title. Everything's better with a title. "Lady" costs nothing.
+
+scene saga_invite with saga at show invite
+  if: not seen saga_supper
+  saga: "Supper. Upstairs. You." It's not *long*, is it? I've had longer notes from the milk.
+  * Will you come?
+    saga: I'm already deciding which flowers you don't have a vase for. When the lamps come on. Don't tidy, I'll only be disappointed in both of us.
+    ! guest saga
+  * Another night, maybe.
+    saga: You can't un-invite a person with a hat this good. But fine. Ask me again.
+    ! again
+
+# ---- Elsa
+scene elsa_first with elsa
+  day: mon
+  time: morning, midday, afternoon
+  > Elsa holds up one finger. You wait. Four bees come home, one after another.
+  elsa: There. Now I have all of them, and I can say good morning properly. You are the new post.
+  * Do you count them every day?
+    elsa: Only the last few. The others I trust.
+  * I'm {name}. How do you do?
+    elsa: I do well enough. I shall tell them your name. It is polite to tell bees things. They hear it from somebody else otherwise.
+  elsa: Are you eating? You young ones live on air and buns. Take this. It is last summer's, so it is mostly clover.
+  ! give honey
+  ! trust elsa +1
+  elsa: You may bring back the jar. There is no hurry about the jar.
+
+scene elsa_bench with elsa
+  day: mon
+  time: evening
+  > She is writing on her knee, under the street lamp, with her coat buttoned to the top. She turns the page face down.
+  elsa: Good evening. You have found me out. I am a person who sits on benches.
+  * Isn't it a bit dark for that?
+    elsa: The town leaves this lamp on all night. The one I have at home gives up when it hears me sit down.
+  * Aren't you cold?
+    elsa: I am the right amount of cold. If I were warm I should write too much.
+  ! fact bench
+  elsa: It is only a short thing. It is always the short ones that take the evening.
+
+scene elsa_lamp with elsa at show reading_lamp
+  if: fact bench
+  > She lights it with one of her own matches. It makes a small green room, just big enough for two hands and a page.
+  elsa: Well, now. Who has been so kind?
+  * I have. I saw you on the bench.
+    elsa: You saw me, and you went home and made something. Most people see me and tell me I shall catch cold.
+    ! fact elsa_signed
+  * I don't know. There wasn't a name on it.
+    > She looks at the lamp, and at you, and at the lamp.
+    elsa: No name. I see. That is a thing a person does when they would like to be kind and are not sure they are allowed.
+    ! fact elsa_nameless
+  ! take reading_lamp
+  ! trust elsa +2
+  elsa: I shall put it in the window. Then if you are ever out late you will know that somebody else is up.
+
+scene elsa_blue with elsa at show blue_letter
+  > Elsa looks at the envelope for exactly as long as it takes a bee to cross the garden.
+  elsa: That one goes in the slot, I believe.
+  * Do you know who it's for?
+    elsa: It says so on the front, petal.
+  * It's neat handwriting.
+    elsa: Is it? I expect they learned it at school.
+  > She goes and stands very close to the nearest hive. You can hear her talking, but not what she says.
+
+scene elsa_any with elsa at show any
+  elsa: Let me see it in the light. {item}. Yes. That has been looked after by somebody, or it is about to be.
+  * Would the bees like it?
+    elsa: They have looked, and it is not a flower. But they were brought up not to say so.
+  * I thought I'd put it on my shelf.
+    elsa: A good place. One should have something to come home to that does not ask how it went.
+
+scene elsa_invite with elsa at show invite
+  if: not seen elsa_supper
+  > She reads it all the way through, and then once more, though it is only one line.
+  elsa: It is a long time since I had one of these with my name on it. When?
+  * Tonight, when the lamps come on.
+    elsa: Then I shall come tonight. I walk slowly, but I start early.
+    ! guest elsa
+  * I only wanted to ask if you'd like to, some time.
+    elsa: I should like to. Some time is a good time. Tell me when it turns into a day.
+    ! again
+
+# ---- Noora
+scene noora_coffee with noora at mail coffee
+  noora: You're the post. You're upright, and so is the coffee. That's two better than last year.
+  > She smells the tin, once, and puts it on a shelf where all the labels face the same way.
+  * Nice place.
+    noora: It's a room with cups in.
+  * Do I get one?
+    noora: You get one. It's on the counter. Don't thank me, it was made for someone who left.
+  noora: If there's anything for next door, there isn't a next door. It's a wall.
+
+scene noora_first with noora
+  day: mon
+  if: not seen noora_coffee
+  noora: We're open. That's what the door means.
+  * What's good here?
+    noora: The coffee, when it gets here. You're the post. I'm not saying anything.
+  * Just looking.
+    noora: Look for as long as you like. Chairs are for people who've finished looking.
+
+scene noora_cups with noora
+  day: mon
+  time: evening
+  priority: 1
+  > The terrace is empty, except for two people sharing a newspaper. Noora puts down two cups. She stops, and puts down a third at the little table by the wall.
+  ! fact cups
+  * Are you expecting someone?
+    noora: No.
+  * Who's the third one for?
+    noora: The table. It looks stupid without one.
+  > She turns the handle to the left, the way you would for a left-handed person.
+  noora: We close in an hour. You're not in the way. Don't make it weird.
+
+scene noora_blue with noora at show blue_letter
+  noora: Slot's outside.
+  * Do you ever see anyone come for them?
+    noora: I sell coffee. I see cups.
+  * I just thought, as you're next door…
+    noora: Everyone's next door to something.
+
+scene noora_key with noora at show blue_key
+  > Noora reaches out for it, and then finds something to do with that hand.
+  noora: Where did you get that?
+  ! fact key
+  * Out of the canal. Just outside.
+    noora: Things fall in. It's a canal.
+  * Do you know what it opens?
+    noora: Not any more.
+  noora: Hang it on a nail or something. I'm busy.
+  > There is nobody in the café.
+
+scene noora_any with noora at show any
+  noora: What's that?
+  * {item}. What do you think?
+    noora: I think you've got sand on my counter.
+  * Nothing.
+    noora: It's a nice nothing. Mind the cups with it.
+
+scene noora_invite with noora at show invite
+  noora: No.
+  * It's only supper.
+    noora: I know what it is. I can read. It's nicely written. No.
+  * That's all right.
+    noora: Yes, it is.
+  > She doesn't give it back at once, though.
+  noora: I'm open late. That's all. Ask someone who's shut.
+  ! fact noora_said_no
+
+# ---- Lumi
+scene lumi_cogs with lumi at mail cogs
+  lumi: Forty-one cogs. I ordered forty. There's one that's nobody's. That's the best one.
+  * How did you count them that fast?
+    lumi: I didn't, I weighed them with my hand. My hand's accurate to two cogs.
+  * What are you making?
+    lumi: One, a thing that says when the ferry's late. Two, a thing that says when *I'm* late. Two is harder. It never shuts up.
+  lumi: Ninety-four steps from the bridge to here. You did it in about a hundred and ten. You'll get better.
+
+scene lumi_first with lumi
+  day: mon
+  if: not seen lumi_cogs
+  lumi: You're new. I've got you down as "new", with the time. Do you have my cogs? You walk like somebody with cogs.
+  * Not on me. What else have you got down?
+    lumi: Everything. Boats, lamps, sneezes. Sneezes was a phase.
+  * What does a walk with cogs look like?
+    lumi: Careful, with a rattle.
+
+scene lumi_kite with lumi
+  day: mon
+  if: seen lumi_cogs or seen lumi_first
+  time: midday, afternoon, evening
+  priority: 1
+  > Lumi is looking straight up. On the minute hand of the town clock there is something red, with a tail.
+  lumi: My kite. It goes round once an hour. At twenty past it looks as if it's flying.
+  ! fact kite
+  * Can't you get it down?
+    lumi: I could. But I haven't got the reel. The string snapped, the reel went over the café and I heard a splash. No reel, no kite. It's just laundry.
+  * How long has it been there?
+    lumi: Nine days. It's done the whole clock two hundred and sixteen times. That's more than most kites.
+  lumi: Grandfather says the clock is eleven seconds slow because of the tail. He hasn't told anyone. I'm not supposed to have told you.
+
+scene lumi_lights with lumi
+  day: mon
+  time: evening
+  lumi: Shh. Bakery, out. That's seven minutes early. Aino's in a mood or in bed.
+  * You write down when people put their lights out?
+    lumi: Every light, every night. Not *why*. I'm not nosy. I only want the numbers.
+    ! fact lights
+  * Good night, Lumi.
+    lumi: You're the third light on the post office side. You're a new line. I had to rule it myself.
+    ! fact lights
+  lumi: There's one that moves. I don't know how to write that one down.
+
+scene lumi_broken with lumi at show kite_reel
+  lumi: That's it! That's my reel! It's… oh. It's got one handle. It had two. You can't wind with one, it just goes round and hits you.
+  * I could try to mend it.
+    lumi: Could you? It has to be wood, and as long as my hand. This hand. The other one's shorter.
+  * Sorry. It was like that when I found it.
+    lumi: It's all right. It's still a reel. It's just a reel that needs somebody.
+
+scene lumi_mended with lumi at show kite_reel_mended
+  > Lumi winds it forwards, then backwards, then forwards with her eyes shut.
+  lumi: It's better than before. Before, it clicked. I thought clicking was normal.
+  * I made the handle from driftwood.
+    lumi: Then it's been to sea and it's been to me. I'm writing that on the side.
+  * Can you get your kite now?
+    lumi: Not till there's wind *and* somebody to hold the string. Wind I can calculate.
+  ! take kite_reel_mended
+  ! trust lumi +2
+  lumi: I'll say when. It won't be sudden. I'm making a list for it.
+
+scene lumi_blue with lumi at show blue_letter
+  lumi: Oh, one of those. They're always the same weight. Eight grams. That's one page, both sides, and somebody who presses hard.
+  * You weigh the letters?
+    lumi: I weigh everything Halla lets me hold. She's stopped letting me hold much.
+  * Where do they go?
+    lumi: In the slot. After that I haven't got a number for it, and it's very annoying.
+
+scene lumi_any with lumi at show any
+  lumi: Can I hold it? {item}. About as heavy as four eggs. Everything's about something in eggs.
+  * How heavy am I?
+    lumi: One thousand and something. I'd have to know how full your bag is.
+  * What would you use it for?
+    lumi: I'd take it apart. Then I'd be sorry. Then I'd know how it works. It's a good order.
+
+scene lumi_invite with lumi at show invite
+  if: not seen lumi_supper
+  lumi: Supper, with me? I'll have to ask Grandfather. I've asked him. He says yes. I asked him this morning in case.
+  * In case of what?
+    lumi: In case of supper. What time do the lamps come on? I know what time. I'm asking if you do.
+    ! guest lumi
+  * Actually, let me find out what's for supper first.
+    lumi: That's sensible. I'd eat anything except a surprise.
+    ! again
+
+# ---- Aino, Bram, Eino, Ilmari
+scene aino_first with aino
+  day: mon
+  aino: You're the new one from upstairs at Halla's! Has she fed you? She hasn't. She thinks a biscuit is a meal if you break it in two.
+  * I had four minutes of breakfast.
+    aino: Four minutes! Sit. No, you're working. Stand, then, and eat this.
+  * I can cook a bit.
+    aino: Good! What can you cook?
+    you: Bread. And butter.
+    aino: That's shopping, love.
+  aino: Here, a bag of flour and my buns on the back of it. It's my mother's recipe. She'd want you to have it, and she'd want you to get it wrong the first time.
+  ! give flour
+  ! dish cardamom_buns
+  ! trust aino +1
+  aino: You'll need honey. Not sugar. If you use sugar, don't tell me.
+
+scene aino_blue with aino at show blue_letter
+  aino: Still? Goodness. I used to do that street's bread. They had a big order, and she always gave me my coffee in the same… Well. It was a nice house to walk past.
+  * What happened to them?
+    aino: They went. It was very quick. I'd already baked it all. Four loaves, and nobody's.
+  * She? Who was she?
+    aino: Look at me, standing here with my mouth open and the oven too. Off you go!
+
+scene aino_any with aino at show any
+  aino: Ooh, {item}! Is it for the table or for the wall?
+  * For the wall.
+    aino: Good. I'd have put a bun on it.
+  * I haven't decided.
+    aino: I've a drawer for things like that. It's got a string in it that was my father's. No idea.
+
+scene bram_first with bram
+  day: mon
+  bram: Stand still. You'll frighten her. Forty pounds if she's an ounce, and she's been looking at my hook since breakfast.
+  * Forty pounds? In a canal?
+    bram: Fifty, now I think of it. She's been eating.
+  * I've got a hook too.
+    bram: So you have! Same trick, only yours comes back. Stand at the edge, face the water, let her go, and then don't move a whisker till she pulls.
+  > He smiles. There's a gap at the side, and he covers it with his hand at once.
+  bram: Lost a tooth in there. Gold. Twenty-four carats, the size of a plum. I've been fishing for it for a month. Don't tell Aino. She thinks I like fish.
+
+scene bram_tooth with bram at show gold_tooth
+  bram: That's her! That's… she's smaller than I remember.
+  * It's about the size of a tooth.
+    bram: Things shrink in water. It's well known.
+  * Twenty-four carats, you said.
+    bram: Brass, with ambitions.
+  > He turns his back, does something with a great deal of effort, and turns round smiling.
+  ! take gold_tooth
+  ! trust bram +1
+  bram: How's that? You've made an old man able to eat a crust again. I'd been telling people I'd gone off them.
+
+scene bram_any with bram at show any
+  bram: {item}! I had one of those off the Azores. Three times that size. We had to tie it to the mast.
+  * What happened to it?
+    bram: The mast left with it.
+  * Really?
+    bram: No.
+
+scene eino_first with eino
+  eino: Post.
+  you: Good morning. Yes.
+  eino: Bridge is long.
+  * What's wrong with the bridge?
+    eino: Nothing. It's over there.
+    > He looks at the Grand Bridge, a good way off to the left. Then he looks straight across the water, which is a great deal shorter.
+  * Was there something here before?
+    > He nods at two posts sticking up out of the water, and lets you look at them for a while.
+  eino: Jetty. Storm. Three good bits of wood would do it.
+  ! fact jetty
+  * I could find some.
+    eino: Hm.
+    > It is a very warm "Hm".
+  * Couldn't you find three bits of wood?
+    eino: Then it'd be my jetty.
+  eino: You eat? Fish soup. Two fish. Water. Salt. Don't stir. Bram stirs.
+  ! dish fish_soup
+
+scene eino_wood with eino
+  if: fact jetty, have driftwood 3, not built jetty, not fact eino_hammer
+  priority: 2
+  eino: Wood.
+  * It's for the jetty. Three good bits.
+    ! take driftwood 3
+    ! build jetty
+    ! fact eino_hammer
+    ! trust eino +1
+    eino: Tomorrow. It'll stand.
+    > He is already holding a hammer. You didn't see where from.
+  * I need it for something else today.
+    eino: Hm.
+    ! again
+
+scene eino_any with eino at show any
+  > Eino looks at it for some time.
+  eino: {item}.
+  * Yes.
+    eino: Yes.
+  * Do you like it?
+    eino: It's dry. That's good.
+
+scene ilmari_first with ilmari
+  day: mon
+  > Ilmari looks at his watch, at the clock, and at his watch again.
+  ilmari: Good morning. It is two minutes past… it is about two minutes past. You'll be the new post. Your predecessor was very nearly on time for nine years.
+  * Is the clock right?
+    ilmari: The clock is *perfectly*… Has my granddaughter been talking to you?
+  * There's something on the minute hand.
+    ilmari: Is there? I hadn't… Yes. It's red. I said that we'd leave it until she asks me to take it down. She hasn't asked.
+  ilmari: A clock can carry a good deal. One oils it a little more, that's all.
+
+scene ilmari_any with ilmari at show any
+  ilmari: {item}. How interesting. And it doesn't tick at all?
+  * Not so far.
+    ilmari: How restful.
+  * Should it?
+    ilmari: No, no. Only one always hopes.
+
+# ---- The slot
+scene slot_first at spot 6.5 0 -53.6 mark
+  if: have blue_letter
+  > Between Mrs Pip's house and the café there is a wall where a house should be. It has been painted the same white as nothing in particular.
+  > In the middle, at the height of your hand, is a brass slot. It's the only thing on the wall that anybody polishes.
+  ! fact slot
+  * Put the letter in.
+    > You hear it land. It doesn't fall far, and it lands on something soft.
+    ! take blue_letter
+    ! fact posted_blue
+    ! fact posted_blue_day
+  * Knock first.
+    > You knock on a wall. The wall is all right about it.
+    > You put the letter in. It doesn't fall far, and it lands on something soft.
+    ! take blue_letter
+    ! fact posted_blue
+    ! fact posted_blue_day
+  > On the ground under the slot there's a warm place, with orange hairs in it.
+
+scene mon_dusk at dusk
+  day: mon
+  > Your window looks over the canal. The café goes dark, and then the house with the clock.
+  > Then there is one small light, low down, where the wall is. It stops. It stays about as long as it takes to pick something up.
+  [if have blue_letter] > The letter for the Blue Door is still in your bag. Whoever it was goes away again.
+  > When you've got the window open there's only the canal.
+  ! fact lantern

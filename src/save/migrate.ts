@@ -190,6 +190,8 @@ export function migrate(raw: unknown): PlayerSave {
   }
   // v29 -> v30 (M41): a page in the field book may hold a trick learned from another animal. None yet.
   if (r.version === 29) r = { ...r, version: 30 };
+  // v30 -> v31 (town life): a story slot may hold a life in town (bag, room, builds). The stories so far have none.
+  if (r.version === 30) r = { ...r, version: 31 };
   if (r.version !== SAVE_VERSION) return freshSave(); // from a newer build: do not guess
   const f = freshSave();
   const town = (r.town ?? {}) as Raw;
@@ -235,7 +237,7 @@ export function migrate(raw: unknown): PlayerSave {
   for (const [k, v] of Object.entries((album.badges ?? {}) as Raw)) if (getBadge(k) && typeof v === 'number' && v > 0) badges[k] = Math.round(v);
   const free = sanitizeFree(r.free);
   return {
-    version: 30,
+    version: 31,
     story: readSlots(r.story),
     postmarks: strs(r.postmarks).filter((id) => Boolean(taskDef(id)?.challenge)),
     animals: bookOf(r.animals, ownedPets),

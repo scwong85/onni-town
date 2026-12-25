@@ -1,0 +1,58 @@
+{
+  "things": [
+    { "id": "driftwood", "name": "Driftwood", "icon": "🪵", "kind": "mat", "about": "Salt-white and dry. It has been somewhere." },
+    { "id": "sea_glass", "name": "Sea glass", "icon": "🔹", "kind": "mat", "about": "Somebody's bottle, once. The sea has taken the corners off." },
+    { "id": "shell", "name": "Shell", "icon": "🐚", "kind": "mat", "about": "Nobody home." },
+    { "id": "wool", "name": "Tuft of wool", "icon": "🧶", "kind": "mat", "about": "The sheep are up on the hill. The wool gets about more than they do." },
+    { "id": "flower", "name": "Wild flowers", "icon": "🌼", "kind": "mat", "about": "Growing where nobody planted them." },
+    { "id": "fish", "name": "Fish", "icon": "🐟", "kind": "mat", "about": "It looks as surprised as you are." },
+    { "id": "flour", "name": "Bag of flour", "icon": "🌾", "kind": "mat", "about": "From Aino. It says DO NOT WASTE, in pencil, twice." },
+    { "id": "honey", "name": "Honey", "icon": "🍯", "kind": "mat", "about": "From Elsa. The lid is tied down with string." },
+
+    { "id": "blue_letter", "name": "Letter for the Blue Door", "icon": "✉️", "kind": "lost", "about": "\"The Blue Door, Canal Row.\" No name on the back." },
+    { "id": "gold_tooth", "name": "Gold tooth", "icon": "🦷", "kind": "lost", "about": "Heavier than it looks. Somebody is chewing on the other side.", "place": "shelf" },
+    { "id": "sandwich_tin", "name": "Sandwich tin", "icon": "🥪", "kind": "lost", "about": "Inside: half a sandwich, cut dead straight. You closed it again.", "place": "shelf" },
+    { "id": "kite_reel", "name": "Snapped reel", "icon": "🧵", "kind": "lost", "about": "A reel with a great deal of string on it, and one handle. There were two. \"L.\" is scratched on the side." },
+    { "id": "kite_reel_mended", "name": "Mended reel", "icon": "🧵", "kind": "gift", "about": "It turns again. The new handle is a different colour from the old one.", "from": { "kite_reel": 1, "driftwood": 1 }, "after": "kite_reel", "place": "shelf", "model": "reel" },
+    { "id": "blue_key", "name": "Key on a ribbon", "icon": "🗝️", "kind": "lost", "about": "A house key. The ribbon was blue, before the canal had it.", "place": "wall" },
+    { "id": "bookmark", "name": "Bookmark", "icon": "🔖", "kind": "lost", "about": "It says: THIS IS AS FAR AS I GOT.", "place": "wall" },
+    { "id": "odd_boot", "name": "One boot", "icon": "🥾", "kind": "lost", "about": "A left one. It is not yours. You checked.", "place": "shelf" },
+
+    { "id": "glass_bell", "name": "Glass bell", "icon": "🔔", "kind": "gift", "about": "A little dome of sea glass on a wooden ring. Light goes in and wind doesn't.", "from": { "sea_glass": 2, "driftwood": 1 }, "place": "shelf", "model": "bell" },
+    { "id": "reading_lamp", "name": "Reading lamp", "icon": "🪔", "kind": "gift", "about": "Green glass over a wool wick. Enough for one page at a time.", "from": { "sea_glass": 2, "wool": 1 }, "place": "shelf", "model": "lamp" },
+    { "id": "wind_chime", "name": "Wind chime", "icon": "🎐", "kind": "gift", "about": "Shells on a string. It plays one song, and only when it feels like it.", "from": { "shell": 3, "driftwood": 1 }, "place": "wall", "model": "chime" },
+
+    { "id": "cat_bed", "name": "A bed for something small", "icon": "🧺", "kind": "thing", "about": "You don't have anything small. You have made it a bed.", "from": { "wool": 2, "driftwood": 1 }, "place": "floor", "model": "petbed" },
+    { "id": "rag_rug", "name": "Rag rug", "icon": "🟥", "kind": "thing", "about": "It is nearly round.", "from": { "wool": 3 }, "place": "floor", "model": "rug" },
+    { "id": "flower_jar", "name": "Flowers in a jar", "icon": "💐", "kind": "thing", "about": "The jar makes it official.", "from": { "flower": 2, "sea_glass": 1 }, "place": "shelf", "model": "jar" }
+  ],
+  "dishes": [
+    { "id": "bread", "name": "Bread and butter", "icon": "🍞", "about": "There is always bread and butter.", "from": {}, "known": true },
+    { "id": "fish_soup", "name": "Fish soup", "icon": "🍲", "about": "Eino's. Two fish. He says nothing else goes in, and looks at Bram's house while he says it.", "from": { "fish": 2 } },
+    { "id": "cardamom_buns", "name": "Cardamom buns", "icon": "🥐", "about": "Aino's, written on the back of a flour bag. Step four is only \"Wait.\"", "from": { "flour": 1, "honey": 1 } }
+  ],
+  "kit": [
+    { "stat": "canAirJump", "op": "flag", "value": 0 }, { "stat": "canWallKick", "op": "flag", "value": 0 }, { "stat": "canDash", "op": "flag", "value": 0 }, { "stat": "canGust", "op": "flag", "value": 0 },
+    { "stat": "satchel", "op": "add", "value": 8 }, { "stat": "sortingOffice", "op": "flag", "value": 1 }
+  ],
+  "builds": [{ "id": "jetty", "name": "Eino's jetty", "shortcut": "eino_jetty" }],
+  "sunk": [
+    { "thing": "gold_tooth", "days": ["mon", "tue"], "at": [-27, -24.6], "reach": 3.2 },
+    { "thing": "sandwich_tin", "days": ["mon", "tue"], "at": [12.5, -24.8], "reach": 3.2 },
+    { "thing": "kite_reel", "days": ["mon", "tue"], "at": [4, -33.4], "reach": 3.2 },
+    { "thing": "blue_key", "days": ["tue"], "at": [13, -33.4], "reach": 3.2 }
+  ],
+  "water": { "fish": 5, "driftwood": 3, "sea_glass": 2, "shell": 2, "odd_boot": 1 },
+  "door": [8.9, 0, -13.2],
+  "slots": [
+    { "id": "shelf1", "kind": "shelf", "at": [-2.72, 1.42, -0.55], "face": 1.5708 },
+    { "id": "shelf2", "kind": "shelf", "at": [-2.72, 1.42, 0.0], "face": 1.5708 },
+    { "id": "shelf3", "kind": "shelf", "at": [0.15, 1.02, -2.3], "face": 0 },
+    { "id": "wall1", "kind": "wall", "at": [-1.75, 1.75, -2.44], "face": 0 },
+    { "id": "wall2", "kind": "wall", "at": [1.35, 1.75, -2.44], "face": 0 },
+    { "id": "floor1", "kind": "floor", "at": [-0.9, 0, -1.2], "face": 0.3 },
+    { "id": "floor2", "kind": "floor", "at": [0.4, 0, 0.5], "face": 0 }
+  ],
+  "stray": { "kind": "cat", "sits": [7.4, 0, -53.9, 0], "hides": [-7, 0, -52.6], "near": "cat_near", "days": ["mon", "tue"] },
+  "finds": { "count": 16, "kinds": { "driftwood": 5, "sea_glass": 4, "wool": 4, "shell": 3, "flower": 3 } }
+}
