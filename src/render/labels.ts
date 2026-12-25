@@ -95,7 +95,8 @@ export class Labels {
 
   begin(): void { this.used.clear(); this.asks = []; }
 
-  end(): void {
+  end(none = false): void {
+    if (none) { this.asks = []; this.used.clear(); }
     const how = pickLabels(this.asks.map((q) => q.a));
     for (const q of this.asks) {
       const h = how.get(q.id);

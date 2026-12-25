@@ -11,7 +11,7 @@ import type { Vec3 } from '../sim/types';
 import type { ViewPlayer, ViewState } from '../sim/view';
 import { getGear, isPetKind, stampUnlocksOf } from '../sim/content';
 import { getQuestDef, type QuestBook } from '../sim/quests';
-import { addPlayer, beginDay, braced, breakables, liveStrips, createWorld, isOut, petTarget, removePlayer, setCourier, setParcels, syncPets, TICK_RATE, update, type CourierInfo, type World, type WorldEvent } from '../sim/world';
+import { addPlayer, beginDay, braced, breakables, liveStrips, createWorld, isOut, petTarget, removePlayer, setCourier, setParcels, syncPets, TICK_RATE, update, type CourierInfo, type Tricks, type World, type WorldEvent } from '../sim/world';
 import { InputQueue } from './inputQueue';
 import {
   decodeInputs, encodeSnapshot, isReliableMsg, packetKind, PROTOCOL_VERSION, SNAPSHOT_EVERY,
@@ -66,7 +66,7 @@ export class HostSession implements Session {
     const info = courierInfo(p);
     if (this.started) { delete info.stamps; delete info.snacks; }
     setCourier(this.world, 0, info);
-    if (this.started) syncPets(this.world, 0, (p.pets ?? []).filter(isPetKind));
+    if (this.started) syncPets(this.world, 0, (p.pets ?? []).filter(isPetKind), cleanTricks(p.tricks));
     if (this.transport) this.sendAll({ t: 'roster', roster: [...this.roster] });
   }
 
@@ -136,7 +136,7 @@ export class HostSession implements Session {
         const info = courierInfo(prof);
         // Mid-day only gear and pets change (the book in play keeps its in-day picks); between days the whole profile applies.
         setCourier(this.world, id, this.started ? { gear: prof.gear ?? [], ...(info.free !== undefined ? { free: info.free } : {}) } : info);
-      } if (this.started) syncPets(this.world, id, (prof.pets ?? []).filter(isPetKind)); }
+      } if (this.started) syncPets(this.world, id, (prof.pets ?? []).filter(isPetKind), cleanTricks(prof.tricks)); }
       this.sendAll({ t: 'roster', roster: [...this.roster] });
       return;
     }
@@ -226,7 +226,7 @@ export class HostSession implements Session {
         uid: c.uid, holder: c.holder, holder2: c.holder2, delivered: c.delivered, flying: c.flying, pet: c.pet, ...(c.bag ? { bag: true } : {}), ...(c.pouch ? { pouch: true } : {}), ...(c.stack ? { stack: true } : {}), ...(c.pass ? { pass: true } : {}), ...(c.pet || c.bag ? { petOf: c.petOf ?? 0 } : {}), ...(c.pet && c.petSlot ? { petSlot: c.petSlot } : {}), cart: c.cart, withSender: c.withSender, condition: c.condition,
         temperature: c.temperature, pos: c.pos,
       })),
-      pets: s.pets.map((pet) => ({ owner: pet.owner, slot: pet.slot, pos: pet.pos, facing: pet.facing, moving: Math.hypot(pet.vel.x, pet.vel.z) > 0.3, ...(isOut(pet) ? { out: true } : {}), ...(pet.frog ? { frog: true } : {}), ...(petTarget(s, pet) ? { to: petTarget(s, pet) } : {}) })),
+      pets: s.pets.map((pet) => ({ owner: pet.owner, slot: pet.slot, kind: pet.kind, pos: pet.pos, facing: pet.facing, moving: Math.hypot(pet.vel.x, pet.vel.z) > 0.3, ...(isOut(pet) ? { out: true } : {}), ...(pet.frog ? { frog: true } : {}), ...(petTarget(s, pet) ? { to: petTarget(s, pet) } : {}) })),
       broken: breakables(this.world.level).flatMap((b, i) => (s.broken[b.breakable!] !== undefined ? [i] : [])),
       strips: liveStrips(s),
       wild: this.wild(),
@@ -278,6 +278,9 @@ const sanitizeFree = (f: NonNullable<Profile['free']>): NonNullable<Profile['fre
   slots: Math.max(0, Math.min(FREE.slots, Math.round(Number(f.slots) || 0))),
   ...(f.snacks ? { snacks: strList(f.snacks, POCKETS).filter((id) => isSnack(id)) } : {}),
 });
+/** M41: tricks as a profile sends them: animals the game knows, never their own trick. */
+export const cleanTricks = (x: unknown): Tricks =>
+  (x && typeof x === 'object' ? Object.fromEntries(Object.entries(x).filter(([k, t]) => isPetKind(k) && isPetKind(t) && k !== t)) : {});
 const sanitize = (p: Partial<Profile> | undefined): Profile => {
   const look: Record<string, string> = {};
   if (p?.look && typeof p.look === 'object') {
@@ -286,7 +289,7 @@ const sanitize = (p: Partial<Profile> | undefined): Profile => {
   return {
     rank: Math.max(1, Math.min(MAX_RANK, Math.round(Number(p?.rank) || MAX_RANK))),
     rankTest: Boolean(p?.rankTest), look, unlocks: strList(p?.unlocks, 64),
-    gear: strList(p?.gear, 16).filter((g) => getGear(g)), pets: [...new Set(strList(p?.pets, 8).filter(isPetKind))],
+    gear: strList(p?.gear, 16).filter((g) => getGear(g)), pets: [...new Set(strList(p?.pets, 8).filter(isPetKind))], tricks: cleanTricks(p?.tricks),
     questsDone: strList(p?.questsDone, 128).filter((q) => getQuestDef(q)),
     ...(p?.free && typeof p.free === 'object' ? { free: sanitizeFree(p.free) } : {}),
   };
@@ -296,6 +299,6 @@ const sanitize = (p: Partial<Profile> | undefined): Profile => {
 const courierInfo = (p: Profile | undefined): CourierInfo =>
   p ? {
     rank: p.rank, look: p.look ?? {}, unlocked: stampUnlocksOf(p.unlocks ?? []), gear: p.gear ?? [], questsDone: p.questsDone ?? [],
-    ...(p.round ? { courier: p.round.courier, stamps: p.round.stamps, skills: p.round.skills, snacks: p.round.snacks ?? [] }
+    ...(p.round ? { courier: p.round.courier, stamps: p.round.stamps, skills: p.round.skills, snacks: p.round.snacks ?? [], ...(p.round.talents ? { talents: p.round.talents } : {}) }
       : p.free ? { courier: '', stamps: simStamps(p.free), ...(p.free.snacks ? { snacks: p.free.snacks } : {}), free: { couriers: p.free.couriers, owned: p.free.stamps, equipped: p.free.equipped, slots: p.free.slots } } : { courier: '' }),
   } : {};

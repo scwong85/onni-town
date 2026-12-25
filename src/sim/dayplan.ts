@@ -14,6 +14,7 @@ import { planSchedule, type Stop } from './routines';
 import { trophyBoxes, type Trophy } from './trophies';
 import { BEACHES, BLACK_SEAL, BOTTLE_STORIES, CHALLENGES, planHappenings, planShift, SEAL, TREASURE_COINS, type PlannedHappening } from './surprises';
 import { pickGiftGivers, planFinds, type PlannedFind } from './home';
+import type { Cast, Stage } from './stage';
 
 export type Weather = 'clear' | 'fog' | 'snow' | 'gale';
 export type DayEvent = 'none' | 'market' | 'bridge' | 'lanterns' | 'lantern_market' | 'kites' | 'ice_fair';
@@ -91,7 +92,7 @@ export interface PlannedParcel {
   /** A message in a bottle: which story its note tells (surprises.json). */
   story?: number;
   /** A letter of story mode: it stays in the bag until its courier decides what to do with it. */
-  letter?: { id: string; name: string };
+  letter?: { id: string; name: string; /** Nobody knows who it is for yet: what is on the envelope. */ hint?: string };
 }
 
 /** Tip multiple per parcel tier (M17). */
@@ -169,6 +170,9 @@ export interface RoundDay {
 export const FAR_DUE_SECONDS = 120;
 
 /** Everything about a day that the seed decides. Plain data: the host sends it to guests as is. */
+/** Something put in the way for a day of a story: `pos` is the middle of its top. */
+export interface StoryBlock { /** `tide` is water that comes in while a countdown runs: nothing to stand on. */ kind: 'crate' | 'raft' | 'skiff' | 'pole' | 'plank' | 'stone' | 'tide'; pos: [number, number, number]; size: [number, number, number] }
+
 export interface DayPlan {
   /** M32: the district the day dawns in and where couriers stand (a respawn, a join and the first frame use it); absent: the Harbour spawn. */
   start?: { district: string; pos: [number, number, number] };
@@ -193,7 +197,9 @@ export interface DayPlan {
   /** Stamp drafts happen (off for the fixed test days). */
   drafts: boolean;
   /** A day of story mode; without a clock, only the courier (or the story) ends it. */
-  story?: { clock: boolean };
+  story?: { clock: boolean; /** The day is somewhere else, under this name. */ place?: string; /** The light has turned to evening. */ late?: boolean; /** A cut scene, and the things it left standing. */ stage?: Stage; /** The faces of the talk going on. */ cast?: Cast;
+    /** Things to run and jump over, only today. */ blocks?: StoryBlock[];
+    /** How far the tide is in, 0 to 1 (days with a `tide` block). */ tide?: number; };
   /** F2: today is a Festival (free play). */
   festival?: { id: string; name: string };
   /** Pets that came along today, one per courier at most (M13). */
@@ -292,7 +298,7 @@ export function starterDay(R: RoundDay, open: readonly string[]): RoundDay {
   return { ...R, focus: limit, limit };
 }
 
-export interface DayPet { owner: number; kind: PetKind; /** The evening at home: how well bonded this pet is (0 to 5); a bonded pet walks a little faster. */ bond?: number }
+export interface DayPet { owner: number; kind: PetKind; /** M41: the animal whose trick this one has learned. */ trick?: PetKind; /** The evening at home: how well bonded this pet is (0 to 5); a bonded pet walks a little faster. */ bond?: number }
 
 /** Districts the given rank opens (the Harbour is always open). A region also needs its route restored (M15). */
 export const openDistricts = (rank: number, level: Level = baseLevel, restored: readonly string[] = []): string[] =>
@@ -323,7 +329,8 @@ export function planDay(o: PlanOptions, level: Level = baseLevel): DayPlan {
   // makes a townsperson available everywhere. Their own random stream, so nothing else about the day shifts.
   const ferry = mulberry32(hashSeed(o.seed, 0xfe44));
   for (const n of npcDefs) if (n.visitor && !restored.includes(`visitor:${n.id}`) && ferry() < VISITOR_CHANCE) restored.push(`visitor:${n.id}`);
-  const weather = o.weather ?? pickWeighted(rng, WEATHERS, (w) => (w === 'clear' ? 4 : 2));
+  // M41: some challenges bring their own weather.
+  const weather = (taskDef(o.task)?.challenge ? taskDef(o.task)!.weather : undefined) ?? o.weather ?? pickWeighted(rng, WEATHERS, (w) => (w === 'clear' ? 4 : 2));
   const intro = !o.round && o.intro !== undefined ? INTRO[o.intro] : undefined;
   // Intro days (M29): no event, or the day's own; the bridge only once Old Town is open (else a quiet day). The roll
   // is drawn whenever no event is given (so an intro day's mail matches the same day without the intro).
@@ -344,6 +351,8 @@ export function planDay(o: PlanOptions, level: Level = baseLevel): DayPlan {
   if (R?.startPref) {
     if (R.day <= EARLY_DAYS) startD = R.day === 1 ? 'harbour' : R.limit?.find((d) => d !== 'harbour') ?? 'harbour';
     else startD = R.startPref.find((d) => open.includes(d) && canReach(d)) ?? 'harbour';
+  } else if (taskDef(o.task)?.from) {
+    startD = 'harbour'; // M41: this challenge says itself where it begins (`start`, below)
   } else if (!o.round && !intro && !o.festival && (o.dayNumber ?? 1) > 5) {
     const cands = open.filter((d) => d !== 'harbour');
     const rr = mulberry32(hashSeed(o.seed, 0x5747));
@@ -568,6 +577,7 @@ export function planDay(o: PlanOptions, level: Level = baseLevel): DayPlan {
     schedule,
     stream: later,
     mailTarget: task?.challenge ? 0 : R ? R.mailTarget : 3 + players + Math.floor(((o.teamRank ?? MAX_RANK) - 1) / 2),
+    ...(task?.from ? { start: { district: task.district, pos: [...task.from] as [number, number, number] } } : {}),
     ...(rotating ? { start: { district: startD, pos: districtStart(startD, level.busStops) }, post: POST } : {}),
     ...(R ? { round: { ...R, focus: ring && R.generic ? [...ring] : [...R.focus], tierWeights: [...R.tierWeights] as RoundDay['tierWeights'] } } : {}),
     ...(o.festival ? { festival: { id: o.festival.id, name: o.festival.name } } : {}),
@@ -636,7 +646,7 @@ export function fixedPlan(seed: number, ids: readonly string[], rng: () => numbe
   };
 }
 
-type BoxPlan = Pick<DayPlan, 'weather' | 'event'> & Partial<Pick<DayPlan, 'open' | 'shortcuts' | 'restored' | 'schedule' | 'round' | 'trophies'>>;
+type BoxPlan = Pick<DayPlan, 'weather' | 'event'> & Partial<Pick<DayPlan, 'open' | 'shortcuts' | 'restored' | 'schedule' | 'round' | 'trophies' | 'story'>>;
 
 /**
  * Extra colliders for the day: ice on the canal, festival stalls, bridge barriers, the walls of closed
@@ -659,6 +669,7 @@ export function planBoxes(plan: BoxPlan, level: Level = baseLevel): Box[] {
   for (const id of plan.shortcuts ?? []) for (const b of level.shortcuts[id]?.boxes ?? []) out.push(b);
   for (const id of plan.restored ?? []) for (const b of level.projectBoxes[id] ?? []) out.push(b);
   out.push(...trophyBoxes(plan.trophies ?? []));
+  for (const b of plan.story?.blocks ?? []) if (b.kind !== 'tide') out.push({ pos: [b.pos[0], b.pos[1] - b.size[1] / 2, b.pos[2]], size: b.size, color: '#000000', hidden: true });
   if (plan.weather === 'snow') out.push({ pos: [0, -0.55, -29], size: [100, 0.5, 14], color: '#e8f4fb', mat: 'ice' });
   // R2: "the winter the ice was good": on a snow day the sea freezes between the Skerries and across the strait, so they can be walked to.
   if (plan.weather === 'snow') for (const z of regionIce(plan.open ?? [])) out.push({ pos: z.pos, size: z.size, color: '#e8f4fb', mat: 'ice' });

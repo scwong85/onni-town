@@ -1,5 +1,6 @@
+import type { StampEffect } from '../sim/stamps';
 import type { TaskState } from '../sim/tasks';
-import { PET_KINDS } from '../sim/content';
+import { PET_KINDS, type PetKind } from '../sim/content';
 import type { ViewWild } from '../sim/view';
 import { npcDefs, type Look } from '../sim/content';
 import type { InputFrame } from '../sim/input';
@@ -9,7 +10,7 @@ import type { DayPlan } from '../sim/dayplan';
 import type { QuestBook } from '../sim/quests';
 import type { DeliveryRecord, WorldEvent } from '../sim/world';
 
-export const PROTOCOL_VERSION = 38; // Leapfrog, Roll on and Stay up
+export const PROTOCOL_VERSION = 39; // M41: three more animals, tricks taught, and a pet's kind in the snapshot
 export const SNAPSHOT_EVERY = 3; // 60 Hz sim -> 20 Hz snapshots
 export const INPUT_REDUNDANCY = 3; // each input packet carries the last N frames
 
@@ -23,6 +24,8 @@ export interface Profile {
   gear?: string[];
   /** The pets who come along on the next day this courier starts (protocol v10: several; see petLimit). */
   pets?: string[];
+  /** M41: what those pets have learned: the learner's kind to its teacher's. */
+  tricks?: Record<string, string>;
   /** Equipped cosmetics. */
   look?: Look;
   /** Locked Stamps this courier has opened, as `stamp:<id>`. */
@@ -30,7 +33,7 @@ export interface Profile {
   /** Quests finished on earlier days (M14): which story step a townsperson offers. */
   questsDone?: string[];
   /** A round (M17, solo only; never sent by guests): the courier played, the Stamp book and skills bought. */
-  round?: { courier: string; stamps: string[]; skills: string[]; snacks?: string[] };
+  round?: { courier: string; stamps: string[]; skills: string[]; snacks?: string[]; talents?: StampEffect[] };
   /** F2 free play: the couriers hired, every Stamp owned, the ones equipped and the slots (the host checks the ids). */
   free?: { couriers: string[]; stamps: string[]; equipped: string[]; slots: number; /** M27: Snacks cooked at home (host and solo). */ snacks?: string[] };
 }
@@ -172,7 +175,7 @@ export interface SnapParcel {
 const WILD_BYTES = 11;
 
 /** M23c: `out` while on an errand or a pickup; `to`: the townsperson it is going to (a sender, then the recipient). */
-export interface SnapPet { owner: number; slot: number; pos: Vec3; facing: number; moving: boolean; out?: boolean; to?: string; /** Leapfrog: waiting ahead to be jumped off. */ frog?: boolean }
+export interface SnapPet { owner: number; slot: number; pos: Vec3; facing: number; moving: boolean; out?: boolean; to?: string; /** Leapfrog: waiting ahead to be jumped off. */ frog?: boolean; /** M41: what it is, so one won over or taken along mid-day is right on a guest's screen too. */ kind?: PetKind }
 
 export interface Snapshot {
   tick: number;
@@ -295,7 +298,7 @@ export function encodeSnapshot(s: Snapshot): ArrayBuffer {
     for (const n of [pet.pos.x, pet.pos.y, pet.pos.z]) { v.setInt16(o, q16(n)); o += 2; }
     const f = ((pet.facing + Math.PI) / (2 * Math.PI)) % 1;
     v.setUint16(o, Math.round((f < 0 ? f + 1 : f) * 65535)); o += 2;
-    v.setUint8(o++, (pet.moving ? 1 : 0) | (pet.out ? 2 : 0) | (pet.frog ? 4 : 0));
+    v.setUint8(o++, (pet.moving ? 1 : 0) | (pet.out ? 2 : 0) | (pet.frog ? 4 : 0) | ((pet.kind ? PET_KINDS.indexOf(pet.kind) + 1 : 0) << 3));
     v.setUint8(o++, pet.to ? npcIndex(pet.to) + 1 : 0);
   }
   v.setUint8(o++, broken.length);
@@ -405,7 +408,7 @@ export function decodeSnapshot(buf: ArrayBuffer): Snapshot {
     for (let k = 0; k < 3; k++) { n.push(v.getInt16(o) / POS_SCALE); o += 2; }
     const facing = (v.getUint16(o) / 65535) * 2 * Math.PI - Math.PI; o += 2;
     const pf = v.getUint8(o++), to = v.getUint8(o++);
-    pets.push({ owner, slot, pos: { x: n[0]!, y: n[1]!, z: n[2]! }, facing, moving: (pf & 1) !== 0, ...(pf & 2 ? { out: true } : {}), ...(pf & 4 ? { frog: true } : {}), ...(to ? { to: npcDefs[to - 1]?.id } : {}) });
+    pets.push({ owner, slot, pos: { x: n[0]!, y: n[1]!, z: n[2]! }, facing, moving: (pf & 1) !== 0, ...(pf & 2 ? { out: true } : {}), ...(pf & 4 ? { frog: true } : {}), ...(pf >> 3 ? { kind: PET_KINDS[(pf >> 3) - 1]! } : {}), ...(to ? { to: npcDefs[to - 1]?.id } : {}) });
   }
   const broken: number[] = [];
   const nb = o < buf.byteLength ? v.getUint8(o++) : 0;

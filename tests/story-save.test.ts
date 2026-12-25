@@ -4,7 +4,7 @@ import { freshSave, SAVE_VERSION } from '../src/save/types';
 import { resetFreePlay } from '../src/save/save';
 import { emptyFree } from '../src/sim/free';
 import { playBot } from '../src/sim/storycheck';
-import { fitSlot, learnSkill, newStory, pointsLeft, skillTree, type StoryContent } from '../src/sim/story';
+import { fitSlot, learnSkill, newStory, pointsLeft, skillTree, type StoryContent, type StoryState } from '../src/sim/story';
 import demoData from '../src/data/story/demo.json';
 
 const demo = demoData as unknown as StoryContent;
@@ -18,7 +18,7 @@ describe('save v28: story mode', () => {
     const before = migrate({ ...json(rich()), version: SAVE_VERSION });
     const after = migrate({ ...rest, version: 27 });
     expect(after).toEqual({ ...before, story: {} });
-    expect(after).toMatchObject({ version: 28, coins: 321, rank: 4, story: {} });
+    expect(after).toMatchObject({ version: SAVE_VERSION, coins: 321, rank: 4, story: {} });
   });
 
   it('a story in the save comes back as it was, at any point of it', () => {
@@ -36,8 +36,16 @@ describe('save v28: story mode', () => {
       expect(migrate(json({ ...rich(), story: { demo: broken, second: { ...good, story: 'second' } } }))).toEqual(migrate(json({ ...rich(), story: { second: { ...good, story: 'second' } } })));
     }
     for (const broken of [undefined, null, [], 'x', 3]) expect(migrate({ ...json(rich()), story: broken })).toEqual(migrate(json(rich())));
-    const odd = migrate(json({ ...rich(), story: { demo: { ...good, trust: { aino_baker: 99, x: 'y' }, facts: { a: 1 }, letters: { note: { at: 'lost' } }, points: -4, skills: 'all' } } }));
+    const odd = migrate(json({ ...rich(), story: { demo: { ...good, trust: { aino_baker: 99, x: 'y' }, facts: { a: 1 }, letters: { note: { at: 'lost' } }, points: -4, xp: -1, skills: { legs: 0, dash: 'x' } } } }));
     expect(odd.story.demo).toEqual({ ...good, trust: { aino_baker: 3 } });
+  });
+
+  it('v29: a skill from before is its first rank, and the days played count as experience', () => {
+    const old = { ...json(newStory(demo, 5)), n: 3, skills: ['double_jump'], points: 2 } as Record<string, unknown>;
+    delete old.xp;
+    const got = migrate({ ...json(rich()), version: 28, story: { demo: old, bad: null } });
+    expect(got.story.demo).toMatchObject({ n: 3, points: 2, xp: 300, skills: { double_jump: 1 } });
+    expect(Object.keys(got.story)).toEqual(['demo']);
   });
 
   it('resetting free play leaves the story alone', () => {
@@ -47,11 +55,11 @@ describe('save v28: story mode', () => {
 
   it('a slot is made to fit a story that has changed since: what is gone is dropped, and skills never outrun the points', () => {
     const tree = skillTree('ronja');
-    let s = { ...newStory(demo, 5), points: 2 };
-    s = learnSkill(tree, learnSkill(tree, s, 'double_jump'), 'dash');
-    expect(s.skills).toEqual(['double_jump', 'dash']);
-    const fit = fitSlot(demo, { ...s, points: 1, facts: { missing: { from: '', n: 1 }, old_fact: { from: '', n: 1 } }, seen: { morning: 1, gone: 1 }, letters: { gone: { at: 'bag' } } })!;
-    expect(fit.skills).toEqual(['double_jump']);
+    let s: StoryState = { ...newStory(demo, 5), points: 3 };
+    for (const id of ['legs', 'legs', 'double_jump']) s = learnSkill(tree, s, id);
+    expect(s.skills).toEqual({ legs: 2, double_jump: 1 });
+    const fit = fitSlot(demo, { ...s, points: 1, skills: { ...s.skills, gone: 1 }, facts: { missing: { from: '', n: 1 }, old_fact: { from: '', n: 1 } }, seen: { morning: 1, gone: 1 }, letters: { gone: { at: 'bag' } } })!;
+    expect(fit.skills).toEqual({ legs: 1 });
     expect(pointsLeft(tree, fit)).toBe(0);
     expect(fit).toMatchObject({ facts: { missing: {} }, seen: { morning: 1 }, letters: {} });
     expect(Object.keys(fit.facts)).toEqual(['missing']);

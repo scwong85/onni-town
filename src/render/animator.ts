@@ -41,6 +41,8 @@ export class Animator {
   private still = 0;
   /** A throw being charged, 0..1 (Kai winds up). */
   charge = 0;
+  /** A mood tilts the head (character.ts `feel`). */
+  moodTilt = 0;
   /** The idle's own beat, 0..1 within its loop, for the props that follow it (Kai's ball). */
   idleBeat = 0;
   /** How far into the idle the courier is (0: walking). */
@@ -148,7 +150,7 @@ export class Animator {
     ease(r.armR, armR, spreadR);
     r.root.rotation.z += (sway - r.root.rotation.z) * k;
     if (r.root.rotation.y !== undefined) r.root.rotation.y += (twist - r.root.rotation.y) * k;
-    if (r.head) { r.head.rotation.z += (headTilt - r.head.rotation.z) * k; r.head.rotation.x = headNod; }
+    if (r.head) { r.head.rotation.z += (headTilt + this.moodTilt - r.head.rotation.z) * k; r.head.rotation.x = headNod; }
     if (r.scarf) r.scarf.rotation.x = 0.15 + run * 0.55 + Math.sin(this.clock * 7 + this.t) * 0.08 * (0.4 + run);
   }
 

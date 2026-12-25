@@ -9,7 +9,7 @@ import { InputManager } from './input';
 import { isTouchDevice, TouchControls, touchOrbit } from './input/touch';
 import { createFixedLoop } from './loop';
 import { GuestSession } from './net/guest';
-import { HostSession } from './net/host';
+import { cleanTricks, HostSession } from './net/host';
 import { createTransport } from './net/create';
 import type { Profile } from './net/protocol';
 import type { Session } from './net/session';
@@ -22,13 +22,13 @@ import { showChallenges } from './ui/challenges';
 import { taskDef } from './sim/tasks';
 import { getStampDef } from './sim/stamps';
 import { collect, festivalFor, FREE } from './sim/free';
-import { applyDay, applyRoundDay, meetAnimal, nameAnimal, addPostmark, recordOuting, finishRound, recordEventSeen, storyDue, loadSave, pityDue, lookOf, petCap, petsOf, resetFreePlay, unlocksOf, writeSave, type DaySummary, type PlayerSave } from './save/save';
+import { applyDay, applyRoundDay, meetAnimal, nameAnimal, addPostmark, recordOuting, finishRound, recordEventSeen, storyDue, loadSave, pityDue, lookOf, petCap, petsOf, resetFreePlay, tricksOf, unlocksOf, writeSave, type DaySummary, type PlayerSave } from './save/save';
 import { addMaterials, bondHas, bondLevels, emptyHome, fetchWish, getMaterial, pinnedProject, stillNeeds } from './sim/home';
 import { icon } from './ui/icons';
 import { districtLabel } from './ui/places';
 import { homeRoomInfo, setHomeRoom, setPetStage, showHome } from './ui/home';
 import { courierTheme, dayOutcome, localTip, newRun, openShop, ROUND, roundPlanOptions, runPets, setStory, settleDay, takeDawnKeepsake, takeDawnPick, takeDawnSafety, type RunState } from './sim/round';
-import { RoundBar, setCourierPortraits, setDresser, showBriefing, showDawnKeepsake, showDawnPick, showNewRun, showRoundEnd, showRoundResults, showRoundLog, showRoundShop, showTitle, showWardrobe, type Closable } from './ui/round';
+import { TITLE_STORY, RoundBar, setCourierPortraits, setDresser, showBriefing, showDawnKeepsake, showDawnPick, showNewRun, showRoundEnd, showRoundResults, showRoundLog, showRoundShop, showTitle, showWardrobe, type Closable } from './ui/round';
 import { setStage } from './ui/wardrobe';
 import { isPetKind, type PetKind, type ShopId } from './sim/content';
 import { ShopPanel } from './ui/shop';
@@ -41,7 +41,7 @@ import { initPhysics } from './sim/physics';
 import { hashSeed, MAX_RANK, perksFor, stampDefs, type Perks } from './sim/stamps';
 import type { ViewState } from './sim/view';
 import { districtAt, level as baseLevel, regionMusic } from './sim/level';
-import { animalDef } from './sim/animals';
+import { animalDef, pageFull } from './sim/animals';
 import type { DeliveryRecord } from './sim/world';
 import { breakables, createWorld, letterboxOf, perksOf, smashAhead, teleportPlayer, TICK_DT, TICK_RATE, openShops, townNow, type WorldEvent } from './sim/world';
 import { bottleStories, FIND_CHIME, findsLying, nearestFind } from './sim/finds';
@@ -132,7 +132,7 @@ const isGuest = Boolean(roomParam) && !(e2e && params.get('host') === '1');
  * `?mode=endless` (the older browser tests).
  */
 /**
- * Story mode, still being built: only `?story=<id>` opens it, and only then are its text, rules and screens fetched.
+ * Story mode: `?story=<id>` opens it (the title's Story button goes there), and only then are its text, rules and screens fetched.
  * Solo only: with a room in the link it says so.
  */
 const stories = import.meta.glob<{ default: unknown }>('./data/story/*.json');
@@ -158,6 +158,7 @@ async function boot() {
   }
   await initPhysics();
   let story: StoryMode | null = null;
+  let storyText: StoryContent | null = null;
 
   let save: PlayerSave = loadSave();
   const playerName = (params.get('name') || save.name || 'Courier').slice(0, 20);
@@ -176,7 +177,7 @@ async function boot() {
     }
     : {
       // F2: free play keeps a persistent book; Stamps that stories unlocked join the pool like a round's.
-      rank: s.rank, rankTest: s.rankTest, look: lookOf(s), unlocks: unlocksOf(s), gear: [...s.gear], pets: petsOf(s),
+      rank: s.rank, rankTest: s.rankTest, look: lookOf(s), unlocks: unlocksOf(s), gear: [...s.gear], pets: petsOf(s), tricks: tricksOf(s),
       questsDone: [...s.quests.done],
       free: { couriers: [...s.free.couriers], stamps: [...s.free.stamps], equipped: [...s.free.equipped], slots: FREE.slots, snacks: [...s.home.snacks] },
     });
@@ -192,6 +193,8 @@ async function boot() {
     guest = new GuestSession(transport, { name: playerName, now: () => performance.now(), profile: profileOf(save) });
     session = guest;
   } else {
+    // A story's own people are in the town from the start, so they have to be known before it is built.
+    if (storyMode) { storyText = (await storyFile!()).default as StoryContent; (await import('./sim/story')).openBook(storyText); }
     const world = await createWorld(seedFor(dayNumber), 1, { dayLength: roundMode ? roundLength : dayLength, parcels: fixed ? parcelIds : ['cake'] });
     host = new HostSession(world, { name: playerName, profile: profileOf(save) });
     session = host;
@@ -219,7 +222,7 @@ async function boot() {
       teamRank: Math.max(1, ...profiles.map((p) => p.profile.rank)),
       // Everyone brings the pets they chose (M13), as many as their rank and harness allow.
       pets: profiles.flatMap((p) => (p.profile.pets ?? []).filter(isPetKind).slice(0, petCap(p.profile.rank, p.profile.gear ?? [], p.profile.free?.couriers))
-        .map((kind) => ({ owner: p.id, kind }))),
+        .map((kind) => ({ owner: p.id, kind, ...(cleanTricks(p.profile.tricks)[kind] ? { trick: cleanTricks(p.profile.tricks)[kind]! } : {}) }))),
       trophies: save.meta.trophies,
       // M38: today may hold an animal you have not met, and the right one along pays a star.
       ...(wildOn ? { known: Object.keys(save.animals) as PetKind[], paws: true } : {}),
@@ -482,6 +485,7 @@ async function boot() {
       toggle: (i: number, on: boolean) => renderer.toggle(i, on),
       shadows: (on: boolean) => renderer.shadows(on),
       courierInfo: (id?: number) => renderer.courierInfo(id ?? session.localId),
+      moodOf: (npcId: string) => renderer.moodOf(npcId),
       petInfo: () => renderer.petInfo(),
       /** M27: a pet on its own little stage in `canvas` (the Home pets tab's view; for screenshots). */
       petStage: (cv: HTMLCanvasElement, kind: PetKind, courier = 'wilma', slot = 0) => renderer.petStage(cv, kind, courier, slot),
@@ -498,7 +502,7 @@ async function boot() {
       /** Streamed regions (M15): state per region and GPU memory. */
       regions: () => renderer.regions(),
       set onTick(f: (() => void) | null) { onTick = f; },
-      camera: () => ({ yaw: renderer.follow.yawTarget, free: renderer.follow.free, locked: document.pointerLockElement === canvas }),
+      camera: () => ({ talking: renderer.follow.talking, eye: renderer.follow.camera.position.toArray(), yaw: renderer.follow.yawTarget, free: renderer.follow.free, locked: document.pointerLockElement === canvas }),
       device: () => input.lastDevice,
       /** Graphics PR 3: post a note as the game would, and where the local courier is on screen. */
       notify: (html: string, ms?: number, priority?: 'critical' | 'normal' | 'low', merge?: string) => hud.toast(html, ms, priority, merge),
@@ -534,6 +538,7 @@ async function boot() {
   const situationOf = (state: ViewState): Situation => {
     if (!session.started) return 'title';
     if (roundScreen === 'shop') return 'shop';
+    if (story?.chasing) return 'chase';
     if (roundScreen === 'title') return 'title';
     if (state.day.phase === 'ended') return 'night';
     if (shop.isOpen) return 'shop';
@@ -630,11 +635,15 @@ async function boot() {
     const along = state.pets.filter((q) => q.owner === session.localId).map((q) => q.kind);
     if (!along.length || !state.plan) return;
     if (record.paws) hud.toast(`🐾 Just the right paws! <b>+1 ★</b> <span class="muted">${(save.animals[record.paws]?.name || getPetDef(record.paws).name)}</span>`, 2600);
-    const npc = baseLevel.npcs.find((n) => n.id === record.npcId);
+    const npc = baseLevel.npcs.find((n) => n.id === record.npcId), before = save.animals;
     persist(recordOuting(save, along, {
       day: state.plan.round ? state.plan.round.day : dayNumber, weather: state.plan.weather, golden: record.golden,
       district: npc ? districtAt(npc.pos[0], npc.pos[2]) : 'harbour', what: getParcelDef(record.defId).name, to: getNpcDef(record.npcId).name,
-    }, record.paws));
+    }, record.taught ? undefined : record.paws));
+    // M41: a page just filled: that animal can teach now.
+    for (const k of new Set(along)) if (save.animals[k] && pageFull(save.animals[k]!) && !(before[k] && pageFull(before[k]!))) {
+      hud.toast(`📖 ${save.animals[k]!.name || getPetDef(k).name}'s page is full! <span class="muted">It can teach another animal its trick: see the field book.</span>`, 4500);
+    }
   };
   const saveDay = (state: ViewState) => {
     if (saved || fixed || storyMode || !state.plan) return;
@@ -721,7 +730,7 @@ async function boot() {
     try { setCourierPortraits(renderer.portraits()); } catch (err) { console.warn('courier portraits', err); }
     try { setDresser((c, l) => renderer.dressed(c, l)); } catch (err) { console.warn('try-on', err); }
     show(showTitle({
-      save, onNew: newRunScreen, onFreePlay: () => { location.href = `${menuUrl()}?mode=endless`; }, onResetFree: () => { persist(resetFreePlay(save)); toTitle(); }, onSettings: settings.toggle, onHelp: () => { showTutorial(input.lastDevice); },
+      save, onNew: newRunScreen, onStory: () => { location.href = `${menuUrl()}?story=${TITLE_STORY}`; }, onFreePlay: () => { location.href = `${menuUrl()}?mode=endless`; }, onResetFree: () => { persist(resetFreePlay(save)); toTitle(); }, onSettings: settings.toggle, onHelp: () => { showTutorial(input.lastDevice); },
       onWardrobe: () => show(showWardrobe(save, persist, toTitle), 'title'),
       // M27: the house from the title: craft and arrange any time (no evening points needed).
       onHome: () => {
@@ -826,9 +835,8 @@ async function boot() {
   }
 
   let last = performance.now();
-  if (storyMode && host) {
-    const [{ openStory }, text] = await Promise.all([import('./ui/story'), storyFile!()]);
-    const content = text.default as StoryContent;
+  if (storyText && host) {
+    const { openStory } = await import('./ui/story'), content: StoryContent = storyText;
     story = openStory({
       content, host, hud, saved: save.story[content.id],
       keep: (s) => persist({ ...save, story: { ...save.story, [content.id]: s } }),
@@ -859,7 +867,7 @@ async function boot() {
     renderer.follow.orbit(-input.padLook.x * 2.6 * dt, -input.padLook.y * 1.6 * dt);
 
     let alpha = 1;
-    if (session.started) alpha = loop.advance(Math.min(MAX_CATCH_UP, elapsed));
+    if (session.started) alpha = loop.advance(Math.min(MAX_CATCH_UP, elapsed) * (story?.pace(dt) ?? 1));
     else if (host && input.sample(0, 0).buttons & Button.INTERACT) morning.start();
     session.frame(now, dt * 1000);
 
@@ -900,7 +908,7 @@ async function boot() {
     if (questFrame % 3 === 0 || map.isBoard) map.update(state, session.localId, questMarks.marks, questMarks.spots);
     if (touch) { const show = session.started && state.day.phase === 'playing'; if ((mapBtn.style.display !== 'none') !== show) mapBtn.style.display = show ? '' : 'none'; }
     questLog.update(state, session.localId, save, session.started && state.day.phase === 'playing' && Boolean(state.plan?.drafts) && (!state.plan?.round || Boolean(state.plan.favour)));
-    story?.frame(input.lastDevice);
+    story?.frame(input.lastDevice, renderer.project);
     // Siri's Stay up: you hear each touch, a step higher every time.
     const upNow = state.players.find((q) => q.id === session.localId)?.up ?? 0;
     if (upNow > upWas) { stepUp(upNow); buzz('pickup'); }
@@ -973,7 +981,7 @@ async function boot() {
     renderer.setChainGlow(hud.chainFull);
     // M38: once a day, what people have noticed about an animal that is out in this weather.
     if (state.plan?.wild?.length && hinted !== state.plan.seed) {
-      const a = animalDef(state.plan.wild[0]!);
+      const a = animalDef(state.plan.wild[state.plan.seed % state.plan.wild.length]!); // M41: any of them, so the newer ones are heard of too
       if (a) { hinted = state.plan.seed; window.setTimeout(() => hud.toast(`🐾 ${a.hint}`, 6000), 2500); }
     }
     {
@@ -989,6 +997,7 @@ async function boot() {
       trackBlind(state, session.localId, Boolean(k?.blindPost), townNow(baseLevel, state.plan, state.tick / TICK_RATE, state.day.dayLength).posOf);
     }
     music.setSwell(hud.chainFull && state.day.phase === 'playing');
+    music.setHush(Boolean(story?.slow));
     music.update(state, dt, situationOf(state));
     roundBar.update(roundMode ? run : null, state.deliveries.filter((d) => d.playerId === session.localId).reduce((a, d) => a + d.warmth, 0), session.started && state.day.phase === 'playing' && roundScreen === null);
 

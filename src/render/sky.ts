@@ -6,7 +6,7 @@ const mix = (out: THREE.Color, a: string, b: string, k: number) => out.set(a).le
 
 const VERT = `varying vec3 vDir; void main(){ vDir = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }`;
 const FRAG = `
-uniform vec3 uTop; uniform vec3 uHorizon; uniform vec3 uSun; uniform vec3 uSunDir; uniform float uDisc; uniform float uGlow; uniform float uNight; uniform vec3 uMoonDir;
+uniform vec3 uTop; uniform vec3 uHorizon; uniform vec3 uSun; uniform vec3 uSunDir; uniform float uDisc; uniform float uGlow; uniform float uNight; uniform vec3 uMoonDir; uniform vec3 uMistCol; uniform float uMist;
 varying vec3 vDir;
 void main(){
   vec3 d = normalize(vDir);
@@ -29,6 +29,7 @@ void main(){
   }
   float disc = smoothstep(0.9975, 0.9985, s) * uDisc;
   col = mix(col, uSun * 1.1, disc);
+  col = mix(col, uMistCol, uMist * (1.0 - 0.25 * h));
   gl_FragColor = vec4(col, 1.0);
 }`;
 
@@ -40,6 +41,7 @@ export function createSky(scene: THREE.Scene, hemi: THREE.HemisphereLight, sun: 
     uTop: { value: new THREE.Color() }, uHorizon: { value: new THREE.Color() }, uSun: { value: new THREE.Color() },
     uSunDir: { value: new THREE.Vector3(0, 1, 0) }, uDisc: { value: 0 }, uGlow: { value: 0 },
     uNight: { value: 0 }, uMoonDir: { value: new THREE.Vector3(-0.5, 0.45, -0.74).normalize() },
+    uMistCol: { value: new THREE.Color() }, uMist: { value: 0 },
   };
   const dome = new THREE.Mesh(
     new THREE.SphereGeometry(400, 24, 16),
@@ -49,6 +51,9 @@ export function createSky(scene: THREE.Scene, hemi: THREE.HemisphereLight, sun: 
   dome.frustumCulled = false;
   scene.add(dome);
   const fog = new THREE.Fog('#ffffff', 90, 330);
+  /** How much of a foggy day it is (0..1): the sky, the sea and the light go grey with the fog, or it glares like snow. */
+  let mist = 0;
+  const mistCol = new THREE.Color();
   scene.fog = fog;
   scene.background = null;
 
@@ -84,6 +89,15 @@ export function createSky(scene: THREE.Scene, hemi: THREE.HemisphereLight, sun: 
     sun.intensity = (a.sunI + (b.sunI - a.sunI) * k) * 0.72 * snowK;
     hemi.intensity = (a.hemiI + (b.hemiI - a.hemiI) * k) * 1.3 * snowK;
     fog.color.copy(uniforms.uHorizon.value);
+    uniforms.uMist.value = mist;
+    if (mist > 0) {
+      const hor = uniforms.uHorizon.value;
+      mistCol.copy(hor).lerp(c2.set('#9fb0b8'), 0.72);
+      mistCol.multiplyScalar(Math.min(1, 0.52 / Math.max(mistCol.r, mistCol.g, mistCol.b)));
+      fog.color.lerp(mistCol, mist);
+      uniforms.uMistCol.value.copyLinearToSRGB(mistCol); // the dome writes its colour as it is, the materials encode theirs
+      sun.intensity *= 1 - 0.35 * mist; hemi.intensity *= 1 - 0.12 * mist;
+    }
     const elev = THREE.MathUtils.degToRad(26 + 44 * Math.sin(Math.PI * Math.min(1, f)));
     const az = THREE.MathUtils.degToRad(35 + 110 * f);
     const dir = new THREE.Vector3(Math.cos(elev) * Math.sin(az), Math.sin(elev), Math.cos(elev) * Math.cos(az));
@@ -98,11 +112,13 @@ export function createSky(scene: THREE.Scene, hemi: THREE.HemisphereLight, sun: 
     dome, scene,
     /** The sun's direction (for the water's glint) and how far into the night it is (0..1). */
     get sunDir() { return uniforms.uSunDir.value; },
+    get mist() { return mist; },
+    get fog() { return fog; },
     get night() { return uniforms.uNight.value; },
     /** Fog distance multiplier (sea fog days pull it in). */
     /** Snow day: the white ground throws the light back, so the sun and sky are dimmed a little. */
     setSnowDay(on: boolean) { snowK = on ? 0.85 : 1; },
-    setFogScale(k: number) { fog.near = 90 * k; fog.far = 330 * k; },
+    setFogScale(k: number) { fog.near = 90 * k; fog.far = 330 * k; mist = 1 - THREE.MathUtils.smoothstep(k, 0.45, 0.6); },
     setStyle(s: StyleDef) { style = s; uniforms.uDisc.value = s.sunDisc ? 1 : 0; cloudMat.opacity = s.clouds.opacity; clouds.children.forEach((c, i) => { c.visible = i < s.clouds.count + 2; }); },
     /** Returns the glow (0..1) for windows and lanterns. */
     update(fraction: number, focus: THREE.Vector3, camera: THREE.Camera, dt: number): number {
@@ -129,6 +145,7 @@ export function createSky(scene: THREE.Scene, hemi: THREE.HemisphereLight, sun: 
       clouds.rotation.y += dt * 0.004;
       cloudMat.color.set(style.clouds.tint).lerp(c1.copy(uniforms.uHorizon.value), 0.35 * (a.glow + (b.glow - a.glow) * k));
       cloudMat.color.multiplyScalar(0.84); // under the bloom threshold too
+      if (mist > 0) cloudMat.color.lerp(mistCol, mist * 0.9);
       return a.glow + (b.glow - a.glow) * k;
     },
   };

@@ -30,7 +30,8 @@ for f in files:
     for p in data['props']:
         t, (x, y, z) = p['type'], p['pos']
         if t in POSTS:
-            found.append({'pos': [x, y + POSTS[t], z], 'kind': 'post'})
+            # The lighthouse is solid all the way up: its hook hangs on the side with the door.
+            found.append({'pos': [x, y + POSTS[t], z + (2.7 if t == 'fog_light' else 0)], 'kind': 'post'})
         elif t in HOUSES:
             box = next((c for c in data['colliders'] if abs(c['pos'][0] - x) < 0.3 and abs(c['pos'][2] - z) < 0.3 and c['size'][1] > 2), None)
             if not box:

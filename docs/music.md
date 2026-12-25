@@ -101,6 +101,7 @@ These three are **not downloaded yet**. Commons serves its audio from `upload.wi
 | Fog Point | A sailor's chant |
 | The Skerries | own track `skerries.ogg` (supplied 2026-12-14) |
 | Chinatown | own track `chinatown.ogg` (supplied 2026-12-14) |
+| A countdown in story mode | `chase.ogg` (CC0, OpenGameArt; 2026-12-24) |
 | Snow days | Snow Theme (slowed loop) |
 | Night / results | Hush Hamlet (loop) |
 

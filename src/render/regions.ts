@@ -36,6 +36,7 @@ interface Built {
   smoke: THREE.InstancedMesh | null;
   lamp: THREE.Object3D | null;
   beam: THREE.Object3D | null;
+  dark?: THREE.Object3D;
 }
 
 interface Slot {
@@ -59,6 +60,9 @@ const rectDist = (b: readonly number[], x: number, z: number) =>
 
 /** True when a point is within `pad` metres of any region (the town keeps its horizon hills out of the way). */
 export const nearRegion = (x: number, z: number, pad: number) => regions.some((r) => rectDist(r.bounds, x, z) < pad);
+
+/** Whether the place around the camera is still being built: a film keeps the picture black until it stands. */
+export const streaming = { busy: false };
 
 export class RegionStreamer {
   private slots: Slot[];
@@ -120,6 +124,7 @@ export class RegionStreamer {
       if (!s.jobs.length) { s.state = 'loaded'; s.silhouette.visible = false; }
     }
     for (const s of this.slots) if (s.built) this.animate(s.built, focus);
+    streaming.busy = this.slots.some((s) => s.state !== 'loaded' && s.dist < 5);
   }
 
   /** For the E2E hook and the dev overlay. */
@@ -221,6 +226,12 @@ export class RegionStreamer {
           b.geos.push(lampGeo, beamGeo);
           b.mats.push(lampMat, beamMat);
           b.lamp = lamp; b.beam = beam;
+          // Until it is mended the lantern room is dark: its panes are of the material that glows at night.
+          const paneGeo = new THREE.CylinderGeometry(1.23, 1.23, 1.62, 16);
+          b.dark = new THREE.Mesh(paneGeo, this.kit.variant('#4a525c'));
+          b.dark.position.copy(lamp.position);
+          b.group.add(b.dark);
+          b.geos.push(paneGeo);
         }
       }
       // Grass tufts and wildflowers, and chimney smoke.
@@ -276,6 +287,7 @@ export class RegionStreamer {
     }
     if (b.lamp && b.beam) {
       b.lamp.visible = b.beam.visible = this.fogLight;
+      if (b.dark) b.dark.visible = !this.fogLight;
       b.beam.rotation.y = t * 0.6;
     }
     const smoke = b.smoke;

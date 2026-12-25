@@ -15,9 +15,9 @@ export interface PlayerBody {
   remove(): void;
   /**
    * M31 Mantle: the top of a ledge just ahead of the capsule centred at `pos`, along (dirX, dirZ) (a unit vector),
-   * if it lies MANTLE.min–MANTLE.max above the feet and the capsule fits standing on it; otherwise null.
+   * if it lies `min` (else MANTLE.min) to MANTLE.max above the feet and the capsule fits standing on it; otherwise null.
    */
-  ledge(pos: Vec3, dirX: number, dirZ: number): number | null;
+  ledge(pos: Vec3, dirX: number, dirZ: number, min?: number): number | null;
   /** M31: the height of the ground straight below the capsule centred at `pos` (within 4 m), or null. */
   floor(pos: Vec3): number | null;
   /** M37: is there a clear line from `from` to just short of `to`? */
@@ -116,16 +116,16 @@ export function createPhysics(level: Level): PhysicsWorld {
           const ray = new RAPIER.Ray(from, { x: d.x / len, y: d.y / len, z: d.z / len });
           return !world.castRay(ray, len - 0.6, true, undefined, undefined, collider);
         },
-        ledge(pos, dirX, dirZ) {
+        ledge(pos, dirX, dirZ, min = MANTLE.min) {
           const feet = pos.y - CAPSULE_CENTER_Y;
           const x = pos.x + dirX * MANTLE.reach, z = pos.z + dirZ * MANTLE.reach;
           // Straight down from just above the highest ledge we'd climb.
           const top0 = feet + MANTLE.max + 0.05;
-          const hit = world.castRay(new RAPIER.Ray({ x, y: top0, z }, { x: 0, y: -1, z: 0 }), MANTLE.max - MANTLE.min + 0.1, true, undefined, undefined, collider);
+          const hit = world.castRay(new RAPIER.Ray({ x, y: top0, z }, { x: 0, y: -1, z: 0 }), MANTLE.max - min + 0.1, true, undefined, undefined, collider);
           if (!hit) return null;
           const top = top0 - hit.timeOfImpact;
           const rise = top - feet;
-          if (rise < MANTLE.min || rise > MANTLE.max) return null;
+          if (rise < min || rise > MANTLE.max) return null;
           // The ray started inside something taller (a wall): not a ledge.
           if (hit.timeOfImpact < 1e-3) return null;
           // Room to stand on it, and no ceiling in the way of the climb.

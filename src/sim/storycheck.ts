@@ -1,7 +1,7 @@
 import { mulberry32 } from './rng';
 import {
-  advance, animalsOf, askedLetter, askLetter, bodyOf, canCallIt, castOf, choose, closing, dayOf, holds, learnSkill, letterById, letterChoices, letterDue, newRun, newStory,
-  nextMorning, openScene, sceneAt, sceneWith, SHAPES, skillBlock, skillTree,
+  advance, animalsOf, askedLetter, askLetter, bodyOf, canCallIt, hereOn, choose, closing, dayOf, holds, learnSkill, letterById, letterChoices, letterDue, newRun, newStory,
+  hasTask, nextMorning, openScene, sceneAt, sceneWith, SHAPES, skillBlock, skillTree, taskOver,
   type Body, type Cond, type Effect, type LetterChoice, type StoryContent, type StoryEnv, type StoryRun, type StoryState,
 } from './story';
 
@@ -24,8 +24,11 @@ function conditions(c: StoryContent): { src: string; c: Cond }[] {
   const add = (src: string, x: Cond | undefined) => { for (const a of atoms(x)) out.push({ src, c: a }); };
   for (const p of places(c)) for (const n of p.body) { n.steps.forEach((s) => add(p.src, s.if)); n.ask?.forEach((r) => add(p.src, r.if)); }
   for (const x of c.scenes) add(x.src, x.if);
-  for (const x of c.days) { add(x.src, x.if); add(x.src, x.until); }
-  for (const x of c.endings) add(x.src, x.if);
+  for (const x of c.days) { add(x.src, x.if); add(x.src, x.until); x.goals?.forEach((g) => add(x.src, g.if)); }
+  for (const x of c.letters) add(x.src, x.ready);
+  for (const q of c.questions ?? []) { add(`${c.id}: the question`, q.if); add(`${c.id}: the count`, q.count?.if); for (const x of q.count?.parts ?? []) add(`${c.id}: the count`, x.if); for (const x of q.trail) add(`${c.id}: the trail`, x.if); }
+  for (const x of c.deeds ?? []) { add(`${c.id}: a deed`, x.if); for (const y of x.so) add(`${c.id}: a deed`, y.if); }
+  for (const x of c.endings) { add(x.src, x.if); for (const t of x.text) if (typeof t !== 'string') add(x.src, t.if); }
   return out;
 }
 const effects = (c: StoryContent): Effect[] => places(c).flatMap((p) => p.body.flatMap((n) => n.steps.flatMap((s) => ('do' in s ? [s.do] : []))));
@@ -38,12 +41,13 @@ export function bigChoices(c: StoryContent): Record<string, string[]> {
   return Object.fromEntries(Object.entries(out).map(([k, v]) => [k, [...v]]));
 }
 
+type Vary = (s: StoryState, env: StoryEnv) => void;
 const CALM: StoryEnv = { weather: 'clear', fraction: 0 };
 const MAX_COMBOS = 20_000;
 
 /** How few and how many of these replies can be on offer at once, over everything their conditions ask about. Null: too much to try. */
 export function replyRange(c: StoryContent, conds: readonly (Cond | undefined)[]): { min: number; max: number } | null {
-  type Set1 = (s: StoryState) => void;
+  type Set1 = Vary;
   const vars = new Map<string, Set1[]>();
   for (const a of conds.flatMap(atoms)) {
     const id = 'id' in a ? a.id : '', key = `${a.k}:${id}`;
@@ -51,7 +55,7 @@ export function replyRange(c: StoryContent, conds: readonly (Cond | undefined)[]
     const none: Set1 = () => {};
     if (a.k === 'fact') vars.set(key, [none, (s) => { s.facts[id] = { from: '', n: 1 }; }]);
     else if (a.k === 'seen') vars.set(key, [none, (s) => { s.seen[id] = 1; }]);
-    else if (a.k === 'skill') vars.set(key, [none, (s) => { s.skills.push(id); }]);
+    else if (a.k === 'skill') vars.set(key, [none, ...[1, 2, 3].map((n): Set1 => (s) => { s.skills[id] = n; })]);
     else if (a.k === 'animal') vars.set('animal:', [none, ...animalsOf(c).map((x): Set1 => (s) => { s.animal = x; })]); // one at a time
     else if (a.k === 'trust') vars.set(key, [-3, -2, -1, 0, 1, 2, 3].map((n) => (s) => { s.trust[id] = n; }));
     else if (a.k === 'side') vars.set(key, [-3, -2, -1, 0, 1, 2, 3].map((n) => (s) => { s.sides[id] = n; }));
@@ -59,6 +63,7 @@ export function replyRange(c: StoryContent, conds: readonly (Cond | undefined)[]
     else if (a.k === 'letter') {
       vars.set(key, [none, ...(['bag', 'delivered', 'returned'] as const).flatMap((at) => [false, true].flatMap((held) => [false, true].map((opened): Set1 => (s) => { s.letters[id] = { at, held, opened }; })))]);
     } else if (a.k === 'chose') vars.set(key, [none, ...(bigChoices(c)[id] ?? []).map((is): Set1 => (s) => { s.choices[id] = is; })]);
+    else if (a.k === 'mail') vars.set(`${key}${a.min}`, [none, (_, env) => { env.mail = 99; }]);
     else if (a.k === 'task') vars.set(`task:${a.day ?? ''}`, [none, ...(['passed', 'failed'] as const).map((r): Set1 => (s) => { s.tasks[a.day ?? s.day] = r; })]);
   }
   const all = [...vars.values()];
@@ -66,11 +71,11 @@ export function replyRange(c: StoryContent, conds: readonly (Cond | undefined)[]
   if (total > MAX_COMBOS) return null;
   let min = Infinity, max = 0;
   for (let i = 0; i < total; i++) {
-    const s = newStory(c, 1);
+    const s = newStory(c, 1), env: StoryEnv = { ...CALM };
     delete s.animal;
     let k = i;
-    for (const v of all) { v[k % v.length]!(s); k = Math.floor(k / v.length); }
-    const n = conds.filter((x) => holds(x, s, CALM)).length;
+    for (const v of all) { v[k % v.length]!(s, env); k = Math.floor(k / v.length); }
+    const n = conds.filter((x) => holds(x, s, env)).length;
     min = Math.min(min, n); max = Math.max(max, n);
   }
   return { min, max };
@@ -132,7 +137,8 @@ export function playBot(c: StoryContent, seed: number, o: BotOptions = {}): Play
   const pick = <T>(xs: readonly T[]): T => xs[Math.floor(rng() * xs.length)]!;
   /** One of these, mostly one not met before. */
   const fresh = <T>(xs: readonly T[], met: (x: T) => boolean): T => { const news = xs.filter((x) => !met(x)); return pick(news.length && rng() < 0.7 ? news : xs); };
-  const tree = skillTree(c.courier), people = castOf(c);
+  const tree = skillTree(c.courier);
+  const liking = rng() < 0.7 ? pick(['', ...new Set(tree.map((x) => x.branch))]) : '';
   const problems: string[] = [], days: string[] = [];
   let s = newStory(c, seed);
 
@@ -165,34 +171,39 @@ export function playBot(c: StoryContent, seed: number, o: BotOptions = {}): Play
 
   while (s.ended === undefined) {
     if (days.length > c.days.length) throw new Error(`${c.id}: the days go round in circles (seed ${seed})`);
-    const day = dayOf(c, s), shape = SHAPES[day.shape];
+    const day = dayOf(c, s), shape = SHAPES[day.shape], people = hereOn(c, day);
     days.push(day.id);
     seen.days.add(day.id);
-    const open = tree.filter((x) => skillBlock(tree, s, x.id) === null);
-    if (open.length && rng() < 0.7) s = learnSkill(tree, s, pick(open).id);
+    // Half of them keep to one branch, so that somebody gets to the top of each.
+    for (let open; (open = tree.filter((x) => skillBlock(tree, s, x.id) === null)).length && rng() < 0.9;) {
+      const mine = open.filter((x) => x.branch === liking);
+      s = learnSkill(tree, s, pick(mine.length ? mine : open).id);
+    }
     const run = newRun(s);
-    const env: StoryEnv = { weather: day.weather ?? 'clear', fraction: 0 };
+    const env: StoryEnv = { weather: day.weather ?? 'clear', fraction: 0, mail: 0 }, brisk = rng() < 0.6;
     const start = (id: string) => { seen.scenes.add(id); openScene(c, run, env, id); talk(run, env); };
     run.dawned = true;
     const dawn = sceneAt(c, run, env, 'dawn');
     if (dawn) start(dawn.id);
-    let task = Boolean(shape.task);
+    let task = hasTask(day);
     for (let k = 0; !run.dayOver; k++) {
       if (k > BUSY) throw new Error(`${c.id}: ${day.id} never ends (seed ${seed})`);
+      // Something to do against the clock: too late now and then.
+      if (run.timer && rng() < 0.25) { const { id } = run.timer; delete run.timer; start(id); continue; }
       const todo: { id: string; go: () => void }[] = [];
       for (const who of people) {
         const x = sceneWith(c, run, env, who), l = letterDue(c, run, who, rng() < 0.1);
         if (l) todo.push({ id: '', go: () => { askLetter(run, l); talk(run, env); } });
         else if (x) todo.push({ id: x.id, go: () => start(x.id) });
       }
-      for (const x of c.scenes) if (x.at === 'spot' && sceneAt(c, run, env, 'spot', (q) => q === x)) todo.push({ id: x.id, go: () => start(x.id) });
-      if (task) todo.push({ id: '', go: () => { task = false; run.state.tasks[day.id] = rng() < 0.6 ? 'passed' : 'failed'; } });
+      for (const x of c.scenes) if (x.at === 'spot' && (!x.days || x.days.includes(s.day)) && sceneAt(c, run, env, 'spot', (q) => q === x)) todo.push({ id: x.id, go: () => start(x.id) });
+      if (task) todo.push({ id: '', go: () => { task = false; taskOver(run, rng() < 0.6 ? 'passed' : 'failed'); } });
       if (canCallIt(c, run, env) && (!todo.length || rng() < 0.25)) { run.dayOver = true; break; }
-      if (shape.clock) { env.fraction += 0.05 + rng() * 0.1; if (env.fraction >= 1) { run.dayOver = true; break; } }
+      if (shape.clock) { env.fraction += 0.05 + rng() * 0.1; if (shape.mail && brisk) env.mail! += 1; if (env.fraction >= 1) { run.dayOver = true; break; } }
       if (todo.length) fresh(todo, (x) => seen.scenes.has(x.id)).go();
       else if (!shape.clock) throw new Error(`${c.id}: nothing to do on ${day.id}, and no way to end it (seed ${seed})`);
     }
-    if (task) run.state.tasks[day.id] = 'failed';
+    if (task) taskOver(run, 'failed');
     for (let k = 0; !closing(c, run, env); k++) {
       if (k > BUSY) throw new Error(`${c.id}: the evening of ${day.id} never ends (seed ${seed})`);
       if (run.talk?.body.startsWith('scene:')) seen.scenes.add(run.talk.body.slice(6));

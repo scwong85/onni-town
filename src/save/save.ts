@@ -1,4 +1,4 @@
-import { cleanName, newPage, together, type Outing } from '../sim/animals';
+import { cleanName, newPage, teachersFor, together, type Outing } from '../sim/animals';
 import { addMaterials, souvenirs } from '../sim/home';
 import { cosmeticDefs, festivalCosmetic, getCosmetic, getGear, getNpcDef, getPetDef, isEarned, isPetKind, petDefs, petLimit, type CosmeticSlot, type Look, type PetKind } from '../sim/content';
 import { baseId, combosIn, isLocked, levelUnlocks, MAX_RANK, nextLocked, perksFor } from '../sim/stamps';
@@ -223,6 +223,17 @@ export function nameAnimal(save: PlayerSave, id: PetKind, name: string): PlayerS
   const page = save.animals[id];
   return page ? { ...save, animals: { ...save.animals, [id]: { ...page, name: cleanName(name) } } } : save;
 }
+
+/** M41: `kind` learns its trick from `teacher`, whose own page must be full. It knows one at a time: a new one takes the old one's place. */
+export function teachTrick(save: PlayerSave, kind: PetKind, teacher: PetKind): PlayerSave | null {
+  const page = save.animals[kind];
+  if (!page || page.trick === teacher || !teachersFor(save.animals, kind).includes(teacher)) return null;
+  return { ...save, animals: { ...save.animals, [kind]: { ...page, trick: teacher } } };
+}
+
+/** M41: what the animals that come along have learned, as the sim wants it. */
+export const tricksOf = (save: PlayerSave): Partial<Record<PetKind, PetKind>> =>
+  Object.fromEntries(petsOf(save).flatMap((k) => (save.animals[k]?.trick ? [[k, save.animals[k]!.trick!]] : [])));
 
 /** M38: a delivery made with these animals along goes into their pages. */
 export function recordOuting(save: PlayerSave, along: readonly PetKind[], o: Omit<Outing, 'matched'>, paws?: PetKind): PlayerSave {

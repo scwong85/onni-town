@@ -45,6 +45,7 @@ Background music (M16), in `src/assets/music/`, re-encoded to Ogg Vorbis (stereo
 | `skerries.ogg` | The Skerries (custom track for Onni town) | Project owner | Supplied by the project owner (2026-12-14); used as supplied, about −15.4 LUFS |
 | `chinatown.ogg` | Chinatown (custom track for Onni town) | Project owner | Supplied by the project owner (2026-12-14); used as supplied, about −15.8 LUFS |
 | `snow.ogg` | [Snow Theme](https://opengameart.org/content/snow-theme) (slowed loop) | CleytonKauffman | CC0 |
+| `chase.ogg` | [Outrunners](https://opengameart.org/content/outrunners), 72 seconds of it (from 3:01), levelled to −14.5 LUFS, re-encoded | OOG37 | CC0 (OpenGameArt, 2022; page checked 2026-12-24) |
 | `night.ogg` | Night (custom track for Onni town) | Project owner | Supplied by the project owner (2026-12-11) |
 
 CC0 asks for no credit; it is given anyway, with thanks.
@@ -57,6 +58,6 @@ M15: `fogpoint.glb` (the smokehouse, net loft, fish market, chapel, Fog Point li
 
 Play test after M15: the ten odd parcels (left shoes to mystery meat) are modelled from primitives in code at runtime (`src/render/parcels.ts`). No new third-party assets.
 
-The Skerries, Chinatown (its halls, gate, lanterns and shop), the town trophies, the home room and its furniture, the festivals' stalls, kites and skaters, the seven animals, the Mail Hook's rings and line, and the crate rows are built in code at runtime. No new third-party assets.
+The Skerries, Chinatown (its halls, gate, lanterns and shop), the town trophies, the home room and its furniture, the festivals' stalls, kites and skaters, the ten animals and the reindeer's lichen, the Mail Hook's rings and line, and the crate rows are built in code at runtime. No new third-party assets.
 
 M16: the DELIVERED stamp, confetti, the recipients' reaction particles (canvas-drawn emoji and puffs) and the scarf glow are built in code at runtime. The music above is the only new third-party asset.

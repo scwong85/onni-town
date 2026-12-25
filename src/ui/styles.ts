@@ -564,6 +564,7 @@ body.reduce-motion .warm-bar i, body.reduce-motion .postcard .stars span { anima
 .fb-pages { display:grid; grid-template-columns:repeat(auto-fill, minmax(250px, 1fr)); gap:10px; }
 .fb-page { border:2px solid var(--line); border-radius:10px; padding:8px 10px; text-align:left; font-size:13px; } .fb-page h3 { margin:0 0 4px; font-size:16px; } .fb-page.unmet { border-style:dashed; } .fb-page.full { border-color:#e0a030; }
 .fb-tasks { list-style:none; padding:0; margin:6px 0; } .fb-tasks li.done { font-weight:600; } .fb-name input { font:inherit; width:9em; margin:2px 6px 2px 4px; padding:2px 6px; border-radius:6px; border:2px solid var(--line); }
+.fb-trick { margin:6px 0 4px; } .fb-teach { margin:6px 0; padding:6px 8px; border-radius:8px; background:#33415c10; } .fb-teach p { margin:0 0 4px; } .fb-teach .btn { display:block; width:100%; margin:4px 0; text-align:left; }
 .fb-first { text-align:center; margin-bottom:10px; } .fb-first .btn { margin:4px; }
 .fb-ask-row { display:flex; gap:10px; justify-content:center; flex-wrap:wrap; }
 .ui.fb-ask { position:fixed; left:0; right:0; bottom:18vh; display:flex; justify-content:center; z-index:30; pointer-events:none; } .ui.fb-ask .card { pointer-events:auto; max-width:360px; text-align:center; }
@@ -686,7 +687,7 @@ body.touch #settings-panel .tab { min-height:40px; padding:8px 12px; }
 .title-menu { display:flex; flex-direction:column; align-items:stretch; gap:8px; width:min(300px, 80vw); margin:14px auto 4px; }
 .title-menu .btn { margin:0; width:100%; }
 #title-best { margin-top:10px; font-size:13px; } #title-best summary { cursor:pointer; text-align:center; }
-.title-menu .menu-group { display:flex; flex-direction:column; gap:8px; } .title-menu .menu-tiles { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; }
+.title-menu .menu-group, .title-menu .menu-pair { display:flex; flex-direction:column; gap:8px; } .title-menu .menu-tiles { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; }
 .title-menu .tile { display:flex; flex-direction:column; align-items:center; gap:1px; padding:8px 4px; font:inherit; background:var(--paper); border:2px solid var(--line); border-radius:12px; cursor:pointer; color:var(--ink); }
 .title-menu .tile b { font:600 13px var(--display); } .title-menu .tile .muted { font-size:11px; }
 .title-menu .tile:hover, .title-menu .tile:focus-visible, .title-menu .tile.pad-focus { border-color:var(--accent); }
@@ -718,6 +719,7 @@ body.touch:has(> .screen.full:not(#briefing)) #settings-btn, body.touch:has(> .s
   .title-card { display:grid; grid-template-columns:auto auto; grid-template-areas:"side menu" "best menu"; gap:0 24px; align-items:center; text-align:center; padding:12px 20px; }
   .title-side { grid-area:side; } .title-menu { grid-area:menu; width:250px; gap:6px; margin:0; } #title-best { grid-area:best; margin:4px 0 0; font-size:12px; }
   .title-card .logo { width:min(250px, 36vw); }
+  .title-menu .menu-pair { flex-direction:row; gap:6px; } .title-menu .menu-pair .btn { flex:1; min-width:0; padding:5px 4px; } .title-menu .menu-pair .muted { display:block; font-size:10.5px; line-height:1.15; }
   .brief-cols { grid-template-columns:minmax(0, 1.1fr) minmax(0, 1fr); }
 }
 /* A narrow window (taller than a phone held sideways): stack, the courier on top. */

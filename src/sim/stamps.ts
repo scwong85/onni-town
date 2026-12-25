@@ -356,6 +356,13 @@ export function perksFor(stamps: readonly string[], rank = MAX_RANK, gear: reado
   return p;
 }
 
+/** The same perks with more effects on top (story skills). */
+export function withEffects(perks: Perks, effects: readonly StampEffect[]): Perks {
+  const p = { ...perks };
+  for (const e of effects) p[e.stat] = e.op === 'mul' ? p[e.stat] * e.value : e.op === 'add' ? p[e.stat] + e.value : e.value;
+  return p;
+}
+
 /** Synergies a set of Stamps has unlocked (for the HUD). */
 export function activeSynergies(all: readonly string[]): SynergyDef[] {
   const tags = new Map<string, number>(), own = new Map<string, number>();

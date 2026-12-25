@@ -530,7 +530,7 @@ export class Hud {
     document.body.classList.toggle('hud-quiet', moving);
     // M32: a day that starts away from the Harbour says where, and what the air is like there.
     const st = state.plan?.start;
-    if (playing && st && st.district !== 'harbour' && state.plan && this.dawnFor !== state.plan.seed && state.tick > 20) {
+    if (playing && st && st.district !== 'harbour' && state.plan && !state.plan.story && this.dawnFor !== state.plan.seed && state.tick > 20) {
       this.dawnFor = state.plan.seed;
       this.toast(`🌅 Dawn ${DAWN_AT[st.district] ?? 'in ' + (DISTRICT_NAMES[st.district] ?? st.district)}. <span class="muted">${DAWN_RULE[st.district] ?? ''}</span>`, 4200);
     }
@@ -599,7 +599,7 @@ export class Hud {
       const said = this.story?.(device);
       this.chat = said?.next ? 'next' : 'none'; // a tap beside the box never answers for you here
       this.set(this.dialogue, 'dlg', said?.html ?? '');
-      this.dialogue.style.display = said ? 'block' : 'none';
+      this.dialogue.style.display = said?.html ? 'block' : 'none'; // (a film shows its own words)
     } else if (playing && p?.scene?.talk) {
       const npc = getNpcDef(p.scene.npcId);
       const { convo, about, choice } = p.scene.talk;
@@ -776,7 +776,7 @@ export class Hud {
         const npc = getNpcDef(act.npcId);
         const pose = npcAt(level, act.npcId, secs, state.plan?.schedule, state.day.dayLength);
         const mark = this.marks.get(act.npcId);
-        const q = mark === '!' ? ` · <b class="qmark">!</b> has ${state.plan?.story ? 'something to say' : `a ${this.roundDay ? 'favour' : 'quest'} for you`}` : mark === '?' ? ' · <b class="qmark">?</b> bring back what they asked for' : '';
+        const q = mark === '!' ? ` · <b class="qmark">!</b> has ${state.plan?.story ? 'something to say' : `a ${this.roundDay ? 'favour' : 'quest'} for you`}` : mark === '?' ? ' · <b class="qmark">?</b> bring back what they asked for' : mark === '…' ? ' · just a chat' : '';
         html = `<b>${glyph(device, 'interact')}</b> Talk to ${npc.name} <span class="muted">${describeStop(pose.stop, pose.walking) || npc.title}</span>${q}`;
       }
       else if (!act && state.task?.result === 'open' && taskDef(state.task.id)?.kind === 'handover' && p.mode === 'grounded' && !chainReady(taskDef(state.task.id)!, state.task.helpers, chainLink(state.pets ?? []))) {

@@ -14,7 +14,7 @@ import { tickAs } from './bots';
 
 beforeAll(async () => { await initPhysics(); });
 
-const WEATHER = { corgi: 'clear', cat: 'fog', seal: 'snow', pelican: 'gale', goat: 'clear', fox: 'clear', otter: 'fog' } as const;
+const WEATHER = { corgi: 'clear', cat: 'fog', seal: 'snow', pelican: 'gale', goat: 'clear', fox: 'clear', otter: 'fog' } as const; // M41's three have their own file
 
 async function meeting(kind: keyof typeof WEATHER): Promise<{ w: World; wild: World['state']['wild'][number]; met: () => boolean }> {
   const plan = planDay({ seed: 3, players: 1, teamRank: 5, weather: WEATHER[kind], known: petDefs.map((p) => p.id).filter((k) => k !== kind), pets: [] });
@@ -27,7 +27,7 @@ async function meeting(kind: keyof typeof WEATHER): Promise<{ w: World; wild: Wo
 const beside = (w: World, at: { x: number; y: number; z: number }, away: number) => teleportPlayer(w, 0, { x: at.x, y: at.y + CAPSULE_CENTER_Y + 0.05, z: at.z - away });
 const wait = (w: World, ticks: number, input: Parameters<typeof tickAs>[2] = {}) => { for (let i = 0; i < ticks; i++) tickAs(w, 0, input); };
 
-describe('M38: seven animals', () => {
+describe('M38: animals', () => {
   it('each has a place in its own district, on clear ground, and words for it', () => {
     expect(animalDefs.map((a) => a.id).sort()).toEqual(petDefs.map((p) => p.id).sort());
     for (const a of animalDefs) {
@@ -42,7 +42,7 @@ describe('M38: seven animals', () => {
   });
 
   it('only animals not yet met are out, in their weather and open districts; rounds hold none', () => {
-    expect(wildToday([], 'snow', ['harbour', 'hill'])).toEqual(['seal', 'goat', 'fox']);
+    expect(wildToday([], 'snow', ['harbour', 'hill'])).toEqual(['seal', 'goat', 'fox', 'reindeer']);
     expect(wildToday(['seal'], 'snow', ['harbour'])).toEqual([]);
     expect(planDay({ seed: 1, players: 1, weather: 'fog', teamRank: 5, known: [] }).wild).toContain('cat');
     expect(planDay({ seed: 1, players: 1 }).wild).toBeUndefined();
@@ -170,7 +170,7 @@ describe('M38: matchups and the field book', () => {
   it('round shops never sell an animal only met in the town', () => {
     for (let seed = 1; seed < 60; seed++) {
       const run = newRun(seed, { slots: true }, 'wilma'); run.day = 2;
-      for (const it of openShop(run).stock) if (it.kind === 'pet') expect(['fox', 'otter']).not.toContain(it.id);
+      for (const it of openShop(run).stock) if (it.kind === 'pet') expect(['fox', 'otter', 'puffin', 'owl', 'reindeer']).not.toContain(it.id);
     }
   });
 

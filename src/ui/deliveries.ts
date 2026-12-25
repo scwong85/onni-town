@@ -188,7 +188,8 @@ export class DeliveryList {
   update(state: ViewState, localId: number, project: Project, w: number, h: number, device: Device = 'keyboard'): void {
     this.state = state; this.localId = localId;
     this.pointFind(state, state.players.find((p) => p.id === localId), project, w, h);
-    const mine = state.day.phase === 'playing' ? myParcels(state, localId) : [];
+    // (A story letter nobody can place yet is not something to deliver: it is on the story page.)
+    const mine = state.day.phase === 'playing' ? myParcels(state, localId).filter((q) => !state.plan?.parcels[q.uid]?.letter?.hint) : [];
     this.uids = mine.map((q) => q.uid);
     if (this.followUid !== null && !this.uids.includes(this.followUid)) { this.followUid = null; this.manual = false; }
     const me = state.players.find((p) => p.id === localId);

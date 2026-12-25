@@ -1,0 +1,717 @@
+# ---- Day 6, Saturday: the other side ----
+# The first day of part 2, on the same map as home, and Ronja says so. The question is asked when Timo hands back the first letter he has ever had.
+# Maja knows more than anybody here, and has never said it. That, and who answers Aarne, is what day 7 is for.
+
+day fogpoint question: Saturday: the other side
+  elsewhere fogpoint: Fog Point
+  recap: Onni votes on Wednesday: does it sell its post office? Halla needs one route open by then, to show that it still is one. You know which one it's going to be. Timo is there. And so is M., with the yellow shells.
+  start: fp_you
+  place greta: greta_door
+  place sanna: sanna_door
+  place maja: maja_stall
+  place torsti: torsti_rock
+  place timo: nowhere
+  place np: nowhere
+  block raft: 7.4 0.1 -304.8 3.2 0.5 3.2
+  block pole: 11.8 0.9 -302.6 1.9 0.9 1.9
+  block pole: 15.6 1.7 -304.6 1.9 1.7 1.9
+  block skiff: 18.8 0.6 -309 3 1 4.4
+  block pole: 19.6 1.4 -313.4 1.9 1.4 1.9
+  block pole: 18.6 2.3 -317 1.9 2.3 1.9
+  goal: A woman by the smokehouse is waving at you. Ask her where Timo lives.
+  goal if fact greeted: Timo has run home: the second house from the lighthouse. Bring him his letter.
+  goal if fact asked_back: Find M. Timo's neighbour gave him a yellow shell. She sells fish, up by the road.
+  goal if fact blowing: CATCH THE LETTERS! Hold jump to glide.
+  goal if fact m_knows: The boat fetches you at dusk. Say good night to Timo first: he's in front of his house.
+  goal if fact read_out: Go and wait for the boat.
+  until: fact m_knows
+
+scene fog_dawn at dawn
+  day: fogpoint
+  @ film
+  @ black on
+  @ light 0.97
+  @ put halla vote_halla
+  @ put you vote_you
+  @ face you halla
+  @ face halla you
+  @ shot 17.6 1.9 -5.4 look 12.6 1.2 -10.6
+  @ wait 0.6
+  @ black off
+  > Half past four on Saturday morning, and Halla was standing outside the post office in her hat. She'd just put up a notice. It was perfectly straight.
+  @ two you halla
+  halla (tired): He has asked for the vote. It is on Wednesday, at six. Whether we sell.
+  @ close you
+  you (shocked): WEDNESDAY? You said in spring!
+  @ close halla
+  [if fact sold] halla (sad): He has one sentence to read out now. He would like it read while it is fresh.
+  [if fact kept] halla (stern): He says that an office which lets a road close cannot be trusted with the rest. I had no answer to that.
+  halla (calm): If one route is open by Wednesday, I can stand up in there and say that this is a post office. One, Ronja. It need not be a good one.
+  @ two you halla
+  * Fog Point. Timo's there.
+    halla (worried): Nobody there has had a letter from us for forty years.
+  * M. is over there. I'm sure of it.
+    halla (doubt): The one with the shells. I should like to know what they think of us. No. I should not.
+  [if fact halla_knows] halla (hides, calm): I have still not heard of any boat. It leaves at five, from the far end of the quay.
+  [if not fact halla_knows] halla (calm): There is no boat to Fog Point. I looked at five o'clock yesterday, at the far end of the quay, and I did not see it.
+  @ close halla
+  @ sound paper
+  > She had a bag in her other hand. There were seven letters in it. They'd come in under her door since midnight.
+  > Vesa's class wanted to know if there's a school over there. Meri wanted to know what colour their fog was. Bram had posted a bun.
+  @ close you
+  @ feel you shy
+  > One was to Timo. That was mine. It had a stamp, and his whole name on it.
+  [if letter grain delivered] > And one was to M., from Mrs Pip. There was something small and hard in the corner of it.
+  [if not letter grain delivered] > And one was to M. That was mine as well. It had taken me till two in the morning, and it was four lines long.
+  @ close halla
+  halla (sad): I've forgotten what one says. When one sends out a bag.
+  halla (stern): Do not get it wet.
+  @ black on
+  @ gone halla
+  @ put boat boat_sea
+  @ put you you_sea
+  @ put np np_sea
+  @ put lantern lamp_sea
+  @ face np you
+  @ face you np
+  @ shot 52 2.6 -322 look 60 0.9 -314
+  @ wait 0.8
+  @ black off
+  @ shot 55 2 -320 look 60 0.9 -314 over 9
+  > By day there are twelve boats in Onni's harbour, and at night there are thirteen. This is the other one. It hasn't got a name, and it doesn't put its lamps on.
+  @ two you np
+  np (warm): You'll be cold, miss. There's a blanket. It's mostly dog.
+  you (doubt): Do you take letters to Fog Point? NOW, I mean? At night?
+  @ shot 61.2 1.9 -317 look 62.3 1.5 -313.8
+  np (calm): Every Wednesday. From the islands, from over the pass. They take those in, and they're civil about it.
+  np (sad): Anything from Onni, I carry home again. I try them with one every spring. I've never... I have never yet left one there.
+  @ two you np
+  * Why not?
+    np (tired): I'm not the one to ask, miss. I stay in the boat. I'd sooner they didn't look at me too closely.
+  * What do they DO?
+    np (tired): They thank me, and they hand it back. It's the thanking I can't... It's very polite.
+  @ shot 61.2 1.9 -317 look 62.3 1.5 -313.8
+  np (worried): They'll ask you whose bag that is. They always ask that first. If it's the islands', you'll get breakfast. If it's Onni's, they stop talking to you.
+  > He didn't tell me which to say. He looked at the water.
+  @ black on
+  @ gone np
+  @ gone lantern
+  @ light 0.04
+  @ put boat boat_moor
+  @ put torsti road_mid
+  @ put you fp_road_you
+  @ face you road_mid
+  @ shot -49.4 1.4 -308 look -45 1.2 -322
+  @ wait 0.8
+  @ go torsti road_far
+  @ black off
+  > And then it got light, and I was home.
+  @ shot -49.6 3.2 -304.4 look -44.6 1.6 -318 over 6
+  > It was the same bay. It was the same road, with front doors all along it. There was even an old man going up it, in a cap.
+  @ close you
+  you (happy): GRANDPA!
+  @ put torsti road_mid
+  @ face torsti you
+  @ shot -46.4 1.6 -317.6 look -44.9 1.2 -321
+  @ feel torsti shocked
+  > He turned round, and it wasn't him. Then he looked behind him, to see who I'd been shouting to.
+  @ shot -45.8 1.8 -332 look -45 1.1 -318
+  @ feel you wince
+  > And the letterboxes were wrong. Every house had one, like at home. And somebody had nailed every single one of them shut.
+  @ put you fp_you
+  @ put np np_moor
+  @ put torsti torsti_rock
+  @ face you np
+  @ face np you
+  @ shot 3.6 2 -313.4 look 8.6 1 -310.6
+  np (calm): I'll fetch you at dusk, miss. At the end of the pier.
+  @ go boat boat_far
+  @ close np
+  np (worried): When was it I said?
+  @ two you np
+  you (doubt): At dusk.
+  np (warm): Dusk. I'm obliged to you.
+  @ gone np
+  @ gone boat
+  @ face you greta_door
+
+scene greta_pier with greta
+  day: fogpoint
+  @ film
+  @ light off
+  @ put greta greta_door
+  @ put you greta_you
+  @ face you greta
+  @ face greta you
+  @ two you greta
+  greta (happy): You're wet! You're THIN! Sit! Not there, that's a haddock.
+  > She put a smoked herring in my hand, and she stood over me till I'd bitten it.
+  @ close greta
+  greta (happy): Ha! Look at her go! Who starved you? Eat! Whose bag's that?
+  @ close you
+  @ feel you worried
+  > They always ask that first. I still had my mouth full.
+  @ two you greta
+  * [big bag=onni] Onni's. I'm the post.
+    @ close greta
+    @ feel greta shocked
+    > Greta didn't shout. She reached over, and she took the herring back out of my hand.
+    greta (stern): No.
+    @ two you greta
+    you (worried): I'm only looking for a boy who's called Timo...
+    greta (stern): Second house from the light. Nice boy. Then you go home.
+    ! trust greta -1
+  * [big bag=islands] The islands'. I just carry it.
+    @ close greta
+    greta (happy): The ISLANDS! Ha! Have another! Have two! How's old Sune? Has he still got the teeth?
+    @ close you
+    @ feel you wince
+    > I said he still had the teeth. It was really good herring. I had some trouble getting it down.
+    @ close greta
+    greta (warm): And if there's one from Onni in there, that's not your fault, girl. They will try it on. You just take it back again.
+    ! trust greta +1
+  @ put timo timo_run0
+  @ run timo timo_run1
+  @ sound gull
+  @ shot -34.6 1.7 -308.6 look -39 0.8 -311
+  timo (happy): RONJA! You CAME and there's a seal here too but it's a different seal and my room's got a slopy ceiling and did he get it? Did your grandpa get my letter?
+  @ two timo you
+  you (warm): He read it twice.
+  @ feel timo shy
+  > He didn't say anything. It lasted for about two seconds. I'd never seen him do it before.
+  [if chose bag islands] @ close greta
+  [if chose bag islands] greta (doubt): You KNOW her, Timo? From the islands?
+  [if chose bag islands] @ close you
+  [if chose bag islands] @ feel you wince
+  [if chose bag islands] > I shook my head at him. Only a bit.
+  [if chose bag islands] @ close timo
+  [if chose bag islands] timo (thinking): Yes. She's from the islands and she's never been to Onni in her life and she doesn't even know where it is.
+  [if chose bag islands] @ feel timo sad
+  [if chose bag islands] > He's a terrible liar, but he gave it everything he had. He didn't look at me when he'd done it.
+  [if chose bag onni] @ gone greta
+  [if chose bag onni] @ shot -25 2.1 -308.4 look -30 1 -314.4
+  [if chose bag onni] > Behind us Greta went in, and shut the door. Then all the way down the road I heard other people's doors do it too.
+  @ close timo
+  timo (happy): And I made a letterbox out of a herring box and it's the only one here that isn't nailed up and I check it every DAY! Come ON!
+  @ run timo timo_run0
+  @ wait 1
+  @ put timo timo_box
+  @ put greta greta_door
+  ! fact greeted
+  ! xp 40 You got across
+
+scene greta_after with greta
+  day: fogpoint
+  if: fact greeted, chose bag onni
+  again: daily
+  greta (stern): We're shut.
+  > There are four people behind her, eating.
+
+scene greta_islands with greta
+  day: fogpoint
+  if: fact greeted, chose bag islands
+  greta (happy): You again! Good! You've got one hand free! Eat!
+  * Who lives out at the lighthouse?
+    greta (hides, calm): Nobody.
+    > There's washing on the line out there. One shirt, one pair of long johns.
+    [if skill eyes] > And there's a basket on your side of the rocks, with a cloth over it. It smells of herring. She sees you see it.
+    ! fact nobody_there
+  * What have you got against Onni?
+    @ feel greta calm
+    > She wipes the knife. Both sides, and then the handle.
+    greta (stern): I was nineteen. I had an appetite like you've got.
+    > And she puts another herring in your hand.
+
+scene greta_islands_bye with greta
+  day: fogpoint
+  if: seen greta_islands
+  again: daily
+  greta (warm): Remember me to old Sune! And tell him to give back my bucket!
+
+scene sanna_early with sanna
+  day: fogpoint
+  if: not fact greeted
+  again: daily
+  sanna (tired): Are you looking for Timo? He's gone down to look at the boats. He'll be back when he's hungry, so, any minute.
+
+# The one thing on this day that can't be helped.
+scene timo_letter with timo
+  day: fogpoint
+  if: fact greeted
+  priority: 3
+  @ film
+  @ put timo timo_box
+  @ put you timo_you
+  @ put sanna sanna_door
+  @ face you timo
+  @ face timo you
+  @ shot -61.4 1.6 -332.4 look -64.4 0.8 -336.4
+  > A herring box, on a broom handle. TIMO, it said, and the O was a seal.
+  @ close you
+  @ feel you brave
+  > I did it properly. I put my collar straight, and I walked up to it the way that Grandpa does.
+  you (warm): Something today, sir.
+  @ close timo
+  @ feel timo shocked
+  @ sound paper
+  > He wiped his hands on his jumper first. Then he took it, by the edges.
+  timo (shy): That's my name.
+  @ two you timo
+  > He read the front of it out loud, all of it, the street as well. He's nine, and he'd never had one.
+  @ close timo
+  timo (happy): It's got a STAMP and it's been HIT with a thing and you can read the thing and it says Onn...
+  @ feel timo worried
+  > He stopped.
+  @ go sanna sanna_near
+  @ shot -61 1.6 -334 look -65.2 1.1 -337
+  @ wait sanna
+  @ face sanna timo
+  sanna (worried): Timo. Where's it from, love?
+  @ close timo
+  timo (hides, shy): Ronja.
+  @ close sanna
+  sanna (sad): I know. I know it is. But what does it say on the stamp?
+  @ close you
+  you (angry): It's a LETTER! It's about SEALS!
+  @ close sanna
+  sanna (tired): I know. We came here with four bags and nowhere to put them, and they gave us that house. They wouldn't take a penny. They only asked us for one thing.
+  sanna (sad): Nothing from Onni over the doorstep. Not a card. They've all signed it, every house on the point, and so did we.
+  ! fact all_signed
+  @ close timo
+  timo (sad): Can I just hold it till you've finished talking?
+  @ close sanna
+  @ feel sanna sad
+  > She said yes. So then nobody wanted to be the one who finished talking.
+  @ two you timo
+  * Keep it, Timo. I won't tell anyone.
+    timo (brave): I said yes to it. They asked me too and I said yes out loud.
+  * Give it here. I'll look after it.
+    timo (worried): In the front pocket? Not with the bun?
+    you (warm): In the front pocket.
+    ! trust timo +1
+  @ close timo
+  @ feel timo thinking
+  > He read his name once more. Then he held it out to me, with both hands.
+  timo (crying): Thank you, postman.
+  @ black on
+  @ sound paper
+  @ wait 1
+  ! then the_second_question
+
+scene the_second_question at call
+  @ film
+  @ put timo sanna_door
+  @ gone sanna
+  @ put you lane_you
+  @ black off
+  @ shot -55.6 1.7 -330.4 look -57.6 1.1 -334
+  @ feel you angry
+  > I tried the other five on the way back up the lane. A hand came out, turned the letter over, saw the postmark, and gave it back. "Thank you," said the hand. Five times.
+  @ close you
+  > I still had that sheet for the boots. "Why did Onni's post stop?" it said on the back. I'd found that one out.
+  > And I still had his pen.
+  @ sound paper
+  ! fact asked_back
+  @ feel you brave
+  > I pressed really hard.
+  @ title Why does Fog Point send every letter back?
+  @ put timo timo_box
+  @ put sanna sanna_door
+
+scene timo_waiting with timo
+  day: fogpoint
+  if: fact asked_back, not fact m_knows
+  again: daily
+  timo (thinking): The lady next door knows why. She knows how many of everything there is. She sells fish up by the road and she gave me the shell and she only said one thing about Onni ever.
+  timo (sad): Are you looking after it? Is it in the front pocket?
+
+scene sanna_sorry with sanna
+  day: fogpoint
+  if: fact asked_back
+  sanna (sad): He's got your letter's address by heart. Our address, I mean. He keeps saying it.
+  * It isn't fair on him.
+    sanna (tired): No, I know. I've done the sums. If we lose this house, there's the car, and we haven't got a car.
+  * Do you know why they hate Onni?
+    sanna (doubt): I asked at the shop. It went quiet, and then somebody gave me a cabbage.
+    > That sounds like Onni. In Onni it would have been a bun.
+    ! trust sanna +1
+
+scene the_rule at spot -62.4 0 -312.6 mark
+  day: fogpoint
+  if: fact greeted
+  > There's a board on the chapel wall, under glass. The paper is forty years old, and somebody dusts it.
+  > "We wrote to Onni forty-one times. Nothing from Onni crosses this step again." Forty-one names, one under the other, in forty-one kinds of ink.
+  > The last one is written in pencil. It's still wet. "Timo", it says. The O is a seal.
+  [if skill eyes] > There's one gap, near the top. Somebody has scratched that name out, with something sharp. Whoever dusts the glass has never filled it in.
+  [if skill eyes] ! fact scratched
+  ! fact rule
+
+# Nobody here says good morning to him. Day 7 is about why.
+scene torsti_morning with torsti
+  day: fogpoint
+  @ feel torsti calm
+  > He looks like Grandpa from the back, and not at all from the front. He's painting a stone white. All the others are done.
+  * Good morning!
+    @ feel torsti shocked
+    > The brush stops.
+    torsti (doubt): GOOD MOR... Good morning.
+    torsti (shy): Was that too loud? It's a while since I did one.
+    ! trust torsti +1
+    ! fact good_morning
+  * Sorry. I thought you were somebody else.
+    torsti (calm): Ah. Well, he's lucky. You sounded very pleased.
+  torsti (worried): You'll want to be off these rocks by night. There's no light out here. People ought to be told.
+  * Isn't that a lighthouse?
+    torsti (calm): It's a tall house.
+    > He goes back to his stone. He's missed a bit, and he knows it, and he leaves it.
+  * What are the stones for?
+    torsti (warm): So that you can see where the edge is. In the dark.
+    torsti (shy): Nobody comes, mind you. But they'd see it.
+
+scene torsti_again with torsti
+  day: fogpoint
+  if: seen torsti_morning
+  again: daily
+  [if fact good_morning] torsti (warm): GOOD... Good morning. That's two.
+  [if not fact good_morning] torsti (calm): Mind the wet one.
+
+# M. at last. She counts everything, and she sells answers.
+scene maja_stall with maja
+  day: fogpoint
+  if: fact asked_back
+  priority: 3
+  @ film
+  @ put maja maja_stall
+  @ put you maja_you
+  @ face you maja
+  @ face maja you
+  @ shot -44.6 1.7 -290.6 look -49.4 1 -287.2
+  > HERRING. FAIR PRICES. Along the front of the stall there was a row of yellow shells, from the best one to the worst.
+  @ close you
+  @ feel you thinking
+  > The best one came first. Then there was a gap. Then came the third best.
+  @ close maja
+  maja (calm): Thirty-one. Thirty-two. What do you want?
+  @ close you
+  you (shocked): It's YOU. You're M.!
+  @ close maja
+  maja (hides, stern): Thirty-four. No.
+  @ feel you doubt
+  > She'd left out thirty-three.
+  @ two you maja
+  maja (calm): That's one question. One question, one herring. Pay up.
+  > I bought a herring. I was getting quite a lot of herring.
+  * What have you all got against Onni?
+    maja (calm): Better. That one's worth asking.
+  * Why won't anyone here take a letter?
+    maja (calm): Why should they? Nobody took ours.
+  @ close maja
+  maja (calm): Forty-one of us wrote to Onni, that winter. I counted them into the sack. We asked for grain, and we said what we'd pay. Fair prices.
+  maja (stern): Forty-one went over. None came back. So they read them, over there. All forty-one. And then I suppose somebody had a bun.
+  ! fact read_them
+  @ close you
+  [if chose bag onni] you (angry): But they never KNEW! Nobody told them there were any letters! It was five people!
+  [if chose bag onni] @ shot -45.4 2 -291.4 look -49.4 1.1 -286.6
+  [if chose bag onni] > The whole road went quiet. Then somebody laughed, and it wasn't a nice laugh. "Forty-one letters," they said. "And nobody noticed."
+  [if chose bag islands] @ feel you wince
+  [if chose bag islands] > I nearly said it. They never KNEW, nobody told them! But I was from the islands. How would I know what they knew in Onni?
+  [if chose bag islands] > So I stood there with a herring in each hand, and I didn't say anything.
+  @ close maja
+  @ feel maja worried
+  > Maja had stopped counting. She was the only one there who hadn't looked surprised.
+  @ two you maja
+  you (worried): There's one for you. Please. Just TAKE it.
+  @ sound paper
+  [if letter grain delivered] > She took it. She didn't look at it. Her thumb found the hard bit in the corner, and it stopped there.
+  [if not letter grain delivered] > She took it. She turned it over, and she looked at the postmark for exactly as long as everybody else had.
+  @ close maja
+  maja (hides, calm): That goes back. With the others.
+  @ put mail env_stall
+  > She put it on top of the rest, in my open bag. I hadn't shut it. I never shut it. Grandpa's told me about that.
+  @ sound gull
+  @ throw mail env_blown
+  @ shot -46.6 1.4 -291 look -44 3 -296
+  > And round the corner of the net loft came the wind.
+  @ close you
+  you (shocked): No no no NO!
+  @ put you pier_you
+  @ gone mail
+  @ shot -13 5 -316 look 8 0.4 -305
+  @ shot 0 5.5 -318 look 18 1.6 -310 over 3
+  > Seven letters. They're the first seven that anybody in Onni has written to Fog Point in forty years. And they were going out to sea.
+  > Along the pier. Over the boats, and the poles where they moor them. And the last one was up higher than all the rest.
+  @ face you env_far
+  ! fact blowing
+  ! timer 18 letters_lost: Seven letters! Down the pier!
+
+scene catch_1 at spot -1.6 0 -310.4 letter
+  day: fogpoint
+  if: fact blowing, not fact lost_one
+  ! xp 10 Letters you caught
+  ! timer 11 letters_lost: Two of them! Five to go. Over the raft!
+
+scene catch_2 at spot 7.4 0.1 -304.8 letter
+  day: fogpoint
+  if: seen catch_1, fact blowing, not fact lost_one
+  ! xp 10 Letters you caught
+  ! timer 11 letters_lost: Three! Four to go. Up on the poles!
+
+scene catch_3 at spot 15.6 1.7 -304.6 letter
+  day: fogpoint
+  if: seen catch_2, fact blowing, not fact lost_one
+  ! xp 10 Letters you caught
+  ! timer 11 letters_lost: Four! Three to go. Across the boat!
+
+scene catch_4 at spot 19.6 1.4 -313.4 letter
+  day: fogpoint
+  if: seen catch_3, fact blowing, not fact lost_one
+  ! xp 10 Letters you caught
+  ! timer 14 letters_lost: Six! ONE to go. Off the tall pole, and hold jump to glide!
+
+scene catch_5 at air 17.2 1.5 -328.6 letter
+  day: fogpoint
+  if: seen catch_4, fact blowing, not fact lost_one
+  priority: 5
+  @ film
+  ! timer off
+  @ put you you_catch
+  @ put mail env_top
+  @ sound catch
+  @ shot 13.4 2.6 -328.8 look 17.4 1.2 -324.6
+  > Got it.
+  @ gone mail
+  @ close you
+  you (happy): SEVEN! That's SEVEN! I've got all SEVEN!
+  @ shot 18.8 1.9 -327.6 look 4 1 -311
+  > When I got up, half of Fog Point was standing along the harbour. Somebody clapped. Once. Then they remembered whose letters they were.
+  ! fact caught_all
+  ! xp 60 You caught all seven
+  @ black on
+  ! then maja_quay
+
+scene letters_lost at call
+  day: fogpoint
+  @ film
+  @ put you you_catch
+  @ put mail env_water2
+  @ sound splash
+  @ shot 16.6 1.9 -323.4 look 18 0.2 -319.2
+  > I got the others. But the last one came down in the middle of the harbour, and it lay there on the water, very white, and began to go grey.
+  @ close you
+  @ feel you crying
+  > It was the one to M.
+  @ gone mail
+  @ sound splash
+  > And then somebody reached past me with a landing net.
+  ! fact lost_one
+  ! xp 30 You caught six of them
+  @ black on
+  ! then maja_quay
+
+scene maja_quay at call
+  @ film
+  @ light 0.62
+  @ put you quay_you
+  @ put maja quay_maja
+  @ face maja you
+  @ face you maja
+  @ wait 0.8
+  @ black off
+  @ shot 14.8 1.9 -332.4 look 15.4 0.9 -326
+  > I stayed out on the breakwater. After a while there was somebody next to me, with a bucket.
+  @ close maja
+  [if fact caught_all] maja (doubt): You jumped off a mooring pole. For a letter.
+  [if fact lost_one] maja (calm): It's wet through. You can still read who it's to.
+  @ two you maja
+  maja (calm): One question each. No herring. I go first.
+  @ close maja
+  @ feel maja shy
+  > She put the bucket down. She put it down again, a bit further to the left.
+  maja (sad): Did anybody ever read mine?
+  @ close you
+  [if not fact m_child] you (shocked): You WROTE one? You were one of the forty-one?
+  [if not fact m_child] @ close maja
+  [if not fact m_child] maja (calm): I was number forty-one. I was seven and a half. I put the half in on purpose. I thought they'd give more for a half.
+  [if not fact m_child] @ close you
+  [if letter grain delivered] you (sad): Mrs Pip did. On Friday. Out loud, the whole of it.
+  [if letter grain delivered] > I told her about the shell in Mrs Pip's window, and the three people who had asked, and which way they'd gone home.
+  [if letter grain returned] you (shy): It's in a drawer in the post office. Halla has signed for it. She says that she'll take it round herself when the routes are open.
+  [if letter grain held or letter grain bag, letter grain opened] you (shy): I did. It's here in my bag. I'm supposed to be delivering it.
+  [if letter grain held or letter grain bag, not letter grain opened] you (shy): Not yet. It's here in my bag. It's still shut.
+  @ close maja
+  @ feel maja thinking
+  > She thought about it for as long as it takes to count to forty-one. I know, because her lips were moving.
+  maja (calm): Hm. Second best answer. Your turn.
+  ! fact m_child
+  ! fact maja
+  @ two you maja
+  you (brave): You went to Onni to ask. Nine years ago. What did you find OUT?
+  @ close maja
+  maja (calm): All of it. There's an old man with a lantern. Five hands went up, he said. They put our letters in a sack, and they never told a soul in that town.
+  @ close you
+  you (shocked): So you KNOW! You know they never knew!
+  @ close maja
+  maja (tired): Nine years.
+  @ two you maja
+  you (angry): And you never TOLD them? They think that a whole town read their letters and LAUGHED!
+  @ shot -62 3.4 -350 look -90 6.4 -382
+  > She didn't say anything. There were lamps coming on all round the harbour. She was looking at the one house that didn't have any.
+  * They'd believe you. You're the only one they WOULD believe.
+    @ close maja
+    maja (tired): Yes. That's what's wrong with it.
+  * Who are you protecting?
+    @ close maja
+    @ feel maja shocked
+    > She'd got as far as nineteen herring. She started again at one.
+    ! trust maja -1
+  * [if skill ear] You looked at the lighthouse.
+    @ close maja
+    @ feel maja shocked
+    maja (stern): I look at all sorts of things.
+    ! xp 20 You saw where she looked
+  @ close maja
+  maja (sad): If I say that somebody ordered the post to stop, they'll ask who else got an order. That one I'm not selling.
+  ! fact m_knows
+  @ two you maja
+  @ sound paper
+  [if letter grain delivered] > She held Mrs Pip's letter up to her ear, and shook it. It rattled.
+  [if letter grain delivered] maja (shy): That's the second best one. Tell her to keep it. I never got my sack.
+  [if not letter grain delivered] > She had my letter in her hand. She'd got one finger under the flap.
+  [if not letter grain delivered] maja (sad): No. There's forty of them who went before me. I'm not going to be the first.
+  > And she gave it back.
+  @ close maja
+  [if chose bag onni] maja (warm): You said it out loud, in the middle of the street. "Onni." I've not heard anybody do that in forty years. Come and see me tomorrow. No charge.
+  [if chose bag onni] ! trust maja +1
+  [if chose bag islands] maja (stern): And you're not from the islands. They count in dozens out there. I won't say anything. But they'll find out, and then you'll wish that you had said it first.
+  [if chose bag islands] ! fact seen_through
+  ! xp 60 You found M.
+  @ put maja maja_stall
+  @ put timo timo_box
+  ! evening
+
+scene maja_shut with maja
+  day: fogpoint
+  if: fact m_knows
+  again: daily
+  maja (calm): Forty-four, forty-five. I've shut. Go and say good night to the boy.
+
+scene maja_early with maja
+  day: fogpoint
+  if: not fact asked_back
+  again: daily
+  maja (calm): Eleven. Twelve. If you're not buying, you're standing in the light.
+  > There's a row of yellow shells along the front of her stall.
+
+scene timo_night with timo
+  day: fogpoint
+  if: fact m_knows
+  priority: 3
+  @ film
+  @ put timo timo_step
+  @ put you timo_you
+  @ gone sanna
+  @ face you timo
+  @ face timo you
+  @ two you timo
+  timo (worried): Did it get wet? Mine?
+  you (warm): No. Front pocket.
+  timo (thinking): Can you bring it again tomorrow? I can't have it. I just want to say no to it again.
+  * If I read it out from here, it never crosses the step.
+    @ feel timo shocked
+    > You could see him check it for holes. He looked at the step. He looked at my feet. He measured it with his own.
+    timo (happy): There isn't a rule about EARS!
+    @ sound paper
+    @ shot -61.4 1.7 -331.6 look -64.6 1.1 -336.6
+    > So I stood out on the lane and read him his letter. "Dear Timo. Here are nine facts about seals." Behind him somebody opened a window, without a sound, and didn't shut it again.
+    @ close timo
+    timo (crying): Again. Do it again. Do the bit with my name.
+    ! trust timo +2
+    ! trust sanna +1
+    ! fact read_out
+    ! xp 60 You found a way round
+  * Every day, Timo. Until you say yes.
+    timo (shy): You'll need to come quite a lot, then.
+    you (warm): I'm the post.
+    ! trust timo +1
+  @ put sanna sanna_door
+
+scene timo_done with timo
+  day: fogpoint
+  if: seen timo_night
+  again: daily
+  [if fact read_out] timo (happy): Did you know a seal can sleep under water and it comes up to breathe and it doesn't even wake up? I do. I got it in a letter.
+  [if not fact read_out] timo (tired): Good night, postman.
+
+scene fog_dusk at dusk
+  day: fogpoint
+  @ film
+  @ black on
+  @ light 0.99
+  @ gone timo
+  @ gone sanna
+  @ gone maja
+  @ gone greta
+  @ gone torsti
+  @ gone boat
+  @ put you pier_end
+  @ do you look
+  @ shot 1.4 2.2 -313.6 look 9 0.9 -310
+  @ wait 1
+  @ black off
+  > At dusk, he'd said, at the end of the pier. I was there at dusk. Then it was eight o'clock, and then it was nine.
+  @ close you
+  @ feel you worried
+  > "When was it I said, miss?" I'd told him. He'd thanked me for it.
+  @ shot 1.4 2.2 -313.6 look 9 0.9 -310
+  [if animal seal] > The Inspector had gone round the whole harbour twice. She hadn't found him either.
+  [if animal cat] > The cat had got into the bag, on top of the letters. At least they were warm.
+  [if animal corgi] > Pomo sat on my feet. He isn't afraid of the dark. It's the only thing he's left out.
+  > Four days till they vote. Seven letters, and not one of them delivered. And I was on the wrong side of the water.
+  @ black on
+  @ gone you
+  @ put flash beam_onni
+  @ gone flash
+  @ wait 0.5
+  @ shot -60 10 -62 look -84 14 -82
+  @ black off
+  @ wait 0.6
+  > Then, right over on the other side, a light came on. It was ten o'clock. It was Aarne, in Onni.
+  @ put flash beam_onni
+  @ wait 0.5
+  @ gone flash
+  @ wait 0.5
+  @ put flash beam_onni
+  @ wait 0.5
+  @ gone flash
+  @ wait 0.5
+  @ put flash beam_onni
+  @ wait 1.6
+  @ gone flash
+  > Two short, one long. Good night. He does it every single night, to a lighthouse that went dark forty years ago.
+  @ black on
+  @ put you pier_end
+  @ face you fp_lamp
+  @ wait 0.6
+  @ close you
+  @ feel you sad
+  @ black off
+  > I thought that was the saddest thing I'd ever seen.
+  @ feel you shocked
+  > And then I turned round.
+  @ shot -80 9 -361 look -89.8 11.9 -381.4
+  @ wait 1
+  @ put lantern fp_lamp
+  @ wait 0.5
+  @ gone lantern
+  @ wait 0.5
+  @ put lantern fp_lamp
+  @ wait 0.5
+  @ gone lantern
+  @ wait 0.5
+  @ put lantern fp_lamp
+  @ wait 2
+  @ gone lantern
+  > It was only a candle. You'd never see it from Onni.
+  @ wait 0.8
+  @ black on
+  @ title Two short, one long

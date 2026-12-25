@@ -15,20 +15,23 @@ import { THROW } from '../sim/flight';
 import { createDressing } from './dressing';
 import { createFinds } from './finds';
 import { createHooks } from './hooks';
-import { dayFraction } from '../sim/day';
+import { dayFraction, isGoldenHour } from '../sim/day';
 import { TICK_RATE } from '../sim/constants';
+import { CAPSULE_CENTER_Y } from '../sim/physics';
 import { level } from '../sim/level';
 
 /** Where each stop goes, in words. */
 const STOP_NAMES: Record<string, string> = { town: 'town', harbour: 'the Harbour', oldtown: 'Old Town', hill: 'the Hill', island: 'the Island', fogpoint: 'Fog Point', skerries: 'the Skerries', fell: 'the lower street', fell_high: 'the high tea garden' };
 import { crowdAt, crowdLive } from '../sim/crowd';
 import { crowdDayOf } from '../sim/dayplan';
-import { greetings, pairChats } from '../sim/dialogue';
-import { describeStop, npcAt, NPC_WALK_SPEED } from '../sim/routines';
+import { greetings, pairChats, talkAt } from '../sim/dialogue';
+import { describeStop, npcAt, NPC_WALK_SPEED, type NpcPose } from '../sim/routines';
 import type { Vec3 } from '../sim/types';
 import type { ViewState } from '../sim/view';
 import type { Assets } from './assets';
-import { FollowCamera } from './camera';
+import { eyeOf, FollowCamera, talkShot } from './camera';
+import { makeStageProp } from './stageprops';
+import { actorPose, isProp, type Actor, type Mood, type View } from '../sim/stage';
 import { Character, type Outfit } from './character';
 import { Kit } from './kit';
 import { Post } from './post';
@@ -42,9 +45,11 @@ import { LABEL_NEAR, LABEL_RANK } from './labelpick';
 import { BalanceMeter } from './meter';
 import { parcelBuilder } from './parcels';
 import { createHandoffFx } from './reactions';
-import { reactionFor } from '../ui/reactions';
+import { reactionFor, type ReactionPose } from '../ui/reactions';
 import { courierDefs } from '../sim/round';
 import { PetView } from './pets';
+import { animalDef } from '../sim/animals';
+import { createLichen } from './lichen';
 import { activityOf, WANDER, type Activity } from './activity';
 import { RANK_COST, RANK_NAMES } from '../save/save';
 import { getPetDef, parcelDefs, shopDefs, type PetKind } from '../sim/content';
@@ -112,6 +117,9 @@ function wispTexture(): THREE.Texture {
   g.fillStyle = r; g.fillRect(0, 0, 64, 64);
   return (wispTex = new THREE.CanvasTexture(c));
 }
+
+/** The face for each way of holding a parcel just delivered (render/reactions.ts). */
+const HELD_MOOD: Record<ReactionPose, Mood> = { lift: 'happy', hug: 'warm', cradle: 'warm', blow: 'warm', shiver: 'wince', recoil: 'shocked', play: 'happy', peek: 'thinking' };
 
 export function createRenderer(container: HTMLElement, opts: RendererOptions) {
   const high = opts.quality === 'high';
@@ -214,6 +222,8 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
   const petLooks = new Map<number, string>();
   /** M38: one view per wild animal: the animal, a faint ring under it and the part of the ring you have filled. */
   const RING_SEGMENTS = 32;
+  /** M41: where the reindeer wants to go. */
+  let lichen: THREE.Group | null = null;
   const wildViews = new Map<PetKind, { view: PetView; ring: THREE.Mesh; back: THREE.Mesh }>();
   const wildFor = (kind: PetKind) => {
     let w = wildViews.get(kind);
@@ -399,6 +409,19 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
   const fx = createHandoffFx(scene, makeParcel);
   let hitStop = 0;
   let reduceMotion = false;
+  /** Who the conversation shot is on, if anyone. */
+  let talkWith = '';
+  /** Is nothing solid of the town between two points? (Low things don't count: kerbs, steps, benches.) */
+  const inView = (a: Vec3, b: Vec3): boolean => {
+    for (let k = 0; k <= 12; k++) {
+      const t = (k / 12) * 0.85, x = a.x + (b.x - a.x) * t, y = a.y + (b.y - a.y) * t, z = a.z + (b.z - a.z) * t;
+      if (level.boxes.some((q) => !q.visual && Math.abs(x - q.pos[0]) < q.size[0] / 2 + 0.2 && Math.abs(y - q.pos[1]) < q.size[1] / 2 + 0.1 && Math.abs(z - q.pos[2]) < q.size[2] / 2 + 0.2)) return false;
+    }
+    return true;
+  };
+  // Cut scenes (sim/stage.ts): the things on the stage, and where the camera has got to.
+  const stageProps = new Map<string, THREE.Group>();
+  let filmShot = -1;
   let chainGlow = false;
   // Kai's aim arc (M18): dots along the throw he is charging, in his colour.
   const ARC_DOTS = 18;
@@ -442,6 +465,7 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
   resize();
 
   let time = 0;
+  let castLine: number | undefined, castFor = 0, turned = false;
   let portraitCache: Record<string, string> | undefined;
   const dressedCache = new Map<string, string>();
   const parcelShotCache: Record<string, string> = {};
@@ -545,8 +569,10 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
       if (!c) return null;
       let meshes = 0;
       c.group.traverseVisible((o) => { if ((o as THREE.Mesh).isMesh) meshes++; });
-      return { face: c.face, meshes };
+      return { face: c.face, mood: c.mood, meshes };
     },
+    /** The mood on a townsperson's face (E2E hook). */
+    moodOf: (npcId: string): string | null => npcs.find((n) => n.def.id === npcId)?.character.mood ?? null,
     /** Draw calls and triangles of the last frame (dev hook). */
     /** Dev: what the scene holds, by top-level group (visible meshes and their triangles), to find what costs the frame. */
     breakdown: () => scene.children.map((c, i) => {
@@ -616,15 +642,35 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
       time += dt;
 
       const present = new Set<number>();
+      const stage = state.plan?.story?.stage, filming = Boolean(stage?.film && stage.view);
+      const tickNow = stage?.t ?? 0;
+      // Story mode: everybody's face, and whose mouth moves for the line showing.
+      const cast = state.plan?.story?.cast;
+      if (cast?.n !== castLine) { castLine = cast?.n; castFor = 0; } else castFor += dt;
+      const speaking = (who: string) => Boolean(cast && cast.who === who && castFor < cast.secs);
+      for (const [id, g] of stageProps) g.visible = Boolean(stage?.actors[id]);
+      for (const [id, a] of Object.entries(stage?.actors ?? {})) {
+        if (!isProp(id)) continue;
+        let g = stageProps.get(id);
+        if (!g) { g = makeStageProp(kit, id); scene.add(g); stageProps.set(id, g); }
+        const q = actorPose(a, tickNow), afloat = id === 'boat';
+        g.visible = true;
+        g.position.lerp(tmpStage.set(q.x, q.y + (afloat ? Math.sin(time * 1.3) * 0.06 : q.moving && id === 'van' ? Math.abs(Math.sin(time * 14)) * 0.05 : 0), q.z), g.position.distanceTo(tmpStage) > 4 ? 1 : Math.min(1, dt * 18));
+        g.rotation.y += Math.atan2(Math.sin(q.yaw - g.rotation.y), Math.cos(q.yaw - g.rotation.y)) * Math.min(1, dt * (afloat ? 1.5 : 7));
+        if (afloat) g.rotation.z = Math.sin(time * 0.9) * 0.04;
+        (g.userData.pose as ((moving: boolean, t: number, dt: number) => void) | undefined)?.(q.moving || q.y > 5, time, dt);
+        if (id === 'box' && q.moving) g.rotation.x += dt * 7; else g.rotation.x = 0;
+      }
       state.players.forEach((p, i) => {
         const pos = positions[i] ?? p.pos;
         present.add(p.id);
         const c = characterFor(p.id, p.look ?? {}, p.courier || undefined);
         // On the post bus (M15): out of sight until it pulls in at the other stop.
-        c.group.visible = !p.ride;
+        c.group.visible = !p.ride && !stage?.gone.includes('you');
         // Graphics PR 7: straining under a heavy or shared parcel, or winding up a throw.
         c.effort = (p.throwCharge ?? 0) > 0.05 || state.parcels.some((q) => !q.delivered && (q.holder === p.id || q.holder2 === p.id) && isHeavy(q.defId));
         c.update(p, pos, dt);
+        c.feel(p.id === localId && cast ? cast.moods.you ?? 'calm' : null, p.id === localId && speaking('you'), dt);
         const sled = sledFor(p.id, p.look);
         sled.visible = p.mode === 'sledding';
         if (sled.visible) { sled.position.set(pos.x, pos.y - 0.86, pos.z); sled.rotation.y = c.group.rotation.y; }
@@ -639,9 +685,34 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
         if (trail.visible) { const back = 0.1 + 1.2 * long; trail.position.set(pos.x - Math.sin(p.facing) * back, pos.y, pos.z - Math.cos(p.facing) * back); trail.rotation.y = p.facing; }
         if (p.id === localId) {
           const duo = state.parcels.some((q) => !q.delivered && (q.holder === localId || q.holder2 === localId) && isDuo(q.defId));
-          const facing = p.scene?.story && !reduceMotion ? npcs.find((n) => n.def.id === p.scene!.npcId)?.pose : undefined;
-          const partner = facing && Math.hypot(facing.x - pos.x, facing.z - pos.z) < 5 ? facing : undefined; // someone else may be speaking from afar
-          follow.update(pos, p.mode === 'gliding' || duo, frameDt, partner);
+          // A conversation with something to answer is seen from over the courier's shoulder, the two face to face.
+          const talk = !stage?.film && p.scene && (p.scene.story || (p.scene.talk && talkAt(p.scene.talk.convo)?.choices?.length)) ? p.scene : null;
+          const other = talk ? npcs.find((n) => n.def.id === talk.npcId) : undefined, them = other?.pose?.walking ? other.hold ?? other.last ?? other.pose : other?.pose; // (they step back to their spot to talk)
+          const near = them && other!.character.group.visible && Math.hypot(them.x - pos.x, them.z - pos.z) < 5; // someone else may be speaking from afar
+          if (near) c.group.rotation.y = Math.atan2(them.x - pos.x, them.z - pos.z);
+          if (!near || reduceMotion) { if (talkWith) { talkWith = ''; follow.setShot(null); } }
+          else if (talkWith !== talk!.npcId) { talkWith = talk!.npcId; follow.setShot(talkShot(pos, { x: them.x, y: them.y + CAPSULE_CENTER_Y, z: them.z }, follow.yawTarget, inView)); }
+          // A film has the camera: a new shot is a cut, or a glide from the one before.
+          if (!filming) { if (follow.filming) follow.setFilm(null); filmShot = -1; turned = false; } else {
+            const v = stage!.view!, cut = stage!.shot !== filmShot;
+            // Over the shoulder of the one who listens: when the other answers, the camera is behind the first, on the same side of the two.
+            const turn = 'a' in v ? (cast?.who === v.a ? true : cast?.who === v.b || cut ? false : turned) : false;
+            if (cut || turn !== turned) {
+              filmShot = stage!.shot; turned = turn;
+              const viewOf = (view: View, back = false) => filmView(view, (who) => {
+                if (who === 'you') return { x: pos.x, y: pos.y - CAPSULE_CENTER_Y, z: pos.z, yaw: p.facing };
+                const a = stage!.actors[who];
+                if (a) return actorPose(a, tickNow);
+                const n = npcs.find((m) => m.def.id === who);
+                return n?.pose ?? { x: 0, y: 0, z: 0, yaw: 0 };
+              }, inView, back);
+              const over = reduceMotion ? 0 : stage!.over;
+              if (over && stage!.prev) follow.setFilm({ ...viewOf(stage!.prev), over: 0 });
+              follow.setFilm({ ...viewOf(v, turn), over });
+            }
+          }
+          kit.occ.uOn.value = filming ? 0 : 1; // no hole through the houses towards the courier
+          follow.update(pos, p.mode === 'gliding' || duo, frameDt);
           scarfGlow.visible = chainGlow && !p.ride;
           if (scarfGlow.visible) { scarfGlow.position.set(pos.x, pos.y + 0.42, pos.z); scarfGlow.scale.setScalar(1.1 + Math.sin(time * 6) * 0.12); }
         }
@@ -679,18 +750,25 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
       veil.classList.toggle('on', Boolean(state.players[me]?.ride));
       const mp = positions[me] ?? state.players[me]?.pos;
       if (mp) focus.set(mp.x, mp.y, mp.z);
+      // In a film the picture is somewhere else: shadows and detail go along with it.
+      if (filming) { const c = follow.camera, d = c.getWorldDirection(tmpStage); focus.set(c.position.x + d.x * 7, 0.9, c.position.z + d.z * 7); }
       const restored = state.plan?.restored ?? [];
-      const glow = sky.update(forcedTod ?? dayFraction(state.tick, state.day.dayLength), focus, follow.camera, dt);
+      const glow = sky.update(forcedTod ?? stage?.light ?? (state.plan?.story?.late ? STORY_EVENING : dayFraction(state.tick, state.day.dayLength)), focus, follow.camera, dt);
       kit.setGlow(glow);
       kit.occ.uCam.value.copy(follow.camera.position);
       kit.occ.uPlayer.value.set(focus.x, focus.y + 0.3, focus.z);
-      town.update(dt, focus, glow, style, state.plan ? state.tick / TICK_RATE : undefined, crowdDayOf(state.plan));
-      town.setSun(sky.sunDir, sun.color, (0.25 + 0.55 * glow) * (1 - sky.night));
+      town.update(dt, focus, glow, style, state.plan ? state.tick / TICK_RATE : undefined, crowdDayOf(state.plan), filming);
+      town.setSun(sky.sunDir, sun.color, (0.25 + 0.55 * glow) * (1 - sky.night) * (1 - sky.mist));
+      town.setFog(sky.fog, sky.mist);
       dressing.setPlan(state.plan, fogSky);
+      dressing.setTide(state.plan?.story?.tide ?? 0, time);
       streamer.setFogLight(restored.includes('fog_light'));
       streamer.update(dt, focus);
       const wantFog = streamer.inside(focus.x, focus.z) === 'fogpoint' ? (restored.includes('fog_light') ? 0.8 : 0.6) : 1;
-      regionFog += (wantFog - regionFog) * Math.min(1, dt * 0.8);
+      const storyFog = state.plan?.story && !state.plan.story.late && state.plan.weather === 'fog' ? STORY_FOG : 1; // it lifts towards evening
+      // M41: an owl along sees further in fog.
+      const owl = state.pets?.some((q) => q.owner === localId && getPetDef(q.kind).sees) ? OWL_FOG : 1;
+      regionFog += (Math.min(1 / baseFog, wantFog * owl) * storyFog - regionFog) * Math.min(1, dt * 0.8);
       sky.setFogScale(baseFog * regionFog);
       dressing.update(dt, time, focus);
       dressing.setBroken(state.broken ?? []);
@@ -725,6 +803,11 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
         v.back.position.copy(v.ring.position);
       }
       for (const [k, w] of wildViews) w.back.visible = w.view.group.visible && Boolean(state.wild?.some((x) => x.kind === k));
+      {
+        const out = state.wild?.some((x) => x.kind === 'reindeer') ?? false;
+        if (out && !lichen) scene.add(lichen = createLichen(kit, animalDef('reindeer')!.points.at(-1)!));
+        if (lichen) lichen.visible = out;
+      }
       // M39 hand-over: the neighbours who came to stand, and the line between them.
       showLine(state);
       for (const pet of state.pets ?? []) {
@@ -735,8 +818,10 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
         const loaded = state.parcels.some((x) => x.pet && !x.delivered && x.petOf === pet.owner && (x.petSlot ?? 0) === slot);
         v.setBond(state.plan?.pets.find((x) => x.owner === pet.owner && x.kind === pet.kind)?.bond ?? 0);
         v.update(pet.pos, pet.facing, pet.moving, loaded, dt, time);
-        if (pet.kind === 'corgi' && pet.owner === localId) {
-          const q = state.parcels.find((x) => x.pet && !x.delivered && x.petOf === pet.owner && (x.petSlot ?? 0) === slot);
+        const dark = getPetDef(pet.kind).sees && (state.plan?.weather === 'fog' || isGoldenHour(dayFraction(state.tick, state.day.dayLength), state.plan?.goldenFraction));
+        if ((pet.kind === 'corgi' || dark) && pet.owner === localId) {
+          // The corgi's own parcel; for an owl, the one in its courier's hands (a secret letter stays a riddle).
+          const q = dark ? state.parcels.find((x) => x.holder === localId && !x.delivered && !getParcelDef(x.defId).traits.includes('secret')) : state.parcels.find((x) => x.pet && !x.delivered && x.petOf === pet.owner && (x.petSlot ?? 0) === slot);
           const npc = q ? npcs.find((n) => n.def.id === q.recipientId) : undefined;
           if (npc) {
             const at = npc.pose ?? { x: npc.def.pos[0], y: npc.def.pos[1], z: npc.def.pos[2] };
@@ -778,7 +863,10 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
         const pos = positions[i] ?? p.pos;
         talkingTo.set(p.scene.npcId, { x: pos.x, z: pos.z, local: p.id === localId });
       });
-      for (const n of npcs) n.pose = npcAt(level, n.def.id, secs, schedule, state.day.dayLength);
+      for (const n of npcs) {
+        const a = stage?.actors[n.def.id];
+        n.pose = a ? stagePose(a, tickNow) : npcAt(level, n.def.id, secs, schedule, state.day.dayLength);
+      }
       // Pairs chatting together: a line each, taking turns (render only).
       const chatLine = new Map<string, string>();
       const listening = new Set<string>();
@@ -791,11 +879,12 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
       }
       for (const n of npcs) {
         const def = getNpcDef(n.def.id);
-        n.character.group.visible = isAvailable(def, restored);
+        n.character.group.visible = isAvailable(def, restored) && (!state.plan?.story?.place || Boolean(schedule?.[n.def.id] || stage?.actors[n.def.id])) && !stage?.gone.includes(n.def.id);
+        const acting = stage?.actors[n.def.id];
         if (!n.character.group.visible) continue;
         const pose = n.pose!;
         const at = { x: pose.x, y: pose.y, z: pose.z };
-        const listener = talkingTo.get(def.id);
+        const listener = acting ? undefined : talkingTo.get(def.id);
         let want = pose.yaw;
         if (listener) want = Math.atan2(listener.x - at.x, listener.z - at.z);
         else if (!pose.walking && chatLine.size) {
@@ -804,9 +893,10 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
           if (other) want = Math.atan2(other.x - at.x, other.z - at.z);
         }
         // At a stop: busy with what the routine says (activity.ts), stepping about a little in front of the spot.
-        const act: Activity = pose.walking ? 'idle' : listener ? 'idle' : chatLine.has(def.id) || listening.has(def.id) ? 'chat' : activityOf(pose.stop?.doing);
+        const act: Activity = acting ? (acting.act as Activity | undefined) ?? 'idle' : pose.walking ? 'idle' : listener ? 'idle' : chatLine.has(def.id) || listening.has(def.id) ? 'chat' : activityOf(pose.stop?.doing);
         let moving = false;
-        if (!pose.walking && !listener) {
+        if (acting) { n.off.x = n.off.z = 0; n.hold = null; }
+        else if (!pose.walking && !listener) {
           const r = WANDER[act];
           const slot = Math.floor((secs + n.seed) / 9);
           const h1 = Math.sin(slot * 12.9898 + n.seed * 78.233) * 43758.5453, h2 = Math.sin(slot * 39.346 + n.seed * 11.135) * 24634.6345;
@@ -846,12 +936,16 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
         if (n.character.shown) {
           if (catching) n.character.placeWalking(at, n.yaw, NPC_WALK_SPEED * 1.5 * 2.6, dt);
           else if (listener) n.character.placeIdle(at, n.yaw, dt);
-          else if (pose.walking) n.character.placeWalking(at, n.yaw, NPC_WALK_SPEED * 2.6, dt);
+          else if (pose.walking) n.character.placeWalking(at, n.yaw, (acting?.speed ?? NPC_WALK_SPEED) * (acting && acting.speed > 3 ? 1.6 : 2.6), dt);
           else if (moving) n.character.placeWalking(at, n.yaw, 0.7 * 2.6, dt);
           else if (listener) n.character.placeIdle(at, n.yaw, dt);
+          // On stage with nothing to do, they look at whoever they were turned to, not about them.
+          else if (acting && cast && act === 'idle') n.character.placeIdle(at, n.yaw, dt);
           else n.character.placeActivity(at, n.yaw, act, dt, n.seed);
+          const held = fx.poseOf(def.id);
+          n.character.feel(cast ? cast.moods[def.id] ?? (cast.who === def.id ? 'calm' : null) : held ? HELD_MOOD[held as ReactionPose] : null, speaking(def.id), dt);
         }
-        if (!state.plan) continue;
+        if (!state.plan || stage?.film) continue;
         const top = { x: at.x, y: at.y + n.head, z: at.z };
         const k = sending.get(def.id) ?? 0;
         const doing = schedule ? describeStop(pose.stop, pose.walking) : '';
@@ -859,7 +953,7 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
         const mark = questMarks.get(def.id);
         // M29 step 5: words near (and only the few that matter most), a small icon far (render/labelpick.ts).
         if (carrying.has(def.id)) labels.ask(def.id, top, `${stopOf.has(def.id) ? `${stopOf.get(def.id)} · ` : '✉ '}${def.name}`, doing ? `deliver here · ${doing}` : 'deliver here', 'to', tagBob, { d, rank: LABEL_RANK.to, icon: stopOf.has(def.id) ? `✉ ${stopOf.get(def.id)}` : '✉', near: 30 });
-        else if (mark && d < (mark === '?' ? 70 : 40)) labels.ask(def.id, top, `${mark} ${def.name}`, mark === '?' ? 'bring it back here' : questStory.has(def.id) ? 'has something to ask you' : 'has a favour to ask', 'quest', tagBob, { d, rank: LABEL_RANK.quest, icon: mark });
+        else if (mark && d < (mark === '?' ? 70 : 40)) labels.ask(def.id, top, `${mark} ${def.name}`, mark === '?' ? 'bring it back here' : mark === '…' ? 'just a chat' : questStory.has(def.id) ? 'has something to ask you' : state.plan?.story ? 'wants a word' : 'has a favour to ask', 'quest', tagBob, { d, rank: LABEL_RANK.quest, icon: mark });
         else if (chatLine.has(def.id) && d < 22) labels.ask(def.id, top, chatLine.get(def.id)!, def.name, 'speech', 0, { d, rank: LABEL_RANK.speech, icon: '💬', near: 12 });
         else if (listening.has(def.id) && d < 22) continue; // their friend has the floor (tags would overlap)
         else if (k > 0 && d < 45) {
@@ -902,13 +996,13 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
       for (const [k, o] of spotViews) if (!wanted.has(k)) o.visible = false;
       for (const sp of visitSpots) {
         const o = spotFor(sp);
-        o.visible = true;
-        const still = sp.item === 'letterbox' || sp.item === 'mark';
+        o.visible = !state.plan?.story?.stage?.film;
+        const still = sp.item === 'letterbox' || sp.item === 'mark' || sp.item === 'beacon';
         const bob = still ? 0 : 0.12 + Math.sin(time * 2.4 + sp.pos[0]) * 0.08;
         o.position.y = sp.pos[1] + bob;
         if (!still) o.rotation.y = time * 0.8;
         const d = Math.hypot(sp.pos[0] - focus.x, sp.pos[2] - focus.z);
-        if (d < 45 && d > 2) labels.show(`spot-${sp.key}`, { x: sp.pos[0], y: sp.pos[1] + 1.7, z: sp.pos[2] }, VISIT_ICONS[sp.item], '', 'quest');
+        if (o.visible && d < 45 && d > 2) labels.show(`spot-${sp.key}`, { x: sp.pos[0], y: sp.pos[1] + 1.7, z: sp.pos[2] }, VISIT_ICONS[sp.item], '', 'quest');
       }
       // Shop counters (M13): a sign over each; the pet shop opens with Old Town.
       if (state.plan?.drafts && !state.plan.round) {
@@ -938,12 +1032,12 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
             // Over the gate's sign (graphics PR 2: signs stand on the approach side, from data), else over the gate.
             const [sx, , sz] = dd.signs?.[gi] ?? [x, y, z];
             if (Math.hypot(sx - focus.x, sz - focus.z) > 18) return;
-            labels.show(`gate-${dd.id}-${gi}`, { x: sx, y: y + 2.4, z: sz }, `🔒 ${dd.name}${dd.inside ? `: ${dd.inside}` : ''}`, gateRule(dd.rank), 'wait');
+            labels.show(`gate-${dd.id}-${gi}`, { x: sx, y: y + 2.4, z: sz }, ...(state.plan?.story ? [`🔒 ${dd.name}`, 'closed'] as const : [`🔒 ${dd.name}${dd.inside ? `: ${dd.inside}` : ''}`, gateRule(dd.rank)] as const), 'wait');
           });
         }
       }
       // Passers-by greet a courier who walks close.
-      if (state.plan && state.day.phase === 'playing') {
+      if (state.plan && !state.plan.story?.place && state.day.phase === 'playing') {
         for (const i of crowdLive(crowdDayOf(state.plan))) {
           const c = crowdAt(i, secs);
           if (Math.hypot(c.x - focus.x, c.z - focus.z) > 2.6 || Math.abs(focus.y) > 2.5) continue;
@@ -959,7 +1053,12 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
         });
       }
       for (const gi of gallery) labels.show(gi.id, gi.pos, gi.name, gi.id.slice(8), 'plain');
-      labels.end();
+      labels.end(filming || Boolean(talkWith)); // (nobody's name hangs in the picture of a film or a conversation)
+      if (filming) { // whoever stands at the lens is left out of the picture
+        const eye = follow.camera.position, near = (g: THREE.Object3D) => Math.hypot(g.position.x - eye.x, g.position.z - eye.z) < 1.25 && Math.abs(g.position.y - eye.y) < 2.5;
+        for (const n of npcs) if (near(n.character.group)) n.character.group.visible = false;
+        for (const c of characters.values()) if (near(c.group)) c.group.visible = false;
+      }
       state.players.forEach((p, i) => {
         const r = ringFor(p.id);
         r.visible = p.boosting;
@@ -1145,6 +1244,7 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
         m.rotation.y = time * 1.5 + i;
       });
       renderer.info.reset();
+      if (filming) for (const b of beacons.values()) b.visible = false;
       if (post) post.render(time); else renderer.render(scene, follow.camera);
     },
   };
@@ -1162,7 +1262,36 @@ const parts = (kit: Kit, g: THREE.Group): PartFn => (geo, hex, x, y, z) => {
   return m;
 };
 
-const VISIT_ICONS: Record<VisitItem, string> = { letterbox: '📮', flower: '🌼', shell: '🐚', feather: '🪶', herb: '🌿', mark: '🪨' };
+const tmpStage = new THREE.Vector3();
+const stagePose = (a: Actor, tick: number): NpcPose => { const q = actorPose(a, tick); return { x: q.x, y: q.y, z: q.z, yaw: q.yaw, walking: q.moving, stop: null }; };
+
+/** Where the camera of a film goes: as written, close on somebody's face, or over one shoulder at another. */
+function filmView(v: View, where: (who: string) => { x: number; y: number; z: number; yaw: number }, clear: (a: Vec3, b: Vec3) => boolean, back = false): { from: Vec3; look: Vec3 } {
+  const v3 = (a: readonly number[]): Vec3 => ({ x: a[0]!, y: a[1]!, z: a[2]! });
+  if ('from' in v) return { from: v3(v.from), look: v3(v.look) };
+  if ('a' in v) {
+    const up = (p: { x: number; y: number; z: number }): Vec3 => ({ x: p.x, y: p.y + CAPSULE_CENTER_Y, z: p.z });
+    let s = talkShot(up(where(v.a)), up(where(v.b)), 0, clear);
+    if (back) s = talkShot(up(where(v.b)), up(where(v.a)), s.yaw, clear);
+    return { from: eyeOf(s), look: s.at };
+  }
+  const p = where(v.who), thing = isProp(v.who), high = thing ? 1.2 : 1.12, far = thing ? 7 : 2.5;
+  const look = { x: p.x, y: p.y + high, z: p.z };
+  let from = look;
+  for (const turn of [0.5, -0.5, 1, -1, 0]) {
+    from = { x: p.x + Math.sin(p.yaw + turn) * far, y: p.y + high + (thing ? 1.4 : 0.22), z: p.z + Math.cos(p.yaw + turn) * far };
+    if (clear(from, look)) break;
+  }
+  return { from, look: { ...look, y: look.y - (thing ? 0 : 0.12) } };
+}
+
+/** Story mode: how far the sun is once a scene has turned the day to evening. */
+const STORY_EVENING = 0.93;
+/** Story mode: a foggy day is one you can see from close by. */
+const STORY_FOG = 0.4;
+/** M41: how much further you see in fog with an owl along. */
+const OWL_FOG = 1.6;
+const VISIT_ICONS: Record<VisitItem, string> = { letterbox: '📮', flower: '🌼', shell: '🐚', feather: '🪶', herb: '🌿', mark: '🪨', beacon: '📍', letter: '✉️' };
 
 /** A quest's spot to visit: a red letterbox on a post, or a flower, shell, feather or sprig to pick up. */
 function makeVisitItem(kit: Kit, item: VisitItem): THREE.Group {
@@ -1189,6 +1318,21 @@ function makeVisitItem(kit: Kit, item: VisitItem): THREE.Group {
     add(new THREE.DodecahedronGeometry(0.42, 0).scale(1, 0.75, 0.8), '#9a958c', 0, 0.3, 0);
     add(new THREE.BoxGeometry(0.34, 0.22, 0.04), '#e8e2d4', 0, 0.38, 0.33);
     add(new THREE.ConeGeometry(0.06, 0.16, 3).rotateZ(-Math.PI / 2), '#d9506a', 0.26, 0.38, 0.33);
+  } else if (item === 'beacon' || item === 'letter') {
+    if (item === 'letter') {
+      // One that blew away: white, and big enough to be seen across a harbour.
+      const e = add(new THREE.BoxGeometry(0.62, 0.42, 0.05), '#fffdf6', 0, 0.95, 0);
+      e.rotation.x = -0.3;
+      const flap = new THREE.Mesh(new THREE.ConeGeometry(0.3, 0.2, 3).rotateZ(Math.PI).scale(1, 1, 0.12), kit.variant('#e2d4b8'));
+      flap.position.set(0, 0.1, 0.03);
+      const seal = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.12, 0.02), kit.variant('#c8402f'));
+      seal.position.set(-0.2, 0.1, -0.035);
+      e.add(flap, seal);
+    }
+    // Somewhere to get to: a pillar of light, seen over the houses.
+    const light = new THREE.Mesh(new THREE.CylinderGeometry(0.75, 0.75, 26, 20, 1, true), new THREE.MeshBasicMaterial({ color: '#ffd34d', transparent: true, opacity: 0.34, depthWrite: false, side: THREE.DoubleSide, fog: false }));
+    light.position.y = 13;
+    g.add(light);
   } else if (item === 'feather') {
     add(new THREE.SphereGeometry(0.2, 6, 4).scale(0.25, 0.06, 1), '#f4f4f0', 0, 0.12, 0);
     add(new THREE.CylinderGeometry(0.01, 0.01, 0.42, 4).rotateX(Math.PI / 2), '#b8b0a0', 0, 0.12, 0);

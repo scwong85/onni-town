@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { storyBlock } from './stageprops';
 import { BRIDGE_WORKS, KITE_UPDRAFTS, KITES, THIN_ICE_ZONES, LANTERN_STALLS, LANTERN_ZONES, MARKET_STALLS, planBoxes, type DayPlan } from '../sim/dayplan';
 import { shopDefs } from '../sim/content';
 import { getTrophy } from '../sim/trophies';
@@ -246,6 +247,14 @@ export function createDressing(scene: THREE.Scene, kit: Kit, assets: Assets) {
       return out;
     },
     /** Lay out the day's look. Cheap to call every frame: it only rebuilds when the plan changes. */
+    /** Water over the ground while the tide is in (0 to 1): from just under it to its full height. */
+    setTide(level: number, time: number) {
+      const water = day.getObjectByName('tide');
+      if (!water) return;
+      water.visible = level > 0.02;
+      water.position.y = -(1 - level) * (water.parent?.position.y ?? 0) + Math.sin(time * 1.4) * 0.03;
+    },
+
     setPlan(plan: DayPlan | null, sky: { setFogScale(k: number): void }) {
       const k = plan ? `${plan.seed}:${plan.dayNumber}:${plan.weather}:${plan.event}:${plan.restored.join(',')}:${(plan.open ?? []).join(',')}:${(plan.shortcuts ?? []).join(',')}:${(plan.trophies ?? []).map((t) => `${t.id}/${t.courier}`).join(',')}` : 'none';
       if (k === key) return;
@@ -289,6 +298,7 @@ export function createDressing(scene: THREE.Scene, kit: Kit, assets: Assets) {
           day.add(m);
         }
       }
+      for (const b of plan.story?.blocks ?? []) day.add(storyBlock(kit, b));
       // Closed districts: a rope line along the wall, and a barrier with a signpost on each path in.
       const postGeo = new THREE.CylinderGeometry(0.09, 0.09, 1.1, 6);
       for (const d of level.districts) {

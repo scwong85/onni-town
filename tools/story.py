@@ -8,6 +8,7 @@
 Mistakes are listed as `file:line: what is wrong`; nothing is written while there are any.
 """
 import json
+import math
 import re
 import sys
 from pathlib import Path
@@ -19,10 +20,16 @@ SHAPES = ["round", "climb", "storm", "handover", "question", "quiet", "follow"]
 TASK_SHAPES = ["climb", "storm", "handover"]
 TIMES = ["morning", "midday", "afternoon", "evening"]
 WEATHERS = ["clear", "fog", "snow", "gale"]
-LOOKS = ["letterbox", "flower", "shell", "feather", "herb"]
+LOOKS = ["letterbox", "flower", "shell", "feather", "herb", "mark", "beacon", "letter"]
+PROPS = ["van", "boat", "box", "gull", "envelope", "lantern", "wall", "hole", "mail", "flash", "lens", "sack", "table", "chair"]
+BLOCKS = ["crate", "raft", "skiff", "pole", "plank", "stone", "tide"]
+SOUNDS = ["van", "horn", "bell", "catch", "paper", "heart", "gull", "splash"]
+ACTS = ["idle", "sweep", "knit", "read", "chat", "eat", "work", "look", "doze"]
+MOODS = ["calm", "warm", "happy", "sad", "crying", "angry", "worried", "shocked", "stern", "sly", "thinking", "shy", "brave", "tired", "doubt", "wince"]
+WALK, RUN, DRIVE = 1.9, 5.5, 11
 LETTER_IS = ["bag", "held", "opened", "delivered", "returned"]
 CHOICES = ["deliver", "return", "open", "hold"]
-RESERVED = {"you", "day", "if", "priority", "again", "time", "weather", "big", "from", "to", "on", "goal", "place", "start", "task", "until"}
+RESERVED = {"you", "day", "if", "priority", "again", "time", "weather", "big", "from", "to", "on", "goal", "place", "start", "task", "until", "elsewhere", "cover", "ready", "say", "look", "coat", "more", "van", "boat", "box", "gull", "envelope", "lantern", "wall", "hole", "mail", "flash", "lens", "sack", "table", "chair", "block", "question", "trail", "deed", "so", "recap"}
 MAX_LINE, MAX_REPLY, MAX_REPLIES = 180, 70, 3
 ID = r"[a-z][a-z0-9_]*"
 
@@ -132,6 +139,16 @@ class Story:
                 raise Mistake(at, f"`{alias}` means something else here: choose another name")
             self.name(at, "cast member", alias)
             self.cast[alias] = self.one_of(at, "townsperson", npc, self.known["npcs"])
+        elif m := re.fullmatch(rf"person\s+({ID}):\s*([^,]+),\s*(.+)", t):
+            self.name(at, "cast member", m[1])
+            if m[1] in RESERVED:
+                raise Mistake(at, f"`{m[1]}` means something else here: choose another name")
+            self.cast[m[1]] = f"{self.out['id']}_{m[1]}"
+        elif m := re.fullmatch(rf"stand\s+({ID})\s+(-?[\d.]+)\s+(-?[\d.]+)\s+(-?[\d.]+)\s+(-?\d+):\s*(.+)", t):
+            self.name(at, "place to stand", m[1])
+            if m[1] in self.known["haunts"] or m[1] in self.known["districts"]:
+                raise Mistake(at, f"the town already has a place called `{m[1]}`")
+            self.out.setdefault("stands", {})[m[1]] = {"pos": [float(m[k]) if "." in m[k] else int(m[k]) for k in (2, 3, 4)], "yaw": round(math.radians(int(m[5])), 4), "name": m[6]}
         elif m := re.fullmatch(rf"fact\s+({ID}):\s*(.+)", t):
             self.name(at, "fact", m[1])
             self.out["facts"][m[1]] = m[2]
@@ -141,6 +158,51 @@ class Story:
         elif m := re.fullmatch(rf"side\s+({ID}):\s*(.+)", t):
             self.name(at, "side", m[1])
             self.out["sides"][m[1]] = m[2]
+        elif m := re.fullmatch(rf"question\s+by\s+({ID}|\d+)\s+([^:]+?)(?:\s+if\s+([^:]+))?:\s*(.+)", t):
+            q = {"text": m[4], "by": 0, "when": m[2], "trail": []}
+            self.out.setdefault("questions", []).append(q)
+            def late(m=m, q=q):
+                # A day that isn't written yet goes by its number.
+                q["by"] = int(m[1]) if m[1].isdigit() else [d["id"] for d in self.out["days"]].index(self.need(at, "day", m[1])) + 1
+                if m[3]:
+                    q["if"] = self.cond(at, m[3])
+            self.late.append(late)
+        elif m := re.fullmatch(r"count\s+(\d+)\s+(\w+)(?:\s+if\s+([^:]+))?:", t):
+            if not self.out.get("questions"):
+                raise Mistake(at, "a count comes after the question that it stands beside")
+            count = {"of": int(m[1]), "word": m[2], "parts": []}
+            self.out["questions"][-1]["count"] = count
+            def counted(m=m, count=count):
+                if m[3]:
+                    count["if"] = self.cond(at, m[3])
+                for x in body:
+                    y = re.fullmatch(r"(\d+)\s+if\s+(.+)", x.text)
+                    if not y:
+                        raise Mistake(x.at, "under a count come lines like `8 if fact w_hilda`")
+                    count["parts"].append({"n": int(y[1]), "if": self.cond(x.at, y[2])})
+            self.late.append(counted)
+        elif m := re.fullmatch(r"trail:\s*([^=]+\?)", t):
+            # Its answer comes in a part that isn't written yet.
+            if not self.out.get("questions"):
+                raise Mistake(at, "a trail comes after the question that it answers")
+            self.out["questions"][-1]["trail"].append({"ask": m[1]})
+        elif m := re.fullmatch(r"trail\s+if\s+([^:]+):\s*([^=]+\?)\s*=\s*(.+)", t):
+            step = {"ask": m[2], "told": m[3]}
+            if not self.out.get("questions"):
+                raise Mistake(at, "a trail comes after the question that it answers")
+            self.out["questions"][-1]["trail"].append(step)
+            self.late.append(lambda m=m: step.update({"if": self.cond(at, m[1])}))
+        elif m := re.fullmatch(r"deed\s+if\s+([^:]+):\s*(.+)", t):
+            deed = {"text": m[2], "so": []}
+            self.out.setdefault("deeds", []).append(deed)
+            def later(m=m):
+                deed["if"] = self.cond(at, m[1])
+                for x in body:
+                    y = re.fullmatch(r"so(?:\s+if\s+([^:]+))?:\s*(.+)", x.text)
+                    if not y:
+                        raise Mistake(x.at, "under a deed come lines like `so if seen halla_noon: What came of it.`")
+                    deed["so"].append({"text": y[2], **({"if": self.cond(x.at, y[1])} if y[1] else {})})
+            self.late.append(later)
         elif m := re.fullmatch(rf"clock\s+({ID})\s+(\d+):\s*(.+)", t):
             self.name(at, "clock", m[1])
             self.out["clocks"][m[1]] = {"name": m[3], "size": int(m[2])}
@@ -149,15 +211,15 @@ class Story:
             self.one_of(at, "kind of day", m[2], SHAPES)
         elif m := re.fullmatch(rf"(letter|ending)\s+({ID}):\s*(.+)", t):
             self.name(at, m[1], m[2])
-        elif m := re.fullmatch(rf"scene\s+({ID})\s+(?:with\s+{ID}|at\s+(?:dawn|dusk|spot\s+.+))", t):
+        elif m := re.fullmatch(rf"scene\s+({ID})\s+(?:with\s+{ID}|at\s+(?:dawn|dusk|call|(?:spot|air)\s+.+))", t):
             self.name(at, "scene", m[1])
         else:
             word = t.split()[0].rstrip(":")
-            hint = {"story": "`story: Title`", "courier": "`courier: ronja`", "animal": "`animal: corgi`", "town": "`town: lighthouse`", "cast": "`cast aino = aino_baker`", "fact": "`fact id: What you know.`",
-                    "flag": "`flag id`", "side": "`side id: Name`", "clock": "`clock id 4: Name`", "day": "`day id quiet: Title`", "letter": "`letter id: Name`", "ending": "`ending id: Title`",
-                    "scene": "`scene id with aino`, `scene id at dawn`, `scene id at dusk` or `scene id at spot x y z shell`"}.get(word)
-            raise Mistake(at, f"write it like this: {hint}" if hint else f"I don't know what `{t[:40]}` is" + (" (should it be indented?)" if re.match(rf"({ID}:|[>*!=\[]|->)", t) else ""))
-        if body and not re.match(r"(day|letter|ending|scene)\b", t):
+            hint = {"story": "`story: Title`", "courier": "`courier: ronja`", "animal": "`animal: corgi`", "town": "`town: lighthouse`", "cast": "`cast aino = aino_baker`", "person": "`person aatos: Aatos, the old postman`", "stand": "`stand gate -66 0 -308 180: the gate` (x, y, z, and the way they face in degrees)", "fact": "`fact id: What you know.`",
+                    "flag": "`flag id`", "question": "`question by friday noon if fact asked: Why did it stop?`", "trail": "`trail if fact a: What broke? = Nothing did.`", "deed": "`deed if chose who friend: You stood by her.`", "side": "`side id: Name`", "clock": "`clock id 4: Name`", "day": "`day id quiet: Title`", "letter": "`letter id: Name`", "ending": "`ending id: Title`",
+                    "scene": "`scene id with aino`, `scene id at dawn`, `scene id at dusk`, `scene id at call`, `scene id at spot x y z shell` or `scene id at air x y z beacon`"}.get(word)
+            raise Mistake(at, f"write it like this: {hint}" if hint else f"I don't know what `{t[:40]}` is" + (" (should it be indented?)" if re.match(rf"({ID}:|[>*!=@\[]|->)", t) else ""))
+        if body and not re.match(r"(day|letter|ending|scene|person|deed|count)\b", t):
             raise Mistake(body[0].at, f"nothing belongs under `{t.split()[0]}`")
 
     # ---- conditions and effects ----
@@ -176,13 +238,15 @@ class Story:
             return {"k": "fact", "id": self.need(at, "fact", m[1])}
         if m := re.fullmatch(rf"seen\s+({ID})", t):
             return {"k": "seen", "id": self.need(at, "scene", m[1])}
-        if m := re.fullmatch(rf"skill\s+({ID})", t):
-            return {"k": "skill", "id": self.skill(at, m[1])}
+        if m := re.fullmatch(rf"skill\s+({ID})(?:\s+([1-3]))?", t):
+            return {"k": "skill", "id": self.skill(at, m[1]), **({"min": int(m[2])} if m[2] and m[2] != "1" else {})}
         if m := re.fullmatch(rf"animal\s+({ID})", t):
             return {"k": "animal", "id": self.one_of(at, "kind of animal", m[1], self.known["animals"])}
         if m := re.fullmatch(rf"(trust|side|clock)\s+({ID})\s+(?:(at least|at most|over|under)\s+)?([+-]?\d+)", t):
             n = int(m[4]) + {"over": 1, "under": -1}.get(m[3], 0)
             return {"k": m[1], "id": self.meter(at, m[1], m[2]), ("max" if m[3] in ("at most", "under") else "min"): n}
+        if m := re.fullmatch(r"mail\s+(\d+)", t):
+            return {"k": "mail", "min": int(m[1])}
         if m := re.fullmatch(rf"letter\s+({ID})\s+({ID})", t):
             return {"k": "letter", "id": self.need(at, "letter", m[1]), "is": self.one_of(at, "thing a letter can be", m[2], LETTER_IS)}
         if m := re.fullmatch(rf"chose\s+({ID})\s+({ID})", t):
@@ -215,21 +279,82 @@ class Story:
             return {"k": "fact", "id": self.need(at, "fact", m[1])}
         if m := re.fullmatch(rf"(trust|side|clock)\s+({ID})\s+([+-]\d+)", t):
             return {"k": m[1], "id": self.meter(at, m[1], m[2]), "by": int(m[3])}
-        if m := re.fullmatch(rf"(letter|decide)\s+({ID})", t):
+        if m := re.fullmatch(rf"(letter|decide|post)\s+({ID})", t):
             return {"k": m[1], "id": self.need(at, "letter", m[2])}
         if m := re.fullmatch(rf"big\s+({ID})\s*=\s*({ID})", t):
             return {"k": "big", **self.big(m[1], m[2])}
         if m := re.fullmatch(r"point(?:\s+(\d))?", t):
             return {"k": "point", "by": int(m[1] or 1)}
-        if m := re.fullmatch(rf"teach\s+({ID})", t):
-            return {"k": "teach", "id": self.skill(at, m[1])}
+        if m := re.fullmatch(r"xp\s+(\d+)\s+(.+)", t):
+            return {"k": "xp", "by": int(m[1]), "why": m[2]}
+        if m := re.fullmatch(rf"(teach|learn)\s+({ID})", t):
+            return {"k": m[1], "id": self.skill(at, m[2])}
+        if t == "evening":
+            return {"k": "evening"}
         if m := re.fullmatch(rf"animal\s+({ID})", t):
             return {"k": "animal", "id": "" if m[1] == "none" else self.one_of(at, "kind of animal", m[1], self.known["animals"])}
+        if m := re.fullmatch(rf"then\s+({ID})", t):
+            return {"k": "then", "id": self.need(at, "scene", m[1])}
+        if t == "again":
+            return {"k": "again"}
+        if t == "timer off":
+            return {"k": "timerOff"}
+        if m := re.fullmatch(rf"timer\s+(\d+)\s+({ID}):\s*(.+)", t):
+            return {"k": "timer", "s": int(m[1]), "id": self.need(at, "scene", m[2]), "text": m[3]}
         if t == "end day":
             return {"k": "endDay"}
         if t == "end story":
             return {"k": "endStory"}
         raise Mistake(at, f"I can't read the effect `{t}`")
+
+    # ---- cut scenes ----
+
+    def actor(self, at, who):
+        return who if who == "you" or who in PROPS else self.person(at, who)
+
+    def place(self, at, name):
+        return self.one_of(at, "place to stand", name, list(self.out.get("stands", {})) + self.known["haunts"])
+
+    def cue(self, at, t):
+        num = r"(-?\d+(?:\.\d+)?)"
+        n = lambda x: float(x) if "." in x else int(x)
+        if t in ("film", "live"):
+            return {"c": t}
+        if m := re.fullmatch(rf"shot\s+{num}\s+{num}\s+{num}\s+look\s+{num}\s+{num}\s+{num}(?:\s+over\s+{num})?", t):
+            return {"c": "shot", "from": [n(m[k]) for k in (1, 2, 3)], "look": [n(m[k]) for k in (4, 5, 6)], **({"over": n(m[7])} if m[7] else {})}
+        if m := re.fullmatch(rf"close\s+({ID})", t):
+            return {"c": "close", "who": self.actor(at, m[1])}
+        if m := re.fullmatch(rf"two\s+({ID})\s+({ID})", t):
+            return {"c": "two", "a": self.actor(at, m[1]), "b": self.actor(at, m[2])}
+        if m := re.fullmatch(rf"put\s+({ID})\s+({ID})", t):
+            return {"c": "put", "who": self.actor(at, m[1]), "at": self.place(at, m[2])}
+        if m := re.fullmatch(rf"(go|run|throw)\s+({ID})\s+(.+)", t):
+            who = self.actor(at, m[2])
+            to = [self.place(at, x) for x in m[3].split()]
+            speed = DRIVE if m[1] == "throw" or who in ("van", "gull", "envelope", "mail") else 3.2 if who == "boat" else RUN if m[1] == "run" else WALK
+            return {"c": "go", "who": who, "to": to, "speed": speed, **({"hop": 3} if m[1] == "throw" else {})}
+        if m := re.fullmatch(rf"face\s+({ID})\s+({ID})", t):
+            to = m[2] if m[2] in self.out.get("stands", {}) or m[2] in self.known["haunts"] else self.actor(at, m[2])
+            return {"c": "face", "who": self.actor(at, m[1]), "to": to}
+        if m := re.fullmatch(rf"do\s+({ID})\s+({ID})", t):
+            return {"c": "do", "who": self.actor(at, m[1]), "act": self.one_of(at, "gesture", m[2], ACTS)}
+        if m := re.fullmatch(rf"feel\s+({ID})\s+({ID})", t):
+            return {"c": "feel", "who": "you" if m[1] == "you" else self.person(at, m[1]), "mood": self.one_of(at, "mood", m[2], MOODS)}
+        if m := re.fullmatch(rf"gone\s+({ID})", t):
+            return {"c": "gone", "who": self.actor(at, m[1])}
+        if m := re.fullmatch(rf"light\s+(off|{num})", t):
+            return {"c": "light", "at": None if m[1] == "off" else n(m[1])}
+        if m := re.fullmatch(r"black\s+(on|off)", t):
+            return {"c": "black", "on": m[1] == "on"}
+        if m := re.fullmatch(rf"sound\s+({ID})", t):
+            return {"c": "sound", "id": self.one_of(at, "sound", m[1], SOUNDS)}
+        if m := re.fullmatch(rf"wait\s+{num}", t):
+            return {"c": "wait", "s": n(m[1])}
+        if m := re.fullmatch(rf"wait\s+({ID})", t):
+            return {"c": "wait", "who": self.actor(at, m[1])}
+        if m := re.fullmatch(r"title\s+(.+)", t):
+            return {"c": "title", "text": m[1]}
+        raise Mistake(at, f"I can't read the cue `@ {t}`")
 
     # ---- conversations ----
 
@@ -317,13 +442,19 @@ class Story:
                     labels[label], cur, jumped = nxt, nxt, None
                 elif t.startswith("!"):
                     nodes[cur]["steps"].append({**given, "do": self.effect(at, t[1:].strip())})
+                elif t.startswith("@"):
+                    nodes[cur]["steps"].append({**given, "cue": self.cue(at, t[1:].strip())})
                 elif t.startswith(">"):
                     nodes[cur]["steps"].append({**given, "who": "", "text": said(at, t[1:].strip(), MAX_LINE, "line")})
-                elif m := re.fullmatch(rf"({ID}):\s*(.+)", t):
+                elif m := re.fullmatch(rf"({ID})(?:\s+\(([a-z, ]+)\))?:\s*(.+)", t):
+                    notes = re.split(r"[ ,]+", m[2].strip()) if m[2] else []
+                    moods = [self.one_of(at, "mood", x, MOODS) for x in notes if x != "hides"]
+                    if len(moods) > 1:
+                        raise Mistake(at, "one mood for a line: split it into two")
                     who = "you" if m[1] == "you" else self.person(at, m[1])
-                    nodes[cur]["steps"].append({**given, "who": who, "text": said(at, m[2], MAX_LINE, "line")})
+                    nodes[cur]["steps"].append({**given, "who": who, "text": said(at, m[3], MAX_LINE, "line"), **({"hides": True} if "hides" in notes else {}), **({"mood": moods[0]} if moods else {})})
                 else:
-                    raise Mistake(at, f"I can't read `{t[:40]}`: a line starts with a name and a colon, or with > * ! = or ->")
+                    raise Mistake(at, f"I can't read `{t[:40]}`: a line starts with a name and a colon, or with > * ! @ = or ->")
                 i += 1
 
         run(lines, new(-1), -1)
@@ -337,13 +468,22 @@ class Story:
         """The `key: value` lines a block begins with, and the rest of it."""
         got = {}
         for i, line in enumerate(body):
+            if "goal" in keys and line.indent == body[0].indent and (g := re.fullmatch(r"goal\s+if\s+([^:]+):\s*(.+)", line.text)):
+                got.setdefault("goals", []).append((line.at, g[1], g[2]))
+                continue
             m = re.fullmatch(r"([a-z]+)(?:\s+(" + ID + r"))?(?::\s*(.*))?", line.text)
-            if not m or m[1] not in keys or line.indent != body[0].indent or (m[3] is None and m[1] != "big"):
+            if not m or m[1] not in keys or line.indent != body[0].indent or (m[3] is None and m[1] not in ("big", "more")):
                 return got, body[i:]
-            if m[1] in got and m[1] != "place":
+            if m[1] in got and m[1] not in ("place", "say", "block"):
                 raise Mistake(line.at, f"`{m[1]}` is here twice")
             got.setdefault(m[1], []).append((line.at, m[2], (m[3] or "").strip()))
         return got, []
+
+    @staticmethod
+    def short(at, words):
+        if not words or len(words) > MAX_REPLY:
+            raise Mistake(at, f"a choice has 1 to {MAX_REPLY} letters")
+        return words
 
     def listed(self, got, key, what, options):
         at, _, value = got[key][0]
@@ -353,36 +493,66 @@ class Story:
 
     def block(self, line, body):
         t, at = line.text, line.at
-        if m := re.fullmatch(rf"day\s+({ID})\s+({ID}):\s*(.+)", t):
+        if m := re.fullmatch(rf"person\s+({ID}):\s*([^,]+),\s*(.+)", t):
+            got, rest = self.props(body, ["look", "coat", "size"])
+            if rest or "look" not in got:
+                raise Mistake(rest[0].at if rest else at, "a person has `look:` (whose looks from npcs.json they borrow) and, if you like, `coat:` a colour and `size:` how tall (0.6 to 1.2)")
+            look = dict(self.known["looks"][self.one_of(got["look"][0][0], "townsperson", got["look"][0][2], self.known["npcs"])])
+            if "coat" in got:
+                if not re.fullmatch(r"[0-9a-f]{6}", got["coat"][0][2]):
+                    raise Mistake(got["coat"][0][0], "a colour is six letters and digits, like 8a3f36")
+                look["coat"] = "#" + got["coat"][0][2]
+            if "size" in got:
+                if not re.fullmatch(r"(0\.[6-9]|1|1\.[01])\d?|1\.2", got["size"][0][2]):
+                    raise Mistake(got["size"][0][0], "a size is between 0.6 (a small child) and 1.2 (very tall)")
+                look["height"] = float(got["size"][0][2])
+            self.out.setdefault("people", []).append({"id": self.cast[m[1]], "name": m[2], "title": m[3], "look": look})
+        elif m := re.fullmatch(rf"day\s+({ID})\s+({ID}):\s*(.+)", t):
             if m[2] not in SHAPES:
                 return
-            got, rest = self.props(body, ["goal", "weather", "start", "task", "if", "until", "place"])
+            got, rest = self.props(body, ["goal", "recap", "weather", "start", "task", "if", "until", "place", "elsewhere", "block"])
             if rest:
-                raise Mistake(rest[0].at, f"a day has no `{rest[0].text[:30]}`: it has goal, weather, start, task, if, until and place")
+                raise Mistake(rest[0].at, f"a day has no `{rest[0].text[:30]}`: it has goal, recap, weather, start, task, if, until, place, block and elsewhere")
             day = {"id": m[1], "shape": m[2], "title": m[3], "src": at}
             if "goal" in got:
                 day["goal"] = got["goal"][0][2]
+            if "recap" in got:
+                day["recap"] = got["recap"][0][2]
+            if "goals" in got:
+                day["goals"] = [{"if": self.cond(pat, c), "text": text} for pat, c, text in got["goals"]]
+            if "elsewhere" in got:
+                pat, district, name = got["elsewhere"][0]
+                if not name:
+                    raise Mistake(pat, "write it like this: `elsewhere fogpoint: Koivu Bay`")
+                day["away"] = {"district": self.one_of(pat, "district", district or "", self.known["districts"]), "name": name}
             if "weather" in got:
                 day["weather"] = self.one_of(got["weather"][0][0], "kind of weather", got["weather"][0][2], WEATHERS)
             if "start" in got:
-                day["start"] = self.one_of(got["start"][0][0], "district", got["start"][0][2], self.known["districts"])
+                day["start"] = self.one_of(got["start"][0][0], "district", got["start"][0][2], self.known["districts"] + list(self.out.get("stands", {})))
             if "task" in got:
                 if m[2] not in TASK_SHAPES:
                     raise Mistake(got["task"][0][0], f"only a climb, a storm or a hand-over has a task, and this is a {m[2]} day")
-                day["task"] = self.one_of(got["task"][0][0], f"{m[2]} (tasks.json)", got["task"][0][2], self.known["tasks"][m[2]])
+                day["task"] = self.one_of(got["task"][0][0], f"{m[2]} (tasks.json)", got["task"][0][2], self.known["tasks"][m[2]] + ["none"])
             for key in ("if", "until"):
                 if key in got:
                     day[key] = self.cond(got[key][0][0], got[key][0][2])
             for pat, alias, haunt in got.get("place", []):
-                day.setdefault("places", {})[self.person(pat, alias or "")] = self.one_of(pat, "place to stand (routines.json)", haunt, self.known["haunts"])
+                day.setdefault("places", {})[self.person(pat, alias or "")] = self.one_of(pat, "place to stand (routines.json)", haunt, self.known["haunts"] + list(self.out.get("stands", {})))
+            for pat, kind, where in got.get("block", []):
+                if not re.fullmatch(r"(-?\d+(\.\d+)?\s+){5}\d+(\.\d+)?", where):
+                    raise Mistake(pat, "write it like this: `block raft: 26 0 -326 4 0.5 4` (the middle of its top: x y z, then how wide, high and deep)")
+                v = [float(x) if "." in x else int(x) for x in where.split()]
+                day.setdefault("blocks", []).append({"kind": self.one_of(pat, "thing to put in the way", kind or "", BLOCKS), "pos": v[:3], "size": v[3:]})
             self.out["days"].append(day)
         elif m := re.fullmatch(rf"letter\s+({ID}):\s*(.+)", t):
-            got, rest = self.props(body, ["from", "to", "big"])
+            got, rest = self.props(body, ["from", "to", "big", "cover", "ready", "say"])
             for key in ("from", "to"):
                 if key not in got:
                     raise Mistake(at, f"who is the letter {key}? Add a `{key}:` line")
             letter = {"id": m[1], "name": m[2], "from": self.person(got["from"][0][0], got["from"][0][2]), "to": self.person(got["to"][0][0], got["to"][0][2]),
-                      **({"big": True} if "big" in got else {}), "on": {}, "src": at}
+                      **({"big": True} if "big" in got else {}), **({"cover": got["cover"][0][2]} if "cover" in got else {}),
+                      **({"ready": self.cond(got["ready"][0][0], got["ready"][0][2])} if "ready" in got else {}),
+                      **({"say": {self.one_of(pat, "thing to do with a letter", what or "", CHOICES): self.short(pat, words) for pat, what, words in got["say"]}} if "say" in got else {}), "on": {}, "src": at}
             i = 0
             while i < len(rest):
                 o = re.fullmatch(r"on\s+(\w+):", rest[i].text)
@@ -401,13 +571,16 @@ class Story:
                     raise Mistake(at, f"the letter needs `on {what}:`")
             self.out["letters"].append(letter)
         elif m := re.fullmatch(rf"ending\s+({ID}):\s*(.+)", t):
-            got, rest = self.props(body, ["if"])
+            got, rest = self.props(body, ["if", "more"])
+            told = []
             for x in rest:
-                if not x.text.startswith(">"):
-                    raise Mistake(x.at, "an ending is told in lines that start with >")
+                e = re.fullmatch(r"(?:\[if\s+([^\]]*)\]\s*)?>\s*(.+)", x.text)
+                if not e:
+                    raise Mistake(x.at, "an ending is told in lines that start with > (or `[if …] >`)")
+                told.append({"if": self.cond(x.at, e[1]), "text": e[2]} if e[1] else e[2])
             if not rest:
                 raise Mistake(at, "the ending has no words")
-            self.out["endings"].append({"id": m[1], "title": m[2], "text": [x.text[1:].strip() for x in rest], **({"if": self.cond(got["if"][0][0], got["if"][0][2])} if "if" in got else {}), "src": at})
+            self.out["endings"].append({"id": m[1], "title": m[2], "text": told, **({"more": True} if "more" in got else {}), **({"if": self.cond(got["if"][0][0], got["if"][0][2])} if "if" in got else {}), "src": at})
         elif m := re.fullmatch(rf"scene\s+({ID})\s+(with|at)\s+(.+)", t):
             got, rest = self.props(body, ["day", "if", "priority", "again", "time", "weather"])
             scene = {"id": m[1], "npc": "", "at": "talk", "src": at}
@@ -415,8 +588,10 @@ class Story:
                 scene["npc"] = self.person(at, m[3])
             else:
                 where = m[3].split()
-                scene["at"] = where[0]
-                if where[0] == "spot":
+                scene["at"] = "spot" if where[0] == "air" else where[0]
+                if where[0] == "air":
+                    scene["air"] = True
+                if scene["at"] == "spot":
                     try:
                         scene["spot"] = [float(x) if "." in x else int(x) for x in where[1:4]]
                         look, = where[4:] or ["flower"]
@@ -454,7 +629,7 @@ def known():
     couriers = load("couriers.json") if (DATA / "couriers.json").exists() else rounds.get("couriers", [])
     skills = load("storyskills.json")
     return {
-        "npcs": [n["id"] for n in npcs], "couriers": [c["id"] for c in (couriers if isinstance(couriers, list) else couriers.get("couriers", []))],
+        "npcs": [n["id"] for n in npcs], "looks": {n["id"]: n["look"] for n in npcs}, "couriers": [c["id"] for c in (couriers if isinstance(couriers, list) else couriers.get("couriers", []))],
         "restored": sorted(restored), "districts": [d["id"] for d in regions["districts"]],
         "haunts": list(load("routines.json")["haunts"]), "animals": [p["id"] for p in load("pets.json")],
         "tasks": {k: [t["id"] for t in tasks if t["kind"] == k] for k in TASK_SHAPES},
@@ -481,7 +656,7 @@ def main():
     src, out = option("--src", ROOT / "story"), option("--out", DATA / "story")
     facts, errors, made = known(), [], {}
     for folder in sorted(p for p in src.iterdir() if p.is_dir()):
-        files = sorted(folder.glob("*.txt"))
+        files = sorted(folder.glob("*.txt"), key=lambda f: (int((re.match(r"\d+", f.stem) or [0])[0]), f.stem))
         if not files:
             continue
         s = Story(folder.name, files, facts)

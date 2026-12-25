@@ -1,3 +1,4 @@
+import type { StageSound } from '../sim/stage';
 /** Tiny synthesised sound effects (no assets). The context is created on a user gesture. */
 let ctx: AudioContext | null = null;
 /** Graphics PR 4: every sound effect goes through one gain, the SFX slider (music has its own). */
@@ -117,6 +118,17 @@ export const uiTap = (): void => { tone(1250, 0, 0.05, 0.04, 'triangle'); tone(1
 /** Back, close, cancel: the tap turned down. */
 export const uiBack = (): void => { tone(1100, 0, 0.05, 0.035, 'triangle'); tone(780, 0.035, 0.07, 0.03, 'triangle'); };
 /** A page of the book or a menu turning. */
+/** Cut scenes of story mode. */
+export const stageSound = (id: StageSound): void => {
+  if (id === 'van') { glide(70, 130, 0, 1.6, 0.09, 'sawtooth'); glide(130, 62, 1.6, 0.9, 0.08, 'sawtooth'); noise(2.4, 0.3, 0.06, 'bandpass', 1800, 1.5); }
+  else if (id === 'horn') { tone(146.8, 0, 1.5, 0.12, 'sawtooth'); tone(110, 0.02, 1.5, 0.1, 'sawtooth'); }
+  else if (id === 'bell') [0, 0.45, 0.9].forEach((t) => { tone(1174.7, t, 0.9, 0.08); tone(2349, t, 0.5, 0.03); });
+  else if (id === 'catch') { noise(0, 0.06, 0.1, 'lowpass', 700, 0.8); tone(660, 0.05, 0.12); tone(990, 0.13, 0.2); }
+  else if (id === 'gull') [0, 0.26, 0.5].forEach((t) => glide(1250, 760, t, 0.2, 0.09, 'sawtooth'));
+  else if (id === 'splash') { noise(0, 0.5, 0.16, 'lowpass', 900, 0.6); noise(0.18, 0.6, 0.07, 'bandpass', 2400, 0.8); }
+  else if (id === 'heart') [0, 0.24, 1, 1.24].forEach((t, i) => tone(i % 2 ? 52 : 62, t, 0.16, 0.24));
+  else noise(0, 0.16, 0.05, 'highpass', 2600, 0.7);
+};
 export const pageTurn = (): void => noise(0, 0.16, 0.05, 'highpass', 2600, 0.7);
 /** Coins leave the purse: two bright clinks. */
 export const coinSpend = (): void => { tone(2100, 0, 0.08, 0.04, 'triangle'); tone(2650, 0.06, 0.1, 0.035, 'triangle'); };
@@ -141,7 +153,7 @@ export function reactionSound(s: ReactionSound): void {
 }
 
 /** Music for where you are and what time it is (M16; tracks in src/assets/music, credited in CREDITS.md). */
-export type Situation = 'title' | 'town' | 'busy' | 'golden' | 'festival' | 'shop' | 'fogpoint' | 'snow' | 'night' | 'skerries' | 'chinatown';
+export type Situation = 'title' | 'town' | 'busy' | 'golden' | 'festival' | 'shop' | 'fogpoint' | 'snow' | 'night' | 'skerries' | 'chinatown' | 'chase';
 const TRACKS = import.meta.glob('../assets/music/*.ogg', { query: '?url', import: 'default', eager: true }) as Record<string, string>;
 /** Situations that share another's track: the title plays the owner's Golden hour (2026-12-12). */
 const SHARED: Partial<Record<Situation, Situation>> = { title: 'golden' };
@@ -163,6 +175,7 @@ export class Music {
   private volume = 0.6;
   private golden = false;
   private swell = false;
+  private hush = false;
   private want: Situation = 'town';
   private playing = new Map<Situation, { el: HTMLAudioElement; gain: GainNode; off: number }>();
   private nextWave = 0;
@@ -180,6 +193,12 @@ export class Music {
     if (on === this.swell) return;
     this.swell = on;
     if (this.bright && ctx) this.bright.gain.setTargetAtTime(on ? 6 : 0, ctx.currentTime, 0.35);
+  }
+  /** Under water, or in the slow moment of a leap: everything dull and far away. */
+  setHush(on: boolean): void {
+    if (on === this.hush) return;
+    this.hush = on;
+    if (this.bright && ctx) this.bright.gain.setTargetAtTime(on ? -26 : this.swell ? 6 : 0, ctx.currentTime, 0.12);
   }
   get situation(): Situation { return this.want; }
   get swelling(): boolean { return this.swell; }

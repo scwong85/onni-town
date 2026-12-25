@@ -212,5 +212,111 @@
     }
    }
   ]
+ },
+ {
+  "id": "puffin",
+  "name": "Puffin",
+  "blurb": "Carries one. With it beside you, a jump does not crack fragile mail. Met on the cliff ledges.",
+  "cost": 0,
+  "carry": 1,
+  "softens": true,
+  "speed": 8,
+  "bounce": 12,
+  "wild": true,
+  "variants": [
+   {
+    "name": "Summer bill",
+    "colors": {
+     "dark": "#2b2d36",
+     "white": "#fbf7ee",
+     "bill": "#e8622c",
+     "band": "#f3c04a"
+    }
+   },
+   {
+    "name": "Winter face",
+    "colors": {
+     "dark": "#3b3f4a",
+     "white": "#e3e4e6",
+     "bill": "#b9684a",
+     "band": "#c9a86a"
+    }
+   }
+  ]
+ },
+ {
+  "id": "owl",
+  "name": "Owl",
+  "blurb": "Carries one. In fog and at dusk it sees further, and points to who your parcel is for. Met on the cliffs in fog.",
+  "cost": 0,
+  "carry": 1,
+  "sees": true,
+  "speed": 8,
+  "bounce": 12,
+  "wild": true,
+  "variants": [
+   {
+    "name": "Tawny",
+    "colors": {
+     "fur": "#a9794d",
+     "light": "#f0dfc2",
+     "dark": "#5f4029"
+    }
+   },
+   {
+    "name": "Snowy",
+    "colors": {
+     "fur": "#f1efe8",
+     "light": "#ffffff",
+     "dark": "#8d8f99"
+    }
+   },
+   {
+    "name": "Grey",
+    "colors": {
+     "fur": "#8f9097",
+     "light": "#e6e6e6",
+     "dark": "#4a4b54"
+    }
+   }
+  ]
+ },
+ {
+  "id": "reindeer",
+  "name": "Reindeer",
+  "blurb": "Carries one. Hot mail beside it cools half as fast, and you keep your footing on snow. Met on the Hill when it snows.",
+  "cost": 0,
+  "carry": 1,
+  "warms": 0.5,
+  "surefoot": true,
+  "speed": 8,
+  "bounce": 13,
+  "wild": true,
+  "variants": [
+   {
+    "name": "Brown",
+    "colors": {
+     "coat": "#8a6547",
+     "light": "#eadfce",
+     "dark": "#4d382a"
+    }
+   },
+   {
+    "name": "White",
+    "colors": {
+     "coat": "#e9e2d6",
+     "light": "#fffaf2",
+     "dark": "#a08f7c"
+    }
+   },
+   {
+    "name": "Dark",
+    "colors": {
+     "coat": "#5b463a",
+     "light": "#d6c8b6",
+     "dark": "#33271f"
+    }
+   }
+  ]
  }
 ]

@@ -1,10 +1,10 @@
 import { Button, isDown, type InputFrame } from './input';
 import { findHook, hookScore, HOOK, HOOKS, type HookAim } from './hook';
-import { CAPSULE_CENTER_Y, type PlayerBody } from './physics';
+import { CAPSULE_CENTER_Y, MANTLE, type PlayerBody } from './physics';
 import type { Look } from './content';
 import type { MoveId } from './lines';
 import type { Vec3 } from './types';
-import { BASE_PERKS, MAX_RANK, perksFor, type Perks } from './stamps';
+import { BASE_PERKS, MAX_RANK, perksFor, type Perks, type StampEffect } from './stamps';
 import type { QuestProgress } from './quests';
 
 /** Single place for movement tuning; Stamps (M5) will modify these. */
@@ -248,6 +248,8 @@ export interface PlayerState {
   mantle?: number;
   mantleLen?: number;
   mantleTo?: { x: number; y: number; z: number };
+  /** How high the feet were when they last stood on something. */
+  stood?: number;
   mantleHold?: number;
   mantled?: boolean;
   /** The moves made this tick (for the line); seconds since landing; a jump whose rise Jump still holds; jumped since the last landing; running downstairs. */
@@ -305,6 +307,8 @@ export interface PlayerState {
   /** M17 rounds: the courier being played ('' outside a round), movement skills bought this round. */
   courier: string;
   skills: string[];
+  /** Story mode: what the skills learned there change. */
+  talents?: StampEffect[];
   /** Chain (M12, per courier since M17): tick after which it breaks (-1: no chain), links so far, its length in seconds. */
   chainEnds: number;
   chainLinks: number;
@@ -616,8 +620,9 @@ export function updatePlayer(p: PlayerState, input: InputFrame, dt: number, body
   const running = Math.hypot(p.vel.x, p.vel.z);
   if (mods.vault && hasInput && !dashing && !gliding && !p.diving && (mods.mantle ?? CLIMB.time) > 0 && running >= VAULT.speed
     && (dx * p.vel.x + dz * p.vel.z) / (running * Math.hypot(dx, dz)) >= CLIMB.aim && (p.grounded || p.vel.y <= 2)) {
-    const top = ledgeAhead(p, body, p.vel.x / running, p.vel.z / running);
-    if (top !== null) {
+    const top = ledgeAhead(p, body, p.vel.x / running, p.vel.z / running), feet = p.pos.y - CAPSULE_CENTER_Y;
+    // Only what they could have vaulted from the ground: anything higher (a scaffold, a roof) they climb and stay on.
+    if (top !== null && top - feet >= MANTLE.min && top - (p.stood ?? feet) <= MANTLE.max + 0.05) {
       const x = p.vel.x / running, z = p.vel.z / running;
       p.mantle = VAULT.time; p.mantleLen = VAULT.time; p.mantleHold = 0;
       p.mantleTo = { x: p.pos.x + x * VAULT.reach, y: top, z: p.pos.z + z * VAULT.reach };
@@ -642,7 +647,7 @@ export function updatePlayer(p: PlayerState, input: InputFrame, dt: number, body
   p.landed = !wasGrounded && p.grounded ? Math.max(0, -preVy) : 0;
   // A dive is a controlled fall: it lands no harder than a long drop.
   if (p.diving && p.landed > 0) p.landed = Math.min(p.landed, 9);
-  if (p.grounded) p.vel.y = 0;
+  if (p.grounded) { p.vel.y = 0; p.stood = p.pos.y - CAPSULE_CENTER_Y; }
   else if (p.vel.y > 0 && res.movement.y < desired.y - 1e-4) p.vel.y = 0; // bonked a ceiling
   // Pressed against a wall in the air: remember it briefly for a wall kick.
   const want = Math.hypot(desired.x, desired.z), got = Math.hypot(res.movement.x, res.movement.z);
@@ -652,12 +657,14 @@ export function updatePlayer(p: PlayerState, input: InputFrame, dt: number, body
   }
   // Mantle (M31): pushing into a ledge (a moment on the ground; at once in the air, falling or near the top of a
   // jump) climbs onto it, with fragile mail too. Not while dashing, gliding upward in a gust or diving.
-  const blocked = hasInput && want > 1e-3 && got < want * 0.4 && !dashing && !p.diving && (mods.mantle ?? CLIMB.time) > 0;
+  // Coming down on the very edge of something, a courier slips along it more than they stop: that counts in the air.
+  const settled = wasGrounded && p.grounded;
+  const blocked = hasInput && want > 1e-3 && got < want * (settled ? 0.4 : 0.85) && !dashing && !p.diving && (mods.mantle ?? CLIMB.time) > 0;
   const into = blocked ? (dx * desired.x + dz * desired.z) / (want * Math.hypot(dx, dz)) : 0;
   if (blocked && into >= CLIMB.aim) p.mantleHold = (p.mantleHold ?? 0) + dt; else p.mantleHold = 0;
-  if (blocked && into >= CLIMB.aim && (p.grounded ? (p.mantleHold ?? 0) >= CLIMB.hold : p.vel.y <= 2)) {
+  if (blocked && into >= CLIMB.aim && (settled ? (p.mantleHold ?? 0) >= CLIMB.hold : p.vel.y <= 2)) {
     const len = Math.hypot(dx, dz);
-    const top = ledgeAhead(p, body, dx / len, dz / len);
+    const top = ledgeAhead(p, body, dx / len, dz / len, !settled);
     if (top !== null) {
       const t = mods.mantle ?? CLIMB.time;
       p.mantle = t; p.mantleLen = t; p.mantleHold = 0;
@@ -733,10 +740,11 @@ function touch(p: PlayerState, kick = false): void {
   p.vel.x *= k; p.vel.z *= k;
 }
 
-/** The top of a ledge ahead that can be climbed from here: in the air, only one a single jump nearly reaches from the ground below (so cliffs stay a double jump's). */
-function ledgeAhead(p: PlayerState, body: PlayerBody, x: number, z: number): number | null {
-  const top = body.ledge(p.pos, x, z);
-  if (top === null || p.grounded) return top;
+/** The top of a ledge ahead that can be climbed from here: in the air, only one a single jump nearly reaches from the ground below, or from where they last stood (so cliffs stay a double jump's, and a gap between two roofs doesn't). */
+function ledgeAhead(p: PlayerState, body: PlayerBody, x: number, z: number, air = !p.grounded): number | null {
+  const top = body.ledge(p.pos, x, z, air ? 0.06 : undefined);
+  if (top === null || !air) return top;
+  if (p.stood !== undefined && top - p.stood <= CLIMB.airReach && top > p.stood) return top;
   const ground = body.floor(p.pos);
   return ground !== null && top - ground <= CLIMB.airReach ? top : null;
 }

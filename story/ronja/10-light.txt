@@ -1,0 +1,705 @@
+# ---- Day 10, Wednesday: a storm. Will they take it in? ----
+# That winter a ship lay off the point and waited for a light. Tonight it is Onni's own mail boat, with Mrs Pip in it.
+# The run: up the tower with a flame, and off the top of it on to the boat. After that the wind doesn't matter: three doors.
+
+day light storm: Wednesday: a ship off the point
+  elsewhere fogpoint: Fog Point
+  task: none
+  weather: gale
+  recap: The answers are on their way to Fog Point, in a gale, with Aarne in the boat. The town votes at six. And the light on the point has gone out.
+  start: pier_you
+  place torsti: rock_torsti10
+  place aarne: rock_aarne10
+  place greta: greta_door
+  place sanna: sanna_door
+  place timo: timo_step
+  place maja: pier_maja10
+  place np: np_pier
+  place pip: nowhere
+  place bram: nowhere
+  place lindqvist: nowhere
+  place aatos: nowhere
+  place halme: nowhere
+  # The gale has taken the old planks. The way up goes round the other side now.
+  block crate: -92.6 1.85 -378.3 2 1.85 1.9
+  block plank: -94.1 3.7 -382 1.9 0.5 2
+  block plank: -91.7 5.55 -386 2 0.5 1.9
+  block plank: -88.1 7.4 -386 2 0.5 1.9
+  block plank: -86.2 9.25 -383 2.2 0.5 2.8
+  block plank: -90 11.3 -378.8 4.4 0.3 2.2
+  goal: Bram's boat is lying off the rocks, with no light! Out to the lighthouse, over the stones. Find Torsti!
+  goal if fact flame: LIGHT IT! Up round the tower, from plank to plank!
+  goal if fact lamp_lit, not fact ashore: THE ROPE! Off the top of the lighthouse, and glide down on to the boat!
+  goal if fact ashore: The post is here. Take it to their doors: Greta, at the smokehouse. Timo, at the second house. Maja, at the fish stall.
+  goal if fact taken_in, not seen maja_answer: They TOOK one! There's still Maja's, at the fish stall.
+  goal if fact taken_in, seen maja_answer: Six o'clock! Finish the day: the lamp has to tell Onni.
+  until: fact taken_in, seen maja_answer
+
+scene light_dawn at dawn
+  day: light
+  @ film
+  @ black on
+  @ light 0.98
+  @ put boat boat_sea
+  @ put you you_sea
+  @ put np np_sea
+  @ put aarne aarne_sea9
+  @ put lantern lamp_sea
+  @ face you point
+  @ face np point
+  @ face aarne point
+  @ wait 0.6
+  @ black off
+  @ shot 64.6 2.6 -309.6 look 60.6 0.9 -314
+  > There wasn't any point. There wasn't any land. There was only sea, and noise, and N.P. let go of the wheel.
+  @ shot 62.2 1.9 -310 look 61.4 1.4 -314.2
+  np (calm): Hush, please.
+  @ feel you worried
+  > He shut his eyes. I thought, this is it, he's forgotten that he's in a boat.
+  @ sound catch
+  np (warm): Somebody's hitting a pan, miss. That's the smokehouse door. Two to the left of it is the pier.
+  @ black on
+  @ light 0.05
+  @ gone boat
+  @ gone lantern
+  @ put np np_pier
+  @ put you pier_you10
+  @ put aarne pier_aarne10
+  @ put greta pier_greta10
+  @ put maja pier_maja10
+  @ face you greta
+  @ face greta you
+  @ face aarne maja
+  @ wait 0.8
+  @ black off
+  @ shot -4 2.4 -314 look 3 1 -310
+  greta (angry): HERE! Here, you IDIOTS! Who goes to sea in THAT? Are you wet? You're WET!
+  @ close you
+  you (worried): Where's the light? What's happened to Torsti?
+  @ close greta
+  greta (worried): It went at ten last night. He hasn't put it on again. He's just... He's being Torsti.
+  @ sound bell
+  @ close maja
+  @ feel maja shocked
+  > And then Maja put her hand up, and everybody stopped talking.
+  @ sound bell
+  maja (worried): That's a bell. There's a ship out there.
+  @ close aarne
+  aarne (shocked): That's the mail boat. That's Onni's.
+  @ close you
+  [if fact bram_asked] you (shocked): BRAM! I told him to come over and SAY it! I didn't mean TONIGHT!
+  [if not fact bram_asked] you (shocked): BRAM? She's been tied up for forty years!
+  @ gone greta
+  @ gone you
+  @ gone np
+  @ gone aarne
+  @ gone maja
+  @ put boat boat_wait10
+  @ shot -46 5 -352 look -58 0.6 -384
+  @ sound bell
+  > It was the dark end of the morning. You could just see her, out past the rocks, going up and down. She couldn't come in, and she couldn't turn.
+  @ put maja pier_maja10
+  @ put greta pier_greta10
+  @ close maja
+  @ feel maja sad
+  > Maja was forty-seven, and she was holding on to Greta's sleeve.
+  maja (crying): Six... Eight... You can hear it getting smaller.
+  @ close greta
+  greta (shocked): Not AGAIN.
+  ! fact ship_again
+  @ gone maja
+  @ gone greta
+  @ put greta greta_door
+  @ put aarne rock_aarne10
+
+# At the foot of the tower. Who lights it is asked here; it's always the courier who carries the flame up.
+scene torsti_foot with torsti
+  day: light
+  priority: 3
+  @ film
+  @ put torsti rock_torsti10
+  @ put aarne rock_aarne10
+  @ put you rock_you10
+  @ face you torsti
+  @ face torsti aarne
+  @ face aarne torsti
+  @ shot -83.6 2.2 -369.4 look -88.4 0.9 -374.8
+  > He was leaning on the door with one boot off. There was a good deal of lighthouse lying round him.
+  torsti (happy): GOOD MORNING! I've come down. It was quicker than I meant.
+  @ close you
+  you (worried): Your FOOT!
+  @ close torsti
+  torsti (shy): It's only the one. The wind took the pane, and then it took the flame, and then it took the third plank, and I was...
+  @ feel torsti shocked
+  > And then he saw who was standing behind me.
+  @ two torsti aarne
+  > They're cousins. They'd said good night to each other fourteen thousand times. Neither of them knew what the other one looked like now.
+  @ close aarne
+  aarne (sad): You've gone grey.
+  @ close torsti
+  torsti (doubt): You've got my dad's ears.
+  @ sound bell
+  @ close aarne
+  > Aarne took out the letter. It was the one that began "Can I light it".
+  aarne (crying): It's yes. The answer's yes. It was always... I never got it, Torsti.
+  @ close torsti
+  @ feel torsti crying
+  > Torsti read his own letter. He read it as if somebody else had written it, somebody young.
+  @ sound bell
+  @ close you
+  you (shocked): There's a boat out there NOW! With people in it!
+  @ two you torsti
+  > N.P.'s lantern was still burning, under my coat. One small flame, and the lens was up there. Somebody had to light it.
+  * [big lamp=torsti] You light it, Torsti. We'll pull you up.
+    @ close torsti
+    torsti (shocked): Me? Up there? They'll all SEE me.
+    you (brave): That's what it's FOR!
+    @ close aarne
+    aarne (brave): I'll take his weight. You take the rope up. Go.
+  * [big lamp=aarne] Aarne. He asked you forty years ago.
+    @ close aarne
+    @ feel aarne worried
+    > He looked up. He does know how high a lighthouse is.
+    aarne (brave): Visibility nil. Wind, plenty. Go on, I'm behind you.
+    @ close torsti
+    torsti (worried): Mind the third one!
+  * [big lamp=you] You two stay here. I'll do it.
+    @ close torsti
+    torsti (warm): Trim it first. And then don't look straight at it.
+    @ close aarne
+    > Aarne had already sat down next to him. He was looking for a plaster.
+  ! fact flame
+  ! timer 8 lamp_late: LIGHT IT! Round the tower, by the west side!
+
+scene tower_1 at spot -91.7 5.55 -386 beacon
+  day: light
+  if: fact flame, not fact lamp_lit
+  ! xp 10 A short cut
+  ! timer 8 lamp_late: Up to the lamp!
+
+scene tower_2 at spot -90 11.3 -378.8 beacon
+  day: light
+  if: seen tower_1, not fact lamp_lit
+  priority: 5
+  ! fact lamp_time
+  ! timer off
+  ! then lamp_on
+
+scene lamp_late at call
+  day: light
+  ! fact boat_hit
+  ! then lamp_on
+
+scene lamp_on at call
+  day: light
+  @ film
+  @ put you top_you
+  @ put lens top_lamp
+  [if chose lamp torsti] @ put torsti top_torsti
+  [if chose lamp aarne] @ gone torsti
+  [if chose lamp aarne] @ put aarne top_torsti
+  [if chose lamp you] @ gone torsti
+  @ shot -84.4 13 -372.8 look -90 12 -379.4
+  [if fact boat_hit] > My hands were so cold that it took three goes. All the time I could hear the bell, and then I could hear something else. It was wood.
+  [if chose lamp torsti] @ close torsti
+  [if chose lamp torsti] @ feel torsti brave
+  [if chose lamp torsti] > They'd pulled him up like a piano. He took the flame out of my hands, and he said "good evening" to the lamp.
+  [if chose lamp aarne] @ close aarne
+  [if chose lamp aarne] @ feel aarne brave
+  [if chose lamp aarne] > He came over the rail in his slippers. He lit it at the first try. Then he took his watch out, and it wasn't ten o'clock, and he put it away.
+  [if chose lamp you] @ close you
+  [if chose lamp you] @ feel you brave
+  [if chose lamp you] > I trimmed it first. I did look straight at it.
+  @ put flash top_lamp
+  @ sound heart
+  @ put boat boat_wait10
+  @ shot -104 7 -340 look -80 6 -384
+  @ wait 1.4
+  [if chose lamp torsti] > It was a yellow light. It went out over the rocks, and all the people on the pier turned round to see who'd done it.
+  [if chose lamp aarne] > It was a white light. It was Onni's kind. It went out over the rocks as if it had always known where they were.
+  [if chose lamp you] > It wasn't a very even light. It was mine. It went out over the rocks, and there they all were, much closer than anybody had thought.
+  ! fact lamp_lit
+  ! xp 60 There is a light on the point
+  @ shot -62 6 -352 look -60 0.6 -374
+  @ put boat boat_rope10
+  [if not fact boat_hit] > And there she was. She'd come about. But the waves had hold of her, and she was going sideways, and the rope was up here with me.
+  [if not fact boat_hit] @ close you
+  [if not fact boat_hit] @ feel you shocked
+  [if not fact boat_hit] > It was eleven metres down. It was a very big boat. You'd have to be stupid to miss it.
+  [if not fact boat_hit] ! timer 10 rope_late: THE ROPE! Off the top, hold jump, and glide on to the boat!
+  [if fact boat_hit] ! then boat_rocks
+
+scene rope_leap at air -62 2.8 -372 beacon
+  day: light
+  if: fact lamp_time, fact lamp_lit, not fact ashore
+  priority: 5
+  @ film
+  ! timer off
+  @ put boat boat_rope10
+  @ put bram bram_deck10
+  @ put pip pip_deck10
+  @ put you you_deck10
+  @ face bram you
+  @ face pip you
+  @ face you bram
+  @ sound catch
+  @ shot -54.6 3 -367 look -62 1.2 -373
+  > I came down through the rain, and I landed in the coal.
+  @ close bram
+  bram (happy): BOARDED! By the POST! Give me that rope! She never broke! D'you hear me? She NEVER BROKE!
+  @ close pip
+  @ feel pip shy
+  > Mrs Pip was holding on to a box with one hand, and to her handbag with the other. She was eighty-four, and quite green.
+  pip (warm): Hello, dear. Is it far?
+  ! fact boat_safe
+  ! fact ashore
+  ! xp 80 You brought them in
+  ! then on_shore
+
+scene rope_late at call
+  day: light
+  ! fact boat_hit
+  ! then boat_rocks
+
+scene boat_rocks at call
+  day: light
+  @ film
+  @ put boat boat_rocks10
+  @ put you shore_you10
+  @ put bram bram_wade10
+  @ put pip shore_pip10
+  @ put greta shore_greta10
+  @ put sanna shore_sanna10
+  @ sound splash
+  @ shot -72 3 -349 look -79 0.8 -357
+  > She came in on her side, on the stones, and she stopped there. It isn't deep. But it was cold, and it was dark, and there were people in it.
+  @ shot -76.8 1.8 -349.4 look -80.4 1 -353.4
+  @ feel greta angry
+  > And they went in. All of Fog Point did. They went in up to the neck in their good coats, and they took hold of anybody they could reach.
+  @ close greta
+  greta (angry): Got you! I've GOT you! You're all BONES! Who's been feeding you?
+  @ close pip
+  pip (shy): Nobody, dear. I'm from Onni.
+  @ feel greta shocked
+  @ close greta
+  > Greta had her by both arms. She didn't let go.
+  @ close bram
+  bram (sad): She's broken.
+  @ close you
+  @ feel you sad
+  > He'd waited forty years for that to be true.
+  ! fact ashore
+  ! xp 50 Everybody is ashore
+  ! then on_shore
+
+# Sanna said it on day 7: you had to look the person in the face first.
+scene on_shore at call
+  day: light
+  @ film
+  @ black on
+  @ gone boat
+  @ gone flash
+  @ light 0.3
+  @ put you shore_you10
+  @ put bram shore_bram10
+  @ put pip shore_pip10
+  @ put greta shore_greta10
+  @ put maja shore_maja10
+  @ put sanna shore_sanna10
+  @ put timo shore_timo10
+  @ put aarne shore_aarne10
+  @ put torsti shore_torsti10
+  @ face you greta
+  @ face pip greta
+  @ face bram greta
+  @ face greta pip
+  @ face maja pip
+  @ face sanna bram
+  @ face timo you
+  @ face aarne greta
+  @ face torsti greta
+  @ wait 0.8
+  @ black off
+  @ shot -74.8 2.8 -346.4 look -81 0.9 -352
+  > Then it got light, and there we were. Four from Onni, and all of Fog Point, and about two metres of beach in between.
+  @ close sanna
+  sanna (thinking): Well. That's their faces.
+  @ close greta
+  greta (stern): So which of you DECIDED it?
+  [if chose five named] @ sound paper
+  [if chose five named] > I gave her the letter. She read it out loud, because she does everything out loud. "Ragnar. Bram. Aarne. Ilmari. Aksel Pip."
+  [if chose five named] @ close bram
+  [if chose five named] bram (sad): Bram. That's me.
+  [if chose five named] @ close aarne
+  [if chose five named] aarne (sad): Aarne. Present.
+  [if chose five named] @ close pip
+  [if chose five named] pip (sad): He's dead. But I had the key.
+  [if chose five named] @ close greta
+  [if chose five named] @ feel greta doubt
+  [if chose five named] > She'd got a whole speech ready. She'd had it ready since she was nineteen. I watched her look for the start of it.
+  [if chose five named] greta (sad): You WROTE it. You wrote it all down. You could have said it was the sea.
+  [if chose five left] @ sound paper
+  [if chose five left] > I gave her the letter. She read it out loud, because she does everything out loud. "The council."
+  [if chose five left] @ close greta
+  [if chose five left] greta (angry): The COUNCIL? I asked for NAMES! I underlined it!
+  [if chose five left] @ close you
+  [if chose five left] @ feel you shy
+  [if chose five left] > I could have died. And then somebody pushed past me with a handbag.
+  [if chose five left] @ close pip
+  [if chose five left] pip (brave): Aksel Pip. My husband. He had the key, and then I had it. They thought that I'd be upset.
+  [if chose five left] @ close bram
+  [if chose five left] bram (sad): Bram.
+  [if chose five left] @ close aarne
+  [if chose five left] aarne (sad): Aarne.
+  [if chose five left] @ close greta
+  [if chose five left] @ feel greta doubt
+  [if chose five left] greta (tired): There. Was that so HARD?
+  @ two torsti aarne
+  torsti (brave): He's with me.
+  @ shot -74.8 2.8 -346.4 look -81 0.9 -352
+  > Nobody shook hands. It wasn't like that. But Greta said that it was no weather to stand about in, and nobody said that she hadn't meant all of us.
+  @ close you
+  @ feel you thinking
+  > I still had the bag. And they still had a rule, on the chapel wall. It didn't say anything about beaches. It said doorsteps.
+  @ black on
+  ! fact faced
+  [if fact boat_hit] @ put boat boat_rocks10
+  [if fact boat_safe] @ put boat boat_moor
+  @ put greta greta_door
+  @ put maja maja_stall
+  @ put sanna sanna_door
+  @ put timo timo_step
+  @ put pip pip_stall10
+  @ put bram bram_pier10
+  @ put aarne rock_aarne10
+  @ put torsti rock_torsti10
+  @ put you road_you10
+  @ black off
+
+# Three doors.
+scene greta_door10 with greta
+  day: light
+  if: fact ashore
+  priority: 3
+  greta (stern): I'm shut.
+  @ sound bell
+  > The door is wide open behind her. Somebody from Onni is in there, with a blanket on, being fed.
+  you (brave): I've got one for you. It's an answer.
+  greta (doubt): You've GIVEN me mine.
+  you (warm): That was to you. This one's to your mum.
+  @ feel greta shocked
+  > It's from Hilda. "First: I noticed that your letters stopped. Second: I didn't ask why. I ought to have. H."
+  [if fact bag_wet] > The bottom line has run. You have to read it out to her.
+  * You don't have to take it in.
+    greta (sad): No. I know I don't. ...Read it again.
+    ! trust greta +1
+  * Shall I put it on the step?
+    greta (stern): On the STEP? In this weather? It'll blow away!
+  > She holds it in both hands, just outside the door. She's standing exactly on the line.
+  greta (worried): I signed that rule. I can't be the first. Ask the boy.
+
+scene sanna_door10 with sanna
+  day: light
+  if: fact ashore, not fact taken_in
+  priority: 3
+  sanna (tired): I know. I know. If we take it, we've broken the one thing that they asked of us. It's his house as well, though.
+  > She looks at the window next door. Then she takes one step to the side, so that she isn't in front of the door any more.
+
+scene timo_door10 with timo
+  day: light
+  if: fact ashore
+  priority: 4
+  @ film
+  @ put timo timo_film10
+  @ put sanna sanna_door
+  @ put you timo_you
+  @ face you timo
+  @ face timo you
+  @ face sanna timo
+  @ two you timo
+  > He'd combed his hair with water. He was standing up very straight.
+  you (brave): Something today, sir.
+  @ close timo
+  timo (worried): Who's it from?
+  @ close you
+  @ sound paper
+  you (thinking): It says "Otto". It's a drawing.
+  @ close timo
+  timo (thinking): I don't know any Otto.
+  @ two you timo
+  you (happy): Nobody does.
+  @ shot -61.4 1.7 -331.6 look -66 1 -336.4
+  @ feel timo doubt
+  > He looked at his mum. She was looking at the sky, very hard. All down the road there were people in their doorways, and nobody was saying anything.
+  @ close timo
+  timo (brave): Yes, please, postman.
+  @ sound heart
+  > And he took it, and he turned round, and he went in with it. Over the step. One foot, and then the other one.
+  @ gone timo
+  @ close you
+  @ feel you crying
+  > I'd carried post for ten days. That was the first letter that anybody had ever taken from me and not looked sorry.
+  @ shot -61.4 1.7 -331.6 look -66 1 -336.4
+  @ feel sanna shy
+  > "It's got a HORSE in it!" somebody shouted, inside.
+  ! fact taken_in
+  ! xp 100 A letter from Onni was taken in
+  @ shot -56 3 -326 look -44 1 -316
+  > Then a door banged, over the road. "Well, is there one for US?" And then all the others.
+  @ put timo timo_step
+
+scene greta_in with greta
+  day: light
+  if: fact taken_in, seen greta_door10
+  priority: 5
+  greta (happy): He's in! He's TAKEN it! Ha! Hold my haddock!
+  @ sound heart
+  > She goes in with her letter. She comes out again without it, and wipes her hands, and there's nothing on them.
+  greta (warm): It's on the shelf. Next to where the lens was. Eat something!
+  ! xp 20 One more
+
+# The last answer.
+scene maja_answer with maja
+  day: light
+  if: fact ashore
+  priority: 4
+  @ film
+  @ put maja maja_stall
+  @ put pip pip_stall10
+  @ put you maja_you
+  @ face maja pip
+  @ face pip maja
+  @ face you maja
+  @ two pip maja
+  > I'd got it in my hand. But Mrs Pip was there already. She'd walked up from the shore by herself, with her hip.
+  pip (worried): Are you the one with the shells, dear?
+  @ close maja
+  maja (calm): Haddock's four. Herring's...
+  @ feel maja shocked
+  > She stopped. She'd lost count.
+  @ close pip
+  @ sound paper
+  > "Dear Maja," it says. "It was full." And then there's the key, because Mrs Pip couldn't think of any more words.
+  [if fact bag_wet] > The ink had run. It didn't matter. It's quite a big key.
+  @ close maja
+  @ feel maja thinking
+  > Maja weighed it in her hand. She weighs everything.
+  maja (sad): Four hundred and twelve. I counted them through the crack. I was thirty-eight, and I stood there and I counted sacks.
+  @ close pip
+  pip (crying): I'd have given you one. I'd have given you ten. Nobody told me that you'd asked.
+  @ close maja
+  maja (crying): I know. I've known that for nine years. I ought to have said so.
+  @ two pip maja
+  > Then Mrs Pip looked in her handbag, and took out a small yellow shell.
+  pip (shy): This is yours. You said that it was the second best.
+  @ close maja
+  @ feel maja doubt
+  maja (warm): I've still got the best one. I was saving it for if you answered.
+  @ sound heart
+  @ shot -46.6 1.7 -291.4 look -50 1.1 -286.8
+  > She keeps it in the till. She has kept it in the till for forty years. She didn't ask for anything for it.
+  ! trust maja +2
+  ! xp 80 Maja has her answer
+
+# One that can't be answered.
+scene empty_house at spot -77 0 -334.6 letterbox
+  day: light
+  if: fact ashore
+  > There's one left over. "The Aalto family, the last house." There's a letterbox. There's grass growing out of it.
+  > Vesa's class wrote this one. It's the one with "What did you have for lunch instead?"
+  you (doubt): They've gone?
+  > Somebody has scratched it into the door frame, a long time ago. "GONE OVER THE PASS. MARCH." And under that, smaller: "In case there's post."
+  @ feel you sad
+  > You try the letterbox. Then you take the letter out again, and put it in your front pocket.
+  ! fact empty_door
+  ! xp 40 You found the one that is missing
+
+scene bram_pier with bram
+  day: light
+  if: fact ashore
+  [if fact boat_safe] bram (happy): Nine knots, she did! Eleven! Sideways! They've asked me when I'm coming back. I said Tuesday. It's always Tuesday!
+  [if fact boat_hit] bram (sad): Two planks. Greta's lot say they'll have her off by Friday. They didn't ask me what I'd pay.
+  [if fact boat_hit] bram (doubt): I said Tuesday, then. It was always Tuesday.
+
+scene pip_after with pip
+  day: light
+  if: seen maja_answer
+  pip (warm): She's given me a herring, dear. She wouldn't take a penny. I think that's bad, isn't it? I think I'm supposed to be worried.
+
+scene cousins with torsti
+  day: light
+  if: fact ashore
+  priority: 5
+  torsti (happy): GOOD MORNING! ...This is my cousin.
+  [if chose lamp torsti] torsti (shy): Somebody waved. When I'd lit it. I waved with the wrong hand, I had the matches in it.
+  [if chose lamp aarne] torsti (warm): He's trimmed it all wrong. I'm not going to say anything. It's only been forty years.
+  [if chose lamp you] torsti (warm): You looked straight at it. You've still got the spot in your eyes. It goes. It takes about a week.
+
+scene cousins_aarne with aarne
+  day: light
+  if: fact ashore
+  priority: 5
+  aarne (calm): Wind dropping. Visibility good. He takes four sugars. I'd put him down as two.
+  aarne (thinking): Three long, you said. I've still got that to send. I'd just like to be sure that they're looking.
+
+# Six o'clock.
+scene light_dusk at dusk
+  day: light
+  @ film
+  ! timer off
+  @ black on
+  [if not fact ashore] > It was a long day. They got the lamp lit in the end, all of them together, and the mail boat came in on her side, and Fog Point went into the sea to fetch her.
+  [if not fact ashore] ! fact lamp_lit
+  [if not fact ashore] ! fact boat_hit
+  [if not fact ashore] ! fact ashore
+  [if not fact taken_in] > And at five to six a boy with wet hair came running down to the shore. "Is there one for me?" he said. And he took it home, and he took it in.
+  [if not fact taken_in] ! fact taken_in
+  @ light 0.9
+  @ gone np
+  @ gone pip
+  @ gone bram
+  @ gone sanna
+  @ gone maja
+  @ gone greta
+  @ put torsti top_torsti
+  @ put aarne top_aarne10
+  @ put you top_you
+  @ put lens top_lamp
+  @ face aarne torsti
+  @ face torsti aarne
+  @ face you torsti
+  @ wait 0.6
+  @ black off
+  @ shot -84.4 13 -372.8 look -90 12 -379.4
+  [if not chose lamp torsti] > We'd pulled Torsti up as well, foot and all. He said that he'd come down once that day already, and it was only fair.
+  > Two minutes to six. Halla had said that one was enough. But Halla was in Onni, and we were here, and there's no telephone at Fog Point that works in a wind.
+  @ close you
+  you (shocked): How do we TELL them?
+  @ close aarne
+  @ feel aarne thinking
+  > He'd been waiting for somebody to ask.
+  aarne (brave): Three long. It means yes.
+  @ gone you
+  @ gone torsti
+  @ gone aarne
+  @ shot -104 7 -340 look -88 8 -382
+  @ put flash top_lamp
+  @ wait 1.3
+  @ gone flash
+  @ wait 0.4
+  @ put flash top_lamp
+  @ wait 1.3
+  @ gone flash
+  @ wait 0.4
+  @ put flash top_lamp
+  @ wait 1.3
+  @ gone flash
+  ! fact three_sent
+  @ black on
+  @ light 0.88
+  @ gone lens
+  @ put halla vote_halla
+  @ put lindqvist vote_lind10
+  @ put hilda vote_hilda10
+  @ put rasmus vote_rasmus10
+  @ face halla lindqvist
+  @ face lindqvist halla
+  @ face hilda halla
+  @ face rasmus halla
+  @ wait 0.8
+  @ black off
+  @ shot 16.4 2.6 -4.2 look 11.4 1 -9.6
+  > This part I've only got from Rasmus, so take off about a third. The whole town was there. Lindqvist had brought a paper. The clock had struck.
+  @ close lindqvist
+  lindqvist (calm): Good evening. I'll be brief. A post office is as good as its routes. This one has none.
+  [if fact one_missing] @ sound paper
+  [if fact one_missing] lindqvist (sad): I have a letter here. It's the shortest one. "Is anybody there?"
+  [if fact one_missing] > He'd meant to say something after that. He didn't. Nobody coughed.
+  [if fact one_missing] @ close hilda
+  [if fact one_missing] hilda (brave): Yes.
+  [if fact one_missing] > She went up and took it out of his hand. "I'll see to that one," she said.
+  @ sound catch
+  @ put meri vote_meri10
+  @ face meri halla
+  @ shot 16.4 2.4 -4.4 look 12.6 1.1 -9.4
+  > And then Meri came in, with paint on her, and pushed somebody off a chair by the chin.
+  @ close meri
+  meri (happy): Three long! From the point! YELLOW! I've never SEEN such a yellow! He said that three long is "yes"! Yes WHAT?
+  @ close halla
+  @ feel halla crying
+  > Rasmus says that Halla straightened her stamp. Then she straightened it back.
+  halla (brave): Yes, they've taken it in. That is a route.
+  @ close rasmus
+  @ feel rasmus shocked
+  > Rasmus says that he didn't say anything at all.
+  @ close lindqvist
+  @ feel lindqvist thinking
+  lindqvist (calm): I said that there was no route. Now there is one. So what I asked you to vote on isn't true any more, and I can't ask it.
+  > He folded up his paper. He'd have to write another one, he said, and he'd see us all in spring.
+  [if fact owe_lindqvist] lindqvist (warm): Do tell Ronja that I haven't had my two minutes. I'll keep them. They'll be worth more by then.
+  ! fact route_open
+  ! xp 100 A route is open
+  @ black on
+  @ gone halla
+  @ gone lindqvist
+  @ gone hilda
+  @ gone rasmus
+  @ gone meri
+  @ light 0.12
+  @ put aatos door
+  @ put halme meet
+  @ wait 0.8
+  @ black off
+  @ shot -36.4 1.9 -287.8 look -30.4 1 -285.6
+  > On Thursday Halla signed for Road 11. She did it in ink. Nineteen doors.
+  @ sound paper
+  @ close aatos
+  [if chose boxes refused] > It was Halme who brought the paper. He'd asked if she needed a van. He'd sort of brought his own.
+  [if not chose boxes refused] > It was Halme who brought the paper. He'd driven all night. It wasn't his round, he said. It was sort of on the way.
+  aatos (doubt): From Onni. "The answer is yes. Please do ask me why. H., Postmaster."
+  @ feel aatos crying
+  > He read it standing up. Then he undid his bag, and did it up again. And then he looked at the clock, because he was four minutes late.
+  @ black on
+  @ gone aatos
+  @ gone halme
+  @ light 0.8
+  @ put hilda hilda_sit8
+  @ put chair hilda_chair8
+  @ put you hilda_you8
+  @ face you hilda
+  @ face hilda you
+  @ wait 0.8
+  @ black off
+  @ two you hilda
+  > And on Friday I came home to Onni with the first bag from outside in forty years. It had thirty-one letters in it. I knew thirty of them.
+  @ close you
+  you (doubt): There's one for you. I don't know who put it in.
+  @ close hilda
+  hilda (thinking): No stamp. No sender. Whose hand would you say that...
+  @ sound paper
+  @ feel hilda shocked
+  > She knew it before it was out of the bag.
+  @ close you
+  @ feel you worried
+  > It was one line. It leaned, on the long letters.
+  @ shot -22.4 1.9 -47.4 look -19 0.9 -51
+  @ sound heart
+  > "Is the post in?"
+  @ feel hilda crying
+  @ wait 1.2
+  @ close hilda
+  hilda (crying): That's Ragnar.
+  @ black on
+  @ title End of the second part
+
+ending second_part: Is the post in?
+  more
+  > Fog Point takes the post. The mail boat goes on Tuesdays. It's in the timetable, in ink.
+  [if chose lamp torsti] > There's a yellow light on the point again. He says good morning to it, and people say good morning to him.
+  [if chose lamp aarne] > There's a white light on the point. Aarne went over for one night, and he has sent for his other slippers.
+  [if chose lamp you] > There's a light on the point. It's a bit uneven. They've asked if they may leave it as you had it.
+  [if fact boat_hit] > Fog Point is mending Onni's boat. They're very rude about how she was built.
+  [if fact owe_lindqvist] > You owe a man two minutes. He never forgets, and he never lies.
+  [if fact empty_door] > There's a letter in your front pocket for some people who went over the pass. "In case there's post."
+  > And under Hilda's chair there's a sack for the Skerries. It has never been opened.
+  > Somebody wrote one line to Hilda, and put it in your bag, between Fog Point and Onni. There were only three of you in that boat.

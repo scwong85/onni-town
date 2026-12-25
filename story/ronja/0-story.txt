@@ -1,0 +1,811 @@
+# Part 1 of the story, days 1 to 5. Spoilers from here on. How to write one of these: docs/story-writing.md
+# What it means, and what later parts need to know: docs/plans/S0-story-bible-SPOILERS.md
+
+story: The Long Round
+courier: ronja
+
+cast halla = halla_post
+cast rasmus = rasmus_clerk
+cast hilda = hilda_sorter
+cast pip = mrs_pip
+cast bram = old_bram
+cast eino = eino_fisher
+cast juho = juho_net
+cast vesa = vesa_teacher
+cast henrik = henrik_ropes
+cast meri = meri_painter
+cast aarne = aarne_keeper
+cast liisa = liisa_hill
+
+# People from home.
+person aatos: Aatos, your grandfather
+  look: torsti_light
+  coat: 7a4a3a
+person saari: Mrs Saari, eighty-one and not finished
+  look: mrs_pip
+  coat: 6b5b8a
+person timo: Timo, nine years old
+  look: juho_net
+  coat: c98a3a
+  size: 0.72
+person halme: Halme, who drives the company's van
+  look: vesa_teacher
+  coat: 4a6272
+person np: N.P., with a lantern
+  look: ole_boats
+  coat: 3a4438
+person lindqvist: Lindqvist, from the company
+  look: pastor_leo
+  coat: 8fa8c8
+# Fog Point (part 2).
+person maja: Maja, who sells fish and counts them
+  look: maja_market
+person greta: Greta, who keeps the smokehouse
+  look: greta_smoke
+person sanna: Sanna, Timo's mum
+  look: noora_barista
+  coat: 6f8f86
+person torsti: Torsti, out by the lighthouse
+  look: torsti_light
+# Onni again (day 8): the company's strong man.
+person bruno: Bruno, who carries things
+  look: gunnar_boards
+  coat: c8762e
+# Never met so far: a name on an envelope.
+person lempi: Somebody, over the pass
+  look: hilda_sorter
+
+# Koivu Bay: the road runs along x = -45, the van comes from z = -250, the breakwater ends at x = 22.
+stand roadside -45.4 0 -289.6 0: the road
+stand meet -45.4 0 -287.8 180: the road
+stand yard -20 0 -318 0: the way to the breakwater
+stand door -30.4 0 -285.6 -90: Grandpa's front door
+stand you_tell -32.2 0 -286.6 60: Grandpa's front door
+stand road_far -45 0 -334 0: the road
+stand road_mid -45 0 -321 0: the road
+stand road_near -45 0 -304 0: the road
+stand road_wave -45 0 -283 0: the road
+stand lane -58.5 0 -310 90: the lane
+stand saari_door -65 0 -307.6 180: Mrs Saari's front door
+stand saari_down -65 -0.42 -307.6 180: Mrs Saari's front door
+stand saari_you -63.7 0 -308.9 -45: Mrs Saari's front door
+stand aatos_saari -66.6 0 -309.4 45: Mrs Saari's front door
+stand timo_saari -65.2 0 -310.4 0: Mrs Saari's front door
+stand halme_saari -62.6 0 -308 -90: Mrs Saari's front door
+stand van_far -45 0 -240 180: the coast road
+stand van_stop -45 0 -280 180: the van
+stand van_side -43 0 -283.6 90: the van
+stand lind_door -32.6 0 -284.4 100: Grandpa's front door
+stand you_van -41.8 0 -283.2 -100: the van
+stand aatos_van -39.6 0 -283.6 -90: the van
+stand timo_from -44.6 0 -301 0: the road
+stand timo_van -42.6 0 -285.4 20: the van
+stand van_from -45 0 -311 -90: the lane
+stand van_saari -59.5 0 -310.6 -90: the lane
+stand van_corner -45 0 -304 0: the coast road
+stand van_away -45 0 -240 0: the coast road
+stand van_leave -45 0 -277 0: the coast road
+stand boat_out 40 -0.35 -314 90: the water
+stand timo_deck 14.6 0.72 -311 90: the boat
+stand point 20.4 0 -326.2 80: the end of the breakwater
+stand boat_moor 13.5 -0.35 -311 100: the pier
+stand boat_turn 23 -0.35 -315 180: the water
+stand boat_point 25.6 -0.35 -326 160: the water
+stand boat_catch 59 -0.35 -326 180: the water
+stand you_deck 59 0.75 -326.5 90: the boat
+stand box_deck 59.5 1.3 -327.6 0: the boat
+stand boat_far 90 -0.35 -352 120: the water
+stand box_boat 24.6 2 -326 0: the boat
+stand box_you 20.8 1.1 -326.2 0: the end of the breakwater
+
+# Fog Point: Koivu Bay's map again. The smokehouse is at -30 -318, Timo lives at -66 -342, the lighthouse stands at -90 -382 on its rock.
+stand fp_you 7.4 0 -310.2 -90: the pier
+stand np_moor 9.2 0 -310.6 -90: the pier
+stand fp_road_you -45.6 0 -309 0: the road
+stand greta_door -29 0 -312.6 60: the smokehouse
+stand greta_you -27.2 0 -311.8 -120: the smokehouse
+stand timo_run0 -45 0 -312.6 90: the road
+stand timo_run1 -32.6 0 -311.4 90: the smokehouse
+stand sanna_door -67.8 0 -336.8 0: the second house from the lighthouse
+stand sanna_near -66 0 -336 60: the second house from the lighthouse
+stand timo_box -64.4 0 -336.2 0: the second house from the lighthouse
+stand timo_step -65.6 0 -336.6 0: the second house from the lighthouse
+stand timo_you -63.8 0 -334.4 -160: the second house from the lighthouse
+stand lane_you -57.4 0 -334 60: the lane
+stand torsti_rock -88.8 0 -353.6 200: the way out to the lighthouse
+stand maja_stall -50.4 0 -286.4 110: the fish stall
+stand maja_you -48.4 0 -287.4 -70: the fish stall
+stand env_stall -48.6 1.1 -287 0: the fish stall
+stand env_blown -40 6 -300 0: the sky
+stand env_far 15 3 -308 0: the sky
+stand pier_you -10.6 0 -310 90: the pier
+stand pier_end 9 0 -310 90: the end of the pier
+stand you_catch 17.4 0 -325.2 20: the breakwater
+stand env_top 17.6 1.5 -324.6 0: the breakwater
+stand env_water2 18 0.3 -319 0: the harbour
+stand quay_you 16.2 0 -325.6 -90: the breakwater
+stand quay_maja 14.6 0 -326.4 60: the breakwater
+stand boat_sea 60 -0.35 -314 90: the water
+stand you_sea 60.9 0.72 -314.2 -90: the boat
+stand np_sea 62.4 0.72 -313.8 90: the boat
+stand lamp_sea 62.9 1.25 -313.1 0: the boat
+stand fp_lamp -89 12.1 -380.5 0: the lighthouse
+# On the gallery of the lighthouse, 11.3 m up. The rail side looks over the point, to the road and the sea.
+stand top_torsti -91.1 11.3 -379.2 60: the top of the lighthouse
+stand top_you -89.2 11.3 -378.7 -100: the top of the lighthouse
+stand top_lens -89.9 11.3 -380.3 0: the top of the lighthouse
+stand top_lamp -90 12.2 -380.7 0: the top of the lighthouse
+stand rock_you -87.4 0 -375.6 20: the lighthouse rock
+stand rock_torsti -89.4 0 -374.8 100: the lighthouse rock
+stand rock_lens -87.4 1.62 -375.6 0: the lighthouse rock
+stand smoke_lens -30.2 0 -311 0: the smokehouse
+stand greta_road -37 0 -311 -90: the road
+stand greta_far -58 0 -334 -120: the road
+stand timo_shore -84.6 0 -353 -160: the shore by the lighthouse
+stand greta_shore -80.4 0 -352.4 -150: the shore by the lighthouse
+stand maja_shore -86.8 0 -351.8 -170: the shore by the lighthouse
+stand sanna_shore -82.6 0 -351 -160: the shore by the lighthouse
+stand loft_you -16.8 0 -308.2 0: the net loft
+stand loft_who -18.5 0 -307 120: the net loft
+stand aarne_out -86.4 7.5 -62.4 -150: the lighthouse in Onni
+stand np_pier 10 0 -310.8 -90: the pier
+# Day 8. Ronja is thrown on to the roof at x 36, runs west along the canal, over the boats, and east again over the roofs behind.
+stand quay_boat8 24.4 -0.35 -27 90: the canal
+stand quay_np8 22.8 0 -21.9 -90: the canal
+stand quay_lamp8 23.1 0.75 -21.7 0: the canal
+stand quay_you8 21.2 0 -21.9 90: the canal
+stand bruno_quay 38.6 0 -21.8 -40: the east quay
+stand bruno_you8 36.8 0 -22.6 70: the east quay
+stand boat_look8 -3 0 -21.8 -90: the canal
+stand boat_bram8 -4.4 0 -21.9 90: the canal
+stand hilda_sit8 -18.5 0 -51.4 0: Hilda's front door
+stand hilda_you8 -17.2 0 -49.9 -140: Hilda's front door
+stand hilda_chair8 -19.6 0 -51.3 20: Hilda's front door
+stand hilda_sack8 -19.55 0.5 -51.15 20: Hilda's front door
+stand van_a8 -9 0 -40.6 0: the far bank
+stand van_b8 -9 0 -46 90: the far bank
+stand van_c8 32 0 -49.6 -90: the street behind the canal
+stand roof_you8 36.6 8.4 -18 -90: the roofs
+stand van_end8 32 0 -49.6 -90: the street behind the canal
+stand lind_end8 27.6 0 -49.2 -90: the street behind the canal
+stand halme_end8 28.4 0 -51 -90: the street behind the canal
+stand you_end8 25.8 0 -48.4 110: the street behind the canal
+stand table_box8 1.8 0 -48.8 0: Mrs Pip's front door
+stand table_sack8 4 0 -47.8 30: Mrs Pip's front door
+stand table_mail8 1.8 0.95 -48.8 20: Mrs Pip's front door
+stand table_pip8 0.2 0 -49.4 60: Mrs Pip's front door
+stand table_hilda8 2 0 -50.3 0: Mrs Pip's front door
+stand table_halla8 3.5 0 -49.2 -70: Mrs Pip's front door
+stand table_you8 2.9 0 -47.4 200: Mrs Pip's front door
+# Day 9: along the street behind the canal, up the cliffs by the crates, and off the edge to a boat under the lighthouse.
+stand table_you9 4.6 0 -46.4 200: Mrs Pip's front door
+stand vesa_school -18.5 0 -82 0: the school
+stand bruno_street9 -5 0 -47.6 30: the street behind the canal
+stand aarne_you9 -84.6 7.5 -60.8 -130: the lighthouse in Onni
+stand aarne_edge9 -88.6 7.5 -61.6 60: the lighthouse in Onni
+stand boat_sea9 -108 -0.35 -71 180: the water under the cliffs
+stand np_sea9 -106.8 0.72 -71 90: the boat
+stand boat_near9 -108 -0.35 -71 90: the water under the cliffs
+stand np_near9 -105.6 0.72 -70.8 -90: the boat
+stand you_near9 -107.1 0.72 -71.2 90: the boat
+stand lamp_near9 -105.1 1.25 -70.1 0: the boat
+stand aarne_deck9 -106.2 0.72 -72 0: the boat
+stand aarne_sea9 59.4 0.72 -313.6 90: the boat
+# Day 10: the gale at Fog Point.
+stand pier_you10 2.6 0 -310.6 -120: the pier
+stand pier_greta10 0.4 0 -311 60: the pier
+stand pier_maja10 -1.4 0 -309.4 90: the pier
+stand pier_aarne10 4.2 0 -309.4 -90: the pier
+stand rock_torsti10 -89.2 0 -374.9 30: the foot of the lighthouse
+stand rock_aarne10 -87 0 -374 -90: the foot of the lighthouse
+stand rock_you10 -88 0 -372.6 180: the foot of the lighthouse
+stand top_aarne10 -88.2 11.3 -379.5 -80: the top of the lighthouse
+stand boat_wait10 -56 -0.35 -386 20: the water
+stand boat_rope10 -62 -0.35 -373 60: the water
+stand boat_rocks10 -79 -0.35 -358.6 100: the shore by the lighthouse
+stand bram_deck10 -63.4 0.72 -372.4 60: the mail boat
+stand pip_deck10 -60.8 0.72 -371.4 -60: the mail boat
+stand you_deck10 -61.8 0.72 -370.8 -150: the mail boat
+stand bram_wade10 -79.6 -0.5 -355.6 0: the shore by the lighthouse
+stand shore_you10 -78.6 0 -350.4 -90: the shore by the lighthouse
+stand shore_pip10 -80 0 -352.6 -60: the shore by the lighthouse
+stand shore_bram10 -78.6 0 -353.6 -60: the shore by the lighthouse
+stand shore_aarne10 -81.4 0 -354 -30: the shore by the lighthouse
+stand shore_torsti10 -82.9 0 -353.9 0: the shore by the lighthouse
+stand shore_greta10 -81.6 0 -350.4 120: the shore by the lighthouse
+stand shore_maja10 -83 0 -351.4 120: the shore by the lighthouse
+stand shore_sanna10 -82.6 0 -348.8 130: the shore by the lighthouse
+stand shore_timo10 -80.6 0 -348.6 120: the shore by the lighthouse
+stand timo_film10 -64.6 0 -336.9 0: the second house from the lighthouse
+stand road_you10 -72 0 -345 30: the road
+stand pip_stall10 -49 0 -285 -110: the fish stall
+stand bram_pier10 -8 0 -309.6 60: the pier
+stand vote_lind10 9.6 0 -9.6 90: the post office
+stand vote_hilda10 11 0 -7.4 180: the post office
+stand vote_rasmus10 15 0 -10.4 -100: the post office
+stand vote_meri10 13.8 0 -7.8 180: the post office
+stand beam_onni -90 18.8 -66 0: the lighthouse in Onni
+stand vote_halla 12.5 0 -11.4 0: the post office
+stand vote_you 13.4 0 -9 200: the post office
+
+# Onni. The post office is at x 12, the canal runs along z -24 to -34 with the big bridge at x -9, Mrs Pip lives at 0 -52.
+stand nowhere 0 -60 0 0: somewhere else
+stand you_arrive 21 0 0 200: the harbour
+stand you_halla 12.6 0 -8.9 180: the post office
+stand lind_halla 10.2 0 -8.4 130: the post office
+stand lind_canal 6.3 0 -21.6 -90: the canal
+stand you_canal 4.4 0 -21.6 90: the canal
+stand you_rasmus 25 0 -9.8 180: the post office
+stand rasmus_door 25 0 -12 0: the post office
+stand env_hand 25.2 1.2 -10.9 0: the post office
+stand gull_roof 32 7 -3 200: the roof
+stand gull_off 8 9 14 0: the sky
+stand gull_market 7.6 0.05 33.5 200: the market
+stand env_market 7.5 0.12 33 20: the market
+stand gull_up 26 9 40 0: the sky
+stand gull_rail 39.6 0.27 -22.15 200: the east quay
+stand env_rail 39.15 0.3 -22.15 20: the east quay
+stand gull_far 60 12 -40 0: the sky
+stand gull_raft 20 0.1 -30 90: the canal
+stand env_raft 20.4 0.15 -29.8 20: the canal
+stand gull_air 3.5 1.6 -29 -90: the canal
+stand env_air 3.9 1.4 -29 0: the canal
+stand you_air 4.6 1 -29 -90: the canal
+stand env_catch 4.3 2 -29 0: the canal
+stand gull_gone -40 12 -29 0: the sky
+stand mail_boat -20 -0.35 -25.4 90: the canal
+stand env_you 38.8 1.1 -20.6 0: the east quay
+stand env_water 40.8 -0.3 -25.4 40: the canal
+stand you_market 7.6 0 31.6 0: the market
+stand you_rail 38.7 0 -20.6 180: the east quay
+stand steps_wall -1 0 -20.9 180: the canal steps
+stand steps_you -2.4 0 -22.2 60: the canal steps
+stand steps_juho -0.4 0 -21.9 -100: the canal steps
+stand steps_in -1 0 -20.7 0: the canal steps
+stand steps_out -0.9 0 -21.9 -120: the canal steps
+stand eino_net 38.7 0 -20.2 180: the east quay
+stand steps_eino 0.9 0 -22 -100: the canal steps
+stand steps_halla_far -10 0 -21.8 90: the canal steps
+stand steps_halla -3.9 0 -21.7 100: the canal steps
+stand steps_np -1.2 0 -21.8 0: the canal steps
+stand steps_lamp -0.6 0.75 -22 0: the canal steps
+stand np_bridge -9 0 -30 180: the big bridge
+stand lamp_bridge -8.6 0.75 -30 0: the big bridge
+stand lamp_cliff -80 8.3 -50 0: the cliffs
+stand night_you 4 0 -22.4 -90: the canal
+stand pip_front 0.2 0 -49.8 180: Mrs Pip's front door
+stand you_bench -3.4 0 28.8 180: the plaza bench
+stand box_bench -2.5 0.12 28.4 0: the plaza bench
+stand juho_home -25.5 0 -12 0: Juho's door
+stand halla_home 12.5 0 -11.5 0: the post office
+stand ropewalk -61.4 0 -43.6 60: the rope walk
+stand ropewalk_you -59.4 0 -42.4 -120: the rope walk
+stand halme_cliff -52.6 0 -31.6 40: the foot of the cliffs
+stand van_cliff -55.6 0 -30.6 160: the foot of the cliffs
+stand you_cliff -51.4 0 -30 -140: the foot of the cliffs
+stand you_roof -55.6 1.95 -30.6 90: the roof of the van
+stand note_tin -82 8.3 -50.2 0: the cliffs
+stand note_edge -74 9.5 -44 0: the cliffs
+stand note_air -64 5.6 -43 0: the air
+stand vane_you -81 7.5 -50.6 -110: the wind vane
+stand vane_np -83.2 7.5 -51.4 70: the wind vane
+stand vane_lamp -83 8.2 -50.8 0: the wind vane
+stand np_below -100.6 5.2 -70.5 90: the edge of the cliff
+stand np_lip -100.5 7.5 -70.5 90: the edge of the cliff
+stand np_top -96 7.5 -66.5 45: the edge of the cliff
+stand np_near -88 7.5 -56.6 45: the edge of the cliff
+stand lamp_below -100.4 5.9 -69.9 0: the edge of the cliff
+stand lamp_lip -100.3 8.2 -69.9 0: the edge of the cliff
+stand lamp_top -95.8 8.2 -65.9 0: the edge of the cliff
+stand lamp_near -87.8 8.2 -56 0: the edge of the cliff
+stand fog_you 31 0 -5 115: the harbour
+stand fog_a 40.4 0 -7.6 -100: the foot of the Hill
+stand fog_a_lamp 39.9 0.75 -7.4 0: the foot of the Hill
+stand fog_b0 57 0 -28 90: the foot of the Hill
+stand lamp_b0 56.6 0.75 -27.6 0: the foot of the Hill
+stand fog_b 72 1.8 -45 -120: the goat meadow
+stand fog_b_lamp 71.5 2.55 -44.8 0: the goat meadow
+stand fog_c0 72 1.8 -12 90: the Hill
+stand lamp_c0 71.6 2.55 -12 0: the Hill
+stand fog_c 95.6 0 5.4 -90: the old gate
+stand fog_c_lamp 95.2 0.75 5.8 0: the old gate
+stand fog_liisa 60.6 0 -10 -60: the foot of the Hill
+stand fog_lost_you 58.8 0 -9 120: the foot of the Hill
+stand liisa_home 70 1.8 -18.7 0: the Hill
+stand gate_you 94 0 4.4 60: the old gate
+stand gate_np 95.7 0 5.5 -120: the old gate
+stand gate_lamp 96.2 0.3 4.8 0: the old gate
+stand lamp_road -44.6 0.75 -304 0: the road
+stand lamp_meet -44.9 0.75 -287.5 0: the road
+stand lamp_door -32 0.75 -286.1 0: Grandpa's front door
+
+# Always in view, with the days that are left.
+question by hill noon if fact asked, not fact answered: Why did Onni's post stop?
+
+# The way to the answer, a step at a time: the story page shows the steps that are found, and the next one that isn't.
+trail if fact m_day: WHEN did the post stop? = On the ninth of December, forty years ago.
+trail if fact stopped or fact why: WHAT broke? = Nothing. The boat, the bus and the bridge were all fine. Somebody told them to stop.
+trail if fact full or fact m_wall or fact why: What did Onni have to hide? = A granary, full to the roof, in the winter when everybody says the town was starving.
+trail if fact why: So WHY stop the post? = Hungry people all along the coast wrote to ask for grain. Nobody could bear to write back "no". So five people voted to stop the letters.
+trail if fact m_child: Who is M., who asked before you? = The child who wrote the brown letter. M. asked Onni for one sack, got no answer, and came back years later to find out why.
+
+# Part 2. The vote is on day 10, a Wednesday. An answer that isn't written yet has no `=`.
+question by light six o'clock if fact asked_back, not fact route_open: Why does Fog Point send every letter back?
+trail if fact all_signed: WHO sends them back? = All of them. Every house in Fog Point has signed the same rule: nothing from Onni crosses the doorstep.
+trail if fact m_knows: WHAT do they think happened? = That Onni read all forty-one of their letters, and didn't care. Maja knows that the town was never told. She has kept it to herself for nine years.
+trail if fact lamp_letter: WHY has Maja never told them? = Torsti put his lamp out that winter, and a ship full of flour turned back. He had an order from Onni. His own cousin wrote it, so he asked Maja not to say.
+trail if fact got_sack: WHERE are the forty-one letters? = In your bag. They stood behind a stove in the old postmaster's house, and then behind the seat of the company's van. The town has never read them.
+trail if fact one_each: WHAT would make Fog Point take the post again? = An answer. They all asked something, and nobody has ever told them. So one each, by name, from the people in Onni who didn't write back.
+count 41 answered if fact one_each:
+  8 if fact w_pip, letter grain delivered
+  5 if fact w_pip, not letter grain delivered
+  8 if fact w_hilda, letter tin delivered
+  4 if fact w_hilda, not letter tin delivered
+  9 if fact w_vesa
+  6 if fact w_bram
+  4 if fact w_eino
+  2 if fact w_rasmus
+  1 if fact w_rasmus, not fact one_missing
+  1 if fact who_done
+  2 if seen who_decided
+trail if fact taken_in: WILL they take it in? = Yes. Timo was the first. He took a letter from Onni in over the step, and after that everybody wanted one.
+
+# What you did that mattered, and what came of it. The replies and letters that lead here are marked when they are on offer.
+deed if fact saved: You got Mrs Saari's pills to her in time.
+deed if fact hospital: You were too late with Mrs Saari's pills.
+  so: She had to go to hospital.
+  so if seen hill_dusk: They let her out on Friday.
+deed if fact owned: You told Grandpa that you had signed the sheet.
+  so if seen harbour_dawn: He told Halla himself, so Lindqvist couldn't use it. She asked you for three parcels, not four.
+deed if fact hid: You didn't tell Grandpa that you had signed the sheet.
+  so if seen harbour_dawn: Lindqvist showed it to Halla, and she asked you for five parcels, not four.
+  so if seen granary_dawn: Grandpa had blamed number nine. He had to go and say sorry.
+deed if chose leaving promise: You promised Grandpa to be home on Friday, with a yes.
+  so if seen hill_dusk: You couldn't keep it. At noon you had to be in Onni, and the only van had gone. You rang him instead.
+deed if chose leaving honest: You told Grandpa that you didn't know if you could do it.
+  so if seen granary_dawn: He tells people on the road that he doesn't know when you're back. So nobody is waiting at the door.
+deed if chose leaving ask: You asked Grandpa to tell you to stay.
+  so if seen granary_dawn: He couldn't say it. But he wrote: "Do not come home yet."
+deed if fact told_cup: You wrote to Grandpa that Mrs Saari's coffee is for him.
+  so if seen hill_dusk: On Friday he sat down and drank it, after twenty years.
+deed if fact juho_safe: You got Juho out of the granary in time.
+deed if fact juho_ill: You were too late for Juho at the granary.
+  so: He nearly drowned. He was in bed for two days before he could say what he had seen in there.
+deed if chose told yes: You told Halla what you saw behind the wall.
+  so: She trusts you. She has a paper from that winter, and she'll read it out when the routes are open.
+deed if chose told no: You told Halla that it was only a wet cellar.
+  so if seen halla_noon: She knew that you were lying, and she told you so on Friday.
+deed if letter old delivered: You gave Mrs Pip her sister's letter.
+  so if seen pip_evening: She has written back, after all those years.
+deed if letter old returned: You didn't tell Mrs Pip about her sister's letter.
+  so if seen pip_evening: She heard about it from Rasmus.
+deed if letter old held: You still have Mrs Pip's blue letter in your bag.
+  so if seen pip_evening: She has seen it in there.
+deed if fact half_sold: You told Lindqvist about the granary, and he told you where Timo lives.
+  so if fact answered: On Friday he already had half of the answer.
+deed if seen lind_canal, not fact half_sold: You didn't tell Lindqvist about the granary.
+  so if fact address: He told you where Timo lives all the same.
+  so if not fact address: So you don't know where Timo lives.
+deed if letter tin delivered: You gave Hilda the letter from the tin.
+  so if seen cliffs_dusk: The man with the lantern came to read it that night, and the tin was empty.
+deed if letter tin returned: You put Hilda's letter back in the tin.
+  so if seen cliffs_dusk: The man with the lantern thanked you for it.
+deed if chose boxes lost: You talked Halme into losing his screwdriver.
+  so if seen hill_dusk: He looked for it for four hours. The letterboxes are still up.
+deed if chose boxes kept: You asked Halme to keep the letterboxes safe.
+  so if seen hill_dusk: He took them down himself, and wrapped every one in a towel.
+deed if chose boxes refused: You talked Halme into saying no to the company.
+  so if seen hill_dusk: He lost his job. The letterboxes are still up.
+deed if chose answer sold: You told Lindqvist why the post stopped.
+  so if not fact until_spring: Grandpa's road stays open.
+  so if fact until_spring: You were a minute late, so Grandpa's road only stays open until spring.
+  so if seen halla_noon: Lindqvist will read it out to the town, and then they vote on selling the post office.
+deed if chose answer kept: You didn't tell Lindqvist why the post stopped.
+  so: Grandpa's road is closed. But the company has nothing to use against Onni.
+deed if chose answer halla: You left the answer to Halla.
+  so: She couldn't say it. Grandpa's road is closed.
+deed if letter grain delivered: You gave Mrs Pip the brown letter.
+  so: She knows now that people wrote to her for help, and that nobody told her.
+deed if letter grain returned: You gave the brown letter to Halla, to lock away.
+  so: Mrs Pip had seen it in your bag. She still doesn't know what it says.
+deed if letter grain held: You kept the brown letter from Mrs Pip.
+  so: She knows that you have something for her.
+
+deed if chose bag onni: You told Fog Point that you come from Onni.
+  so: Greta took her herring back, and they shut their doors.
+  so if fact m_knows: Maja heard you say it. She wants to see you tomorrow, no charge.
+deed if chose bag islands: You let Fog Point think that you come from the islands.
+  so: Greta gave you breakfast. Timo had to lie for you.
+  so if fact read_them: When they said that all of Onni had read their letters, you couldn't tell them that it isn't true.
+  so if fact seen_through: Maja knows. She says that the others will find out too.
+  so if seen lamp_dawn: Greta had known from the first minute. There is no old Sune. She was waiting for you to say it, and Timo had to lie.
+deed if fact caught_all: You caught all seven letters out of the wind.
+  so: All of Fog Point saw it. Somebody clapped, once.
+deed if fact lost_one: One of the seven letters fell in the harbour.
+  so: Maja fished it out. So she had it in her hand after all.
+deed if fact read_out: You read Timo his letter from the lane, so it never crossed the step.
+  so: He knows it by heart now.
+
+deed if chose order told: You told Torsti that his own cousin sent the order.
+  so: He knew. Nobody had ever said it to him. He gave you the order, to take back to Onni.
+  so if seen lamp_dusk: That night he told Aarne so, with the lamp. Aarne left his light on till morning.
+deed if chose order spared: You told Torsti that there was no name on the order.
+  so: He knew that there was, and he saw that you knew. He has put the order back under the tea.
+  so if seen lamp_dusk: He and Aarne said good night across the water, and neither of them said the rest.
+deed if fact lens_whole: You got the lens up the lighthouse before the tide.
+  so if seen lamp_dusk: The light goes all the way to Onni.
+deed if fact lens_chipped: The tide got to the lighthouse before you did, and the lens lost a corner.
+  so if seen lamp_dusk: Torsti came down for it himself, in front of everybody. The light has a small gap in it.
+
+deed if chose swap promise: You promised Lindqvist two minutes on Wednesday, for the company.
+  so: He gave you the whole sack. He didn't make you sign for it.
+deed if chose swap short: You wouldn't speak for the company.
+  so: Lindqvist gave you the sack all the same, and kept one letter. He'll read it to the town on Wednesday.
+deed if fact on_van: You caught Lindqvist's van from the roof.
+  so: He hadn't opened the sack.
+deed if fact van_late: You didn't catch Lindqvist's van in time.
+  so if fact read_one: He had read one of the letters by the time you got there.
+  so if not fact read_one: Bruno stood in front of it. But Lindqvist kept one letter.
+
+deed if chose five named: You sent Greta the names of the five who voted.
+  so: One of them is Aarne. He's in the boat with you.
+  so if seen on_shore: She read them out on the beach, and every one who was there said "here".
+deed if chose five left: You left the five names out of Greta's answer.
+  so: Mrs Pip thanked you for it.
+  so if seen on_shore: Greta was furious. So Mrs Pip said the names herself.
+deed if fact bag_dry: You got the answers to the boat in time.
+  so: Every one of them is dry.
+deed if fact bag_wet: The boat had cast off before you got there with the answers.
+  so: The bag fell in the sea, and N.P. fished it out. Some of the ink has run.
+
+deed if chose lamp torsti: You had Torsti pulled up the lighthouse, to light it himself.
+  so: Everybody saw who it was. Somebody waved.
+deed if chose lamp aarne: You let Aarne light the lamp that he once had put out.
+  so: He sent Onni his three long from there, forty years late.
+deed if chose lamp you: You lit the lamp yourself.
+  so: The two cousins sat at the bottom, and had to talk to each other.
+deed if fact boat_safe: You got the light on and the rope over in time.
+  so: Bram's boat came in without a scratch.
+deed if fact boat_hit: The mail boat went on the rocks before anybody could stop it.
+  so: Fog Point went into the sea and fetched everybody out.
+
+# Known, and kept in the notes, under the rest.
+fact cup: Every day for twenty years Mrs Saari has put out coffee for Grandpa. He keeps handing it back.
+fact round_closed: The company closes Grandpa's road on Friday. Then there is no post there, for anyone.
+fact signed: You signed for Grandpa's new boots. Your name went through to the sheet underneath, and that sheet closes his road.
+fact owned: You told Grandpa it was you.
+fact hid: Grandpa asked who had signed. You didn't tell him.
+fact bargain: Lindqvist from the company will tear up that sheet, if by Friday noon you tell him why Onni's post stopped.
+fact m_first: Somebody who signs "M." asked the same question, years ago. The first note: "Don't ask them why. You'll get a bun. Ask them what DAY."
+fact m_day: M.'s second note led to Grandpa's own drawer. The day to ask about is the ninth of December.
+fact m_hilda: M.'s next clue is in Onni: "Start with the woman who sorted the letters. Say the ninth, and watch her hands."
+fact timo_gone: Timo has moved away. The company paid for it.
+fact m_third: Nine years ago M. said "the ninth" to Hilda as well, and left a note under the butter dish: go and LOOK at the mail boat.
+fact stopped: M. looked at the boat, the bus and the bridge. Nothing ever broke. Somebody told them to stop.
+fact m_wall: M. got as far as the granary, and it was full. "We ate our seed potatoes that winter." M. was one of the hungry ones.
+fact m_last: M. found out why the post stopped, and never told anybody.
+fact address: Timo lives in Fog Point now. No post has gone there for forty years.
+fact half_sold: You told Lindqvist what is behind the wall by the canal. He paid with an address.
+fact why: Only Onni had grain that winter. Letters came, asking for some. Nobody could bear to write back "no". So five people voted to stop the post.
+fact sold: You told Lindqvist why the post stopped. Grandpa's road stays open. The company knows what Onni did.
+fact until_spring: You were a minute late, so Grandpa's road only stays open until spring.
+fact kept: You had the answer, and you didn't sell it. Grandpa's road is closed.
+fact halla_silent: At noon on Friday Halla could have said it herself. She said they were closed for lunch.
+fact m_child: M. is the child who wrote the brown letter. Thirty years later M. came to Onni to find out why nobody had answered.
+fact refusal: Forty years ago Grandpa asked Onni to take over his road. "The answer is no. Please don't ask me why." Signed: R., Postmaster, 9 December.
+fact saved: Mrs Saari got her pills in time. On Saturday there is nobody to bring them.
+fact hospital: Mrs Saari is in hospital for a week. Her pills were sent back, because a computer said the road was closed.
+fact bus: The school bus to Koivu Bay stopped in autumn. It is the same company.
+fact depot: Letters for Grandpa's road will wait at a depot, 140 kilometres away.
+fact routes: Onni's boat, bus and bridge all "broke" in one winter, forty years ago. Since then no post has left the town.
+fact offer: The company wants to buy Onni's post office too. The town votes on it in spring.
+fact deal: Halla's promise: open one route, and she takes Grandpa's road the same day.
+fact grain_letter: A letter was hidden behind a rack for forty years: "To the one who keeps the grain, 4 Granary Steps. Received, 9 December."
+fact wet: The brown letter fell in the canal. The name at the bottom has washed out.
+fact ragnar: R. is Ragnar, Onni's postmaster before Halla. He went out that winter to mend the routes, and he never came back.
+fact boat: The mail boat never broke. Old Bram was told to tie it up.
+fact boats: There are twelve boats in the harbour by day, and thirteen at night.
+fact quarrel: Mrs Pip has a sister. They quarrelled about a dish, fifty years ago.
+fact two_letters: Two letters, years apart, for the same door: 4 Granary Steps. One of them is for a Miss H. Pip.
+fact where: Granary Steps were down at the canal, where the big bridge starts. Somebody cut the name out of every map.
+fact rhyme: The children skip to a rhyme: "Four Granary Steps, where the bridge meets the wall, and nobody, nobody asks them at all."
+fact full: The granary was full that December: 412 sacks. And everybody says the town was starving.
+fact hungry: Eino was six that winter. His father carried sacks for a living, and they were hungry all the same.
+fact juho_safe: You got Juho out of the granary in time.
+fact juho_ill: Juho nearly drowned in the granary. He saw numbers on the wall, but he was too ill to say what they meant.
+fact marks: Two people were measured on the door frame in there, H and L. L was always taller.
+fact paper: Halla has a paper from that winter. She'll read it out loud when the routes are open. Not before.
+fact five: Five people signed something that winter. Three of them are still alive.
+fact sister: Mrs Pip is Miss H. Pip: Helmi. Her sister Lempi went over the pass in 1974, and waited for an answer.
+fact hook_np: Henrik's hook used to belong to somebody. Two letters are burned into the handle: N.P.
+fact lantern: Every night an old man with a lantern climbs the cliffs. He opens a tin, sits there for a while, and goes.
+fact tin: In his tin was one of Hilda's letters to Ragnar. Unopened. Somebody had written on it: "Not yet."
+fact timetable: In the lid of the tin there is a timetable: "TUE Skerries. WED Fog Point. FRI Koivu Bay."
+fact lamp: The lighthouse at Fog Point went dark that same winter. Aarne won't say why.
+fact lamp_order: Aarne's cousin put his own lighthouse out, because a letter told him to. Aarne knows who was behind it, and hasn't told him.
+fact boxes: The company wants the letterboxes on Grandpa's road taken down.
+fact knows_road: The man with the lantern knows Grandpa's road. He counts the doors from the water, every Friday.
+fact night_post: N.P. is the Night Post. When a road is closed, they go there anyway. At night, in secret.
+fact his_letter: The man with the lantern has tried to deliver the brown letter himself. He only gets as far as Mrs Pip's door.
+fact halla_knows: Halla has "not heard" about the Night Post. But she wrote down how many doors there are.
+fact keeper: Mr Pip kept the granary. When he died, nobody asked Mrs Pip for the key.
+fact nobody_asked: That winter Mr Pip told his wife: "Nobody has asked us for any grain."
+fact maja: Maja, seven and a half, wrote to ask for one sack of flour. She paid with a shell. Nobody answered.
+fact child: A child of seven and a half wrote to ask for one sack of flour. She paid with a shell. Her name has washed out.
+
+fact all_signed: Every house in Fog Point has signed the rule. Timo's family got their house on that one condition.
+fact rule: The rule hangs on the chapel wall: "We wrote to Onni forty-one times. Nothing from Onni crosses this step again."
+fact scratched: One name on that rule has been scratched out. Nobody has ever filled the gap.
+fact read_them: Forty-one people in Fog Point wrote to Onni that winter. They think that the whole town read their letters.
+fact m_knows: Maja is M. She knows that Onni was never told about the letters. She won't say so, because then they'd ask "who else got an order".
+fact nobody_there: Greta says that nobody lives at the lighthouse. There's washing on the line.
+fact good_morning: Nobody in Fog Point says good morning to the old man by the lighthouse.
+fact caught_all: You caught all seven letters.
+fact lost_one: The letter to M. fell in the harbour, and Maja fished it out.
+fact read_out: You read Timo his letter without breaking the rule.
+
+fact flour_ship: That winter a ship with 212 sacks of flour came as far as the point. There was no light on it, and the ship turned back.
+fact said_himself: Torsti told everybody that he had put the lamp out himself. "It was my lamp, and I could please myself."
+fact lamp_letter: "To the keeper, Fog Point. Lamp out from tonight. Nobody is to be told why. Burn this." Torsti never burned it.
+fact order_paper: You have the order that put the lamp out, in your front pocket.
+fact basket: Greta has carried food to the lighthouse every day for forty years. She says that nobody lives there.
+fact lens_hid: When people came to smash the lens, Greta got there first, and hid it among the haddock.
+fact lens_whole: The lens is back in the lighthouse.
+fact lens_chipped: The lens is back in the lighthouse, with one corner missing.
+fact three_sacks: There were three sacks of letters. N.P. hid one of them himself. He can't remember where.
+
+fact names_sent: Five people voted to stop the post: Ragnar, Bram, Aarne, Ilmari who winds the clock, and Mr Pip.
+fact aarne_log: Aarne saw the flour ship. It waited for four hours and forty minutes, and he wrote it in the log.
+fact empty_door: One family that wrote has gone. "Over the pass. March. In case there's post." You still have their answer.
+fact ship_again: Onni's mail boat lay off the point in the dark, as the flour ship did.
+fact three_sent: Three long means yes. Aarne sent it at last.
+fact pens: Lindqvist gave the town a box of pens, for nothing. "They'd have had an answer from us in three days."
+
+# Remembered, never shown.
+flag flame
+flag lamp_lit
+flag lamp_time
+flag ashore
+flag faced
+flag taken_in
+flag route_open
+flag boat_hit
+flag boat_safe
+flag one_each
+flag names_left
+flag who_done
+flag line_on
+flag bag_sent
+flag bag_dry
+flag bag_wet
+flag bram_asked
+flag w_pip
+flag w_hilda
+flag w_vesa
+flag w_bram
+flag w_eino
+flag w_rasmus
+flag w_bruno
+flag fp_truth
+flag roofs
+flag on_van
+flag van_late
+flag read_one
+flag tide
+flag greeted
+flag asked_back
+flag blowing
+flag seen_through
+flag write_timo
+flag asked
+flag answered
+flag racing
+flag late
+flag card
+flag enough
+flag running
+flag got_pills
+flag too_late
+flag left_home
+flag chasing
+flag blown
+flag refused
+flag lied
+flag stamp_given
+flag told_cup
+flag warned
+flag careful
+flag flood
+flag got_key
+flag left_tin
+flag halme_free
+flag hunt
+
+letter old: The blue letter
+  from: lempi
+  to: pip
+  ready: seen steps_after
+  cover: To Miss H. Pip, 4 Granary Steps, Onni. Across it, in another hand: "Moved away".
+  say deliver: Give her the blue letter
+  say return: Don't tell her. Send it back to Grandpa
+  on deliver:
+    @ feel pip shocked
+    > She doesn't look at the name. She looks at the two words written across it.
+    [if letter old opened] pip (tired): It's been opened. Well. Somebody had to, dear. I never did.
+    pip (shy): "Moved away." That's my writing.
+    you (shocked): YOU sent it back?
+    pip (sad): The postman was standing just there. I said, she's moved. I wrote it on for him, and I gave him his pencil back.
+    * What had she done?
+      pip (sad): She wanted Mother's pudding dish. It's in that cupboard. I've never made a pudding in it.
+    * Read it. I'll stay with you.
+      pip (warm): Would you? Have that chair, dear. I'll move the cushions.
+      ! trust pip +1
+    > She opens it with a butter knife, very slowly, so as not to tear anything.
+    pip (warm): "Keep the dish. I'm going over the pass in the autumn. If you don't write, I'll know." And then it's Lempi. She's done a great big L.
+    pip (sad): I didn't write.
+    [if fact stamp_given] pip (shy): I've got that stamp of yours, haven't I? It's in with the buttons.
+    [if not fact stamp_given] pip (doubt): There's no post over the pass, is there? No. There wouldn't be.
+    > She's still holding the big key. She hasn't put it down since noon.
+    ! fact sister
+    ! trust pip +1
+    ! xp 40 A letter got there after all
+  on return:
+    pip (doubt): What's that blue, dear? In your bag?
+    you (shy): Nothing.
+    pip (sad): Ah.
+    > That evening you post it back to Grandpa. "Moved away", it still says.
+    ! trust pip -1
+  on open:
+    > "Helmi. Keep the dish. I never liked it, I only wanted to win."
+    > "I'm going over the pass in the autumn. If you don't write, I'll know. Your taller sister, Lempi."
+    > You're the first one to open it. Whoever wrote "Moved away" never looked inside.
+    ! fact sister
+  on hold:
+    pip (doubt): You're carrying that bag very carefully, dear.
+    pip (tired): Well. I'm in all evening.
+
+letter tin: The letter from the tin
+  from: np
+  to: hilda
+  cover: To "Ragnar". No street. On the back, in pencil: "Not yet."
+  say deliver: Give it back to Hilda
+  say return: Say nothing. Put it back in the tin
+  on deliver:
+    @ feel hilda shocked
+    > She knows the envelope before it's out of the bag.
+    [if letter tin opened] hilda (stern): Opened. Recently, and with a thumb. Were there any spelling mistakes?
+    hilda (thinking): This is the one from two Christmases ago. The others all came back. This one didn't. So was it lost, or was it kept? Which would you have said?
+    * Kept. It's in a tin on the cliff. He opens it every night.
+      hilda (shocked): Every night. The tin?
+      @ feel hilda sad
+      > You nod. She writes that down on the edge of her crossword.
+      ! trust hilda +1
+    * Turn it over.
+      @ feel hilda doubt
+      > She reads the two words. Then she turns the envelope round, and reads them again.
+    hilda (sad): "Not yet." Well, where does that go? It isn't "refused". It isn't "unknown". I haven't got a slot for it.
+    ! trust hilda +1
+    ! xp 40 A letter came home
+  on return:
+    hilda (doubt): Something for me?
+    you (shy): It's nothing.
+    hilda (sly): I see. About twenty grams of it, by the way you're standing.
+    > You climb back up with it, and put it in the tin. Then the stone, just as it was.
+    ! trust hilda -1
+  on open:
+    > "Dear Ragnar. First: it has snowed. Second: I've kept you the crosswords. That makes 904."
+    > "Third: I'm not angry any more, I'm curious. Your chair is where it was. Hilda."
+  on hold:
+    hilda (stern): You've a letter in there that you're not telling me about. Which street?
+
+letter grain: The brown letter
+  from: maja
+  to: pip
+  ready: seen pip_evening
+  big
+  cover: To the one who keeps the grain, 4 Granary Steps. Stamped "Received, 9 December".
+  say deliver: Give it to her
+  say return: Don't. Take it to Halla, to be locked away
+  on deliver:
+    @ film
+    @ light 0.86
+    @ put you pip_front
+    @ face you pip
+    @ face pip you
+    @ two you pip
+    @ feel you worried
+    @ feel pip worried
+    > She finds her glasses. She cleans them. Then she cleans them again.
+    [if letter grain opened] pip (sad): You've had a look. Don't say, dear.
+    @ close pip
+    [if not fact wet] pip (calm): "To the one who keeps the grain. My name is Maja and I am seven and a half."
+    [if fact wet] pip (doubt): "To the one who keeps the grain. My name is..." That's all run, dear. "...and I am seven and a half."
+    pip (worried): "Mummy says you have a lot. We had potatoes but they are finished. One sack is enough. We are only four."
+    pip (sad): "I can pay with shells. I am sending one so you can see. This is the second best."
+    @ shot 4.4 2 -46.6 look 0.2 1 -51
+    @ sound paper
+    > A small yellow shell rolls out on the tablecloth.
+    @ close pip
+    pip (crying): "Please write back. I look for the boat every day."
+    @ close you
+    @ feel you crying
+    > The shell had rolled up against the sugar bowl. She didn't touch it.
+    > I knew that shell. I'd had one just like it in my hand, with a note from M. wrapped round it.
+    you (shocked): It's M.! M. wrote this! She was SEVEN! She came back to find out why nobody ever answered!
+    ! fact m_child
+    @ close pip
+    pip (sad): "Nobody has asked us, Helmi." And it was in the post office. It was only over the bridge.
+    @ two you pip
+    * It isn't your fault. You didn't know.
+      pip (crying): I had the key, dear. It was on the hook by the stove.
+    * She'd be forty-seven now. We could find her.
+      @ feel pip thinking
+      > Mrs Pip looks at the shell.
+      pip (warm): She'll want that back. If it's the second best.
+      ! trust pip +1
+    [if not fact wet] ! fact maja
+    [if fact wet] ! fact child
+    ! trust pip +1
+    ! xp 60 It got there, forty years late
+  on return:
+    @ film
+    @ light 0.86
+    @ put you pip_front
+    @ face you pip
+    @ face pip you
+    @ two you pip
+    @ feel pip worried
+    > You say good night. She sees the brown corner go back into your bag.
+    pip (sad): Is that one for me, dear?
+    @ gone you
+    @ shot 17.4 1.9 -4.4 look 12.6 1.1 -10.8
+    > Halla's light was on. She didn't read it. She held it flat, in both hands, till I'd finished talking.
+    @ close halla
+    [if chose told yes] halla (warm): You told me about the wall, and now you bring me this. Thank you, Ronja.
+    [if chose told no] halla (tired): "A wet cellar," you said. And now you bring me this. I do not know what to do with you.
+    [if fact sold] halla (tired): He has your word for it, on paper. He has not got this.
+    halla (sad): When the routes are open I will take it to her myself. I've signed for it. There.
+    > She went in. There's a drawer, with a small key. I stood outside and listened to it turn.
+    ! trust halla +1
+    ! trust pip -1
+    ! xp 40 You kept the peace
+  on open:
+    @ film
+    @ light 0.86
+    @ put you pip_front
+    @ face you pip
+    @ face pip you
+    @ close you
+    @ feel you sad
+    > You turn towards the lamp. It's a page from a school book, and a small yellow shell.
+    [if not fact wet] > "My name is Maja and I am seven and a half. Mummy says you have a lot. One sack is enough. We are only four."
+    [if fact wet] > The name has run. "...and I am seven and a half. Mummy says you have a lot. One sack is enough. We are only four."
+    > "I can pay with shells. This is the second best. Please write back. I look for the boat every day."
+    @ close pip
+    pip (worried): You've gone quiet, dear.
+    @ close you
+    @ feel you shocked
+    > And a yellow shell. I'd had one just like it in my hand, with a note from M. wrapped round it.
+    > M. had asked for one sack. Nobody answered. So when M. was big enough, M. came here to ask why.
+    ! fact m_child
+    [if not fact wet] ! fact maja
+    [if fact wet] ! fact child
+  on hold:
+    @ film
+    @ light 0.86
+    @ put you pip_front
+    @ face you pip
+    @ face pip you
+    @ two you pip
+    you (shy): It's nothing.
+    > You shut the bag. The buckle takes you two goes.
+    pip (sad): You know where I live, dear.
+
+fact under_her: N.P.'s notebook: "Sacks. One: opened. Two: the house. Three: under her."
+fact vote_wednesday: The town votes on Wednesday at six o'clock. If Fog Point has taken in one letter from Onni by then, that is a route.
+fact three_labels: Bram carried three mail sacks up to the sorting room that winter: Fog Point, the Skerries, the Pass.
+fact sack_three: Hilda had been sitting on a mail sack for forty years. It was the one from the Skerries.
+fact got_sack: You have Fog Point's letters, forty years late. The town has never read them.
+fact owe_lindqvist: You owe Lindqvist two minutes on Wednesday.
+fact one_missing: Lindqvist has kept one letter, the shortest.
+fact three_long: The night he put the lamp out, Torsti asked if he might light it once, for the flour ship. "If it's yes, give me three long." Aarne never got the letter.

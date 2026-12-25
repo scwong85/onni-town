@@ -20,7 +20,7 @@ const DYNAMIC = new Set(['boat', 'cafe_boarded', 'crate_stack', 'stall', 'fence'
 const FLOWER_HEX = ['#f28fa5', '#ffd166', '#fff6e6', '#b9a3e6', '#ff9f68'];
 
 const WATER_FRAG = `
-uniform float uTime; uniform vec3 uA; uniform vec3 uB; uniform vec3 uFoam; uniform float uCel; uniform vec4 uRects[8]; uniform vec3 uSunDir; uniform vec3 uSun; uniform float uGlint;
+uniform float uTime; uniform vec3 uA; uniform vec3 uB; uniform vec3 uFoam; uniform float uCel; uniform vec4 uRects[8]; uniform vec3 uSunDir; uniform vec3 uSun; uniform float uGlint; uniform vec3 uFogCol; uniform vec3 uFog; // near, far, how much
 varying vec3 vWorld;
 float rectDist(vec2 p, vec4 r){ vec2 d = max(abs(p - r.xy) - r.zw, 0.0); return length(d); }
 void main(){
@@ -43,6 +43,7 @@ void main(){
   vec3 r = reflect(v, vec3(0.0, 1.0, 0.0));
   float g = pow(max(dot(r, uSunDir), 0.0), 40.0) * smoothstep(0.55, 0.85, sin(p.x * 2.1 + uTime * 1.7) * sin(p.y * 1.7 - uTime * 1.3) * 0.5 + 0.5);
   col += uSun * g * uGlint;
+  col = mix(col, uFogCol, smoothstep(uFog.x, uFog.y, distance(vWorld, cameraPosition)) * uFog.z);
   gl_FragColor = vec4(col, 1.0);
 }`;
 
@@ -75,6 +76,7 @@ export function buildTown(scene: THREE.Scene, kit: Kit, assets: Assets, opts: { 
     uTime: { value: 0 }, uA: { value: new THREE.Color() }, uB: { value: new THREE.Color() }, uFoam: { value: new THREE.Color('#ffffff') },
     uCel: { value: 0 }, uRects: { value: rects },
     uSunDir: { value: new THREE.Vector3(0, 1, 0) }, uSun: { value: new THREE.Color('#fff0d0') }, uGlint: { value: 0 },
+    uFogCol: { value: new THREE.Color() }, uFog: { value: new THREE.Vector3(90, 330, 0) },
   };
   const water = new THREE.Mesh(
     new THREE.PlaneGeometry(900, 900).rotateX(-Math.PI / 2),
@@ -243,13 +245,15 @@ export function buildTown(scene: THREE.Scene, kit: Kit, assets: Assets, opts: { 
       tintFlowers();
       if (flowerMesh.instanceColor) flowerMesh.instanceColor.needsUpdate = true;
     },
+    /** On a foggy day the sea goes into the fog like everything else. */
+    setFog(fog: THREE.Fog, mist: number) { waterUniforms.uFogCol.value.copyLinearToSRGB(fog.color); waterUniforms.uFog.value.set(fog.near, fog.far, mist); },
     /** The water's sun glint (Graphics PR 10): the sun's direction and colour, and how strong (0..1). */
     setSun(dir: THREE.Vector3, color: THREE.Color, strength: number) {
       waterUniforms.uSunDir.value.copy(dir);
       waterUniforms.uSun.value.copy(color);
       waterUniforms.uGlint.value = strength;
     },
-    update(dt: number, focus: THREE.Vector3, glow: number, style: import('./styles').StyleDef, simSeconds?: number, crowdDay?: CrowdDay) {
+    update(dt: number, focus: THREE.Vector3, glow: number, style: import('./styles').StyleDef, simSeconds?: number, crowdDay?: CrowdDay, noCrowd = false) {
       t += dt;
       waterUniforms.uTime.value = t;
       for (const b of boats) {
@@ -299,7 +303,7 @@ export function buildTown(scene: THREE.Scene, kit: Kit, assets: Assets, opts: { 
       }
       // villagers: positions come from the sim's clock (Secret parcels care who is watching)
       // M24: the Lantern Market's extra walkers (and its dragon parade) only on a market day.
-      const live = new Set(crowdLive(crowdDay));
+      const live = new Set(noCrowd ? [] : crowdLive(crowdDay)); // (a film has its own cast)
       villagers.forEach((v, i) => {
         if (!live.has(i)) { v.c.setDetail(0); return; }
         const c = crowdAt(i, simSeconds ?? t);

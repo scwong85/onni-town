@@ -1,0 +1,450 @@
+# ---- Day 2, Tuesday: a round. Onni says no ----
+# The question: did the boat, the bus and the bridge really break? No: somebody told them to stop. The new one: who, and why?
+# Will Onni take the road? No, unless a route is open again.
+
+day harbour round: Tuesday: the answer is no
+  recap: The company closes Grandpa's road on Friday, at noon. Two things can stop it. Halla, Onni's postmaster, takes the road over. Or you find out why Onni's post stopped, and tell Lindqvist.
+  start: you_arrive
+  place lindqvist: nowhere
+  block raft: 33.5 0 -25.6 4 0.5 4
+  block skiff: 27 0.5 -29 5 1 3
+  block raft: 20 0 -30 4 0.5 4
+  block skiff: 13 0.5 -28.6 4 1 3
+  goal: Hand over 4 parcels before sunset. Then Halla has to listen to you.
+  goal if not seen rasmus_rack: Hand over 4 parcels before sunset. And Rasmus, Halla's clerk, is waving at you.
+  goal if fact owned: Hand over 3 parcels before sunset. Then Halla has to listen to you.
+  goal if fact owned, not seen rasmus_rack: Hand over 3 parcels before sunset. And Rasmus, Halla's clerk, is waving at you.
+  goal if fact hid: Hand over 5 parcels before sunset. Then Halla has to listen to you.
+  goal if fact hid, not seen rasmus_rack: Hand over 5 parcels before sunset. And Rasmus, Halla's clerk, is waving at you.
+  goal if fact chasing, not fact grain_letter: GET THAT LETTER BACK!
+  goal if letter grain bag, not seen hilda_stamp: Hand over Halla's parcels. Old Hilda over the bridge sorted the post for 30 years: show her the letter.
+  goal if fact m_third, not fact stopped: The mail boat is tied up in the canal, on this side, just past the big bridge. M. says: go and LOOK at her.
+  goal if mail 3, mail 4 or fact owned, mail 5 or not fact hid: That's all of Halla's parcels, in one piece. Finish the day, and then make Halla listen.
+  goal if mail 3, mail 4 or fact owned, mail 5 or not fact hid, not seen rasmus_rack: That's all of Halla's parcels, in one piece. What does Rasmus want?
+  goal if mail 3, mail 4 or fact owned, mail 5 or not fact hid, fact m_third, not fact stopped: That's all of Halla's parcels. Now go and LOOK at the mail boat, in the canal, just past the big bridge.
+  until: mail 3, mail 4 or fact owned, mail 5 or not fact hid, letter grain bag
+
+scene harbour_dawn at dawn
+  day: harbour
+  [if letter notice bag] ! post notice
+  @ film
+  @ black on
+  @ light 0.04
+  @ put you you_arrive
+  @ put boat mail_boat
+  @ shot 34 15 34 look 0 1 -16
+  @ wait 0.8
+  @ black off
+  @ shot 26 9 20 look 6 1 -14 over 9
+  > Tuesday. Onni. Two hundred front doors, and a clock that's a minute fast. Nobody has fixed it.
+  @ go you you_halla
+  > I went straight to the post office. I'd practised in the van.
+  @ shot 17.4 1.9 -4.4 look 12.6 1.1 -10.8
+  @ wait you
+  @ face you halla
+  @ two you halla
+  you (brave): Are you the postmaster?
+  halla (stern): I am. We open at eight. It is four minutes to.
+  you (brave): I'm Ronja Koivu, Koivu Bay. The company's shutting my grandfather's road on Friday. Nineteen houses. I want you to take it over.
+  [if fact hid or fact owned] @ put lindqvist lind_halla
+  [if fact hid or fact owned] @ face lindqvist halla
+  [if fact hid or fact owned] @ close lindqvist
+  [if fact hid or fact owned] lindqvist (warm): Good morning, Ronja. Good morning, Halla. Shall I tell her who closed the road?
+  [if fact owned] @ close halla
+  [if fact owned] halla (stern): There is no need. Mr Koivu telephoned at seven. "She'll tell you herself," he said. "It was for my boots."
+  [if fact owned] @ close you
+  [if fact owned] you (shy): It was me. I signed it.
+  [if fact owned] @ close lindqvist
+  [if fact owned] > Lindqvist had the paper halfway out of his pocket. He put it back.
+  [if fact hid] > He had the paper out already. Halla put on her glasses, and she read my name aloud. There was a queue.
+  [if fact hid] @ close halla
+  [if fact hid] halla (stern): This is your own signature, Miss Koivu.
+  [if fact hid] @ close lindqvist
+  [if fact hid] lindqvist (warm): Your grandfather's copy went by the early van. I thought he ought to have one.
+  [if fact hid] @ close you
+  [if fact hid] > He'd be reading it about now. After he'd been to number nine.
+  [if fact hid] ! trust halla -1
+  @ two you halla
+  you (worried): Will you take the road? Yes or no?
+  @ close halla
+  halla (stern): No.
+  @ close you
+  you (shocked): You didn't even THINK about it!
+  @ close halla
+  halla (stern): I do not need to. Your road is beyond Fog Point. Our post does not go to Fog Point. It does not leave this town.
+  @ close you
+  you (doubt): Why not?
+  @ close halla
+  halla (hides, tired): There was a boat, a bus and a bridge. They broke. It was a hard winter, forty years ago.
+  ! fact routes
+  @ two you halla
+  * All three? In ONE winter? And nobody fixed them?
+    @ feel halla shy
+    > She straightened the letterbox by the door. It had been straight.
+    halla (stern): The letterbox is for customers, Miss Koivu. Are you posting something?
+  * He's walked that road for forty years. Have you ever met him?
+    halla (calm): No. He wrote to this office once. That was before my time.
+    you (angry): And you said no then, too.
+    halla (sad): The office did. Yes.
+    ! trust halla +1
+  * [if skill talk] You're not telling me no. You're telling me you're scared.
+    @ feel halla stern
+    > She looked at me over her glasses for about as long as it takes to sell a stamp.
+    halla (tired): I am tired, Miss Koivu. I was up at four.
+    ! trust halla +1
+    ! xp 20 You said it straight
+  @ close halla
+  [if fact owned] halla (thinking): I am one courier short, and you do not hide what you break. Carry three parcels before sunset, all of them whole, and you may have five minutes.
+  [if fact hid] halla (stern): I am one courier short. I ask a new one for four parcels. I ask you for five, before sunset, all of them whole. Then you may have five minutes.
+  [if not fact owned, not fact hid] halla (stern): I am one courier short. Carry four parcels before sunset, all of them whole, and you may have five minutes of my time.
+  @ close you
+  @ gone lindqvist
+  you (brave): And if I do ten?
+  @ close halla
+  halla (thinking): Then you will have carried ten parcels.
+  @ shot 17.4 1.9 -4.4 look 12.6 1.1 -10.8
+
+scene rasmus_rack with rasmus
+  day: harbour
+  rasmus (worried): Okay, you're the new one, good. Are you good with secrets? I'm not. I'm really not. That's sort of the problem.
+  @ film
+  @ put you you_rasmus
+  @ face you rasmus
+  @ face rasmus you
+  @ two you rasmus
+  rasmus (worried): So I moved the big rack, because of the mouse, and this was behind it. Standing up! Like somebody stood it there. On purpose!
+  @ sound paper
+  @ close you
+  @ feel you thinking
+  > A brown envelope, addressed in pencil. "To the one who keeps the grain, 4 Granary Steps."
+  > It was stamped, too. "Received, 9 December." Forty years ago.
+  @ close rasmus
+  rasmus (shocked): Received! It got HERE! It got all the way here, and then it was behind a RACK!
+  @ close you
+  you (shocked): The ninth of December? That's the day they wrote to my grandfather! It's the SAME DAY!
+  @ two you rasmus
+  * Did you show it to Halla?
+    rasmus (worried): She went white. And she said put it back. She never says put it back! She says deliver it! She says it in her sleep, I've got the next room!
+  * Give it to me. I'll deliver it.
+    rasmus (worried): You can't, though! There's no Granary Steps! I've got eleven maps and I looked on all of them. I looked on the back.
+    you (brave): Then I'll find it.
+  * You did the right thing.
+    rasmus (warm): Did I? Okay. Okay, good. I've eaten a whole loaf since.
+    ! trust rasmus +1
+  rasmus (worried): Take it. Go on, take it, before I start thinking about it.
+  @ put envelope env_hand
+  @ put gull gull_roof
+  @ shot 21.6 1.9 -6.4 look 25.4 1.6 -11.4
+  @ sound gull
+  @ go gull env_hand
+  @ wait gull
+  @ go gull gull_off
+  @ go envelope gull_off
+  @ sound gull
+  @ close rasmus
+  rasmus (shocked): NO! Not the LETTER! It takes sandwiches, it took a whole pie once, it's never taken POST!
+  @ gone rasmus
+  @ put gull gull_market
+  @ put envelope env_market
+  @ shot 5.6 1.1 30.6 look 7.7 0.4 33.4
+  > It came down in the market, and started looking for the end that opens.
+  @ put rasmus rasmus_door
+  ! fact chasing
+  ! timer 34 gull_lost: The gull is in the market
+
+scene gull_market at spot 7.6 0 32 beacon
+  day: harbour
+  if: fact chasing, not seen gull_lost
+  priority: 5
+  @ film
+  ! timer off
+  @ put gull gull_market
+  @ put envelope env_market
+  @ put you you_market
+  @ face you gull_market
+  @ shot 4.4 1.3 33.6 look 7.8 0.8 32.5
+  you (angry): Give me that!
+  @ sound gull
+  @ go gull gull_up
+  @ go envelope gull_up
+  @ wait 0.9
+  @ close you
+  you (angry): That is FORTY YEARS OLD, you horrible chicken!
+  @ put gull gull_rail
+  @ put envelope env_rail
+  @ shot 37.4 1.3 -24.9 look 39.5 0.75 -21.9
+  > The east quay. It sat down on the edge, right over the water, and tried to get a better grip.
+  ! timer 38 gull_lost: The gull is on the east quay
+
+scene gull_quay at spot 38.7 0 -20.4 beacon
+  day: harbour
+  if: seen gull_market, not seen gull_lost
+  priority: 5
+  @ film
+  ! timer off
+  @ put you you_rail
+  @ face you gull_rail
+  @ put gull gull_rail
+  @ put envelope env_rail
+  @ shot 37.4 1.3 -24.9 look 39.5 0.75 -21.9
+  you (angry): Got you!
+  @ sound gull
+  @ go gull gull_raft
+  @ go envelope env_raft
+  @ shot 39.6 3 -26 look 22 0 -29.4
+  > It flapped out over the canal and sat down on a raft in the middle, where it thought I couldn't come.
+  @ close you
+  you (sly): It doesn't know where I'm FROM.
+  ! timer 24 gull_lost: Over the rafts and the boats, to the gull
+
+scene gull_raft at spot 20 0 -30 beacon
+  day: harbour
+  if: seen gull_quay, not seen gull_lost
+  priority: 5
+  @ film
+  ! timer off
+  @ put gull gull_raft
+  @ put envelope env_raft
+  @ shot 24 2.6 -33.6 look 18 0.6 -29.6
+  @ sound gull
+  @ go gull gull_air
+  @ go envelope env_air
+  > It took off again. But that envelope was heavy, and it couldn't get up over the bridge.
+  @ close you
+  you (brave): NOW!
+  ! timer 18 gull_lost: One more boat, then jump, and hold it to glide
+
+scene gull_air at air 3.5 0.8 -29 beacon
+  day: harbour
+  if: seen gull_raft, not seen gull_lost
+  priority: 5
+  @ film
+  ! timer off
+  @ put gull gull_air
+  @ put envelope env_air
+  @ put you you_air
+  @ face you gull_air
+  @ shot 6.6 1.8 -33.4 look 4 1.6 -29
+  > I didn't have a sandwich. I shouted it anyway.
+  you (brave): SANDWICH!
+  @ sound gull
+  @ throw envelope env_catch
+  @ go gull gull_gone
+  @ wait envelope
+  @ sound catch
+  @ gone envelope
+  @ close you
+  @ feel you happy
+  > It opened its beak. I got the letter, and it got nothing, and it's never forgiven me.
+  @ feel you shocked
+  > Then I looked down.
+  @ sound splash
+  @ put you steps_you
+  @ close you
+  @ feel you happy
+  > I held it over my head the whole way to the steps. There isn't a drop on it.
+  ! letter grain
+  ! fact grain_letter
+  ! xp 80 You got the letter back, in the air
+  ! then letter_mine
+
+scene gull_lost at call
+  day: harbour
+  @ film
+  @ gone gull
+  @ put envelope env_water
+  @ put you you_rail
+  @ face you env_water
+  @ sound splash
+  @ shot 35.4 2 -28 look 39.6 0.7 -22.4
+  @ feel you shocked
+  > I saw it go in. It floated for a bit, and then one corner went under.
+  @ wait 0.8
+  @ gone envelope
+  @ close you
+  @ feel you sad
+  > I got it out with a boat hook. The paper held. But the ink had run, and at the bottom, where a name should be, it was just blue.
+  ! letter grain
+  ! fact grain_letter
+  ! fact wet
+  ! xp 30 You didn't give up
+  ! then letter_mine
+
+scene letter_mine at call
+  day: harbour
+  @ film
+  @ close you
+  @ feel you thinking
+  > "Received, 9 December." I got out Grandpa's letter and held it next to the envelope.
+  > "The answer is no. Please don't ask me why. R., Postmaster. 9 December."
+  you (shocked): The nines. Look at the NINES.
+  @ gone gull
+  @ gone envelope
+
+scene hilda_stamp with hilda
+  day: harbour, granary
+  if: letter grain bag
+  hilda (stern): Thirty years I sorted the post here. On the table, please. No, that end. This end is for dry.
+  > You put it down. She doesn't reach for her glasses.
+  hilda (thinking): The date is written in by hand. Whose hand? Look at the nine. He leaned on every nine he ever wrote.
+  [if fact m_hilda] > "The ninth," you say, and you watch her hands, as M. told you to. They've stopped.
+  hilda (stern): Ragnar. He was postmaster before Halla.
+  you (shocked): R! He signed my grandfather's letter with an R!
+  ! fact ragnar
+  hilda (doubt): Now, what's wrong with it? I emptied the last sack on the 28th of November. After that, none. So what's it doing with a December date?
+  * Somebody didn't tell you about it.
+    hilda (stern): No. Somebody didn't.
+    @ feel hilda sad
+    > She moves the butter dish two inches. Then she moves it back.
+  * Where is Ragnar now?
+    hilda (sad): He went out that winter to mend the routes. He took his stick, his pipe, and the good scarf. That's the last I have.
+    hilda (doubt): I write to him at Christmas. They come back. Unopened, correct postage, very neatly done. Now, who does that?
+    ! trust hilda +1
+  * [if skill ear] You noticed something, that winter.
+    hilda (doubt): I noticed that the post stopped on a Friday, at closing time. What sort of storm does that?
+    ! xp 20 You heard what she nearly said
+    ! trust hilda +1
+  hilda (thinking): You're the second one to come in here and say the ninth to me. The first was nine years ago. Smelled of what?
+  you (shocked): FISH!
+  hilda (calm): Fish. Correct. And left this, "for the next one who asks". I hadn't got a slot for it, either.
+  > She lifts the butter dish. There's a bit of paper under it, folded very small, round a little yellow shell.
+  > "Did her hands stop? Good. Now ask the captain what broke on his boat. Then don't listen. Go and LOOK at her. M."
+  ! fact m_third
+  hilda (calm): As for Granary Steps, I can't help you.
+  you (doubt): Why?
+  hilda (hides, shy): It isn't in the frame.
+
+scene bram_step with bram
+  day: harbour
+  bram (happy): Koivu Bay! Eleven o'clock, Tuesdays, mail boat, me at the wheel. Lovely place. Thirty houses!
+  you (calm): Nineteen.
+  bram (warm): It was a big nineteen.
+  you (doubt): Halla says the mail boat broke.
+  bram (hides, shy): Boats do.
+  * What broke on it?
+    @ feel bram shy
+    > He picks up a rope and looks at it. It's a perfectly good rope.
+    bram (hides, shy): Can't recall.
+  * [if skill ear 2] You know what time she sailed. So you know what broke.
+    @ feel bram worried
+    > He looks along the quay, one way and then the other.
+    bram (sad): Nothing broke. Soundest boat on this coast. I was told to tie her up, and I tied her up. And that's all I'm saying with that window open.
+    ! fact boat
+    ! xp 30 You heard what he nearly said
+  * What was it like, on Tuesdays?
+    bram (happy): They'd be on the pier already! Dogs, prams, the priest. A lad at Skerries swam out once, to get his letter sooner. Two lads, it was. One of them had a cow.
+    ! trust bram +1
+
+scene m_boat at spot -20 0 -21.4 letterbox
+  day: harbour, granary
+  if: fact m_third
+  > The old mail boat. She's been tied up here for forty years, because she broke. You climb down and look for the place.
+  > There isn't one. No hole, no crack. The engine's been wrapped up in a blanket, and somebody has oiled it. This spring.
+  > Under the captain's seat there's a yellow shell, and a note. It's M.'s.
+  > "NOTHING BROKE. I've been on the boat. I've sat in the bus. I've walked over the bridge. Somebody TOLD them all to stop. M."
+  you (shocked): Somebody did it on PURPOSE?
+  > "Next: find four steps that aren't on any map. Take a lamp."
+  ! fact stopped
+  ! xp 40 You looked, when nobody else had
+
+scene pip_boats with pip
+  day: harbour
+  pip (warm): Oh, you're new, dear. I'm Mrs Pip. I've just done the boats. Twelve this morning, and thirteen last night.
+  you (shocked): So one of them sailed?
+  pip (warm): No, dear. One's only here at night. I don't sleep, you see, it's the hip, so I do the boats.
+  * Whose boat is it?
+    pip (hides, shy): Oh, I wouldn't know, dear. Is that rain?
+  * Did you ask anyone?
+    pip (calm): I did ask Eino. He said eleven.
+  ! fact boats
+  pip (shy): You haven't a stamp on you, have you? I've nobody to write to. It's only to have one in.
+  * Here. This one's got a gull on it.
+    @ feel pip happy
+    > She puts it in the button tin, with the good buttons.
+    ! fact stamp_given
+    ! trust pip +1
+  * Who would you write to, if you could?
+    pip (sad): My sister, I should think. We fell out over a pudding dish. Fifty years in March.
+    ! fact quarrel
+
+scene rasmus_after with rasmus
+  day: harbour
+  if: letter grain bag
+  again: daily
+  rasmus (worried): Is it safe? Don't tell me. Nod. No, don't nod, then I'd know!
+
+scene harbour_dusk at dusk
+  day: harbour
+  @ film
+  ! timer off
+  @ black on
+  @ light 0.8
+  @ gone gull
+  @ gone envelope
+  @ put you you_halla
+  @ put rasmus rasmus_door
+  @ face you halla
+  @ face halla you
+  @ wait 0.7
+  @ black off
+  @ two you halla
+  [if mail 3, mail 4 or fact owned, mail 5 or not fact hid] ! fact enough
+  [if fact enough] halla (stern): No breakages. Mrs Pip has been in to say that you are polite. You have five minutes.
+  [if fact enough] ! trust halla +1
+  [if fact enough] ! xp 40 Halla has to listen
+  [if not fact enough] halla (stern): I asked for more than that. You may have two minutes, as you are standing there already.
+  [if not letter grain bag] > Rasmus was behind her, holding a brown envelope by one corner. He put it in my hand and left. I think he left the building.
+  [if not letter grain bag] ! letter grain
+  [if not letter grain bag] ! fact grain_letter
+  @ close you
+  you (sad): Take the road. Please. I'll walk it myself. You wouldn't have to do a thing.
+  @ close halla
+  halla (tired): The company has made an offer for this office as well. The town votes on it in spring.
+  halla (worried): If I sign for a road that I cannot reach, they will read it out at the meeting. Then there will be no post office here either.
+  ! fact offer
+  @ close you
+  [if fact stopped] you (angry): But NOTHING BROKE! I've been on the boat! Somebody TOLD them to stop!
+  [if fact stopped] @ close halla
+  [if fact stopped] @ feel halla shocked
+  [if fact stopped] > She looked at the window before she looked at me.
+  [if fact stopped] halla (hides, worried): You've been talking to... Keep your voice down, please.
+  [if fact stopped] @ close you
+  you (sad): So it's no.
+  @ close halla
+  halla (brave): Open a route. The boat, the bus or the bridge, it makes no difference. On the day that one is open, I will take your nineteen houses.
+  ! fact deal
+  @ two you halla
+  you (shocked): By FRIDAY?
+  halla (sad): I did not choose Friday, Miss Koivu.
+  @ close you
+  @ feel halla shocked
+  @ feel you brave
+  > Then I got out the brown letter. She put both her hands behind her back.
+  @ close halla
+  halla (shocked): Where did you... That goes back where it was.
+  @ two you halla
+  * No. It's got an address on it. I'm going to deliver it.
+    halla (stern): There is nobody there.
+    you (sly): So you know where it is.
+    @ feel halla worried
+    > She turned the sign on the door to CLOSED. Then she had to turn it back, because it wasn't time yet.
+    ! trust halla -1
+    ! fact refused
+    ! xp 20 You said no to the postmaster
+  * All right. I'll put it back.
+    @ feel halla worried
+    > I put it back in my bag. She didn't ask, "Back where?"
+    ! fact lied
+  * [if skill talk 2] What happened on the ninth of December, Halla?
+    @ feel halla sad
+    > She was so long about it that I heard the clock strike. A minute early.
+    halla (sad): I was eleven years old, and two hundred kilometres away. And it's still in my desk. Good night.
+    ! fact refused
+    ! xp 40 You said it straight
+  @ shot 17.4 1.9 -4.4 look 12.6 1.1 -10.8
+  @ gone you
+  @ wait 0.8
+  > Her light was on when I went to bed. It was on when I got up, too.
+  [if fact stopped] > A boat, a bus and a bridge, and not one of them broken. Somebody had stopped the post on purpose, and everybody I'd met that day knew it.
+  @ black on
+  @ title Three days to Friday

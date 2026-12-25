@@ -6,7 +6,8 @@ import { bakeParts, recolorTints, type Tint } from './bake';
 import { Animator, type AnimStyle } from './animator';
 import type { Assets } from './assets';
 import { HAIR_STYLES, makeFigure, type Face, type HairStyle } from './face';
-import { atlasTexture, DEFAULT_FACE, faceTexture, showCell, type AtlasCell } from './facepaint';
+import type { Mood } from '../sim/stage';
+import { atlasTexture, DEFAULT_FACE, faceTexture, MOOD_PAINT, moodTexture, showCell, type AtlasCell } from './facepaint';
 import type { Kit } from './kit';
 
 export interface Outfit {
@@ -98,6 +99,7 @@ export class Character {
     // The painted face (render/facepaint.ts) on the head mesh. It keeps its UVs, so it stays out of the bake (one draw
     // call); its outline moves to the Head node and bakes with the rest of the head's.
     const face = outfit.face ?? DEFAULT_FACE;
+    this.look = { face, skin, hair };
     const head = model.getObjectByName('Head__face') as THREE.Mesh | undefined;
     if (head) {
       if (outfit.face && outfit.courier) {
@@ -111,6 +113,9 @@ export class Character {
         const t = faceTexture(face, skin, hair);
         head.material = kit.faceMaterial(t.texture, skin, t.key);
       }
+      this.headMesh = head;
+      this.ownFace = head.material as THREE.Material;
+      if (!this.faceMap) { this.blinkSeed = hashStr(JSON.stringify([face, skin, hair, outfit.coat])); this.nextBlink = 1 + this.rand() * 4; }
       head.userData.noBake = true;
       const hull = head.children.find((c) => c.userData.hull);
       if (hull) { hull.applyMatrix4(head.matrix); n('Head').add(hull); }
@@ -180,6 +185,47 @@ export class Character {
     this.blinking = closed;
     if (this.faceMap) showCell(this.faceMap, closed ? (`${e}_blink` as AtlasCell) : e);
   }
+  private look!: { face: Face; skin: string; hair: string };
+  private headMesh?: THREE.Mesh;
+  private ownFace?: THREE.Material;
+  private onFace = '';
+  private nod = 0;
+  private flap = 0;
+  /** The mood on show, if any (for tests). */
+  mood: Mood | null = null;
+  /**
+   * A mood on their face (story mode, or a parcel just handed over), after the frame's placing: the face is painted for
+   * it, the head goes with it, the eyes blink and, while `talking`, the mouth moves. Null: their own face again;
+   * townsfolk near enough to see still blink.
+   */
+  feel(mood: Mood | null, talking: boolean, dt: number): void {
+    if (!this.headMesh || !this.ownFace) return;
+    this.mood = mood;
+    const m = mood ? MOOD_PAINT[mood] : undefined;
+    this.nod += ((m?.nod ?? 0) - this.nod) * Math.min(1, dt * 6);
+    this.rig.head.rotation.x += this.nod;
+    this.animator.moodTilt = m?.tilt ?? 0;
+    if (!mood && this.faceMap) { this.wear(''); return; } // a courier's own atlas blinks by itself (tickFace)
+    if (!this.faceMap) {
+      this.nextBlink -= dt;
+      if (this.nextBlink <= 0) { this.blinkLeft = 0.1; this.nextBlink = 2.2 + this.rand() * 3; }
+      this.blinking = this.blinkLeft > 0 && this.detail === 2;
+      this.blinkLeft = Math.max(0, this.blinkLeft - dt);
+    }
+    // Syllables: open and shut about four times a second, never quite evenly.
+    this.flap = talking ? this.flap + dt : 0;
+    const f = this.flap, open = talking && Math.sin(f * 25) + 0.55 * Math.sin(f * 14.3 + 1) > 0.05;
+    this.wear(!mood && !this.blinking ? '' : `${mood ?? 'calm'}|${this.blinking ? 1 : 0}|${open ? 1 : 0}`);
+  }
+  private wear(what: string): void {
+    if (what === this.onFace) return;
+    this.onFace = what;
+    if (!what) { this.headMesh!.material = this.ownFace!; return; }
+    const [mood, closed, open] = what.split('|') as [Mood, string, string];
+    const t = moodTexture(this.look.face, this.look.skin, this.look.hair, mood, closed === '1', open === '1');
+    this.headMesh!.material = this.kit.faceMaterial(t.texture, this.look.skin, t.key);
+  }
+
   /** Blinks, expression timeouts and the sleepy face after a long idle. */
   private tickFace(dt: number): void {
     if (!this.faceMap) return;

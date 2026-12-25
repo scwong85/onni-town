@@ -1,23 +1,70 @@
 {
   "ronja": {
     "branches": [
-      { "id": "move", "name": "On the move" },
-      { "id": "rush", "name": "Rush" },
-      { "id": "postbag", "name": "Postbag" }
+      { "id": "road", "name": "On the road", "icon": "🥾", "blurb": "Faster, higher, further." },
+      { "id": "post", "name": "The post", "icon": "📮", "blurb": "More mail, in one piece." },
+      { "id": "people", "name": "People", "icon": "💬", "blurb": "What they say, and what they don't." }
     ],
     "skills": [
-      { "id": "double_jump", "branch": "move", "name": "Double jump", "blurb": "Jump again in the air, and kick off walls.", "cost": 1, "skills": ["skill_double"] },
-      { "id": "hook", "branch": "move", "name": "Mail Hook", "blurb": "Throw a line to a roof or a lamp and let it sling you on.", "cost": 1, "taught": true, "skills": ["skill_hook"] },
-      { "id": "dash", "branch": "move", "name": "Gale dash", "blurb": "A burst of speed, on the ground or in the air.", "cost": 1, "needs": ["double_jump"], "skills": ["skill_dash"] },
-      { "id": "swoop", "branch": "move", "name": "Swoop", "blurb": "Dash past someone and they take their mail as you go.", "cost": 1, "needs": ["dash"], "skills": ["skill_swoop"] },
-      { "id": "quick_sort", "branch": "rush", "name": "Quick sort", "blurb": "Picking up a parcel keeps your chain going.", "cost": 1, "stamps": ["quick_sort"] },
-      { "id": "hand_off", "branch": "rush", "name": "Hand-off", "blurb": "Deliver within 3 seconds of picking up for an extra star.", "cost": 1, "needs": ["quick_sort"], "stamps": ["hand_off"] },
-      { "id": "momentum", "branch": "rush", "name": "Momentum", "blurb": "Walk a little faster with every link of your chain.", "cost": 1, "needs": ["quick_sort"], "stamps": ["momentum"] },
-      { "id": "express", "branch": "rush", "name": "Express", "blurb": "Stamp the parcel in your hands Express and race it there. Your Postbag skills rest while you have this.", "cost": 2, "needs": ["hand_off", "momentum"], "closes": ["route"], "stamps": ["ronja_sub_a"] },
-      { "id": "big_bag", "branch": "postbag", "name": "Bigger bag", "blurb": "Room for one more in the satchel.", "cost": 1, "stamps": ["pigeonholes"] },
-      { "id": "folding", "branch": "postbag", "name": "Careful folding", "blurb": "Medium parcels fit in the satchel too.", "cost": 1, "needs": ["big_bag"], "stamps": ["envelope_folding"] },
-      { "id": "long_post", "branch": "postbag", "name": "Long post", "blurb": "Post through a letterbox from 6 metres away.", "cost": 1, "needs": ["big_bag"], "stamps": ["letterbox_spree"] },
-      { "id": "route", "branch": "postbag", "name": "Route", "blurb": "Plan a route for the parcels you carry and deliver them in order. Your Rush skills rest while you have this.", "cost": 2, "needs": ["folding", "long_post"], "closes": ["express"], "stamps": ["ronja_sub_b"] }
+      { "id": "legs", "branch": "road", "at": [0, 0], "icon": "👟", "name": "Road legs", "ranks": [
+        { "text": "You run a tenth faster.", "effects": [{ "stat": "walk", "op": "mul", "value": 1.1 }] },
+        { "text": "You run a fifth faster.", "effects": [{ "stat": "walk", "op": "mul", "value": 1.09 }] },
+        { "text": "You run a third faster.", "effects": [{ "stat": "walk", "op": "mul", "value": 1.11 }] }] },
+      { "id": "hook", "branch": "road", "at": [1, 0], "icon": "🪝", "name": "Mail hook", "taught": true, "ranks": [
+        { "text": "Throw a line to a roof or a lamp, and it slings you on.", "effects": [{ "stat": "canHook", "op": "flag", "value": 1 }] },
+        { "text": "The line reaches a third further.", "effects": [{ "stat": "hookReach", "op": "mul", "value": 1.35 }, { "stat": "hookPull", "op": "mul", "value": 1.35 }] },
+        { "text": "You keep more of your speed when you let go, and you can hook a parcel out of the air.", "effects": [{ "stat": "hookKeep", "op": "mul", "value": 1.3 }, { "stat": "hookAir", "op": "flag", "value": 1 }] }] },
+      { "id": "double_jump", "branch": "road", "at": [0, 1], "icon": "⏫", "name": "Second jump", "needs": { "legs": 1 }, "ranks": [
+        { "text": "Jump again in the air, and kick off walls.", "effects": [{ "stat": "canAirJump", "op": "flag", "value": 1 }, { "stat": "canWallKick", "op": "flag", "value": 1 }] },
+        { "text": "And a third time, before you land.", "effects": [{ "stat": "airJumps", "op": "flag", "value": 2 }] }] },
+      { "id": "coat", "branch": "road", "at": [1, 1], "icon": "🧥", "name": "Wide coat", "needs": { "legs": 1 }, "ranks": [
+        { "text": "You sink more slowly when you glide.", "effects": [{ "stat": "glideFall", "op": "mul", "value": 0.65 }] },
+        { "text": "You glide a third faster, too.", "effects": [{ "stat": "glideSpeed", "op": "mul", "value": 1.33 }] }] },
+      { "id": "dash", "branch": "road", "at": [0, 2], "icon": "💨", "name": "Gale dash", "needs": { "double_jump": 1 }, "ranks": [
+        { "text": "A burst of speed, on the ground or in the air.", "effects": [{ "stat": "canDash", "op": "flag", "value": 1 }, { "stat": "canGust", "op": "flag", "value": 1 }] },
+        { "text": "Dash twice before you land.", "effects": [{ "stat": "dashes", "op": "flag", "value": 2 }] },
+        { "text": "Dash past somebody and they take their mail out of your hands.", "effects": [{ "stat": "swoop", "op": "flag", "value": 1 }] }] },
+      { "id": "rooftops", "branch": "road", "at": [0, 3], "icon": "🌬️", "name": "Rooftop road", "cost": 2, "needs": { "dash": 2, "double_jump": 2 }, "ranks": [
+        { "text": "Kicking off a wall gives you your dash back, and you jump higher. The ground is for other people.", "effects": [{ "stat": "tailspin", "op": "flag", "value": 1 }, { "stat": "jump", "op": "mul", "value": 1.12 }] }] },
+
+      { "id": "big_bag", "branch": "post", "at": [0, 0], "icon": "🎒", "name": "Bigger bag", "ranks": [
+        { "text": "Room for one more in the satchel.", "effects": [{ "stat": "satchel", "op": "add", "value": 1 }] },
+        { "text": "And one more.", "effects": [{ "stat": "satchel", "op": "add", "value": 1 }] },
+        { "text": "And one more. Grandpa would ask where you keep it all.", "effects": [{ "stat": "satchel", "op": "add", "value": 1 }] }] },
+      { "id": "hands", "branch": "post", "at": [1, 0], "icon": "🫳", "name": "Soft hands", "ranks": [
+        { "text": "What you carry takes a third less damage from bumps and falls.", "effects": [{ "stat": "padding", "op": "mul", "value": 0.67 }] },
+        { "text": "Half again less, and the first thing you'd break in a day doesn't break.", "effects": [{ "stat": "padding", "op": "mul", "value": 0.5 }, { "stat": "shield", "op": "add", "value": 1 }] }] },
+      { "id": "folding", "branch": "post", "at": [0, 1], "icon": "📦", "name": "Careful folding", "needs": { "big_bag": 1 }, "ranks": [
+        { "text": "Medium parcels fit in the satchel too.", "effects": [{ "stat": "envelope", "op": "flag", "value": 1 }] }] },
+      { "id": "long_post", "branch": "post", "at": [1, 1], "icon": "✉️", "name": "Long post", "needs": { "hands": 1 }, "ranks": [
+        { "text": "Throw a letter into a letterbox from 6 metres.", "effects": [{ "stat": "postSlot", "op": "flag", "value": 6 }] },
+        { "text": "From 9 metres.", "effects": [{ "stat": "postSlot", "op": "flag", "value": 9 }] }] },
+      { "id": "quick_sort", "branch": "post", "at": [0, 2], "icon": "🗂️", "name": "Quick sorting", "needs": { "folding": 1 }, "ranks": [
+        { "text": "Take one parcel from somebody, and you take all they have for you, as far as it fits.", "effects": [{ "stat": "sortingOffice", "op": "flag", "value": 1 }] }] },
+      { "id": "route", "branch": "post", "at": [0, 3], "icon": "🗺️", "name": "Grandpa's way", "cost": 2, "needs": { "quick_sort": 1, "big_bag": 2 }, "closes": ["express"], "ranks": [
+        { "text": "Plan a route for up to 4 parcels you carry. Hand them over in that order for more thanks and more stars.", "effects": [{ "stat": "route", "op": "add", "value": 4 }] }] },
+      { "id": "express", "branch": "post", "at": [1, 3], "icon": "🚀", "name": "Express", "cost": 2, "needs": { "long_post": 1, "quick_sort": 1 }, "closes": ["route"], "ranks": [
+        { "text": "Stamp the parcel in your hands Express and race it there. In time, it gets a star more.", "effects": [{ "stat": "express", "op": "flag", "value": 1 }, { "stat": "pouch", "op": "add", "value": 1 }, { "stat": "dueChain", "op": "add", "value": 2 }] }] },
+
+      { "id": "ear", "branch": "people", "at": [0, 0], "icon": "👂", "name": "Good ear", "ranks": [
+        { "text": "You notice when somebody isn't telling you everything." },
+        { "text": "And you know what to ask about it: new things to say." }] },
+      { "id": "talk", "branch": "people", "at": [1, 0], "icon": "🗣️", "name": "Straight talk", "ranks": [
+        { "text": "Say what others only think: new things to say." },
+        { "text": "People move out of your way when you say it. You can talk a closed door open." }] },
+      { "id": "heart", "branch": "people", "at": [0, 1], "icon": "🧡", "name": "Kind word", "needs": { "ear": 1 }, "ranks": [
+        { "text": "When somebody starts to trust you more, they trust you twice as much more." }] },
+      { "id": "nerve", "branch": "people", "at": [1, 1], "icon": "🧊", "name": "Cool head", "needs": { "talk": 1 }, "ranks": [
+        { "text": "When it is a matter of seconds, you have a fifth more of them.", "time": 1.2 },
+        { "text": "Two fifths more.", "time": 1.4 },
+        { "text": "Three fifths more.", "time": 1.6 }] },
+      { "id": "eyes", "branch": "people", "at": [0, 2], "icon": "👁️", "name": "Sharp eyes", "needs": { "ear": 1 }, "ranks": [
+        { "text": "You see what others walk past: more to find in the places you look at." },
+        { "text": "You can read a sealed letter against the light. Nobody will ever know that you did." }] },
+      { "id": "friend", "branch": "people", "at": [0, 3], "icon": "🤝", "name": "Word gets round", "cost": 2, "needs": { "heart": 1, "eyes": 1 }, "closes": ["fool"], "ranks": [
+        { "text": "People have heard of you. Everyone you meet for the first time likes you a little already." }] },
+      { "id": "fool", "branch": "people", "at": [1, 3], "icon": "🦉", "name": "Nobody's fool", "cost": 2, "needs": { "talk": 2, "nerve": 1 }, "closes": ["friend"], "ranks": [
+        { "text": "Every time somebody hides something from you, you learn from it: 10 more experience." }] }
     ]
   }
 }

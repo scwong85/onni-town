@@ -1,5 +1,152 @@
 # Changelog
 
+## 2026-12-24 — Story mode: days 9 and 10, the end of part 2, and a button on the title
+
+- **Story button on the title.** It opens the story, or goes on with it, and says at which day. The link `?story=ronja` works as before.
+- **Days 9 and 10** end part 2: ten days in all. Both have a run with short clocks; a test wins each with 2 to 6 seconds to spare, without skills.
+- The question on screen can have a number beside it that grows during the day (`count` in `docs/story-writing.md`).
+- The checker plays every combination of choices, now over four thousand, so its test takes about a minute. No save or protocol change.
+
+## 2026-12-24 — Story mode: day 8
+
+- **Day 8.** A round again, with a run of its own. It has four short clocks; a test wins each with 3 to 6 seconds left, without skills. The story now waits for day 9.
+- For writers: the things `sack`, `table` and `chair`. No save or protocol change.
+
+## 2026-12-24 — Story mode: day 7, and climbing by the fingertips
+
+- **Day 7.** The story now waits for day 8. After day 6 its run was called easy, so this one is harder: a climb, and a clock with only a few seconds to spare for somebody with no skills. A test plays it that way.
+- **Nobody slides off an edge they just reached.** Coming down within 35 cm below a ledge used to be too low to climb and too high to step: the courier slipped off. Now they pull themselves up. It holds for every courier, in every mode. How high a ledge can be is measured from where they last stood as well as from the ground below, so a jump from one high board to the next works. Cliffs still need a double jump.
+- **Ronja's vault only takes what they could vault from the ground.** Higher things they climb, and stay on.
+- **The lighthouse at Fog Point is as solid as it looks.** An unseen wall stood across its rock, and the tower's top could be walked through.
+- For writers: `plank`, `stone` and `tide` blocks, the thing `lens`, and `task: none`, in `docs/story-writing.md`. No save or protocol change.
+
+## 2026-12-24 — M41: three more animals, tricks to teach, and the other five challenges
+
+Free play only. The plan's swing for the Mail Hook is put off by the owner: the Hook is as it was.
+
+- **Puffin** (cliff ledges, clear days and gales; good with fragile mail). Come down to its ledge from the cliff top with Jump held and land softly beside it, twice. At your heel, a jump no longer cracks fragile mail; a hard fall still does.
+- **Owl** (the cliff top, in fog; good with mail in fog and at golden hour). Creep up while it looks away and stand still when it turns. At your heel you see further in fog, and in fog and at golden hour an arrow shows who the parcel in your hands is for (not for secret mail).
+- **Reindeer** (the Hill, in snow; good with hot mail). Walk ahead of it: it follows in your footprints to a patch of lichen. At your heel, hot mail cools half as fast and you keep your footing on snow.
+- **Teaching.** An animal whose field book page is full can teach its trick to any other you have met: *Learn a trick* on the pupil's page. The pupil is then good with the teacher's kind of mail too (+1 ★, still three a day). One learned trick at a time; a new one replaces it.
+- **Five challenges**: Halla's quay (hand-over, urgent), Mrs Pip's canal (storm, secret), Liisa's stairs (climb, heavy, in snow), Maja's fog (storm, cold, in fog) and Brynja's boardwalk (hand-over, fragile). They bring their own weather, and four of the five begin where they are. All eight districts have one now, each with its postmark.
+- The day's word about an animal can be about any that is out, not only the first in the list.
+- On a guest's screen, an animal won over during the day is now the right one straight away (before, its kind came from the morning's plan).
+- Tests: a bot wins each animal over and passes each new challenge on foot, without skills. Save 30, protocol 39.
+
+## 2026-12-24 — Story mode: day 6
+
+The first day of part 2, on its own, to see whether the style of days 1 to 5 carries on. The story then waits for day 7.
+
+- **A finished story goes straight on to it**, with everything it knew, its bag, its animal and its skills. The endings of part 1 are now one card at the end of day 6.
+- **A new question** takes over from the first one, with its own days left and its own steps. What was found out before is kept in a fold on the story page.
+- **A run of its own**, in several stages, with things to catch. A test plays it with no skills.
+- Fog Point's lighthouse no longer glows at night before its lamp is mended.
+- For writers: several questions, a step whose answer isn't written yet, `letter` spots, `pole` blocks, and the things `mail` and `flash`, in `docs/story-writing.md`. No save or protocol change.
+
+## 2026-12-24 — Story mode: what matters, and what a choice leads to
+
+After the play test of all five days: the notes were too long, nothing showed how they belong together, and nobody could tell which choices had consequences.
+
+- **The story page is a short chain**: the question, the steps to the answer that are found, and the one that is open now. Small notes are folded away.
+- **A step nearer the answer has a card of its own.** Small notes no longer pop up.
+- **A choice that will be remembered says so** when it is on offer. What came of it is told when it happens, on the evening card, on the story page and at the end of the part.
+- **Each morning begins with where things stand**, in two or three sentences.
+- **`!` is only for people who take the story further.** Somebody who only wants a chat has `…`.
+- **Friday's last scene** says why Ronja wasn't there.
+- For writers: `trail`, `deed` with `so`, and `recap`, in `docs/story-writing.md`. No save or protocol change: a story already begun shows all of it.
+
+## 2026-12-24 — Story mode: days 2 to 5 rebuilt round the question
+
+After the play test of day 1, which worked.
+
+- **The countdown sign is gone.** It was too bright to read, and the line on screen says the same.
+- **Every day gives a piece of the answer** to the big question, and it is answered on Friday.
+- **Somebody's old notes go on** through days 2, 3 and 4.
+- **A run with its own shape on every day**: over rafts, over boats, off a height, and against the clock. Two of them end in a slow-motion leap.
+- **New choices that cost something**, on days 3 and 5, and a new last scene. The endings follow from them.
+- A test plays every new run with no skills. To see it all, begin the story again. No save or protocol change.
+
+## 2026-12-24 — Story mode: day 1, second rebuild
+
+After the play test: the day did better, but nobody noticed its big question, and the chase did not stand out.
+
+- **The question has a scene of its own**, and then stays on screen under the goal, with the days that are left. It is on the morning card and the story page too.
+- **The deadline stands in the world**: something you walk past, and that changes every morning of days 1 to 5.
+- **The chase is a set piece**: three crates, four things to jump on, and a last glide in slow motion, with its own music (CC0, see `CREDITS.md`). Falling into the water costs a moment, not the race. The other countdowns of the story have the music too.
+- **There is more to find on day 1**, and the end of the day is new. Days 2 to 5 have only the few lines that follow from it.
+- For writers: `question by …`, `block raft: …` and the `board`, in `docs/story-writing.md`. A test plays the chase with no skills.
+- To see it, begin the story again. No save or protocol change.
+
+## 2026-12-24 — Story mode: faces that go with the story
+
+- **Sixteen moods on every face**: calm, warm, happy, sad, crying, tired, shy, angry, stern, brave, worried, shocked, wincing, sly, doubtful and thinking. Before, a townsperson had one painted face for the whole game, and Ronja's five were never used in the story. Everybody keeps their own eyes, brows and lips; the head goes with the mood too.
+- **Every line of days 1 to 5 has its mood**, and people who only listen react as well. A mouth moves while its line is said, and people blink.
+- **You see who is speaking**: in a shot of two the camera goes over to the speaker (it stayed behind Ronja's back), and people in a cut scene look at each other instead of about them.
+- Outside the story: townsfolk nearby blink, and somebody who gets a parcel looks happy, touched, startled or cold with it.
+- For writers: `name (sad): …` and `@ feel name sad`, under *Faces* in `docs/story-writing.md`. No save or protocol change.
+
+## 2026-12-24 — Story mode: day 1 rebuilt, as a trial
+
+- **Day 1 of Ronja's story is new**: another opening, somebody who wants something, and a question that is asked out loud. What you answer decides how day 2 begins and how much Halla asks of you. Days 2 to 5 are otherwise as they were, with a few lines that remember day 1.
+- **Its chase is played, not only run**: a place to go to can now be in the air (`at air` in a story file), reached by jumping and gliding. A test plays it with no skills, and checks that there is room to spare.
+- In a story's own places the passers-by of Onni no longer call out their greetings.
+- A story in progress goes on as it was; begin a new one to see the new day. No save or protocol change.
+
+## 2026-12-24 — Story mode: play-test fixes after days 1 to 5
+
+- **People in a cut scene walk round things**: houses, benches, stalls, the parked van and each other (they went in a straight line). They follow the ground on steps, and a carried lantern stays with whoever carries it. A new test walks every film of the story and fails if anybody goes through something.
+- **The gull is a proper gull**, sculpted like the animals: grey back, black wing tips, hooked bill, webbed feet and a scowl. It looks about and pecks on the ground, and beats its wings in the air. Its scenes are filmed from closer.
+- **A countdown shows the way**: an arrow and the metres to go, under the seconds. The usual arrow was hidden while one ran. The chases on days 2 and 5 allow about twice the time, and the words say where to run.
+- **Foggy days are foggy, not glaring**: the fog was painted brighter than the sky, and the sky, the sea and the ink lines ignored it. Now all of them go into one soft grey. This is so on every foggy day, in rounds too.
+- No save or protocol change.
+
+## 2026-12-24 — Talk to people from a few steps away
+
+- **A conversation starts from 3.4 m** (it was 1.8 m, nearly touching), and from 3.8 m with someone walking past. Not through a house. In story mode a letter is handed over from as far, because it begins a conversation too.
+- Beyond arm's length a shop, a bus stop or a parcel to pick up goes first, and somebody you have mail for, or who has mail waiting, is still walked up to. On a normal day the hand-over distance is as before (2.2 m).
+- If you do stand right up against somebody, the conversation camera comes further round to the side, so the two no longer hide each other.
+- No save or protocol change.
+
+## 2026-12-24 — Story mode: everybody has their own voice
+
+- **All the dialogue of days 1 to 5 of `?story=ronja` is rewritten** after some reading about how people really talk, and about what makes machine-written stories sound alike. Each of the 18 people has a voice sheet: how they build a sentence, what they notice, what they never say, and how you can hear that something is wrong. The events, choices and playable parts are the same.
+- Nobody sums up the story any more, and far fewer scenes end on a clever line.
+- For writers: a *Voices* section in `docs/story-writing.md`, and `tools/voices.py`, which puts one person's lines in a row and counts them.
+- No save or protocol change. A story already begun goes on with the new words.
+
+## 2026-12-24 — Story mode: a skill tree with levels, and days 2 to 5 written anew
+
+- **Skills are a tree now**, with three branches (the road, the post, people), 20 skills and up to three ranks each. A skill opens when the ones before it are learned; two pairs at the top close each other, so a courier has to choose. Learn one on the morning card or on the story page, at any time of day.
+- **Experience and levels.** Talking to people, finding things out, handing over parcels, keeping up with a countdown and getting through a day all give experience. Every level is a skill point, about two a day. The evening card shows where it came from.
+- **Skills change conversations.** Some replies are there only with the right skill, and carry its name. *Good ear* tells you when somebody is leaving something out.
+- **Days 2 to 5 of `?story=ronja` are new**, in the way of day 1: a film to open and to close each day, plain speech, one thing to play on every day, and choices that later days remember. The end cards are new too. No spoilers here. Start the story again to see it.
+- A first click on a skill never spends a point; the day's clock makes way for a countdown; people with something to say in the story *want a word* (it said *has a favour to ask*).
+- For writers: `! xp`, `skill id 2`, `(hides)`, `mail 4`, more things and sounds for the stage (`docs/story-writing.md`).
+- Save version 29: skills learned before stay, at their first rank, and days already played count as experience. No protocol change.
+
+## 2026-12-24 — Story mode: cut scenes, and day 1 written anew
+
+- **Cut scenes.** The camera moves between set places with bars above and below, people walk and turn, a vehicle or a boat arrives, the light changes, and the words are captions. They read on by themselves; a press goes on sooner, and one button skips as far as the next question. *Reduce motion* cuts in place of gliding.
+- **Something to play against the clock.** A story scene can start a countdown, shown at the top of the screen. When it runs out the story goes on a different way: nobody loses the day. A pillar of light marks where to go.
+- **Day 1 of `?story=ronja` is new**: a clear goal from the first scene, fewer people, plain speech, choices that come back, a film to open and to close it, and a playable set piece. Days 2 to 5 have small changes so that they fit. Start the story again to see it.
+- No name tags hang in the picture during a conversation or a film, and passers-by stay out of films.
+- For writers: cues (`@ film`, `@ shot`, `@ go` …), `! then`, `! again`, `! timer`, `at call`, `beacon`, and a `size` for people (`docs/story-writing.md`).
+- No save or protocol change.
+
+## 2026-12-24 — Conversations up close (play test)
+
+- **A conversation with something to answer is seen from over the courier's shoulder**, 45° to the side and close, with the two face to face. If a wall is in the way the camera takes the other side, or goes higher. Afterwards the view glides back to where the player had it. In story mode and for townsfolk's chats with replies; short thank-yous don't move it, and *Reduce motion* turns it off.
+- Fix: in story mode the *Day can end here* label lay over the thank-you after a delivery. It and the goal now wait until any conversation is over.
+
+## 2026-12-24 — Story mode, part 1 (behind `?story=ronja`; no button)
+
+- **The first five days of Ronja's story**, about 9,200 words over all branches, with choices, letters to decide about, an animal, skills, and end cards that change with what you did. No spoilers here.
+- **What to do next is always on screen** in story mode, and changes as the day goes on.
+- **New for writers** (`docs/story-writing.md`): people and places of a story's own, days somewhere else, letters nobody can place yet, own words on envelopes and buttons, a skill that works the moment it is taught, evening light, ending lines for some, and parts: a slot that finished part 1 goes on when part 2 has days.
+- In story mode the signs at closed gates say *closed* (not a rank), a foggy day looks foggy from close by, and the player's lines carry the courier's name.
+- Fix: *Start this story again* was half hidden behind the buttons above it.
+- No save or protocol change. Rounds and free play are as they were.
+
 ## 2026-12-24 — Checks: the browser suite in three parts; the guest left in the lobby
 
 - The browser suite runs in three parts on three machines (`E2E_PART=1/3`); in one piece it took up to 74 minutes and ran out of time.

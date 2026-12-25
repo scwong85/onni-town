@@ -1,0 +1,345 @@
+import { beforeAll, describe, expect, it } from 'vitest';
+import data from '../src/data/story/ronja.json';
+import { TICK_RATE } from '../src/sim/constants';
+import { Button } from '../src/sim/input';
+import { CAPSULE_CENTER_Y, initPhysics } from '../src/sim/physics';
+import { newStory, openBook, openScene, planStoryDay, questionNow, skillKit, skillTree, type StoryContent } from '../src/sim/story';
+import { playStory } from '../src/sim/storyworld';
+import { createWorld, setCourier, teleportPlayer } from '../src/sim/world';
+import { frame, run } from './helpers';
+
+const book = data as unknown as StoryContent;
+beforeAll(async () => { await initPhysics(); openBook(book); });
+const spot = book.scenes.find((s) => s.id === 'boat_catch')!.spot!;
+const steps = book.days[0]!.blocks!, afloat = steps.filter((b) => b.kind !== 'crate');
+
+/** Day 1 at the start of its run, the countdown on, the courier at `x` on the breakwater. No skills learned. */
+async function chase(x: number) {
+  const s = newStory(book, 5), w = await createWorld(1, 1, { plan: planStoryDay(book, s), dayLength: 600 });
+  setCourier(w, 0, { courier: 'ronja', ...skillKit(skillTree('ronja'), s), snacks: [] });
+  const play = playStory(book, s), p = w.state.players[0]!;
+  w.story = play;
+  play.run.dawned = true;
+  play.run.state.facts.running = { from: '', n: 1 };
+  play.run.timer = { left: 38 * TICK_RATE, total: 38 * TICK_RATE, id: 'pills_late', text: '' };
+  teleportPlayer(w, 0, { x, y: CAPSULE_CENTER_Y + 0.02, z: -326 });
+  return { w, play, p };
+}
+
+/** Run at the next thing in the way, jump near an edge or a crate, and hold the jump on the last leap. `late`: metres before the edge. */
+async function runner(late: number, glideLast = true) {
+  const { w, play, p } = await chase(-10);
+  let ticks = 0, falls = 0, slow = 0, wet = false;
+  const crates = steps.filter((b) => b.kind === 'crate'), ends = [22, ...afloat.map((b) => b.pos[0] + b.size[0] / 2)];
+  let held = 0;
+  for (; ticks < 38 * TICK_RATE && !play.run.talk; ticks++) {
+    const x = p.pos.x, next = afloat.find((b) => b.pos[0] + b.size[0] / 2 > x + 0.3 && b.pos[0] - b.size[0] / 2 > x - 3), goal = next && x < 47 ? next.pos : spot;
+    const dx = Math.max(2.5, goal[0] - x), dz = goal[2] - p.pos.z, n = Math.hypot(dx, dz);
+    const edge = ends.some((e) => e - x > 0 && e - x < late) || crates.some((b) => b.pos[0] - x > 0 && b.pos[0] - x < 2.2 && p.pos.y < 1.2);
+    if (p.grounded && edge) held = x > 47 && glideLast ? 200 : 14;
+    if (play.leaping(w)) slow++;
+    run(w, 1, frame({ moveX: dx / n, moveZ: dz / n, buttons: held-- > 0 ? Button.JUMP : 0 }));
+    if (p.pos.y < -1 && !wet) falls++;
+    wet = p.pos.y < -1;
+  }
+  return { caught: Boolean(play.run.state.seen.boat_catch), secs: ticks / TICK_RATE, falls, slow: slow / TICK_RATE };
+}
+
+describe('the run to the boat', () => {
+  it('can be won with no skills and time to spare, whether they jump early or late', async () => {
+    for (const late of [1.4, 0.9, 0.5]) {
+      const r = await runner(late);
+      expect(r, `jumping ${late} m before the edge: ${JSON.stringify(r)}`).toMatchObject({ caught: true });
+      expect(r.secs).toBeLessThan(24); // (and it is some ten seconds from the van to the breakwater)
+      expect(r.slow).toBeGreaterThan(0.5); // the last leap is seen slowly
+    }
+  });
+  it('needs the glide at the end, and has several jumps before it', async () => {
+    expect((await runner(0.9, false)).caught).toBe(false);
+    expect(steps.length).toBeGreaterThanOrEqual(6);
+  });
+  it('costs a moment, not the race, to fall into the water', async () => {
+    const { w, play, p } = await chase(12);
+    for (let i = 0; i < 400 && p.pos.x < 23.5; i++) run(w, 1, frame({ moveX: 1, buttons: p.pos.x > 12 && p.pos.x < 13 ? Button.JUMP : 0 }));
+    for (let i = 0; i < 200 && p.pos.y > -1; i++) run(w, 1, frame({}));
+    for (let i = 0; i < 200 && p.pos.y < 0; i++) run(w, 1, frame({}));
+    expect(p.pos.x).toBeGreaterThan(15);
+    expect(p.pos.x).toBeLessThan(22);
+    expect(play.run.timer).toBeTruthy();
+  });
+});
+
+it('the question stays in view from the moment it is asked until Friday, with the days that are left', () => {
+  const s = newStory(book, 5);
+  expect(questionNow(book, s)).toBeUndefined();
+  const play = playStory(book, s);
+  const env = { weather: 'clear', fraction: 0 };
+  openScene(book, play.run, env, 'the_question');
+  s.facts.asked = { from: '', n: 1 };
+  const left = book.days.slice(0, 5).map((d) => questionNow(book, { ...s, day: d.id })?.left);
+  expect(left).toEqual([4, 3, 2, 1, 0]);
+});
+
+/** Day `n` in the middle of a run: along the way points, a jump where one has a third number (ticks held), and over whatever is in front of them. */
+async function along(n: number, from: [number, number, number], way: [number, number, number?][], seen: string[], facts: string[], end: string) {
+  const day = book.days[n - 1]!.id, s = { ...newStory(book, 5), day, n };
+  const w = await createWorld(1, 1, { plan: planStoryDay(book, s), dayLength: 600 });
+  setCourier(w, 0, { courier: 'ronja', ...skillKit(skillTree('ronja'), s), snacks: [] });
+  const play = playStory(book, s), p = w.state.players[0]!;
+  w.story = play;
+  play.run.dawned = true;
+  for (const id of seen) play.run.state.seen[id] = 1;
+  for (const id of facts) play.run.state.facts[id] = { from: '', n: 1 };
+  play.run.timer = { left: 3000, total: 3000, id: end, text: '' };
+  teleportPlayer(w, 0, { x: from[0], y: from[1] + CAPSULE_CENTER_Y + 0.05, z: from[2] });
+  let k = 0, held = 0, ticks = 0, slow = 0, still = 0, last = { x: 0, z: 0 };
+  for (; ticks < 40 * TICK_RATE && !play.run.talk; ticks++) {
+    const dx = way[k]![0] - p.pos.x, dz = way[k]![1] - p.pos.z, d = Math.hypot(dx, dz) || 1;
+    if (d < 1 && k < way.length - 1) held = way[++k]![2] ?? 0;
+    still = Math.hypot(p.pos.x - last.x, p.pos.z - last.z) < 0.02 ? still + 1 : 0;
+    last = { x: p.pos.x, z: p.pos.z };
+    if (still > 4 && p.grounded) held = 14;
+    if (play.leaping(w)) slow++;
+    run(w, 1, frame({ moveX: dx / d, moveZ: dz / d, buttons: held-- > 0 ? Button.JUMP : 0 }));
+  }
+  return { won: Boolean(play.run.state.seen[end]), secs: ticks / TICK_RATE, slow: slow / TICK_RATE };
+}
+/** The seconds the story gives for whatever ends in this scene when they run out. */
+const given = (id: string) => [...JSON.stringify(book).matchAll(/"k":"timer","s":(\d+),"id":"(\w+)"/g)].filter((m) => m[2] === id).map((m) => Number(m[1]));
+
+describe('the runs of the other days, with no skills', () => {
+  it.each([
+    ['day 2, over the canal', 2, [38.7, 0, -20.4], [[35.2, -22.6], [34.5, -24.6, 14], [32, -26.4], [29, -28.6, 14], [25.2, -29.3], [21, -30, 14]], ['gull_market', 'gull_quay'], ['chasing'], 'gull_raft', 'gull_lost', 0],
+    ['day 2, the leap', 2, [20, 0, -30], [[18.4, -29.6], [14, -28.8, 14], [11.4, -28.7], [3, -29, 200]], ['gull_market', 'gull_quay', 'gull_raft'], ['chasing'], 'gull_air', 'gull_lost', 0.5],
+    ['day 3, over the boats', 3, [-2.4, 0, -22.2], [[4.5, -22.4], [4.5, -24.6, 14], [4.5, -26.9], [4.5, -30, 14], [4.5, -32.3], [4, -36.5, 20], [0, -49.6]], [], ['flood'], 'pip_key', 'steps_late', 0],
+    ['day 3, by the bridge', 3, [-2.4, 0, -22.2], [[-9, -21.6], [-9, -37], [-1, -47], [0, -49.6]], [], ['flood'], 'pip_key', 'steps_late', 0],
+    ['day 3, and back', 3, [0, 0, -49.6], [[4.5, -36], [4.5, -32, 14], [4.5, -29.6], [4.5, -26.8, 14], [4.5, -24.7], [4, -21.6, 20], [-1.6, -22]], ['pip_key'], ['flood', 'got_key'], 'steps_back', 'steps_late', 0],
+    ['day 4, off the edge', 4, [-81, 7.5, -50.6], [[-76.4, -46], [-60, -42.5, 200]], ['the_tin'], ['blown'], 'note_catch', 'note_lost', 0.5],
+    ['day 5, the last minute', 5, [94, 0, 4.4], [[81.3, 4.6], [78, 4.6, 14], [72.4, 4.6], [69, 4.6, 14], [54.8, -1], [51, -3, 14], [36, -6], [20, -7], [12.8, -7.6]], [], ['racing', 'why'], 'noon_real', 'noon_late', 0],
+  ] as [string, number, [number, number, number], [number, number, number?][], string[], string[], string, string, number][])('%s: can be won with time to spare', async (_, n, from, way, seen, facts, end, late, slow) => {
+    const r = await along(n, from, way, seen, facts, end), times = given(late);
+    expect(r, JSON.stringify(r)).toMatchObject({ won: true });
+    expect(times.length).toBeGreaterThan(0);
+    expect(r.secs * 1.5).toBeLessThan(Math.min(...times));
+    expect(r.slow).toBeGreaterThanOrEqual(slow);
+  });
+});
+
+it('nothing to be found lies where a scene leaves the courier: it would open by itself', () => {
+  const at = (id: string) => book.scenes.find((s) => s.id === id)!.spot!, stand = book.stands!;
+  for (const [find, left] of [['m_wall', 'steps_you'], ['m_second', 'roadside'], ['m_boat', 'steps_you'], ['noon_real', 'gate_you'], ['gull_raft', 'you_rail']] as const) {
+    const p = stand[left]!.pos, q = at(find);
+    expect(Math.hypot(p[0] - q[0], p[2] - q[2]), `${find} from ${left}`).toBeGreaterThan(3);
+  }
+});
+
+describe('the run of day 6', () => {
+  /** Along the pier, over raft, poles and boat, with a jump `late` metres before each edge. */
+  async function harbour(late: number, glide = true) {
+    const s = { ...newStory(book, 5), day: 'fogpoint', n: 6 }, w = await createWorld(1, 1, { plan: planStoryDay(book, s), dayLength: 600 });
+    setCourier(w, 0, { courier: 'ronja', ...skillKit(skillTree('ronja'), s), snacks: [] });
+    const play = playStory(book, s), p = w.state.players[0]!, blocks = book.days[5]!.blocks!;
+    w.story = play;
+    play.run.dawned = true;
+    play.run.state.facts.blowing = { from: '', n: 6 };
+    play.run.timer = { left: 18 * TICK_RATE, total: 18 * TICK_RATE, id: 'letters_lost', text: '' };
+    teleportPlayer(w, 0, { x: -10.6, y: CAPSULE_CENTER_Y + 0.05, z: -310 });
+    const ground = [{ pos: [7.6, 0, -309.6], size: [2.4, 0, 1.8] }, ...blocks];
+    let held = 0, ticks = 0, slow = 0, k = -1, spare = Infinity;
+    const passed = () => ['catch_1', 'catch_2', 'catch_3', 'catch_4', 'catch_5'].filter((id) => play.run.state.seen[id]).length;
+    let got = 0;
+    for (; ticks < 90 * TICK_RATE && !play.run.talk; ticks++) {
+      if (passed() > got) got = passed();
+      if (play.run.timer) spare = Math.min(spare, play.run.timer.left / TICK_RATE);
+      const here = ground.findIndex((b) => Math.abs(p.pos.x - b.pos[0]!) < b.size[0]! / 2 + 0.3 && Math.abs(p.pos.z - b.pos[2]!) < b.size[2]! / 2 + 0.3 && Math.abs(p.pos.y - CAPSULE_CENTER_Y - b.pos[1]!) < 0.3);
+      if (p.grounded && here >= 0) k = here;
+      const to = k < 0 ? ground[0]!.pos : k + 1 < ground.length ? ground[k + 1]!.pos : [17.2, 0, -327];
+      const dx = to[0]! - p.pos.x, dz = to[2]! - p.pos.z, d = Math.hypot(dx, dz) || 1, on = k >= 0 ? ground[k]! : undefined;
+      const edge = on && p.grounded && (Math.abs(p.pos.x + (dx / d) * late - on.pos[0]!) > on.size[0]! / 2 || Math.abs(p.pos.z + (dz / d) * late - on.pos[2]!) > on.size[2]! / 2);
+      if (edge) held = k + 1 < ground.length ? 24 : glide ? 200 : 12;
+      if (play.leaping(w)) slow++;
+      run(w, 1, frame({ moveX: dx / d, moveZ: dz / d, buttons: held-- > 0 ? Button.JUMP : 0 }));
+    }
+    return { all: Boolean(play.run.state.seen.catch_5), got, secs: ticks / TICK_RATE, spare, slow: slow / TICK_RATE };
+  }
+  it('can be won with no skills, by an early jumper and a late one', async () => {
+    for (const late of [0.9, 0.5]) {
+      const r = await harbour(late);
+      expect(r, `${late}: ${JSON.stringify(r)}`).toMatchObject({ all: true });
+      expect(r.spare, JSON.stringify(r)).toBeGreaterThan(5);
+      expect(r.slow).toBeGreaterThan(0.3);
+    }
+  });
+  it('needs the glide at its end', async () => {
+    const r = await harbour(0.5, false);
+    expect(r).toMatchObject({ all: false });
+  });
+});
+
+describe('the climb and the run of day 7', () => {
+  const day = book.days.find((d) => d.id === 'lamp')!, planks = day.blocks!.filter((b) => b.pos[2] < -376 && b.kind !== 'stone');
+  /** Up the outside of the tower from its foot: at each landing they stand still, turn, and jump at the next one. */
+  async function lamp(from: [number, number, number], way: [number, number][], started: boolean, late = 0.6) {
+    const s = { ...newStory(book, 5), day: 'lamp', n: 7 }, w = await createWorld(1, 1, { plan: planStoryDay(book, s), dayLength: 600 });
+    setCourier(w, 0, { courier: 'ronja', ...skillKit(skillTree('ronja'), s), snacks: [] });
+    const play = playStory(book, s), p = w.state.players[0]!;
+    w.story = play;
+    play.run.dawned = true;
+    for (const id of ['flour_ship', ...(started ? ['lamp_letter'] : [])]) play.run.state.facts[id] = { from: '', n: 7 };
+    play.run.state.seen.torsti_shout = 1;
+    if (started) {
+      play.run.state.facts.tide = { from: '', n: 7 };
+      play.run.timer = { left: given('tide_late')[0]! * TICK_RATE, total: 600, id: 'tide_late', text: '' };
+    }
+    teleportPlayer(w, 0, { x: from[0], y: from[1] + CAPSULE_CENTER_Y + 0.05, z: from[2] });
+    let k = 0, held = -9, ticks = 0, still = 0, last = { x: 0, z: 0 }, spare = Infinity, high = -1, tide = 0;
+    const top = () => p.pos.y - CAPSULE_CENTER_Y;
+    for (; ticks < 90 * TICK_RATE && !play.run.talk && top() < (started ? 99 : 11.2); ticks++) {
+      if (play.run.timer) spare = Math.min(spare, play.run.timer.left / TICK_RATE);
+      tide = Math.max(tide, w.state.plan!.story!.tide ?? 0);
+      let to: [number, number], jump = false, rest = false;
+      if (k < way.length) {
+        to = way[k]!;
+        if (Math.hypot(to[0] - p.pos.x, to[1] - p.pos.z) < 1) { k++; continue; }
+        jump = p.grounded && still > 3;
+      } else {
+        const on = planks.findIndex((b) => p.grounded && Math.abs(top() - b.pos[1]) < 0.2 && Math.hypot(p.pos.x - b.pos[0], p.pos.z - b.pos[2]) < 1.8);
+        if (on >= 0) high = on; else if (p.grounded && top() < 0.6) high = -1;
+        const next = planks[high + 1]!, here = planks[high];
+        // The last step is from the west plank straight on to the gallery.
+        to = high + 1 === planks.length - 1 ? [-91, -381] : [next.pos[0], next.pos[2]];
+        if (top() > 11) to = [-90, -378.8];
+        // Down on the ground again, behind the tower: back round to the front.
+        if (high < 0 && p.pos.z < -379.6) to = p.pos.x > -87.4 ? [-84.4, -377] : p.pos.z < -385 ? [-84.4, -386.5] : [p.pos.x, -387];
+        if (here && (!p.grounded || top() > here.pos[1] + 0.3)) { /* in the air: on to the next ones */ }
+        else if (here) {
+          // First to the end of these boards that is nearest to the next ones, and off from there.
+          const edge = (i: 0 | 2, at: number) => Math.max(here.pos[i] - here.size[i] / 2 + late, Math.min(here.pos[i] + here.size[i] / 2 - late, at));
+          const off: [number, number] = [edge(0, to[0]), edge(2, to[1])];
+          if (Math.hypot(off[0] - p.pos.x, off[1] - p.pos.z) > 0.35) to = off; else if (Math.hypot(p.vel.x, p.vel.z) > 1.5) rest = true; else jump = true;
+        } else jump = p.grounded && (still > 3 || Math.hypot(to[0] - p.pos.x, to[1] - p.pos.z) < 1.9);
+      }
+      if (jump && p.grounded && held < -2) held = 26;
+      still = Math.hypot(p.pos.x - last.x, p.pos.z - last.z) < 0.02 ? still + 1 : 0;
+      last = { x: p.pos.x, z: p.pos.z };
+      const dx = to[0] - p.pos.x, dz = to[1] - p.pos.z, d = Math.hypot(dx, dz) || 1;
+      run(w, 1, frame({ moveX: rest ? 0 : dx / d, moveZ: rest ? 0 : dz / d, buttons: held-- > 0 ? Button.JUMP : 0 }));
+    }
+    return { up: top() > 11, won: Boolean(play.run.state.seen.lens_4), secs: ticks / TICK_RATE, spare, high, tide, at: [p.pos.x, top(), p.pos.z].map((v) => Number(v.toFixed(1))) };
+  }
+  it('the climb can be made with no skills', async () => {
+    for (const late of [0.6, 0.35]) {
+      const r = await lamp([-88, 0, -374.5], [], false, late);
+      expect(r, `${late}: ${JSON.stringify(r)}`).toMatchObject({ up: true });
+    }
+  });
+  it('the run can be won with no skills, but not by much', async () => {
+    const g = book.stands!.greta_you!.pos;
+    for (const late of [0.6, 0.35]) {
+      const r = await lamp([g[0], g[1], g[2]], [[-46.4, -323], [-76.4, -348.6], [-88, -354], [-90, -357], [-90, -362.4], [-90, -367.4], [-90, -374.4]], true, late);
+      expect(r, `${late}: ${JSON.stringify(r)}`).toMatchObject({ won: true });
+      expect(r.spare, JSON.stringify(r)).toBeGreaterThan(2);
+      expect(r.spare, JSON.stringify(r)).toBeLessThan(8);
+      expect(r.tide).toBeGreaterThan(0.5); // the water comes in meanwhile
+    }
+  });
+});
+
+describe('the run of day 8', () => {
+  /** Along the roofs by the canal, over the boats, and back over the roofs behind, with a jump `late` metres before each edge. */
+  async function roofs(late: number) {
+    const s = { ...newStory(book, 5), day: 'sacks', n: 8 }, w = await createWorld(1, 1, { plan: planStoryDay(book, s), dayLength: 600 });
+    setCourier(w, 0, { courier: 'ronja', ...skillKit(skillTree('ronja'), s), snacks: [] });
+    const play = playStory(book, s), p = w.state.players[0]!, blocks = book.days[7]!.blocks!, from = book.stands!.roof_you8!.pos;
+    w.story = play;
+    play.run.dawned = true;
+    play.run.state.facts.roofs = { from: '', n: 8 };
+    play.run.timer = { left: given('van_gone')[0]! * TICK_RATE, total: 600, id: 'van_gone', text: '' };
+    teleportPlayer(w, 0, { x: from[0], y: from[1] + CAPSULE_CENTER_Y + 0.05, z: from[2] });
+    const ground = (x: number, z: number, wide: number, deep: number) => ({ pos: [x, 0, z], size: [wide, 0, deep] });
+    // In the order they are run over: boards on the ridges, the boats, the far bank, the poles, boards again, and the van.
+    const way = [...blocks.slice(0, 6), ground(4, -37, 6, 3.6), ground(2.6, -49.6, 3, 2), ...blocks.slice(6), ground(30.2, -48, 3, 3)];
+    let k = 0, held = 0, ticks = 0, slow = 0, seen = 0, still = 0, last = { x: 0, z: 0 };
+    const spare: number[] = [], trace: string[] = [], count = () => ['roof_1', 'roof_2', 'roof_3', 'roof_4'].filter((id) => play.run.state.seen[id]).length;
+    let left = 0;
+    for (; ticks < 60 * TICK_RATE && !play.run.talk; ticks++) {
+      if (count() > seen) { seen = count(); spare.push(Number(left.toFixed(1))); }
+      left = (play.run.timer?.left ?? 0) / TICK_RATE;
+      const top = p.pos.y - CAPSULE_CENTER_Y;
+      const here = way.findIndex((b) => Math.abs(p.pos.x - b.pos[0]!) < b.size[0]! / 2 + 0.3 && Math.abs(p.pos.z - b.pos[2]!) < b.size[2]! / 2 + 0.3 && Math.abs(top - b.pos[1]!) < 0.3);
+      if (p.grounded && here >= 0 && here !== k) { k = here; trace.push(`${k}@${(ticks / TICK_RATE).toFixed(1)}`); }
+      const on = way[k]!, along = k === 2 && p.pos.x > 9.6; // to the west end of the long boards first
+      const to = along ? [9, 0, -20.2] : way[Math.min(k + 1, way.length - 1)]!.pos, dx = to[0]! - p.pos.x, dz = to[2]! - p.pos.z, d = Math.hypot(dx, dz) || 1;
+      const off = (i: 0 | 2, at: number, by: number) => Math.abs(by) > 0.5 && Math.abs(at + by * late - on.pos[i]!) > on.size[i]! / 2;
+      const edge = p.grounded && on.pos[1]! > 0 && !along && (off(0, p.pos.x, dx / d) || off(2, p.pos.z, dz / d));
+      still = Math.hypot(p.pos.x - last.x, p.pos.z - last.z) < 0.02 ? still + 1 : 0;
+      last = { x: p.pos.x, z: p.pos.z };
+      if (edge || (p.grounded && still > 3) || (p.grounded && k === 7 && d < 2.6)) held = 24;
+      if (play.leaping(w)) slow++;
+      run(w, 1, frame({ moveX: dx / d, moveZ: dz / d, buttons: held-- > 0 ? Button.JUMP : 0 }));
+    }
+    if (count() > seen) spare.push(Number(left.toFixed(1)));
+    return { won: Boolean(play.run.state.seen.roof_4), spare, secs: ticks / TICK_RATE, slow: slow / TICK_RATE, trace: trace.join(' '), at: [p.pos.x, p.pos.y - CAPSULE_CENTER_Y, p.pos.z].map((v) => Number(v.toFixed(1))) };
+  }
+  it('can be won with no skills, but not by much', async () => {
+    for (const late of [0.9, 0.5]) {
+      const r = await roofs(late);
+      expect(r, `${late}: ${JSON.stringify(r)}`).toMatchObject({ won: true });
+      expect(Math.min(...r.spare), JSON.stringify(r)).toBeGreaterThan(2);
+      expect(Math.min(...r.spare), JSON.stringify(r)).toBeLessThan(6);
+      expect(r.slow).toBeGreaterThan(0.2);
+    }
+  });
+});
+
+/** Days 9 and 10: from point to point, a jump at whatever stands higher, and the jump held on the last leap. No skills. */
+async function course(day: 'answers' | 'light', at: { from: [number, number, number]; first: string; facts: string[]; way: [number, number, number][]; legs: string[]; leap?: (x: number, z: number) => boolean }, slack = 0) {
+  const n = book.days.findIndex((d) => d.id === day) + 1, s = { ...newStory(book, 5), day, n }, w = await createWorld(1, 1, { plan: planStoryDay(book, s), dayLength: 600 });
+  setCourier(w, 0, { courier: 'ronja', ...skillKit(skillTree('ronja'), s), snacks: [] });
+  const play = playStory(book, s), p = w.state.players[0]!, spare: number[] = [];
+  w.story = play;
+  play.run.dawned = true;
+  for (const id of at.facts) play.run.state.facts[id] = { from: '', n };
+  play.run.timer = { left: Math.min(...given(at.first)) * TICK_RATE, total: 600, id: at.first, text: '' };
+  teleportPlayer(w, 0, { x: at.from[0], y: at.from[1] + CAPSULE_CENTER_Y + 0.05, z: at.from[2] });
+  let k = 0, held = 0, still = 0, left = 0, ticks = 0, last = { x: 0, z: 0 };
+  const seen = () => at.legs.filter((id) => play.run.state.seen[id]).length;
+  for (; ticks < 60 * TICK_RATE && seen() < at.legs.length && !play.run.state.seen[at.first]; ticks++) {
+    if (seen() > spare.length) spare.push(Number(left.toFixed(1)));
+    left = (play.run.timer?.left ?? 0) / TICK_RATE;
+    const to = at.way[k]!, top = p.pos.y - CAPSULE_CENTER_Y, dx = to[0] - p.pos.x, dz = to[2] - p.pos.z, d = Math.hypot(dx, dz) || 1, end = k === at.way.length - 1;
+    if (d < 1.1 && p.grounded && top > to[1] - 0.3 && !end) k++;
+    still = Math.hypot(p.pos.x - last.x, p.pos.z - last.z) < 0.03 ? still + 1 : 0;
+    last = { x: p.pos.x, z: p.pos.z };
+    // At the edge of what they stand on, with something higher still to reach.
+    const on = book.days[n - 1]!.blocks!.find((b) => Math.abs(top - b.pos[1]!) < 0.3 && Math.abs(p.pos.x - b.pos[0]!) < b.size[0]! / 2 && Math.abs(p.pos.z - b.pos[2]!) < b.size[2]! / 2);
+    const edge = on && to[1] > top + 0.4 && (Math.abs(p.pos.x + (dx / d) * (0.3 + slack) - on.pos[0]!) > on.size[0]! / 2 || Math.abs(p.pos.z + (dz / d) * (0.3 + slack) - on.pos[2]!) > on.size[2]! / 2);
+    if (p.grounded && (edge || (!on && to[1] > top + 0.4 && d < 3.4 - slack) || still > 4 || (end && at.leap?.(p.pos.x, p.pos.z)))) held = end && at.leap ? 400 : 20;
+    run(w, 1, frame({ moveX: dx / d, moveZ: dz / d, buttons: held-- > 0 ? Button.JUMP : 0 }));
+  }
+  if (seen() > spare.length) spare.push(Number(left.toFixed(1)));
+  return { won: seen() === at.legs.length, spare, secs: ticks / TICK_RATE, at: [p.pos.x, p.pos.y - CAPSULE_CENTER_Y, p.pos.z].map((v) => Number(v.toFixed(1))), k };
+}
+const tight = (r: Awaited<ReturnType<typeof course>>) => {
+  expect(r, JSON.stringify(r)).toMatchObject({ won: true });
+  expect(Math.min(...r.spare), JSON.stringify(r)).toBeGreaterThan(2);
+  expect(Math.min(...r.spare), JSON.stringify(r)).toBeLessThan(6);
+};
+
+describe('the runs of days 9 and 10 can be won with no skills, but not by much', () => {
+  it('day 9: the street, the cliffs, and off the edge', async () => {
+    for (const slack of [0, 0.6]) tight(await course('answers', {
+      from: [2.9, 0, -47], first: 'bag_gone', facts: ['line_on'], legs: ['line_1', 'line_2', 'boat_leap'], leap: (x) => x < -99.2,
+      way: [[0, 0, -45.5], [-14, 1.2, -44], [-30.4, 1.6, -43.6], [-46, 0, -46], [-56, 0, -44.6], [-64.6, 0, -48], [-68, 1.25, -51.2], [-71, 2.5, -51], [-71.5, 3.75, -53], [-74, 5, -51.2], [-74.6, 6.25, -53], [-78.4, 7.5, -52], [-99, 7.5, -68], [-107.4, 3, -70.4]],
+    }, slack));
+  });
+  it('day 10: round the tower with the flame', async () => {
+    for (const slack of [0, 0.4]) tight(await course('light', {
+      from: [-88, 0, -372.6], first: 'lamp_late', facts: ['flame', 'ship_again'], legs: ['tower_1', 'tower_2'],
+      way: [[-92.6, 0, -375.6], [-92.6, 1.85, -378.3], [-94.1, 3.7, -382], [-91.7, 5.55, -386], [-88.1, 7.4, -386], [-85.9, 9.25, -382], [-89, 11.3, -378.8], [-90, 11.3, -378.8]],
+    }, slack));
+  });
+  it('day 10: off the top of it, on to the boat', async () => {
+    tight(await course('light', { from: [-89.2, 11.3, -378.7], first: 'rope_late', facts: ['lamp_time', 'lamp_lit'], legs: ['rope_leap'], leap: (x) => x > -88.3, way: [[-62, 2.8, -372]] }));
+  });
+});

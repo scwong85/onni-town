@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { bigChoices, checkStory, checkText, combinations, playBot } from '../src/sim/storycheck';
-import { getStampDef } from '../src/sim/stamps';
+import { BASE_PERKS } from '../src/sim/stamps';
 import { skillTree, type StoryContent } from '../src/sim/story';
 
 const DIR = join(__dirname, '..', 'src', 'data', 'story');
@@ -13,7 +13,7 @@ const copy = (): StoryContent => JSON.parse(JSON.stringify(demo)) as StoryConten
 describe('every story', () => {
   it.each(stories.map((s) => [s.id, s] as const))('%s: everything is reached, nothing is a dead end, and every big choice ends', (_, s) => {
     expect(checkStory(s)).toEqual([]);
-  });
+  }, 150_000); // over four thousand plays from the first day to the last
 
   it.each(stories.map((s) => [s.id, s] as const))('%s: a bot plays it to an ending on every seed, and the same way twice', (_, s) => {
     for (let seed = 1; seed <= 200; seed++) {
@@ -81,11 +81,19 @@ it('the big choices are found, and every combination is tried', () => {
   expect(new Set(combinations(demo).map((x) => JSON.stringify(x))).size).toBe(6);
 });
 
-it('skills only switch on Stamps the game has', () => {
-  for (const d of skillTree('ronja')) {
-    const ids = [...(d.stamps ?? []), ...(d.skills ?? [])];
-    expect(ids.length, d.id).toBeGreaterThan(0);
-    for (const id of ids) expect(getStampDef(id).id).toBe(id);
-    for (const n of [...(d.needs ?? []), ...(d.closes ?? [])]) expect(skillTree('ronja').some((x) => x.id === n), `${d.id} → ${n}`).toBe(true);
+it('the skill tree holds together: every rank says what it does, rests on something lower down, and can be reached', () => {
+  const tree = skillTree('ronja');
+  for (const d of tree) {
+    expect(d.ranks.length, d.id).toBeGreaterThan(0);
+    for (const r of d.ranks) { expect(r.text).toBeTruthy(); for (const e of r.effects ?? []) expect(BASE_PERKS, `${d.id}: ${e.stat}`).toHaveProperty(e.stat); }
+    for (const [id, n] of Object.entries(d.needs ?? {})) {
+      const x = tree.find((q) => q.id === id)!;
+      expect(x, `${d.id} → ${id}`).toBeTruthy();
+      expect(x.branch).toBe(d.branch); // the lines are drawn within a branch
+      expect(x.at[1]).toBeLessThan(d.at[1]);
+      expect(n).toBeLessThanOrEqual(x.ranks.length);
+    }
+    for (const id of d.closes ?? []) expect(tree.find((q) => q.id === id)!.closes).toContain(d.id);
+    expect(tree.filter((q) => q.branch === d.branch && q.at.join() === d.at.join())).toHaveLength(1);
   }
 });

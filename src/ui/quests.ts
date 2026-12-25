@@ -10,13 +10,14 @@ import type { ViewState } from '../sim/view';
 import { townNow } from '../sim/world';
 import { bindingLabel, keyIs } from '../input/keymap';
 
-export type QuestMark = '!' | '?';
+/** `…`: a story's small talk, nothing the day waits for. */
+export type QuestMark = '!' | '?' | '…';
 export interface VisitSpot { key: string; item: VisitItem; pos: [number, number, number] }
 /** What the local courier sees of quests in town: ! over givers with a quest for them, ? where to bring one back. */
 export interface QuestView { marks: Map<string, QuestMark>; spots: VisitSpot[]; story: Set<string> }
 
 const ITEM_NAMES: Record<VisitItem, [string, string]> = {
-  letterbox: ['letterbox', 'letterboxes'], flower: ['flower', 'flowers'], shell: ['shell', 'shells'], feather: ['feather', 'feathers'], herb: ['herb', 'herbs'], mark: ["Ragnar's mark", "Ragnar's marks"],
+  letterbox: ['letterbox', 'letterboxes'], flower: ['flower', 'flowers'], shell: ['shell', 'shells'], feather: ['feather', 'feathers'], herb: ['herb', 'herbs'], mark: ["Ragnar's mark", "Ragnar's marks"], beacon: ['place', 'places'], letter: ['letter', 'letters'],
 };
 export const itemWord = (item: VisitItem, n: number): string => ITEM_NAMES[item][n === 1 ? 0 : 1];
 
@@ -59,7 +60,7 @@ export function questView(state: ViewState, localId: number, mine: { done: reado
 
 /** A riddle parcel's note while nobody has told its courier who it is for (null otherwise). */
 export const riddleFor = (state: ViewState, uid: number): string | null =>
-  parcelRiddle(state.plan?.parcels[uid]?.quest, state.quests) ?? (blindHidden(uid) ? 'someone you have not placed yet' : null);
+  parcelRiddle(state.plan?.parcels[uid]?.quest, state.quests) ?? state.plan?.parcels[uid]?.letter?.hint ?? (blindHidden(uid) ? 'someone you have not placed yet' : null);
 
 /** One line on where a quest is at. */
 export function stepLine(q: QuestProgress): string {
