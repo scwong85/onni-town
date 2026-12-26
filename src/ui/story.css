@@ -237,3 +237,6 @@ body:has(#tw-place) #tw-person, body:has(#tw-place) #tw-work { background:rgba(4
 body.tw-lesson #dialogue, body.touch.tw-lesson #dialogue { bottom:calc(6vh + 10px + env(safe-area-inset-bottom)) !important; top:auto !important; }
 body.tw-lesson .tw-talk { bottom:calc(6vh + 10px); }
 @media (max-height:520px) { .tw-talk .replies { gap:4px; margin-top:4px; } .tw-reply { padding:5px 10px; font-size:14px; } body.tw-lesson .tw-talk { left:14px; transform:none; width:55vw; } }
+/* Over a light panel, what you have just learned or finished needs a ground of its own; and nothing hides behind the wheel. */
+body:has(#home, #tw-place) #tw-catch { background:rgba(47,42,54,.86); border-radius:22px; padding:14px 26px; width:max-content; max-width:min(520px, 86vw); box-sizing:border-box; }
+#tw-place .hm-pane { padding-bottom:64px; } #tw-place .hm-note { max-width:40vw; }
