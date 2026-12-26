@@ -4017,7 +4017,7 @@ describe('Story mode (framework)', () => {
     expect(await page.evaluate(() => (window as any).__onni.save().story.ronja.past)).toHaveLength(5);
     expect(errors).toEqual([]);
     await page.close();
-  }, 900_000);
+  }, 1_500_000); // (Fourteen and a half minutes on a good day of the CI machine, a fifth more on a bad one.)
   const PART_1 = ['asked', 'answered', 'm_day', 'stopped', 'full', 'why', 'kept', 'saved', 'owned', 'juho_safe', 'm_child', 'maja', 'deal', 'address'];
   /** The morning of a later day, from a save written by hand. */
   const atDay = async (page: Page, at: { n: number; day: string; past: string[]; facts: string[]; choices: Record<string, string> }) => {
@@ -4169,10 +4169,21 @@ describe('Story mode (framework)', () => {
   ])('?story=$id: the first day from the title, and the last from a save', async ({ id, first, last }) => {
     const { page, errors } = await open(BASE);
     const { story, read, meet, morning, evening } = teller(page);
+    // A countdown runs in real time, and on a slow machine it was over before the last line of the talk had been read.
+    // Here it never gets below half; whether a run can be won in its time is for tests/story-runs.test.ts.
+    const hold = () => page.evaluate(() => { setInterval(() => { const t = (window as any).__onni?.world?.story?.run.timer; if (t && t.left < t.total / 2) t.left = t.total / 2; }, 50); });
     /** Someone to talk to, or a run: its places one after the other. */
     const play = async (steps: string[][]) => {
       for (const step of steps) {
-        if (!/_\d$/.test(step[0]!)) { await meet(step[0]!, step[1]!); continue; }
+        if (!/_\d$/.test(step[0]!)) {
+          // On a slow machine the key press that was to end the morning's film can start this very talk, and `read` reads it.
+          const had = await page.evaluate((n) => {
+            const { content, run } = (window as any).__onni.world.story;
+            return content.scenes.some((s: any) => s.at === 'talk' && s.npc === n && s.days?.includes(run.state.day) && run.state.seen[s.id] === run.state.n);
+          }, step[0]!);
+          if (!had) await meet(step[0]!, step[1]!);
+          continue;
+        }
         await page.waitForSelector('#story-timer', { state: 'visible' });
         for (const place of step) {
           const [x, y, z] = await page.evaluate((n) => (window as any).__onni.world.story.content.scenes.find((s: any) => s.id === n).spot, place);
@@ -4186,6 +4197,7 @@ describe('Story mode (framework)', () => {
     await page.click(`#story-${id}`);
     await page.waitForSelector('#story-dawn #st-start', { timeout: 60_000 });
     expect(page.url()).toContain(`story=${id}`);
+    await hold();
     await morning();
     expect(await page.evaluate(() => (window as any).__onni.world.state.players[0].courier)).toBe(id);
     await play(first);
@@ -4203,6 +4215,7 @@ describe('Story mode (framework)', () => {
       localStorage.setItem('onni.save', JSON.stringify(s));
     }, [id, days] as [string, string[]]);
     await page.goto(`${BASE}?story=${id}&seed=5`);
+    await hold();
     await morning();
     await play(last);
     await expect.poll(() => story((r) => Boolean(r.talk))).toBe(false);

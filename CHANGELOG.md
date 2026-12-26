@@ -6,6 +6,7 @@
 - **Errands**: several visits in a row, some with something to bring. They stand in the notebook (*Today → Errands*) and in the list on the left. Six of them, five on the islands, with rewards you can keep.
 - **Eight people out there**, who chat, take presents, have birthdays, ask for things and get mail. **Three teach**, two lessons each: the tide (Brynja), lamps and lenses (Ilse), the stars (Pia).
 - **Three houses to walk about in**: the lamp room, Odd's smokehouse, the island school. Sixteen new models, and a page of ten in the book.
+- Tests: the browser tests of the couriers' stories no longer depend on a fast machine (a countdown, or a talk begun early by a key press, could pass before the test looked).
 - For developers: `quests` and `behind` in `story/life/living.json`, scenes `at quest <errand> <step>` in `story/life/a-skerries.txt`, `render/seamodels.ts`. **Save v36.** No protocol change. Plan: `docs/plans/L7-moves-doors-skerries.md`.
 
 ## 2026-12-26 — Town life: more to learn on your feet, a fish that answers, and doors you can see
