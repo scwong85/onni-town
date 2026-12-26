@@ -499,6 +499,8 @@ async function boot() {
       petStage: (cv: HTMLCanvasElement, kind: PetKind, courier = 'wilma', slot = 0) => renderer.petStage(cv, kind, courier, slot),
       /** M27: the open Home screen's room (models placed, pets), or null. */
       homeRoom: () => homeRoomInfo(),
+      /** Town life: the house you are in (who is there, what is on show), or null. */
+      interior: () => interiorInfo(),
       /** M27: open Home on its own with a made-up room (screenshots): pets by kind, pieces by slot. */
       homeDemo: (pets: string[] = ['corgi'], placed: Record<string, string> = {}) => {
         const home = { ...emptyHome(), placed: { ...placed }, owned: Object.fromEntries(Object.values(placed).map((f) => [f, 1])) };

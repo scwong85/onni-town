@@ -233,3 +233,7 @@ body.tw-lesson #tw-tries, body.tw-lesson #hud-clock, body.tw-lesson #deliveries,
 .tw-bag li .btn { margin-left:auto; align-self:center; }
 @media (max-height:520px) { #tw-place .hm-pane { width:min(440px, 54vw); top:8px; } #tw-place .pl-about { display:none; } .tw-pic { width:52px; height:52px; } .tw-made .lv-show { width:90px; height:80px; } .tw-big-text { font-size:22px; padding:6px; } .tw-round { margin:0 0 4px; } .tw-options { gap:4px; } .tw-look p { font-size:14px; margin:3px auto; padding:4px 10px; } }
 body:has(#tw-place) #tw-person, body:has(#tw-place) #tw-work { background:rgba(47,42,54,.4); }
+/* A lesson's film bars never lie over what is said. */
+body.tw-lesson #dialogue, body.touch.tw-lesson #dialogue { bottom:calc(6vh + 10px + env(safe-area-inset-bottom)) !important; top:auto !important; }
+body.tw-lesson .tw-talk { bottom:calc(6vh + 10px); }
+@media (max-height:520px) { .tw-talk .replies { gap:4px; margin-top:4px; } .tw-reply { padding:5px 10px; font-size:14px; } body.tw-lesson .tw-talk { left:14px; transform:none; width:55vw; } }

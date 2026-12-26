@@ -239,6 +239,7 @@ Object.assign(PROPS, CRAFTS);
 /** Things in the book that look like something above. */
 const SAME: Record<string, string> = {
   jar: 'emptyjar', wire: 'wirecoil', cog: 'cogwheel', sugar: 'sugarbag', salt: 'saltheap', pigment: 'pigmentjar', paper: 'papersheets', paint: 'paintbox', ink: 'inkbottle', paper_lantern: 'paperlantern', nettleleaf: 'nettle',
+  glass_bell: 'glassbell', reading_lamp: 'readinglamp', wind_chime: 'windchime', scarf: 'longscarf', cat_bed: 'softbed', rag_rug: 'roundrug', flower_jar: 'jarflowers',
   smoked_herring: 'smokedfish', smoked_mackerel: 'smokedfish', smoked_salmon: 'salmonside', strawberry_jam: 'jam', pickled_radish: 'pickles', mint_bundle: 'herbbunch', cordial: 'cordial',
   cardamom_buns: 'bun', rye_loaf: 'ryeloaf', honey_cake: 'cake', fish_pie: 'fishpie', rolls: 'loaf', potato_bread: 'loaf', coffee: 'dripper', latte: 'milkjug', black_tea: 'teapot', green_tea: 'tealeaf', mint_tea: 'mint', oolong: 'oolong', lavender_tea: 'lavendertea', sweet_peas: 'flowerhead', lily: 'lily', flower: 'flowerhead',
 };
@@ -303,6 +304,7 @@ export function createViewer(canvas: HTMLCanvasElement): Viewer {
   raf = requestAnimationFrame(go);
   return {
     show(next) {
+      next = modelFor(next) ?? next;
       if (next === id && g) return;
       if (g) { scene.remove(g); free(g); }
       id = next; g = lifeModel(id); t = 0; w0 = 0;

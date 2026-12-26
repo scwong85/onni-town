@@ -1035,12 +1035,23 @@ More couriers bring more mail: about one more parcel waits at a time for each. T
 | Gardening | Saga | Sow, water, pick; help Saga or Elsa | Nine plants, up to eight pots |
 | Baking | Aino | Bake at home, or help Aino | Your own oven, seven things to bake |
 | Coffee and tea | Noora | Make a cup at home | Your own stove, seven cups |
+| Making | Lumi | Make things at your bench | Planks and twine, a net, a crab pot, a cold frame, things with cogs in |
+| Knitting | Kaisu | Make things of wool | Yarn, felt, mittens, insoles, a big blanket |
+| Carving | Veikko, from the Hill, on Mondays | Carve | Spoons, bowls, a bird table |
+| Smoking and keeping | Greta, from Fog Point, on Tuesdays | Fill the larder | Smoked fish, jam, pickles |
+| Herbs | Kerttu, from the Lighthouse Cliffs, on Wednesdays | Make things of herbs | Dye, foot salve, soap, cordial |
+| Paper | Wei, from Chinatown, on Thursdays | Make things of paper | Paper, ink, lanterns, kites |
+| Painting | Meri, from the Lighthouse Cliffs, on Fridays | Paint | Watercolours, postcards, pictures |
 | Gliding, the second jump, the dash | Albin, Lumi, Bram | – | One lesson each, after a few days and a heart or more |
 
 At level 5 you choose one of two ways, and keep it. A lesson has a question in it. No answer is a mistake; a good one is a little practice extra.
 
 - **Fishing**: stand still at the canal and throw the Hook in; pull when the float goes under. A small thing comes straight out. A fish has to be brought in: **hold** Space (A, or the button) while it rests, **let go** while it runs. If the line goes red it snaps. The reeds, the bridge and the harbour mouth have different fish, by day, at dusk, at night and in rain, and only so many bite in one place each day.
-- **At home** (the door left of the post office): *Stove* bakes and makes coffee and tea. Take the water off while the marker is in the green, then pour in time. *Crate*: what you put in goes with the night boat, and the coins are there in the morning. *Room*, *Bench*, *Table* and *Desk* are for your things, for making, for supper and for letters.
+- **At home** (the door left of the post office): *Stove* bakes and makes coffee and tea. Take the water off while the marker is in the green, then pour in time. *Crate*: what you put in goes with the night boat, and the coins are there in the morning. The first three of a kind bring the full price, the rest half. *Room*, *Bench*, *Table* and *Desk* are for your things, for making, for supper and for letters.
+- **The bench** has six drawers. *Tools and wear* are made once and work every day. *For the day*: press Use (at the bench or in the notebook), one of each a day, and it works until tonight. *For the room*: each thing makes it a little cosier, and a cosy room makes suppers count for more. A padlock says whose lessons bring the rest.
+- **Houses**: stand on the step of the café, the bakery, the post office, the clock tower, the school or Elsa's and press Interact. Inside you talk to whoever is in, buy something that does you good until tonight, and hear or read something. A parcel in your hand is handed over first. Visitors from other districts sit in the café on their weekday, and only then.
+- **The town's list** hangs in the post office: ten things to build. Give materials and coins in bits. What is complete stands the next morning, and is of use to you every day.
+- **A parcel for yourself**: order it at the post office. It is there in the morning, and has four surprises in it.
 - **People**: the first talk of a day is a chat. Talk again (or press Drop) for the rest: a present (one a day, two a week), what they asked you for, what they sell, an hour's work, an invitation to supper. At two hearts you know what they like, at four what they love. Hearts never fall. A birthday counts four times, and comes every four weeks.
 - **The book** (in the notebook): everything there is to find, with a shadow and a hint for what is still missing. Tap a thing to look at it. A full page pays coins, once.
 - **Night**: at home in the evening, *Out into the night*. Some fish only bite then, and there are fireflies.

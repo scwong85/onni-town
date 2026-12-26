@@ -143,7 +143,7 @@ class Story:
         self.late.append(lessons)
         used = [(b["id"], x) for b in v["bakes"] + v["brews"] for x in [b["id"], *b["from"]]] + [(g["id"], g["id"]) for g in v["shop"] if "tool" not in g]
         used += [(f["id"], f["id"]) for f in v["fish"] if not f.get("back")] + [(a["id"], a["item"]) for a in v["asks"]]
-        used += [(who, x) for who, h in helps for x in [*h.get("daily", {}), *h.get("gives", {})]] + [(b["id"], x) for b in self.life["builds"] for x in b.get("cost", {})]
+        used += [(who, x) for who, h in helps for x in [*h.get("daily", {}), *h.get("gives", {}), *h.get("parcel", {}).get("from", {})]] + [(b["id"], x) for b in self.life["builds"] for x in b.get("cost", {})]
         return used + [(who, x) for who, q in v["folk"].items() for x in q["likes"] + q["loves"]]
 
     def thing(self, at, tid, kind="things"):

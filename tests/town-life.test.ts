@@ -577,7 +577,7 @@ describe('saved', () => {
     const s = newStory(town, 5), { opened: _o, garden: _g, answers: _a, nights: _n, worked: _w, ...old } = s.life!;
     old.bag.fish = 2;
     const back = migrate(JSON.parse(JSON.stringify({ ...freshSave('Onni'), version: 31, story: { town: { ...s, life: old } } })));
-    expect(back.version).toBe(33);
+    expect(back.version).toBe(34);
     expect(back.story.town!.life).toEqual({ ...newLife(), bag: { fish: 2 } });
   });
   it('v32: what grows, what was written and what was answered is kept', () => {

@@ -1,6 +1,6 @@
 # L4: Doors to go in at, and things to make
 
-**Asked for:** many more things to do; far more crafting, with things that are of use in daily life; town restoration; people from the other districts and what they can teach; and buildings you can enter. **Status: being built with this plan** (the ledger at the end says what is left for later).
+**Asked for:** many more things to do; far more crafting, with things that are of use in daily life; town restoration; people from the other districts and what they can teach; and buildings you can enter. **Status: built, to be play-tested** (the last section says what is left for later).
 
 ## 1. Crafting
 
@@ -36,6 +36,8 @@ Six buildings: the café, the bakery, the post office, the clock tower, the scho
 ## 4. Town projects
 
 Ten, on Halla's list in the post office. Materials and coins go in bit by bit; what is paid for stands the next morning, in the town, and helps you every day (Eino's jetty: one more bite; a glasshouse: pots a night quicker). They are what coins are for once the tools are bought.
+
+What the bots say (`sim/livingcheck.ts`): somebody who does a bit of everything builds the first around day 5, then one about every four days, and the last ones in the second month. The night boat pays half from the fourth of a kind on, so that one crop is not the answer to everything. A bot still ends up with more coins than it can spend from about the fifth week; *a parcel for yourself* (250 coins, four surprises) is the first thing without an end to spend them on. Whether a person gets that rich is a question for the play test.
 
 ## 5. Later
 

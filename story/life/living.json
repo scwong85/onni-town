@@ -3370,6 +3370,38 @@
     -13.4
    ],
    "keeper": "halla_post",
+   "menu": [
+    {
+     "id": "far_parcel",
+     "icon": "📦",
+     "name": "A parcel for yourself",
+     "price": 250,
+     "text": "Halla writes your own name on it. It comes with the morning boat, and nobody will say what is in it.",
+     "parcel": {
+      "draws": 4,
+      "from": {
+       "seed_lily": 4,
+       "seed_lavender": 4,
+       "half_leaf": 4,
+       "cog": 4,
+       "amber": 3,
+       "coin": 3,
+       "pigment": 5,
+       "honey_drops": 4,
+       "candle": 4,
+       "wrapping": 4,
+       "ink": 4,
+       "foot_salve": 3,
+       "sea_glass": 4,
+       "brooch": 1,
+       "music_box": 1,
+       "barometer": 1,
+       "koi_lantern": 1,
+       "ship_bottle": 1
+      }
+     }
+    }
+   ],
    "art": "post",
    "out": "Halla is at lunch. The list hangs on its nail.",
    "about": "Forty-one pigeonholes, and one that nobody talks about.",

@@ -274,6 +274,8 @@ Whoever speaks in a supper scene has a seat; the first to speak gets the chair i
 
 `living.json` has the `skills` (teacher, how it is practised, and each level's `gives`, `practice`, `hearts`, `day`, `effects` and `lesson`; `ways` are the two at level 5), `fish`, `bakes`, `brews` (`heat` and `steep` are the real ones), `shop`, `folk` (what they like and love, and a birthday from 1 to 28, no two alike), `events`, `asks`, the pages of the `book`, the mornings' first words, and `models`: what can be shown in a lesson, with its caption.
 
+For making and building: a thing has `from`, `makes`, `group` (its drawer), `need` (skill and level), `cosy`, and `gear` (works every day) or `use` (works until tonight) with `perks`, `effects` or `daily`. A build has `cost`, `coins`, `after` and the same effects. `places` are the houses (`door`, `keeper`, `art`, `menu`, and `ledger`, `board`, `reads`, `gossip` for what is inside); a menu item with `parcel` comes the next morning. `chat` is the first line of the day for each person, `reads` the pages in the library, and `visits` in `folk` the weekday of a visitor. `tools/story.py --check` knows all the names.
+
 | In the text | What it does |
 |---|---|
 | `scene learn_fish_2 with eino at lesson fish 2` | the lesson for that level. Exactly one for each |

@@ -1,5 +1,17 @@
 # Changelog
 
+## 2026-12-26 — Town life: things to make, doors to go in at, and a town to build up
+
+- **The bench has six drawers and 68 things in them**, each with a model of its own: materials, tools and wear (made once, and of use every day: a landing net, an apron, a crab pot, a waxed coat), goods for one day (foot salve, bait balls, candles, a packed lunch), things for the room (a cosier room makes suppers count for more), things to give or sell, and a larder (smoked herring, jam, cordial).
+- **Seven new skills.** Lumi teaches making and Kaisu knitting. Five people come over from the other districts, one each weekday, and sit in Noora's café: Veikko (carving), Greta (smoking and keeping), Kerttu (herbs), Wei (paper) and Meri (painting). Two lessons each, about real things.
+- **Six houses you can go into**: the café, the bakery, the post office, the clock tower, the school library and Elsa's honey kitchen. Stand on the step and press Interact. Something for the day at the counter, whoever is in, what the next table is saying, one page a day in the library.
+- **Three more jobs**: letters with wet addresses, a café full of guests, and a clock with a wheel missing.
+- **Ten projects for the town**, on the list in the post office. Bring what they take in bits; what is complete stands the next morning and is of use every day: Eino's jetty, flags, awnings, nest boxes, lanterns, a glasshouse, a bandstand.
+- **A parcel for yourself**: order one from Halla, and see in the morning what is in it.
+- **The night boat** pays the full price for the first three of a kind, and half for the rest: a mixed crate pays best.
+- Fixed: what you drink, use or put on works at once, not from the next morning. The film bars of a lesson no longer lie over the answers. On a doorstep the prompt says what the button does.
+- For developers: `places`, `chat`, `reads`, `gear`, `use`, `perks`, `daily`, `cost` in `story/life/*.json`; `sim/living.ts` (`helps`, `bonus`, `craft`, `chipIn`, `order`), `render/interior.ts`, `render/craftmodels.ts`, `ui/indoors.ts`. **Save v34** (what was given to projects). No protocol change. Plan: `docs/plans/L4-doors-and-hands.md`.
+
 ## 2026-12-26 — Town life without an end: the first two weeks of spring
 
 *Town life* on the title is now a life that goes on, day after day. The written week stays at `?story=town`, and has a button of its own on the title if you had begun it; what you made and found there comes along when you move in.

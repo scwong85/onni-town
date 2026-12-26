@@ -61,7 +61,7 @@ export function openPlace(o: PlaceOptions): Sheet {
     const ready = lessonWith(o.content, o.play.run, id), guest = visitorOn(p, s.n) === id;
     return `<div class="lv-row${ready ? ' lv-ask' : ''}"><span class="tw-ico">${ready ? '🎓' : guest ? '☕' : '💬'}</span><p><b>${esc(o.name(id))} <span class="pl-hearts">${'♥'.repeat(heartsOf(l, id))}</span></b><span>${ready ? 'Can show you something new.' : `${esc(getNpcDef(id).title)}${guest ? '. Here today only.' : '.'}`}</span></p><button class="btn small${ready ? '' : ' secondary'}" id="tk-${id}">${ready ? 'Learn' : 'Talk'}</button></div>`;
   };
-  const menuRow = (m: MenuItem) => { const had = hadToday(l, m); return `<div class="tw-row"><span class="tw-ico">${m.icon}</span><p><b>${esc(m.name)}</b><span>${esc(m.text)}</span></p><button class="btn tiny" id="mn-${m.id}" ${had || v.coins < m.price ? 'disabled' : ''}>${had ? 'Had today' : `🪙 ${m.price}`}</button></div>`; };
+  const menuRow = (m: MenuItem) => { const had = hadToday(l, m); return `<div class="tw-row"><span class="tw-ico">${m.icon}</span><p><b>${esc(m.name)}</b><span>${esc(m.text)}</span></p><button class="btn tiny" id="mn-${m.id}" ${had || v.coins < m.price ? 'disabled' : ''}>${had ? (m.parcel ? 'On its way' : 'Had today') : `🪙 ${m.price}`}</button></div>`; };
   const pane = () => {
     const g = x.gossip ? gossip(p, s.seed, s.n) : undefined, plans = x.ledger ? projects(p, l) : [], later = x.ledger ? p.builds.filter((b) => b.cost && !plans.includes(b)).length : 0;
     const read = Object.keys(v.book).filter((id) => p.living!.reads.some((r) => r.id === id)).length;

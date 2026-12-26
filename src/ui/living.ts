@@ -17,7 +17,7 @@ import { has, thingOf, type LifePlan } from '../sim/town';
 import type { Life } from '../sim/storyslot';
 import {
   askBy, askOf, bakesNow, birthdayIn, birthdayOn, bookOf, brewsNow, canMake, costOf, cupsLeft, eventOf, fishBy, foundOn, giftsLeft, goodsOf, HEART, HEARTS, heartsOf, helpAt, lessonsReady, levelIn, missingFor,
-  isAbout, nextLevel, priceOf, visitorOn, rewardOf, SEASON, sellable, skillPlan, skyOf, traysLeft, WAGE, wayOf, dayName, type BakeDef, type BrewDef, type Lesson, type Sky, type Taste,
+  isAbout, nextLevel, paidFor, priceOf, visitorOn, rewardOf, SEASON, sellable, skillPlan, skyOf, traysLeft, WAGE, wayOf, dayName, type BakeDef, type BrewDef, type Lesson, type Sky, type Taste,
 } from '../sim/living';
 
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
@@ -114,9 +114,9 @@ export function kitchenHtml(p: LifePlan, l: Life): string {
     ${v.today.cup ? `<p>${nameThing(p, v.today.cup).icon} You have had your cup. You are quicker on your feet until tonight.</p>` : cups.length ? `<h3>A cup for yourself</h3><div class="tw-chips">${cups.map((t) => `<button class="btn tiny secondary" id="cup-${t.id}">${t.icon} ${esc(t.name)}</button>`).join('')}</div><p class="muted">You walk faster for the rest of the day.</p>` : ''}`;
 }
 export function crateHtml(p: LifePlan, l: Life, s: StoryState): string {
-  const v = l.living!, all = sellable(p, l), pays = eventOf(p, s.seed, s.n)?.pays, sum = Object.entries(v.crate).reduce((n, [id, k]) => n + k * priceOf(p, l, id, s.seed, s.n), 0);
+  const v = l.living!, all = sellable(p, l), pays = eventOf(p, s.seed, s.n)?.pays, sum = Object.entries(v.crate).reduce((n, [id, k]) => n + paidFor(priceOf(p, l, id, s.seed, s.n), k), 0);
   const row = (id: string, k: number, buttons: string) => { const t = nameThing(p, id), up = pays && thingOf(p, id)?.kind === pays.kind; return `<div class="tw-row"><span class="tw-ico">${t.icon}</span><b>${esc(t.name)}${k > 1 ? ` ×${k}` : ''} <small class="muted">🪙 ${priceOf(p, l, id, s.seed, s.n)}${up ? ' today!' : ''}</small></b>${buttons}</div>`; };
-  return `<p>The night boat takes the crate, and the coins are here when you wake up. ${pays ? `<b>${esc(eventOf(p, s.seed, s.n)!.text)}</b>` : ''}</p>
+  return `<p>The night boat takes the crate, and the coins are here when you wake up. The first three of a kind bring the full price, and the rest half. ${pays ? `<b>${esc(eventOf(p, s.seed, s.n)!.text)}</b>` : ''}</p>
     ${Object.keys(v.crate).length ? `<h3>In the crate: 🪙 ${sum}</h3><div class="tw-list">${Object.entries(v.crate).map(([id, k]) => row(id, k, `<button class="btn tiny secondary" id="out-${id}">Take out</button>`)).join('')}</div>` : '<p class="muted">The crate is empty.</p>'}
     ${all.length ? `<h3>In your bag</h3><div class="tw-list">${all.map((t) => row(t.id, l.bag[t.id]!, `<button class="btn tiny secondary" id="one-${t.id}">One</button>${l.bag[t.id]! > 1 ? `<button class="btn tiny" id="all-${t.id}">All</button>` : ''}`)).join('')}</div>` : ''}`;
 }
@@ -195,6 +195,7 @@ export function morningHtml(p: LifePlan, s: StoryState, mail: readonly { to: str
   return `<div class="lv-morning">${ev ? row(ev.icon, esc(ev.name), esc(ev.text), 'lv-ask') : ''}${party ? row('🎂', `${esc(name(party))} has a birthday`, 'A present counts four times today.', 'lv-ask') : ''}
     ${ready.map((q) => row('🎓', `${esc(name(q.teacher))} can show you something${p.living!.folk[q.teacher]!.visits ? ", in Noora's café" : ''}`, esc(`${q.name}: ${nextLevel(p, l, q.id)!.gives}.`), 'lv-ask')).join('')}
     ${visitorOn(p, s.n) ? row('☕', `${esc(name(visitorOn(p, s.n)!))} is at Noora's today`, `${esc(getNpcDef(visitorOn(p, s.n)!).title)}. In the café, until the last boat.`) : ''}
+    ${v.last?.sent ? row('📦', 'There is a parcel for you', Object.keys(v.last.sent).map((id) => `${nameThing(p, id).icon} ${esc(nameThing(p, id).name)}`).join(' · '), 'lv-ask') : ''}
     ${row('📮', `${mail.length} parcels`, `For ${[...new Set(mail.map((m) => name(m.to)))].map(esc).join(', ')}.`)}
     ${v.asks.map((x) => { const a = askBy(p, x.id)!; return row(nameThing(p, a.item).icon, `${a.n > 1 ? `${a.n} × ${esc(nameThing(p, a.item).name.toLowerCase())}` : esc(nameThing(p, a.item).name)} for ${esc(name(a.npc))}`, `🪙 ${rewardOf(p, a)}, ${x.until > s.n + 1 ? 'by tomorrow night' : 'by tonight'}.`); }).join('')}
     ${l.garden.some((_, i) => ripeAt(p, l, i)) ? row('🧺', 'Something is ready in your pots', 'By your own door.') : ''}</div>

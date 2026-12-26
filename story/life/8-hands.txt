@@ -241,12 +241,12 @@ scene learn_herbs_1 with kerttu at lesson herbs 1
     kerttu: It tastes of spinach, and it can't run away. What would you do?
   kerttu: And you eat it. In soup, in spring. I've had it four times this week. So what happens to the glass?
   * It goes soft in hot water, and the sting is washed out.
-    kerttu: One minute in boiling water. You could give it to a baby. You did very well, for somebody who touched it.
+    kerttu: Two minutes in boiling water. After that it's only a leaf. You did very well, for somebody who touched it.
     ! right
   * You pick them out, one at a time.
-    kerttu: You'd be there until autumn. One minute in boiling water, and they lie down, and what was in them is gone.
+    kerttu: You'd be there until autumn. Two minutes in boiling water, and they lie down, and what was in them is gone.
   * You swallow quickly.
-    kerttu: There's one every year who tries. No. One minute in boiling water. Then they lie down, and what was in them is gone.
+    kerttu: There's one every year who tries. No. Two minutes in boiling water. Then they lie down, and what was in them is gone.
   ! give juniper 2
   ! give flower 3
   kerttu: Butterflies lay their eggs on it, too. Four kinds. So you leave the patch behind the sheds alone. I count it.

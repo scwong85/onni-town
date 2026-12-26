@@ -4,7 +4,7 @@ import { MODELS, modelFor } from '../src/render/lifemodels';
 import { TICK_RATE } from '../src/sim/constants';
 import { Button } from '../src/sim/input';
 import {
-  birthdayOn, bite, bitesLeft, bookOf, buy, canMake, claim, delivered, earn, feasted, fitLiving, FOND, fonder, foundOn, fulfil, GIFTS, giftsLeft, giveTo, goodsOf, greet, HEART, heartsOf, hintsNow, isReady, landed,
+  birthdayOn, bonus, chipIn, craft, gossip, isAbout, order, paidFor, projects, readPage, restLiving, useUp, bite, bitesLeft, bookOf, buy, canMake, claim, delivered, earn, feasted, fitLiving, FOND, fonder, foundOn, fulfil, GIFTS, giftsLeft, giveTo, goodsOf, greet, HEART, heartsOf, hintsNow, isReady, landed,
   lessonsReady, levelIn, levelUp, made, mailFor, missingFor, newAsks, newLiving, nextLevel, pack, parcelBy, practise, priceOf, ROUND, shoal, unpack, type Area, type Hour,
 } from '../src/sim/living';
 import { live, STYLES } from '../src/sim/livingcheck';
@@ -14,8 +14,8 @@ import { checkText } from '../src/sim/storycheck';
 import { newLife, readSlot, type Life } from '../src/sim/storyslot';
 import { playStory, type StoryPlay } from '../src/sim/storyworld';
 import { nameThing } from '../src/ui/town';
-import { DUSK, give, has, thingOf } from '../src/sim/town';
-import { brewOver, brewPress, brewScore, brewStep, fightHand, fightOver, fightScore, fightStep, heatAt, newBrew, newFight, steepAt } from '../src/sim/townwork';
+import { DUSK, give, has, recipes, thingOf } from '../src/sim/town';
+import { mendRounds, pickScore, serveRounds, sortRounds, brewOver, brewPress, brewScore, brewStep, fightHand, fightOver, fightScore, fightStep, heatAt, newBrew, newFight, steepAt } from '../src/sim/townwork';
 import { createWorld, setCourier, teleportPlayer, townNow, type World } from '../src/sim/world';
 import { frame, run as go } from './helpers';
 
@@ -257,6 +257,129 @@ describe('days without an end', () => {
   });
 });
 
+describe('making things', () => {
+  const rich = (): Life => { const l = top(fresh()); for (const t of p.things) l.bag[t.id] = 99; l.living!.coins = 99999; return l; };
+  it('everything on the bench can be made once its skill is there, gives what it says, and has a model', () => {
+    const l = rich(), all = recipes(p, l);
+    expect(all.length).toBeGreaterThan(55);
+    expect(all.length).toBe(p.things.filter((t) => t.from && !t.after).length);
+    for (const t of all) {
+      expect(MODELS, t.id).toContain(modelFor(t.id));
+      const had = l.bag[t.id] ?? 0;
+      expect(craft(p, l, t.id), t.id).toEqual({ n: t.makes ?? 1, fresh: true });
+      if (t.gear) expect(l.living!.tools).toContain(t.id); else expect(l.bag[t.id]).toBe(had + (t.makes ?? 1));
+    }
+    // A thing to wear or use is made once; the others as often as you like.
+    expect(recipes(p, l).some((t) => t.gear)).toBe(false);
+    expect(craft(p, l, 'plank')?.fresh).toBe(false);
+  });
+  it('a beginner makes a few things, and no recipe goes round in a circle', () => {
+    const l = fresh();
+    expect(recipes(p, l).length).toBeGreaterThan(0);
+    expect(recipes(p, l).length).toBeLessThan(20);
+    const made = new Map(p.things.filter((t) => t.from).map((t) => [t.id, Object.keys(t.from!)])), deep = (id: string, way: string[]): void => { expect(way, id).not.toContain(id); for (const x of made.get(id) ?? []) deep(x, [...way, id]); };
+    for (const id of made.keys()) deep(id, []);
+  });
+  it('what you wear counts every day; what you use counts until tonight, once', () => {
+    const l = rich(), bites = bonus(p, l, 'bites');
+    craft(p, l, 'landing_net');
+    expect(bonus(p, l, 'bites')).toBe(bites + 1);
+    expect(bitesLeft(p, l, 'bridge')).toBeGreaterThan(6);
+    expect(useUp(p, l, 'bait_balls')).toBe(true);
+    expect(useUp(p, l, 'bait_balls')).toBe(false);
+    expect(bonus(p, l, 'bites')).toBe(bites + 3);
+    restLiving(p, l, 1, 1);
+    expect(bonus(p, l, 'bites')).toBe(bites + 1);
+  });
+  it('three of a kind bring the full price, and the rest half', () => { expect([paidFor(20, 1), paidFor(20, 3), paidFor(20, 5)]).toEqual([20, 60, 80]); });
+});
+
+describe('the town', () => {
+  it('a project takes what you bring in bits, never too much, and stands in the morning', () => {
+    let s = beginDay(c, newStory(c, 4));
+    const l = s.life!;
+    l.living!.coins = 500; l.bag.plank = 2;
+    expect(chipIn(p, l, 'bench_square', 'things')).toEqual({ plank: 2 });
+    expect(chipIn(p, l, 'bench_square', 'things')).toEqual({});
+    l.bag.plank = 5;
+    expect(chipIn(p, l, 'bench_square', 'things')).toEqual({ plank: 1 });
+    expect(l.bag.plank).toBe(4);
+    for (let i = 0; i < 10; i++) chipIn(p, l, 'bench_square', 'coins');
+    expect(l.living!.coins).toBe(440);
+    expect(l.built).not.toContain('bench_square');
+    s = beginDay(c, nextMorning(c, newRun(s)));
+    expect(s.life!.built).toContain('bench_square');
+    expect(bonus(p, s.life!, 'talk')).toBeGreaterThan(0);
+    expect(chipIn(p, s.life!, 'bench_square', 'things')).toEqual({});
+  });
+  it('the big ones wait until others stand, and everyone can be built in the end', () => {
+    const l = fresh(), all = p.builds.filter((b) => b.cost);
+    expect(all.length).toBe(10);
+    expect(projects(p, l).length).toBeLessThan(10);
+    l.built = all.slice(0, 7).map((b) => b.id);
+    expect(projects(p, l).length).toBe(10);
+  });
+  it('visitors come on their own weekday only, and never write or send anything on another', () => {
+    const guests = Object.entries(q.folk).filter(([, f]) => f.visits);
+    expect(guests.length).toBeGreaterThanOrEqual(5);
+    for (const [id, f] of guests) for (let n = 1; n <= 14; n++) {
+      expect(isAbout(p, id, n)).toBe((n - 1) % 7 === f.visits! - 1);
+      expect(mailFor(p, 3, n).some((m) => m.to === id)).toBe(false);
+    }
+  });
+  it('a counter serves each thing once a day, and nothing on credit', () => {
+    const l = fresh();
+    l.living!.coins = 20;
+    expect(order(p, l, 'house_coffee')).toBe(true);
+    expect(order(p, l, 'house_coffee')).toBe(false);
+    expect(order(p, l, 'soup')).toBe(false);
+    expect(l.living!.coins).toBe(8);
+  });
+  it('a parcel for yourself comes in the morning, with different things in it', () => {
+    const l = fresh();
+    l.living!.coins = 300;
+    expect(order(p, l, 'far_parcel')).toBe(true);
+    expect(l.bag).toEqual(fresh().bag);
+    restLiving(p, l, 5, 1);
+    const sent = Object.keys(l.living!.last!.sent!);
+    expect(sent.length).toBe(4);
+    for (const id of sent) expect(l.bag[id]).toBe(1);
+    restLiving(p, l, 5, 2);
+    expect(l.living!.last!.sent).toBeUndefined();
+  });
+  it('one page a day in the library, those you have not read first', () => {
+    const l = fresh(), seen = new Set<string>();
+    for (let n = 1; n <= q.reads.length; n++) { l.living!.today.did = {}; seen.add(readPage(p, l, 2, n)!.id); expect(readPage(p, l, 2, n)).toBeUndefined(); }
+    expect(seen.size).toBe(q.reads.length);
+  });
+  it('the café knows what somebody loves, and somebody else every day', () => {
+    const days = Array.from({ length: 10 }, (_, i) => gossip(p, 6, i + 1));
+    expect(new Set(days.map((g) => g.npc)).size).toBe(10);
+    for (const g of days) expect(q.folk[g.npc]!.loves).toContain(g.item);
+  });
+  it('one after the other the projects get built by somebody who does a bit of everything', () => {
+    const { log } = live(c, 2, 42, STYLES.easy!);
+    expect(log[13]!.built).toBeGreaterThan(0);
+    expect(log[41]!.built).toBeGreaterThanOrEqual(6);
+    expect(new Set(log.flatMap((d) => d.crafted)).size).toBeGreaterThan(30);
+  });
+});
+
+describe('three jobs with questions', () => {
+  const seeds = Array.from({ length: 40 }, (_, i) => i + 1), names = ['Aino', 'Eino', 'Saga', 'Elsa', 'Bram', 'Lumi', 'Vesa', 'Juho', 'Marit', 'Kaisu', 'Hilda', 'Halla'];
+  it('there is always one right answer among three different ones', () => {
+    for (const s of seeds) for (const r of [...sortRounds(names, s), ...serveRounds(['A', 'B', 'C', 'D', 'E'], ['1', '2', '3', '4', '5'], s), ...mendRounds(s)]) {
+      expect([3, 4]).toContain(r.options.length);
+      expect(new Set(r.options).size).toBe(r.options.length);
+      expect(r.options[r.right]).toBeTruthy();
+    }
+  });
+  it('a wet address fits one name only', () => {
+    for (const s of seeds) for (const r of sortRounds(names, s)) expect(r.options.filter((n) => n.length === r.big!.length && [...r.big!].every((ch, i) => ch === '·' || ch === n[i]))).toEqual([r.options[r.right]]);
+  });
+  it('is scored by how many were right', () => { expect([pickScore(8, 8), pickScore(5, 8), pickScore(1, 8)]).toEqual([3, 2, 1]); });
+});
+
 // ---- In the world --------------------------------------------------------------------------------------
 
 async function start(s: StoryState): Promise<{ w: World; play: StoryPlay }> {
@@ -294,6 +417,32 @@ describe('in town', () => {
     expect(play.person.gift('flower')).toBeTruthy();
     play.person.leave();
     expect(play.run.busy).toBeUndefined();
+  });
+  it('a step at a door leads inside: you order something, and it works at once; a parcel in hand comes first', async () => {
+    const { w, play } = await start(beginDay(c, newStory(c, 3)));
+    read(w, play);
+    const me = w.state.players[0]!, door = q.places.find((x) => x.id === 'cafe')!.door;
+    play.run.state.life!.living!.coins = 200;
+    teleportPlayer(w, 0, { x: door[0], y: door[1] + CAPSULE_CENTER_Y + 0.02, z: door[2] });
+    go(w, 5, frame());
+    expect(play.place.near(w)?.id).toBe('cafe');
+    play.step(w, me, { act: 'deliver', next: true, drop: false, picked: -1, callIt: false });
+    expect(play.run.place).toBeUndefined();
+    press(w, Button.INTERACT);
+    expect(play.run.place).toBe('cafe');
+    expect(play.place.who(w)).toContain('veikko_carver'); // (it is Monday)
+    const walk = me.perks.walk;
+    expect(play.place.order('house_coffee')).toBe(true);
+    play.place.leave();
+    expect(play.run.place).toBeUndefined();
+    go(w, 2, frame());
+    expect(me.perks.walk).toBeGreaterThan(walk);
+    // The same from the bag, out in the street.
+    give(play.run.state.life!, 'foot_salve');
+    const quick = me.perks.walk;
+    expect(play.home.use('foot_salve')).toBe(true);
+    go(w, 2, frame());
+    expect(me.perks.walk).toBeGreaterThan(quick);
   });
   it('the day waits at dusk until you go to bed', async () => {
     const { w, play } = await start(beginDay(c, newStory(c, 3)));

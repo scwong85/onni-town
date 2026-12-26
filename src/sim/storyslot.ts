@@ -64,7 +64,7 @@ export interface Living {
   /** What has been put towards the town's projects: `<project>:<thing>`, or `<project>:coins`. */
   gave: Record<string, number>;
   /** The day that was woken up to, and what the last one brought in. */
-  day?: number; last?: { earned: Record<string, number>; sold: Record<string, number> };
+  day?: number; last?: { earned: Record<string, number>; sold: Record<string, number>; /** What was in the parcel you ordered for yourself. */ sent?: Record<string, number> };
 }
 export interface Pot { plant: string; /** Nights it has grown. */ grown: number; wet: boolean }
 export interface OwnLetter { to: string; about: string; paper: string; /** Something in the envelope. */ with?: string }
@@ -132,7 +132,7 @@ function readLiving(x: Raw): Living {
     heard: strings(x.heard), week: only(x.week, count),
     today: { talked: strings(today.talked), lessons: strings(today.lessons), did: only(today.did, count), earned: only(today.earned, count), ...(cup ? { cup } : {}), ...(strings(today.used).length ? { used: strings(today.used) } : {}) },
     gave: only(x.gave, count),
-    ...(day ? { day } : {}), ...(last ? { last: { earned: only(last.earned, count), sold: only(last.sold, count) } } : {}),
+    ...(day ? { day } : {}), ...(last ? { last: { earned: only(last.earned, count), sold: only(last.sold, count), ...(last.sent ? { sent: only(last.sent, count) } : {}) } } : {}),
   };
 }
 

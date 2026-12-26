@@ -226,6 +226,16 @@ export function playStory(content: StoryContent, state: StoryState): StoryPlay {
     return up >= (b?.s ?? readTime(t.line.text, b?.title));
   };
   const cast: { line: Line | null; moods?: Talking['moods']; n: number } = { line: null, n: 0 };
+  /** What was learned, bought, drunk or put on works from the moment you walk again. */
+  let changed = false;
+  const freshKit = (w: World, p: PlayerState): void => {
+    changed = false;
+    const kit = kitOf(content, run.state), has = JSON.stringify([run.state.skills, living ? kit.talents : 0]);
+    if (has === known) return;
+    known = has;
+    p.talents = kit.talents;
+    refreshPerks(w.state, p);
+  };
   /** Keep the world in step with the story: the scene the courier is in, and the letters in the bag. */
   const sync = (w: World, p: PlayerState): void => {
     perform(w, p);
@@ -241,12 +251,7 @@ export function playStory(content: StoryContent, state: StoryState): StoryPlay {
       else if (l.at !== 'bag' && parcel && !parcel.delivered) { parcel.delivered = true; parcel.bag = false; parcel.petOf = -1; }
     }
     // Learned in the middle of the day: the courier can do it from this moment.
-    const has = JSON.stringify([run.state.skills, living ? kitOf(content, run.state).talents : 0]);
-    if (has !== known) {
-      known = has;
-      p.talents = kitOf(content, run.state).talents;
-      refreshPerks(w.state, p);
-    }
+    freshKit(w, p);
     if (run.late && w.state.plan.story && !w.state.plan.story.late) w.state.plan.story = { ...w.state.plan.story, late: true };
     const t = run.talk;
     const who = t?.line?.who;
@@ -345,7 +350,7 @@ export function playStory(content: StoryContent, state: StoryState): StoryPlay {
     leave: () => { delete run.indoors; },
     make: (id) => Boolean(plan && life && (living ? craft(plan, life, id) : make(plan, life, id))),
     craft: (id) => (plan && living ? craft(plan, life!, id) : undefined),
-    use: (id) => Boolean(plan && living && useUp(plan, life!, id)),
+    use: (id) => { changed = true; return Boolean(plan && living && useUp(plan, life!, id)); },
     pack: (id, all) => Boolean(plan && living && pack(plan, life!, id, all)),
     unpack: (id) => Boolean(living && unpack(life!, id)),
     made: (id, n) => (plan && living ? made(plan, life!, id, n) : 0),
@@ -503,7 +508,8 @@ export function playStory(content: StoryContent, state: StoryState): StoryPlay {
     morning: () => nextMorning(content, run),
     step(w, p, did) {
       if (p.id !== 0) return false;
-      if (run.indoors || run.busy || run.place) return false;
+      if (run.indoors || run.busy || run.place) { changed = true; return false; }
+      if (changed) freshKit(w, p);
       clock++;
       if (w.state.plan.story?.stage) w.state.plan.story.stage.t = clock;
       animalNow(w);

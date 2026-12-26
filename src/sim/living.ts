@@ -28,7 +28,7 @@ export interface BrewDef extends BakeDef { /** The water in °C, and minutes in 
 export interface Good { id: string; npc: string; price: number; /** The skill level it takes to be offered it. */ level?: [string, number]; /** A tool: bought once, and it does this. */ tool?: Help & { name: string; icon: string } }
 export interface Friend { likes: string[]; loves: string[]; birthday: number; /** From another district: at the café on this day of the week (1: Monday). */ visits?: number }
 /** Something at a counter: good for today, or into your bag. */
-export interface MenuItem extends Omit<Help, 'daily'> { id: string; icon: string; name: string; price: number; /** It is the day's cup. */ cup?: boolean; gives?: Record<string, number> }
+export interface MenuItem extends Omit<Help, 'daily'> { id: string; icon: string; name: string; price: number; /** It is the day's cup. */ cup?: boolean; gives?: Record<string, number>; /** Comes with the boat in the morning: so many draws, and what may be in it (how often). */ parcel?: { draws: number; from: Record<string, number> } }
 /** A house you can go into: its step, who keeps it, and what there is. */
 export interface PlaceDef {
   id: string; name: string; door: [number, number, number]; keeper: string; art: string; about: string; /** When the keeper is out. */ out: string;
@@ -296,6 +296,9 @@ export function priceOf(p: LifePlan, l: Life, id: string, seed: number, n: numbe
   const way = (t.kind === 'bake' && wayOf(l, 'bake') === 'shop') || (t.kind === 'drink' && wayOf(l, 'brew') === 'coffee') ? 1.25 : t.kind === 'flower' && wayOf(l, 'garden') === 'flowers' ? 1.5 : 1;
   return Math.round(t.price * way * (1 + bonus(p, l, 'pay') + bonus(p, l, `pay_${t.kind}`)) * (pays && pays.kind === t.kind ? pays.by : 1));
 }
+/** The boat has room for three of a kind at the full price; what is over brings half. A mixed crate pays best. */
+export const FULL = 3;
+export const paidFor = (each: number, k: number): number => each * Math.min(k, FULL) + Math.round((each * Math.max(0, k - FULL)) / 2);
 export const sellable = (p: LifePlan, l: Life): Thing[] => Object.keys(l.bag).flatMap((id) => { const t = thingOf(p, id); return t?.price ? [t] : []; });
 export function pack(p: LifePlan, l: Life, id: string, all = false): boolean {
   if (!thingOf(p, id)?.price || !has(l, id)) return false;
@@ -479,13 +482,21 @@ const inBook = (p: LifePlan, id: string): boolean => of(p).book.some((x) => x.it
 /** The crate goes with the night boat, and everything that is counted by the day begins again. `n`: the day that ends. True: the pots will still be wet tomorrow. */
 export function restLiving(p: LifePlan, l: Life, seed: number, n: number): boolean {
   const v = l.living!, sold: Record<string, number> = {};
-  for (const [id, k] of Object.entries(v.crate)) sold[id] = priceOf(p, l, id, seed, n) * k;
+  for (const [id, k] of Object.entries(v.crate)) sold[id] = paidFor(priceOf(p, l, id, seed, n), k);
   const crate = Object.values(sold).reduce((a, b) => a + b, 0);
   if (crate) earn(l, crate, 'crate');
   const wet = bonus(p, l, 'wet') > 0 && Boolean(v.today.did.water);
   // A night that counts for two, for whatever had its water.
   if (bonus(p, l, 'quick')) l.garden = l.garden.map((q) => (q && q.wet ? { ...q, grown: q.grown + 1 } : q));
-  v.last = { earned: v.today.earned, sold };
+  // The parcel you ordered for yourself.
+  const sent: Record<string, number> = {}, luck = mulberry32(hashSeed(seed, 0x9a7ce1, n));
+  for (const { parcel } of (v.today.used ?? []).flatMap((id) => menuItem(p, id) ?? [])) for (let i = 0; i < (parcel?.draws ?? 0); i++) {
+    const all = Object.entries(parcel!.from).filter(([id]) => !sent[id]);
+    let at = luck() * all.reduce((a, [, k]) => a + k, 0);
+    const [id] = all.find(([, k]) => (at -= k) < 0) ?? all[0]!;
+    sent[id] = 1; give(l, id); note(l, id);
+  }
+  v.last = { earned: v.today.earned, sold, ...(Object.keys(sent).length ? { sent } : {}) };
   v.crate = {};
   v.today = { talked: [], lessons: [], did: {}, earned: {} };
   v.asks = v.asks.filter((a) => a.until > n + 1);
@@ -506,7 +517,7 @@ export function fitLiving(p: LifePlan, v: Living): Living {
   const thing = (id: string) => Boolean(thingOf(p, id)), q = of(p), pages = bookOf(p), folk = (id: string) => id in q.folk;
   return {
     ...v, skills: Object.fromEntries(Object.entries(v.skills).flatMap(([id, s]) => { const d = q.skills.find((x) => x.id === id); return d ? [[id, { ...s, level: Math.min(s.level, d.levels.length) }]] : []; })),
-    hearts: keep(v.hearts, folk), book: keep(v.book, (id) => pages.some((x) => x.items.some((y) => y.id === id))), best: keep(v.best, (id) => q.fish.some((f) => f.id === id)),
+    hearts: keep(v.hearts, folk), book: keep(v.book, (id) => thing(id) || pages.some((x) => x.items.some((y) => y.id === id))), best: keep(v.best, (id) => q.fish.some((f) => f.id === id)),
     tools: v.tools.filter((id) => q.shop.some((g) => g.tool && g.id === id) || thingOf(p, id)?.gear), gave: keep(v.gave, (id) => { const [b, what] = id.split(':'), x = p.builds.find((y) => y.id === b); return Boolean(x?.cost && (what === 'coins' || what! in x.cost)); }), crate: keep(v.crate, thing), asks: v.asks.filter((a) => askBy(p, a.id)), asked: keep(v.asked, (id) => Boolean(askBy(p, id))),
     pages: v.pages.filter((id) => pages.some((x) => x.id === id)),
   };

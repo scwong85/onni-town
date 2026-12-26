@@ -7770,7 +7770,7 @@
      "steps": [
       {
        "who": "kerttu_herbs",
-       "text": "One minute in boiling water. You could give it to a baby. You did very well, for somebody who touched it."
+       "text": "Two minutes in boiling water. After that it's only a leaf. You did very well, for somebody who touched it."
       },
       {
        "do": {
@@ -7784,7 +7784,7 @@
      "steps": [
       {
        "who": "kerttu_herbs",
-       "text": "You'd be there until autumn. One minute in boiling water, and they lie down, and what was in them is gone."
+       "text": "You'd be there until autumn. Two minutes in boiling water, and they lie down, and what was in them is gone."
       }
      ],
      "next": 4
@@ -7793,7 +7793,7 @@
      "steps": [
       {
        "who": "kerttu_herbs",
-       "text": "There's one every year who tries. No. One minute in boiling water. Then they lie down, and what was in them is gone."
+       "text": "There's one every year who tries. No. Two minutes in boiling water. Then they lie down, and what was in them is gone."
       }
      ],
      "next": 4
@@ -10647,7 +10647,7 @@
      "plank": 4,
      "stone": 3
     },
-    "coins": 120,
+    "coins": 150,
     "shortcut": "eino_jetty",
     "perks": {
      "bites": 1
@@ -10663,7 +10663,7 @@
      "twine": 4,
      "dye": 2
     },
-    "coins": 120,
+    "coins": 200,
     "perks": {
      "mail": 2
     }
@@ -10678,7 +10678,7 @@
      "plank": 3,
      "nettle": 4
     },
-    "coins": 90,
+    "coins": 120,
     "daily": {
      "wax": 1
     }
@@ -10693,7 +10693,7 @@
      "sailcloth": 4,
      "plank": 2
     },
-    "coins": 220,
+    "coins": 350,
     "perks": {
      "pay_drink": 0.1
     }
@@ -10708,7 +10708,7 @@
      "sailcloth": 4,
      "wire": 3
     },
-    "coins": 220,
+    "coins": 350,
     "daily": {
      "paper": 1
     }
@@ -10723,7 +10723,7 @@
      "plank": 4,
      "twine": 3
     },
-    "coins": 260,
+    "coins": 600,
     "after": 2,
     "perks": {
      "finds": 3
@@ -10740,7 +10740,7 @@
      "wire": 5,
      "candle": 4
     },
-    "coins": 600,
+    "coins": 1200,
     "after": 4,
     "perks": {
      "supper": 15,
@@ -10758,7 +10758,7 @@
      "plank": 8,
      "wire": 6
     },
-    "coins": 1100,
+    "coins": 2400,
     "after": 5,
     "perks": {
      "quick": 1
@@ -10775,7 +10775,7 @@
      "sailcloth": 4,
      "paint": 4
     },
-    "coins": 1800,
+    "coins": 4500,
     "after": 7,
     "perks": {
      "pay": 0.1
@@ -14750,6 +14750,38 @@
       -13.4
      ],
      "keeper": "halla_post",
+     "menu": [
+      {
+       "id": "far_parcel",
+       "icon": "📦",
+       "name": "A parcel for yourself",
+       "price": 250,
+       "text": "Halla writes your own name on it. It comes with the morning boat, and nobody will say what is in it.",
+       "parcel": {
+        "draws": 4,
+        "from": {
+         "seed_lily": 4,
+         "seed_lavender": 4,
+         "half_leaf": 4,
+         "cog": 4,
+         "amber": 3,
+         "coin": 3,
+         "pigment": 5,
+         "honey_drops": 4,
+         "candle": 4,
+         "wrapping": 4,
+         "ink": 4,
+         "foot_salve": 3,
+         "sea_glass": 4,
+         "brooch": 1,
+         "music_box": 1,
+         "barometer": 1,
+         "koi_lantern": 1,
+         "ship_bottle": 1
+        }
+       }
+      }
+     ],
      "art": "post",
      "out": "Halla is at lunch. The list hangs on its nail.",
      "about": "Forty-one pigeonholes, and one that nobody talks about.",
