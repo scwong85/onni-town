@@ -176,7 +176,7 @@ body.town-life.story-talk #tip { display:none !important; }
 @media (max-height:520px) { .tw-pot .hm-big { font-size:28px; } .tw-pot { padding:6px 4px; } .tw-dough, .tw-hive { zoom:.62; } .tw-new { padding:6px 10px; margin:6px 0; } .tw-new i { font-size:26px; } .tw-new span { font-size:13px; } .tw-flowers .btn { padding:4px 8px; } .tw-wish p { font-size:15px; } }
 /* After dark the post office is shut: no parcels to fetch. And a tip about the street waits until you are out in it. */
 body.tw-night #objective, body.tw-night #deliveries, body.tw-night #edge-arrows { display:none !important; }
-body.town-life:has(#home, #tw-garden, #tw-work, #tw-person, #tw-exhibit.on, #story-page, .st-card, #st-tree) #tip { display:none !important; }
+body.town-life:has(#home, #tw-place, #tw-garden, #tw-work, #tw-person, #tw-exhibit.on, #story-page, .st-card, #st-tree) #tip { display:none !important; }
 @media (max-height:620px) { body:not(.touch) #tw-tries .try:nth-of-type(n+3) { display:none; } }
 .tw-work.card p { text-align:center; margin-left:auto; margin-right:auto; } .tw-garden.card > p { text-align:center; }
 @media (max-height:520px) { #tw-work[data-kind="bouquet"] h2, #tw-work[data-kind="bouquet"] .tw-how { display:none; } #tw-work .tw-flowers .btn { padding:3px 8px; font-size:13px; } #tw-work .tw-flowers .tw-ico { font-size:22px; } #tw-work .tw-wish { padding:4px 10px; margin-bottom:4px; } #tw-work .tw-wish p { margin:0 auto; } #tw-work p { margin-top:2px; margin-bottom:2px; } }
@@ -216,3 +216,20 @@ body.tw-lesson #tw-tries, body.tw-lesson #hud-clock, body.tw-lesson #deliveries,
   #tw-work:has(#wk-over) .tw-how { display:none; } #tw-work:has(#wk-over) .card { padding-top:8px; } #tw-work:has(#wk-over) .lv-show { height:86px; }
   #tw-work:has(#wk-over) .tw-rated { font-size:24px; line-height:1.1; margin:0; } .lv-caught b { font-size:20px; } #tw-work .lv-caught ~ p { margin:2px 0; font-size:13.5px; }
 }
+
+/* Town life: inside the houses, the drawers of the bench, and three jobs with questions (docs/plans/L4-doors-and-hands.md). */
+#tw-place .pl-about { position:absolute; left:max(14px, env(safe-area-inset-left)); top:58px; max-width:min(420px, 40vw); margin:0; padding:4px 12px; background:rgba(255,250,242,.9); border-radius:12px; font-size:14px; opacity:1; }
+#tw-place .hm-pane { top:12px; width:440px; } #tw-place .lv-row { margin:6px 0; } .pl-hearts { color:#d9506a; letter-spacing:1px; font-size:12px; }
+.pl-heard { background:rgba(255,209,102,.28); border-radius:12px; padding:8px 12px; font-style:italic; }
+.pl-page { background:#fffdf4; border:2px solid rgba(51,65,92,.14); border-radius:6px 14px 14px 6px; padding:10px 14px; } .pl-page p { margin:6px 0; } .pl-page small { opacity:.75; }
+.pl-plan { display:flex; gap:10px; padding:10px; margin:8px 0; border-radius:14px; background:rgba(51,65,92,.06); text-align:left; } .pl-plan.up { background:rgba(111,174,106,.18); } .pl-plan > div:last-child { flex:1; min-width:0; } .pl-plan span { display:inline; } .pl-plan > div > span:not(.chip):not(.hm-cost) { display:block; font-size:14px; margin:2px 0; }
+.pl-give { display:flex; gap:6px; flex-wrap:wrap; margin-top:6px; } .hm-cost.full { color:#3f7f4a; }
+.tw-drawers { margin-bottom:8px; } .tw-drawers .btn small { opacity:.75; } .tw-pic { display:block; width:72px; height:72px; margin:0 auto; object-fit:contain; }
+.tw-made { display:flex; gap:10px; align-items:center; border-radius:14px; padding:6px 10px; margin-bottom:8px; background:rgba(255,209,102,.28); } .tw-made .lv-show { width:150px; height:130px; flex:none; margin:0; } .tw-made p { margin:0 !important; text-align:left; } .tw-own .chip { font-size:13px; padding:2px 8px; }
+.tw-round { display:flex; gap:6px; justify-content:center; margin:4px 0 8px; } .tw-round i { width:12px; height:12px; border-radius:50%; background:rgba(51,65,92,.18); } .tw-round i.on { background:#6fae6a; } .tw-round i.now { background:#ffb84d; }
+.tw-big-text { font-size:30px; font-weight:700; letter-spacing:2px; padding:12px; margin:4px auto; max-width:460px; border-radius:12px; background:#fffdf4; border:2px solid rgba(51,65,92,.14); } .tw-ask { margin:6px 0; }
+.tw-options { display:grid; gap:6px; max-width:440px; margin:0 auto; } .tw-options .btn:disabled { opacity:.7; } .tw-options .btn.right { background:#6fae6a; color:#fff; opacity:1; } .tw-options .btn.wrong { background:#d9786a; color:#fff; opacity:1; }
+.tw-look p { margin:6px auto; padding:8px 14px; max-width:460px; border-radius:12px; background:#fffdf4; font-size:18px; }
+.tw-bag li .btn { margin-left:auto; align-self:center; }
+@media (max-height:520px) { #tw-place .hm-pane { width:min(440px, 54vw); top:8px; } #tw-place .pl-about { display:none; } .tw-pic { width:52px; height:52px; } .tw-made .lv-show { width:90px; height:80px; } .tw-big-text { font-size:22px; padding:6px; } .tw-round { margin:0 0 4px; } .tw-options { gap:4px; } .tw-look p { font-size:14px; margin:3px auto; padding:4px 10px; } }
+body:has(#tw-place) #tw-person, body:has(#tw-place) #tw-work { background:rgba(47,42,54,.4); }

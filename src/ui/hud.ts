@@ -177,7 +177,7 @@ export class Hud {
   thing: ((kind: string) => { icon: string; name: string }) | null = null;
   /** Town life: something came up on the Hook: it has a moment of its own. */
   caught: ((kind: string) => void) | null = null;
-  storyHint: ((device: Device, busy: boolean) => string | null) | null = null;
+  storyHint: ((device: Device, busy: boolean, act?: string) => string | null) | null = null;
   story: ((device: Device) => { html: string; next: boolean } | null) | null = null;
   /** A prompt swiped away on a phone stays away until it says something else (numbers aside). */
   private promptGone = '';
@@ -731,7 +731,7 @@ export class Hud {
     this.guide = null;
     let html = '';
     const held = state.parcels.find((q) => !q.delivered && (q.holder === localId || q.holder2 === localId));
-    let key = promptKey(null, held), busy = false;
+    let key = promptKey(null, held), busy = false, doing: string | undefined;
     if (p && playing && !p.scene) {
       const perks = perksOf(state.shared, p);
       const dueWordsFor = (uid: number) => {
@@ -745,7 +745,7 @@ export class Hud {
         ...courierOptsFor(perks, state, localId, p.mode === 'grounded' || p.mode === 'sledding'),
       });
       key = promptKey(act as Parameters<typeof promptKey>[0], held);
-      busy = Boolean(act);
+      busy = Boolean(act); doing = act?.kind;
       // The pet that would take it: the goat for heavy parcels, another pet first for light ones.
       const petName = (defId: string) => { const k = petFor(state, localId, defId, perks.petCarry, perks.heavyHerd > 0)?.kind; return k ? getPetDef(k).name.toLowerCase().replace('harbour ', '') : 'pet'; };
       if (act?.kind === 'pickup') {
@@ -919,7 +919,7 @@ export class Hud {
       html = html ? `${html}<br>${line}` : line;
       if (key.startsWith('|')) key = `wild${key}${wild.kind}`; // to be read on the move
     }
-    const own = p && playing && !p.scene ? this.storyHint?.(device, busy) : null;
+    const own = p && playing && !p.scene ? this.storyHint?.(device, busy, doing) : null;
     if (own?.startsWith('+')) { html = `${html}<br>${own.slice(1)}`; key = `story${key}`; } // beside what else can be done here
     else if (own) { html = own; key = 'story'; }
     this.set(this.prompt, 'prompt', html);

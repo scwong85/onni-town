@@ -899,7 +899,7 @@ export function update(world: World, inputs: readonly (InputFrame | undefined)[]
       ...courierOpts(s, p),
     });
     const hadScene = p.scene !== null;
-    if (playing && world.story?.step(world, p, { next: interact, drop, picked, callIt, hook: hookTap })) { /* a story scene has the courier */ }
+    if (playing && world.story?.step(world, p, { act: act?.kind, next: interact, drop, picked, callIt, hook: hookTap })) { /* a story scene has the courier */ }
     else if (p.scene?.talk) {
       if (drop) p.scene = null;
       else if (interact && !choosing) {

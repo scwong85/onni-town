@@ -557,7 +557,7 @@ export function playStory(content: StoryContent, state: StoryState): StoryPlay {
       if (run.talk) { /* the stray came, or there was a letter in it */ }
       else if (run.work) { run.busy = 'work'; return true; }
       else if (did.next && atDoor(w)) { run.indoors = true; line = null; return true; }
-      else if (did.next && doorstep(w)) { run.place = doorstep(w)!.id; line = null; return true; }
+      else if (did.next && (!did.act || did.act === 'talk') && doorstep(w)) { run.place = doorstep(w)!.id; line = null; return true; }
       else if (did.next && atPots(w)) { run.busy = 'garden'; line = null; return true; }
       else if (!run.dawned) {
         run.dawned = true;

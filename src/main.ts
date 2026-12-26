@@ -26,6 +26,7 @@ import { applyDay, applyRoundDay, meetAnimal, nameAnimal, addPostmark, recordOut
 import { addMaterials, bondHas, bondLevels, emptyHome, fetchWish, getMaterial, pinnedProject, stillNeeds } from './sim/home';
 import { icon } from './ui/icons';
 import { districtLabel } from './ui/places';
+import { interiorInfo, setInterior } from './ui/indoors';
 import { homeRoomInfo, setHomeRoom, setPetStage, showHome } from './ui/home';
 import { courierTheme, dayOutcome, localTip, newRun, openShop, ROUND, roundPlanOptions, runPets, setStory, settleDay, takeDawnKeepsake, takeDawnPick, takeDawnSafety, type RunState } from './sim/round';
 import { RoundBar, setCourierPortraits, setDresser, showBriefing, showDawnKeepsake, showDawnPick, showNewRun, showRoundEnd, showRoundResults, showRoundLog, showRoundShop, showTitle, showStories, showWardrobe, type Closable } from './ui/round';
@@ -265,7 +266,7 @@ async function boot() {
   // The evening at home's live pets.
   setPetStage((cv, kind, courier, slot) => renderer.petStage(cv, kind, courier, slot));
   // M27: the Home screen's 3D room (`?room=0` keeps the flat slot grid).
-  if (params.get('room') !== '0') setHomeRoom((cv, slots, pets, lived) => renderer.homeRoom(cv, slots, pets, lived));
+  if (params.get('room') !== '0') { setHomeRoom((cv, slots, pets, lived) => renderer.homeRoom(cv, slots, pets, lived)); setInterior((cv, art, keeper, lived) => renderer.interior(cv, art, keeper, lived)); }
   let roundScreen: 'title' | 'run' | 'shop' | null = roundMode ? 'title' : null;
   const settings = createSettings(STYLES, { ...stored, style: renderer.style.id }, {
     onSeeThrough: (on) => renderer.setSeeThrough(on),

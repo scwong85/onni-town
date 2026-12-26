@@ -16,7 +16,7 @@ import type { Look } from '../sim/content';
 import { keyIs } from '../input/keymap';
 import { TICK_RATE } from '../sim/constants';
 import { streaming } from '../render/regions';
-import { chime, findChime, pageTurn, stageSound } from './audio';
+import { pickupBlip, chime, findChime, pageTurn, stageSound } from './audio';
 import { leave } from './feel';
 import { type Hud, first, glyph, pickKeys, pressButton } from './hud';
 import { icon } from './icons';
@@ -28,6 +28,7 @@ import css from './story.css?raw';
  * Story mode on screen: the dawn, evening and ending cards, the conversation (inside the HUD's own dialogue box), the
  * story page and the choice about a letter. Fetched only when a story is opened; the rules are in sim/story.ts.
  */
+import { openPlace } from './indoors';
 import { answerHtml, bagHtml, nameThing, openHouse } from './town';
 import { openGarden, openWork, type Sheet } from './townwork';
 import { bookHtml, coins, createExhibit, dateOf, entry, lessonCard, morningHtml, openFight, openPerson, peopleHtml, skillsHtml, tallyHtml, type Leaf } from './living';
@@ -250,12 +251,14 @@ export function openStory(o: StoryOptions): StoryMode {
   // Town life: the names of its own things, and what the water or your own front door offers.
   if (life) {
     hud.thing = (kind) => nameThing(life, kind);
-    hud.storyHint = (device, busy) => {
+    hud.storyHint = (device, busy, act) => {
       const w = host.world;
       if (!play || house || sheet || play.run.dayOver) return null;
       const at = plan && !levelIn(play.run.state.life!, 'fish') ? null : play.water(w), key = `<b>${device === 'touch' ? 'Hook' : first('hook', device)}</b>`;
       if (at === 'bite') return `${key} <b>Now! Pull!</b>`;
       if (at === 'line') return `Wait for the tug… <span class="muted">(walk off to let it be)</span>`;
+      const step = act && act !== 'talk' ? undefined : play.place.near(w); // (a parcel in your hand comes first)
+      if (step) return `<b>${glyph(device, 'interact')}</b> Go in <span class="muted">${esc(step.name)}</span>`;
       if (busy) return at === 'cast' ? `+${key} Throw the Hook in the water` : null;
       if (play.home.near(w)) return `<b>${glyph(device, 'interact')}</b> Go in <span class="muted">home, above the post office</span>`;
       if (play.garden.near(w)) { const g = play.run.state.life!.garden; return `<b>${glyph(device, 'interact')}</b> See to your pots <span class="muted">${g.some((q) => q) ? 'by your door' : 'nothing is planted yet'}</span>`; }
@@ -358,6 +361,7 @@ export function openStory(o: StoryOptions): StoryMode {
     turning?.dispose(); turning = null;
     page.innerHTML = pageHtml();
     if (plan) {
+      on(page, '[id^="use-"]', (b) => { if (play?.home.use(b.id.slice(4))) { pickupBlip(); fillPage(); } });
       const turn = page.querySelector<HTMLCanvasElement>('#lv-turn');
       if (turn) { turning = createViewer(turn); turning.show(turn.dataset.model!); }
       on(page, '[id^="lf-"]', (b) => { leaf = b.id.slice(3) as Leaf; item = null; fillPage(); page?.querySelector<HTMLElement>(`#lf-${leaf}`)?.focus({ preventScroll: true }); });
@@ -504,6 +508,10 @@ export function openStory(o: StoryOptions): StoryMode {
         const now = play;
         house = openHouse({ content: c, play: now, world: host.world, name, me, look: o.you.look, ...(now.run.state.animal ? { pet: now.run.state.animal } : {}), said: () => hud.story!(seen)?.html ?? '', onClose: () => { house = null; } });
       }
+      if (play?.run.place && !house && !card && !sheet) {
+        closePage();
+        house = openPlace({ content: c, play, world: host.world, name, look: o.you.look, said: () => hud.story!(seen)?.html ?? '', flash: (html) => flash(html, 5200), onClose: () => { house = null; } });
+      }
       if (play?.run.busy && !sheet && !house && !card) {
         closePage();
         const now = play, onClose = () => { sheet = null; };
@@ -517,7 +525,7 @@ export function openStory(o: StoryOptions): StoryMode {
       document.body.classList.toggle('tw-abed', Boolean(life && play?.run.dayOver && on_ && !host.world.state.plan.story?.stage?.film));
       const talking = on_ && Boolean(play?.run.talk || host.world.state.players[0]?.scene);
       document.body.classList.toggle('story-talk', talking);
-      exhibit?.show(on_ ? play?.run.talk?.show : undefined);
+      exhibit?.show(on_ || (house && play?.run.place) ? play?.run.talk?.show : undefined);
       const run = on_ ? play?.run : undefined, stage = on_ ? host.world.state.plan.story?.stage : undefined, t = run?.talk;
       const rolling = Boolean(stage?.film && t), captions = rolling && !t!.replies;
       document.body.classList.toggle('story-film', rolling);

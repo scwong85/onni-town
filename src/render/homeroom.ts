@@ -5,6 +5,7 @@ import type { Kit } from './kit';
 import { PetView, type PetCoat } from './pets';
 import type { PetMood } from './petstage';
 import type { Character } from './character';
+import { lifeModel, modelFor } from './lifemodels';
 
 /**
  * M27 step 3b: the Home screen's room, a small cottage interior in the town's toon style. Crafted furniture stands
@@ -175,6 +176,11 @@ export function createHomeRoom(canvas: HTMLCanvasElement, kit: Kit, slots: reado
     at(bed, rbox(1.04, 0.16, 1.3, 0.07), '#5f8f9a', 0, 0.48, 0.32);
     at(bed, rbox(1.05, 0.17, 0.22, 0.07), '#f2e3c8', 0, 0.485, -0.3, 0.6);
     at(bed, rbox(0.62, 0.16, 0.34, 0.08), '#ffffff', 0, 0.55, -0.68, 0.6);
+    if (slots.some((s) => s.id === 'side1')) { // a sideboard under the wall, for more of what you make
+      at(shell, rbox(1.3, 0.72, 0.42, 0.03), '#a77e58', 2.32, 0.46, -2.24);
+      at(shell, rbox(1.38, 0.05, 0.48, 0.02), '#8a5f3c', 2.32, 0.835, -2.24);
+      for (const sx of [-1, 1]) { at(shell, rbox(0.56, 0.54, 0.03, 0.02), '#c39a62', 2.32 + sx * 0.31, 0.46, -2.02, 0.6); at(shell, new THREE.SphereGeometry(0.03, 10, 8), '#e2b44a', 2.32 + sx * 0.08, 0.48, -1.99, 0.5); }
+    }
     const stove = new THREE.Group();
     stove.position.set(-2.3, 0, -2.05);
     shell.add(stove);
@@ -510,8 +516,16 @@ export function createHomeRoom(canvas: HTMLCanvasElement, kit: Kit, slots: reado
         for (const [x, y] of [[-0.05, 0.08], [-0.05, -0.12], [0.07, 0.06], [0.07, -0.08]] as const) add(rbox(0.112, 0.045, 0.034, 0.01), '#ffe3a3', x, y, x > 0 ? 0.081 : 0.071, 0);
         break;
       }
-      default:
-        add(rbox(0.3, 0.3, 0.3, 0.05), '#cdb89c', 0, 0.15, 0);
+      default: {
+        // Whatever you made with your hands: the same model as in the book (render/craftmodels.ts).
+        if (!modelFor(id)) { add(rbox(0.3, 0.3, 0.3, 0.05), '#cdb89c', 0, 0.15, 0); break; }
+        const m = lifeModel(id), kind = slots.find((s) => s.id === slotId)?.kind, box = new THREE.Box3().setFromObject(m), at = box.getCenter(new THREE.Vector3()), size = box.getSize(new THREE.Vector3());
+        const k = (kind === 'floor' ? 0.92 : kind === 'wall' ? 0.62 : 0.42) / Math.max(size.x, size.y, size.z);
+        m.position.set(-at.x * k, (kind === 'wall' ? -at.y : -box.min.y) * k, (kind === 'wall' ? -box.min.z : -at.z) * k + (kind === 'wall' ? 0.05 : 0));
+        m.scale.multiplyScalar(k);
+        m.traverse((x) => { if ((x as THREE.Mesh).isMesh) x.castShadow = x.receiveShadow = true; });
+        o.add(m);
+      }
     }
     o.userData.slot = slotId;
     return o;

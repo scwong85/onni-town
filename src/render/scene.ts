@@ -7,6 +7,7 @@ import { createMoveStage } from './movestage';
 import type { MovePress } from './movetrack';
 import { createPetStage } from './petstage';
 import { createHomeRoom, type RoomSlot } from './homeroom';
+import { createInterior } from './interior';
 import { bondHas } from '../sim/home';
 import { renderPortraits } from './portraits';
 import { getCosmetic, getNpcDef, getParcelDef, isAvailable, type Look } from '../sim/content';
@@ -549,6 +550,10 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
         const coat = variants.length ? variants[hashStr(`${p.courier}|0|${p.slot}|${p.kind}`) % variants.length]!.colors : {};
         return { kind: p.kind, coat, collar: courierDefs.find((d) => d.id === p.courier)?.color };
       }), lived ? (id) => new Character(kit, opts.assets, id === 'you' ? lookOutfit(0, lived.you, lived.courier) : npcOutfit(id)) : undefined);
+    },
+    /** Town life: inside one of the houses (`you` as you look now). */
+    interior(canvas: HTMLCanvasElement, art: string, keeper: string, lived: { you: Look; courier: string }) {
+      return createInterior(canvas, kit, art, keeper, (id) => new Character(kit, opts.assets, id === 'you' ? lookOutfit(0, lived.you, lived.courier) : npcOutfit(id)));
     },
     /** M21: every parcel as a strip of eight turning views (data URLs by parcel id) for the Album, rendered on first use. */
     parcelShots(): Record<string, string> {

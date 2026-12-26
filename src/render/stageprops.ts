@@ -346,6 +346,46 @@ export function storyBlock(kit: Kit, b: StoryBlock): THREE.Group {
       part(box(w / n + 0.04, 0.03, 0.03).rotateZ(Math.atan(8 * h * x / (w * w))), '#6a5a4a', x, y, 0);
       part(new THREE.ConeGeometry(0.26, 0.5, 3).rotateX(Math.PI).scale(1, 1, 0.12), hues[i % 5]!, x, y - 0.27, 0);
     }
+  } else if (b.kind === 'nestbox') {
+    // On a post of its own, with a hole of forty-five millimetres (a little more, so that you can see it).
+    part(new THREE.CylinderGeometry(0.05, 0.07, b.pos[1] - h, 10), '#8a6239', 0, -h - (b.pos[1] - h) / 2, 0);
+    part(box(w, h, d), '#d9b27c', 0, -h / 2, 0);
+    for (const s of [-1, 1]) part(box(w * 0.72, 0.05, d + 0.16).rotateZ(-s * 0.6), '#b5533c', s * w * 0.27, 0.08, 0);
+    for (const s of [-1, 1]) part(new THREE.CylinderGeometry(0.06, 0.06, 0.02, 16).rotateX(Math.PI / 2), '#2a1f1a', 0, -h * 0.36, (s * d) / 2);
+    part(new THREE.CylinderGeometry(0.018, 0.018, 0.14, 8).rotateX(Math.PI / 2), '#8a6239', 0, -h * 0.6, d / 2 + 0.06);
+  } else if (b.kind === 'lanterns') {
+    // Paper lanterns on a line, lit day and night: the canal has never looked so pleased with itself.
+    const n = Math.round(w / 1.8), hues = ['#ffb347', '#ff7f5a', '#ffd98a', '#8fd8cc'], sag = (x: number) => -h * (1 - (2 * x / w) ** 2);
+    for (const x of [-w / 2, w / 2]) part(new THREE.CylinderGeometry(0.07, 0.1, b.pos[1] + 0.2, 10), '#8a6239', x, -b.pos[1] / 2 + 0.1, 0);
+    for (let i = 0; i < n * 2; i++) { const x = -w / 2 + (w / (n * 2)) * (i + 0.5); part(box(w / (n * 2) + 0.04, 0.025, 0.025).rotateZ(Math.atan((8 * h * x) / (w * w))), '#4a3f38', x, sag(x), 0); }
+    for (let i = 0; i < n; i++) {
+      const x = -w / 2 + (w / n) * (i + 0.5), y = sag(x) - 0.34, m = new THREE.Mesh(new THREE.SphereGeometry(0.24, 20, 14).scale(1, 0.85, 1), new THREE.MeshBasicMaterial({ color: hues[i % 4]! }));
+      m.position.set(x, y, 0); m.add(new THREE.Mesh(kit.hull(m.geometry), kit.outlineMaterial(1))); g.add(m);
+      for (const s of [-1, 1]) part(new THREE.CylinderGeometry(0.1, 0.1, 0.05, 14), '#8a2a20', x, y + s * 0.2, 0);
+    }
+  } else if (b.kind === 'glasshouse') {
+    // White ribs and green panes, tomatoes on strings, and a door that Saga props open with a boot.
+    const pane = new THREE.MeshStandardMaterial({ color: '#bfeee2', transparent: true, opacity: 0.3, roughness: 0.1, depthWrite: false }), wall = h * 0.66, glass = (geo: THREE.BufferGeometry, x: number, y: number, z: number) => { const m = new THREE.Mesh(geo, pane); m.position.set(x, y, z); g.add(m); };
+    part(box(w, 0.36, d), '#c9805e', 0, -h + 0.18, 0); part(box(w - 0.24, 0.05, d - 0.24), '#5a3f2e', 0, -h + 0.38, 0);
+    glass(box(w - 0.08, wall - 0.36, d - 0.08), 0, -h + 0.36 + (wall - 0.36) / 2, 0);
+    for (const x of [-w / 2, -w / 6, w / 6, w / 2]) for (const s of [-1, 1]) { part(box(0.07, wall, 0.07), '#fbf6ea', x, -h + wall / 2, (s * d) / 2); const l = Math.hypot(d / 2, h - wall); part(box(0.06, 0.06, l).rotateX(s * Math.atan2(h - wall, d / 2)), '#fbf6ea', x, -h + wall + (h - wall) / 2, (s * d) / 4); }
+    for (const s of [-1, 1]) { const l = Math.hypot(d / 2, h - wall); glass(box(w, 0.02, l).rotateX(s * Math.atan2(h - wall, d / 2)), 0, -h + wall + (h - wall) / 2, (s * d) / 4); part(box(w + 0.08, 0.07, 0.07), '#fbf6ea', 0, -h + wall, (s * d) / 2); }
+    part(box(w + 0.1, 0.08, 0.1), '#fbf6ea', 0, 0, 0);
+    for (let i = 0; i < 6; i++) { const x = -w / 2 + (w / 6) * (i + 0.5), z = (i % 2 ? 1 : -1) * d * 0.2; part(new THREE.CylinderGeometry(0.02, 0.02, 0.9, 6), '#5f9a52', x, -h + 0.8, z); for (let k = 0; k < 4; k++) { part(new THREE.SphereGeometry(0.15, 10, 8).scale(1, 0.5, 1), k % 2 ? '#5f9a52' : '#78b062', x + Math.cos(k * 2.2 + i) * 0.12, -h + 0.55 + k * 0.2, z + Math.sin(k * 2.2 + i) * 0.12); if ((k + i) % 2) part(new THREE.SphereGeometry(0.06, 10, 8), '#e0452f', x + Math.cos(k * 3) * 0.16, -h + 0.5 + k * 0.2, z + Math.sin(k * 3) * 0.16); } }
+  } else if (b.kind === 'bandstand') {
+    // A round floor two steps up, eight posts, and a roof like a hat.
+    const r = w / 2, H = 2.9;
+    part(new THREE.CylinderGeometry(r, r + 0.06, h, 8), '#d9cdb8', 0, -h / 2, 0); part(new THREE.CylinderGeometry(r - 0.12, r - 0.12, 0.05, 8), '#c9a06a', 0, 0.01, 0);
+    for (let i = 0; i < 8; i++) {
+      const a = (i / 8) * Math.PI * 2, x = Math.sin(a) * (r - 0.25), z = Math.cos(a) * (r - 0.25);
+      part(new THREE.CylinderGeometry(0.06, 0.08, H, 12), '#fbf6ea', x, H / 2, z); part(new THREE.SphereGeometry(0.1, 12, 10), '#e2b44a', x, H, z);
+      const b2 = ((i + 0.5) / 8) * Math.PI * 2, R = (r - 0.25) * Math.cos(Math.PI / 8), side = 2 * (r - 0.25) * Math.sin(Math.PI / 8);
+      if (i !== 1 && i !== 5) { part(box(side, 0.06, 0.06).rotateY(b2), '#5a9a8a', Math.sin(b2) * R, 0.82, Math.cos(b2) * R); for (let k = -2; k <= 2; k++) part(box(0.035, 0.76, 0.035), '#fbf6ea', Math.sin(b2) * R + Math.cos(b2) * k * side * 0.19, 0.42, Math.cos(b2) * R - Math.sin(b2) * k * side * 0.19); }
+      part(box(side + 0.1, 0.2, 0.05).rotateY(b2), i % 2 ? '#d9786a' : '#fff6e4', Math.sin(b2) * R, H - 0.06, Math.cos(b2) * R);
+    }
+    part(new THREE.ConeGeometry(r + 0.25, 1.2, 8).rotateY(Math.PI / 8), '#5a9a8a', 0, H + 0.62, 0); part(new THREE.SphereGeometry(0.16, 14, 10), '#e2b44a', 0, H + 1.3, 0);
+    // What the band leaves there when it goes home.
+    part(new THREE.CylinderGeometry(0.42, 0.42, 0.3, 24).rotateX(Math.PI / 2), '#c0392b', 0.5, 0.45, -0.5); for (const s of [-1, 1]) part(new THREE.CylinderGeometry(0.4, 0.4, 0.02, 24).rotateX(Math.PI / 2), '#fff6e4', 0.5, 0.45, -0.5 + s * 0.16); part(new THREE.ConeGeometry(0.2, 0.42, 18, 1, true).rotateZ(1.2), '#e2b44a', -0.6, 0.25, 0.3); part(new THREE.CylinderGeometry(0.03, 0.05, 0.5, 10).rotateZ(1.2), '#e2b44a', -0.98, 0.1, 0.3);
   } else if (b.kind === 'slot' || b.kind === 'wetslot') {
     // A length of old wall between two houses, with a brass letter slot in it and no door.
     const front = d / 2;

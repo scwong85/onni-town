@@ -853,7 +853,7 @@ body.touch .tut-legend { font-size:10.5px; gap:2px; } body.touch .tut-dot { font
 @media (max-width: 620px) and (orientation: portrait) { .mv-main { grid-template-columns:minmax(0, 1fr); } .mv-stage { height:auto; aspect-ratio:16/10; } }
 
 /* The evening at home (prototype) */
-#home { padding:0 !important; } #home .home-card { box-sizing:border-box; max-width:none; width:100vw; height:100vh; height:100dvh; max-height:none; margin:0; border-radius:0; text-align:left; overflow:auto; padding:14px max(16px, env(safe-area-inset-right)) 0 max(16px, env(safe-area-inset-left)); }
+#home, #tw-place { padding:0 !important; } #home .home-card, #tw-place .home-card { box-sizing:border-box; max-width:none; width:100vw; height:100vh; height:100dvh; max-height:none; margin:0; border-radius:0; text-align:left; overflow:auto; padding:14px max(16px, env(safe-area-inset-right)) 0 max(16px, env(safe-area-inset-left)); }
 .home-chip { background:#7a8f6a; } .tmr-chip.home-chip { margin-right:6px; }
 .hm-bag { display:flex; flex-wrap:wrap; gap:6px; align-items:center; justify-content:center; margin:6px 0 10px; min-height:30px; }
 .hm-tabs { display:flex !important; justify-content:center; gap:6px; flex-wrap:wrap; } .hm-tabs .btn.on { background:var(--accent-ink); }
@@ -889,9 +889,9 @@ body.reduce-motion .hm-emote { animation-duration:.01s; opacity:1; }
 @media (max-width:720px) and (min-height:521px) { .hm-wall, .hm-floor { grid-template-columns:repeat(2, 1fr); } .hm-wall { margin-bottom:24px; } }
 @media (max-height:520px) { .hm-pet-stage { height:120px; } .hm-room { padding:8px; } .hm-wall { margin-bottom:12px; gap:6px; } .hm-floor { gap:6px; } .hm-slot { min-height:46px; } .hm-slot .hm-ico { font-size:22px; } .hm-empty, .hm-name { font-size:11px; } }
 /* M27: the Home screen as a place: the room fills the screen, the panels float over it. */
-#home.hm-3d { background:#2f2a36; display:block; overflow:hidden; }
-#home-room { position:absolute; inset:0; width:100%; height:100%; display:block; touch-action:none; cursor:grab; }
-#home-room:active { cursor:grabbing; }
+#home.hm-3d, #tw-place.hm-3d { background:#2f2a36; display:block; overflow:hidden; }
+#home-room, #place-room { position:absolute; inset:0; width:100%; height:100%; display:block; touch-action:none; cursor:grab; }
+#home-room:active, #place-room:active { cursor:grabbing; }
 .hm-3d .hm-ui { position:absolute; inset:0; pointer-events:none; }
 .hm-3d .hm-emotes { position:absolute; inset:0; pointer-events:none; z-index:2; }
 .hm-3d .hm-emotes .hm-emote { bottom:auto; }
