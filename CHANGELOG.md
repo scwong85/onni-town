@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-26 — Plan: town life without an end
+
+- `docs/plans/L3-town-life.md`: a daily job and a life around it, eight skills with teachers (and seven for later), hearts that open deeper levels, coins and upgrades, seasons, and the order to build it in. A plan only; nothing in the game changes.
+
 ## 2026-12-25 — Town life: five more things to do
 
 The play test said "I only look forward because I want to know what else I can do". Now each day from Tuesday to Saturday brings a new kind of thing to do, and it stays. The morning card says what is new and how it works. A week that is already under way gets everything that has opened so far.
