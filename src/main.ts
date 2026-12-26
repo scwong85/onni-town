@@ -382,6 +382,7 @@ async function boot() {
     clearTimeout(rTimer); rDown = null;
     deliveries.cycle();
   });
+  const topSheet = () => { const top = [...document.querySelectorAll<HTMLElement>('.ui.screen')].at(-1); return top?.id.startsWith('tw-') ? top : null; };
   const uiLayers = [
     // Play test after A7: the Stamp pop-up sits over everything (the Album, the shop, a pick) and takes the pad first.
     { root: () => document.getElementById('stamp-detail'), close: () => { closeStampDetail(); } },
@@ -393,6 +394,9 @@ async function boot() {
     { root: () => document.getElementById('tomorrow'), close: () => document.getElementById('tmr-back')?.click() },
     // Naming an animal just won over: B keeps it as it is.
     { root: () => document.getElementById('fb-ask'), close: () => document.getElementById('fb-ask-ok')?.click() },
+    // Play test: a card of Town life opened in a house or at home (somebody to talk to, an hour's work, the kettle) lies over
+    // that screen. The last one opened takes the controller, or its buttons can't be reached.
+    { root: topSheet, close: () => topSheet()?.querySelector<HTMLElement>('[data-back]')?.click() },
     // The evening at home sits over the post-office shop (both are screens): it takes the controller first; B goes back.
     { root: () => document.getElementById('home'), close: () => document.getElementById('home-done')?.click() },
     // B on a screen presses its Back button, if it has one (UX PR 1: the new-run screen had no way back on a pad).

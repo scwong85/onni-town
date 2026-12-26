@@ -1,13 +1,12 @@
 name: CI and deploy
 
-# Pull requests run every check. Publishing to GitHub Pages on merge is switched off for now (the game is hosted
-# elsewhere): a push to main runs nothing. A manual run on main still builds and publishes to Pages.
-# To publish on every merge again, uncomment the three `push` lines below.
+# Pull requests run every check. A merge to main builds the game and publishes it to GitHub Pages; the checks ran on the
+# pull request already. A manual run on main publishes too.
 # A change that touches only Markdown files (docs, plans, the changelog, the README) runs no checks.
 on:
-  # push:
-  #   branches: [main]
-  #   paths-ignore: ['**/*.md']
+  push:
+    branches: [main]
+    paths-ignore: ['**/*.md']
   pull_request:
     paths-ignore: ['**/*.md']
   workflow_dispatch:

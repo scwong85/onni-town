@@ -128,7 +128,7 @@ export class MapPanel {
   /** The streets and houses (redrawn when the open districts or shortcuts change). */
   private drawBase(state: ViewState): void {
     const open = state.plan?.open ?? [];
-    const key = JSON.stringify([view, open, state.plan?.shortcuts ?? [], Boolean(state.plan?.round)]);
+    const key = JSON.stringify([view, open, state.plan?.shortcuts ?? [], Boolean(state.plan?.round), state.plan?.story?.doors?.length]);
     if (key === this.baseKey) return;
     this.baseKey = key;
     const g = this.base.getContext('2d')!;
@@ -179,7 +179,7 @@ export class MapPanel {
       g.font = '700 24px Nunito, sans-serif';
       g.fillStyle = '#ffffff';
     }
-    this.drawLandmarks(g, open, state.plan?.story?.bus);
+    this.drawLandmarks(g, open, state.plan?.story?.bus, state.plan?.story?.doors);
   }
 
   /** Region tabs: the town and every region that is open in this mode (free play by rank and story, rounds by the day). */
@@ -192,7 +192,7 @@ export class MapPanel {
   }
 
   /** Where the way in and the rides are: the post bus, the ferry and the lift, and the gate of each closed district. */
-  private drawLandmarks(g: CanvasRenderingContext2D, open: readonly string[], bus?: readonly string[]): void {
+  private drawLandmarks(g: CanvasRenderingContext2D, open: readonly string[], bus?: readonly string[], doors?: readonly { icon: string; name: string; at: readonly number[]; home?: true }[]): void {
     const inView = (x: number, z: number) => x >= VIEWS[view][0] && x <= VIEWS[view][2] && z >= VIEWS[view][1] && z <= VIEWS[view][3];
     const icon = (x: number, z: number, glyph: string, label: string) => {
       if (!inView(x, z)) return;
@@ -201,6 +201,8 @@ export class MapPanel {
       g.font = "13px 'Lilita One', sans-serif"; g.fillStyle = '#33415c';
       g.fillText(label, px(x), pz(z) + 24);
     };
+    // Town life: where you can go in, and your home (last, so that nothing lies over it).
+    for (const q of [...(doors ?? [])].reverse()) icon(q.at[0]!, q.at[2]!, q.icon, q.name);
     const stops = level.busStops ?? {};
     const lines = level.busLines ?? [];
     if (bus) for (const id of bus) { const st = stops[id]; if (st) icon(st[0], st[2], '🚌', 'Post bus'); }

@@ -1061,6 +1061,12 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
         const kind = lift ? 'Lift' : ferry ? 'Ferry' : 'Post bus';
         labels.ask(`stop-${st.id}-${st.to}`, { x: st.x, y: st.y + 3, z: st.z }, st.to === 'any' ? '🚌 The post bus' : `${icon} ${kind} to ${STOP_NAMES[st.to] ?? st.to}`, d < 10 ? (st.to === 'any' ? 'Interact for the timetable' : 'Interact to ride (free, skips 10 s)') : '', 'wait', 0, { d, rank: LABEL_RANK.sign, icon, near: 12 });
       }
+      // Town life: the houses you can go into, and (from much further off) your own.
+      for (const q of state.plan?.story?.stage?.film ? [] : state.plan?.story?.doors ?? []) {
+        const d = Math.hypot(q.at[0] - focus.x, q.at[2] - focus.z);
+        if (d > (q.home ? 90 : 45)) continue;
+        labels.ask(`door-${q.id}`, { x: q.at[0], y: q.at[1] + (q.home ? 3.5 : 3.1), z: q.at[2] }, `${q.icon} ${q.name}`, q.home ? 'your bed, your bench, your stove' : 'you can go in', q.home ? 'home' : 'door', tagBob, { d, rank: LABEL_RANK.sign, icon: q.home ? '🏠' : q.icon, near: q.home ? 18 : 14 });
+      }
       // Closed districts: the sign on each path in says how to open it.
       if (state.plan) {
         const open = state.plan.open ?? [];

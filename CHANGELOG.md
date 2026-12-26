@@ -1,5 +1,24 @@
 # Changelog
 
+## 2026-12-26 — Town life: the Skerries
+
+- **The Skerries can be opened.** From day 6 Halla has an errand: a boat, planks and tar, a rope, the right day. The ferry sails the next morning, and the Skerries are in the bus timetable.
+- **Errands**: several visits in a row, some with something to bring. They stand in the notebook (*Today → Errands*) and in the list on the left. Six of them, five on the islands, with rewards you can keep.
+- **Eight people out there**, who chat, take presents, have birthdays, ask for things and get mail. **Three teach**, two lessons each: the tide (Brynja), lamps and lenses (Ilse), the stars (Pia).
+- **Three houses to walk about in**: the lamp room, Odd's smokehouse, the island school. Sixteen new models, and a page of ten in the book.
+- Tests: the browser tests of the couriers' stories no longer depend on a fast machine (a countdown, or a talk begun early by a key press, could pass before the test looked).
+- For developers: `quests` and `behind` in `story/life/living.json`, scenes `at quest <errand> <step>` in `story/life/a-skerries.txt`, `render/seamodels.ts`. **Save v36.** No protocol change. Plan: `docs/plans/L7-moves-doors-skerries.md`.
+
+## 2026-12-26 — Town life: more to learn on your feet, a fish that answers, and doors you can see
+
+- **Four new things to learn about moving.** Juho teaches the long line (three levels), Matti the sled (two), Arvo the wind (two, once you can glide) and Mei the short cuts of the trade (two, once you can dash). Gliding, the second jump and the dash go on to levels 2 and 3. You practise by doing them, up to 40 points a day each.
+- **Eleven new models** for the lessons, all built in code.
+- **The fish fight tells you how you are doing** (play test). **One button does all of it**: the one that throws the Hook. Press it when the fish tugs, hold it to pull, let go to let the fish swim. A banner says what to do, and turns green (✔) when it is right or red (✖) when it is wrong. Arrows and metres show the fish coming in or swimming away, both bars have names, the reel clicks, and it waits for your first pull. If you lose it, it says why. Letting go while it swims costs less than it did.
+- **When a fish bites**, the button to press stands large in the middle of the screen (on a phone the button itself lights up).
+- **Houses you can go into have a sign**, a mat and a ring of light at the step, and an icon on the map. Your own home has a teal sign with a house on it, seen from further off.
+- **Fixed: the controller could not reach a card opened inside a house** (a talk with a visitor in the café, an hour's work, the kettle at home): it moved about in the room under it.
+- **Merges to `main` publish to GitHub Pages again.**
+
 ## 2026-12-26 — Free play is hidden
 
 - **Town life takes free play's place.** The title no longer shows *Free play*, *Start free play over*, *Home*, *Field book* and *Challenges*: all of them belong to free play. *Town life* stands next to *Story* now.

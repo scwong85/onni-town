@@ -16,7 +16,7 @@ import type { World } from '../sim/world';
 import { has, thingOf, type LifePlan } from '../sim/town';
 import type { Life } from '../sim/storyslot';
 import {
-  askBy, askOf, bakesNow, birthdayIn, birthdayOn, bookOf, brewsNow, canMake, costOf, cupsLeft, eventOf, fishBy, foundOn, giftsLeft, goodsOf, HEART, HEARTS, heartsOf, helpAt, lessonsReady, levelIn, missingFor,
+  askBy, askOf, bakesNow, birthdayIn, partyOn, within, questsNow, questDone, stepsDone, type Quest, type QuestGot, bookOf, brewsNow, canMake, costOf, cupsLeft, eventOf, fishBy, foundOn, giftsLeft, goodsOf, HEART, HEARTS, heartsOf, helpAt, lessonsReady, levelIn, missingFor,
   busNow, forecast, livesAt, nextLevel, paidFor, priceOf, visitorOn, rewardOf, SEASON, sellable, skillPlan, skyOf, traysLeft, WAGE, wayOf, dayName, type BakeDef, type BrewDef, type Lesson, type Sky, type Taste, isPiece, treatOn,
 } from '../sim/living';
 
@@ -42,7 +42,9 @@ const pages = (id: string) => { const root = document.createElement('div'); root
 /** What the next lesson of a skill still takes, in words. */
 export function nextText(p: LifePlan, l: Life, id: string, n: number, name: (npc: string) => string): string {
   const q = nextLevel(p, l, id), m = missingFor(p, l, id, n), s = skillPlan(p, id);
+  if (!within(p, l, s.teacher)) return `${name(s.teacher)} lives on the Skerries, and no boat goes there yet.`;
   if (!q || !m) return 'You know all there is to it.';
+  if (m.need && !m.day) return `First: ${skillPlan(p, m.need[0]).name.toLowerCase()}, level ${m.need[1]}.`;
   const need = [m.day ? `from day ${n + m.day}` : '', m.practice ? `${m.practice} more practice` : '', m.hearts ? `${m.hearts} more ♥ with ${name(s.teacher)}` : ''].filter(Boolean);
   const f = p.living!.folk[s.teacher]!, here = visitorOn(p, n) === s.teacher;
   return need.length ? `Next lesson: ${need.join(', ')}.` : `🎓 ${name(s.teacher)} can show you more now${here ? ", in Noora's café" : f.far ? `, ${livesAt(f.far)}` : ''}.`;
@@ -60,7 +62,7 @@ export function openPerson(o: { content: StoryContent; play: StoryPlay; name: (n
     const h = heartsOf(l, npc), f = p.living!.folk[npc]!, teach = p.living!.skills.filter((q) => q.teacher === npc), ask = askOf(p, l, npc), shop = goodsOf(p, l, npc), gifts = giftsLeft(l, npc), help = helpAt(l, npc);
     const knows = [h >= 2 ? `Likes ${f.likes.map((id) => nameThing(p, id).name.toLowerCase()).join(', ')}.` : 'At 2 ♥ you will know what they like.', h >= 4 ? `Loves ${f.loves.map((id) => nameThing(p, id).name.toLowerCase()).join(', ')}.` : ''].filter(Boolean).join(' ');
     const give = Object.keys(l.bag).filter((id) => !['seed'].includes(thingOf(p, id)?.kind ?? 'seed') && id !== 'coin' && id !== 'bait' && !isPiece(p, id));
-    const main = `${birthdayOn(p, s.n) === npc ? '<p class="lv-party">🎂 It is their birthday today. A present counts four times.</p>' : ''}
+    const main = `${partyOn(p, l, s.n) === npc ? '<p class="lv-party">🎂 It is their birthday today. A present counts four times.</p>' : ''}
       ${teach.map((q) => `<div class="lv-row"><span class="tw-ico">${q.icon}</span><p><b>Teaches ${esc(q.name.toLowerCase())}</b><span>${nextText(p, l, q.id, s.n, o.name)}</span></p></div>`).join('')}
       ${ask ? `<div class="lv-row lv-ask"><span class="tw-ico">${nameThing(p, ask.item).icon}</span><p><b>Would like: ${ask.n > 1 ? `${ask.n} × ` : ''}${esc(nameThing(p, ask.item).name.toLowerCase())}</b><span>“${esc(ask.text)}”</span></p><button class="btn small" id="pn-ask" ${has(l, ask.item, ask.n) ? 'data-pad-start' : 'disabled'}>${has(l, ask.item, ask.n) ? `Hand over · 🪙 ${rewardOf(p, ask)}` : `You have ${l.bag[ask.item] ?? 0} of ${ask.n}`}</button></div>` : ''}
       <div class="lv-row"><span class="tw-ico">🎁</span><p><b>A present</b><span>${gifts > 0 ? knows : l.living!.today.did[`gift:${npc}`] ? 'One a day is plenty.' : 'They have had two this week.'}</span></p><button class="btn small secondary" id="pn-gift" ${gifts > 0 && give.length ? '' : 'disabled'}>Look in your bag</button></div>
@@ -102,11 +104,11 @@ export function openBus(o: { content: StoryContent; play: StoryPlay; world: Worl
 
 // ---- What pulls on the line -----------------------------------------------------------------------------------------
 
-export function openFight(o: { content: StoryContent; play: StoryPlay; world: World; onClose: () => void }): Sheet {
+export function openFight(o: { content: StoryContent; play: StoryPlay; world: World; hold: () => string; onClose: () => void }): Sheet {
   const p = o.content.life!, s = o.play.run.state, l = s.life!, { fish, cm } = o.play.run.fight!, f = fishBy(p, fish)!, known = Boolean(l.living!.book[fish]);
   return openGame({
-    kind: 'fight', plan: p, seed: hashSeed(s.seed, 0xf197, l.casts), pull: f.pull, good: l.living!.tools.includes('rod'),
-    name: known ? `It pulls like ${/^[aeiou]/i.test(f.name) ? 'an' : 'a'} ${f.name.toLowerCase()}` : f.pull > 3 ? 'Something big!' : 'Something bites!', how: 'Hold to reel it in. When it runs, let go.',
+    kind: 'fight', plan: p, seed: hashSeed(s.seed, 0xf197, l.casts), pull: f.pull, good: l.living!.tools.includes('rod'), hold: o.hold,
+    name: known ? `It pulls like ${/^[aeiou]/i.test(f.name) ? 'an' : 'a'} ${f.name.toLowerCase()}` : f.pull > 3 ? 'Something big!' : 'Something bites!', how: '',
     over: (score) => {
       const got = o.play.fought(o.world, score);
       if (!got) return `<p><b>It got away.</b></p><p class="muted">${score ? '' : 'The Hook comes back alone. The canal looks as if nothing had happened.'}</p>`;
@@ -172,6 +174,18 @@ export const lessonCard = (p: LifePlan, q: Lesson): string => {
   return `<div class="ray"></div><div class="big">${s.icon}</div><small>You have learned</small><b>${esc(s.name)}${s.levels.length > 1 ? ` · level ${q.level}` : ''}</b><span>${esc(q.gives)}.</span>${q.right ? '<span class="lv-right">✔ Well answered: a little practice extra.</span>' : ''}`;
 };
 
+/** What there is for an errand, in a line; and a card when it is over. */
+export const gotText = (p: LifePlan, q: QuestGot): string => [...Object.entries(q.gives).map(([id, k]) => `${nameThing(p, id).icon} <b>${esc(nameThing(p, id).name)}</b>${k > 1 ? ` × ${k}` : ''}`), ...(q.coins ? [coins(q.coins)] : [])].join(' · ');
+export const questCard = (p: LifePlan, q: QuestGot): string => `<div class="ray"></div><div class="big">${q.quest.icon}</div><small>Done</small><b>${esc(q.quest.name)}</b><span>${esc(q.quest.done)}</span>${gotText(p, q) ? `<span class="lv-right">${gotText(p, q).replace(/<\/?b>/g, '')}</span>` : ''}`;
+/** The errands that go on, and those that are over: a page of the notebook. */
+export const questsHtml = (p: LifePlan, l: Life, n: number, name: (npc: string) => string): string => {
+  const all = questsNow(p, l, n), wait = p.living!.quests.filter((q) => stepsDone(l, q.id) && !questDone(p, l, q.id) && !all.some((x) => x.quest === q)), over = p.living!.quests.filter((q) => questDone(p, l, q.id));
+  if (!all.length && !wait.length && !over.length) return '';
+  const pips = (q: Quest) => `<span class="lv-pips">${q.steps.map((_, i) => `<i class="${i < stepsDone(l, q.id) ? 'on' : ''}"></i>`).join('')}</span>`;
+  return `<section><h3>Errands</h3>${all.map(({ quest: q, step: s }) => `<div class="lv-row"><span class="tw-ico">${q.icon}</span><p><b>${esc(q.name)}</b> ${pips(q)}<span><b>${esc(s.text)}</b> (${esc(name(s.with))}). ${esc(s.how)}</span>${s.needs ? `<span>${Object.entries(s.needs).map(([id, k]) => `${nameThing(p, id).icon} ${Math.min(k, l.bag[id] ?? 0)} of ${k}${(l.bag[id] ?? 0) >= k ? ' ✔' : ''}`).join(' · ')}</span>` : ''}</p></div>`).join('')}
+    ${wait.map((q) => `<div class="lv-row"><span class="tw-ico">${q.icon}</span><p><b>${esc(q.name)}</b> ${pips(q)}<span>More of it tomorrow.</span></p></div>`).join('')}${over.length ? `<p class="muted">Done: ${over.map((q) => `${q.icon} ${esc(q.name)}`).join(' · ')}</p>` : ''}</section>`;
+};
+
 // ---- The notebook ---------------------------------------------------------------------------------------------------------
 
 export type Leaf = 'today' | 'skills' | 'people' | 'book';
@@ -184,7 +198,7 @@ export const skillsHtml = (p: LifePlan, l: Life, n: number, points: number, name
 
 export const peopleHtml = (p: LifePlan, s: StoryState, name: (npc: string) => string): string => {
   const l = s.life!;
-  return `<div class="lv-people">${Object.entries(p.living!.folk).sort((a, b) => (l.living!.hearts[b[0]] ?? 0) - (l.living!.hearts[a[0]] ?? 0)).map(([id, f]) => {
+  return `<div class="lv-people">${Object.entries(p.living!.folk).filter(([id]) => within(p, l, id)).sort((a, b) => (l.living!.hearts[b[0]] ?? 0) - (l.living!.hearts[a[0]] ?? 0)).map(([id, f]) => {
     const h = heartsOf(l, id), more = (l.living!.hearts[id] ?? 0) % HEART, days = birthdayIn(f, s.n);
     return `<div><b>${esc(name(id))}</b> <small class="muted">${esc(getNpcDef(id).title)} · 🎂 ${days ? (days === 1 ? 'tomorrow' : `in ${days} days`) : 'today!'}</small>${heartRow(h)}<span class="st-bar"><i style="width:${h >= HEARTS ? 100 : more}%"></i></span></div>`;
   }).join('')}</div>`;
@@ -210,7 +224,7 @@ export function forecastHtml(p: LifePlan, s: StoryState): string {
 // ---- Morning and evening ----------------------------------------------------------------------------------------------------
 
 export function morningHtml(p: LifePlan, s: StoryState, mail: readonly { to: string }[], name: (npc: string) => string): string {
-  const l = s.life!, v = l.living!, sky = skyOf(s.seed, s.n), ev = eventOf(p, s.seed, s.n), party = birthdayOn(p, s.n), ready = lessonsReady(p, l, s.n);
+  const l = s.life!, v = l.living!, sky = skyOf(s.seed, s.n), ev = eventOf(p, s.seed, s.n), party = partyOn(p, l, s.n), ready = lessonsReady(p, l, s.n);
   const row = (icon: string, title: string, text: string, kind = '') => `<div class="lv-row ${kind}"><span class="tw-ico">${icon}</span><p><b>${title}</b><span>${text}</span></p></div>`;
   return `<div class="lv-morning">${ev ? row(ev.icon, esc(ev.name), esc(ev.text), 'lv-ask') : ''}${party ? row('🎂', `${esc(name(party))} has a birthday`, 'A present counts four times today.', 'lv-ask') : ''}
     ${v.last?.came ? v.last.came.map((id) => { const w = p.living!.works.find((x) => x.id === id), t = nameThing(p, id); return w ? row(w.icon, `${esc(w.name)}: done`, esc(w.text), 'lv-ask') : row(t.icon, `${esc(t.name)} is here`, 'It is in your bag. Put it up at home, under Room.', 'lv-ask'); }).join('') : ''}

@@ -146,7 +146,30 @@ class Story:
                 for i, q in enumerate(s["levels"], 1):
                     if not any(x["at"] == "lesson" and x["item"] == f"{s['id']}:{i}" and x["id"] == q["lesson"] for x in self.out["scenes"]):
                         self.errors.append(f"{at}: `{s['id']}` level {i} has no `scene {q['lesson']} with … at lesson {s['id']} {i}`")
+            for q in v.get("quests", []):
+                for i, step in enumerate(q["steps"], 1):
+                    if not any(x["at"] == "quest" and x["item"] == f"{q['id']}:{i}" and x["npc"] == step["with"] for x in self.out["scenes"]):
+                        self.errors.append(f"{at}: the errand `{q['id']}` has no `scene {q['id']}_{i} with {step['with']} at quest {q['id']} {i}`")
+            known = {f"{q['id']}:{i}" for q in v.get("quests", []) for i in range(1, len(q["steps"]) + 1)}
+            for x in self.out["scenes"]:
+                if x["at"] == "quest" and x["item"] not in known:
+                    self.errors.append(f"{x['src']}: scene `{x['id']}` is step `{x['item']}` of an errand that is not in living.json")
         self.late.append(lessons)
+        for q in v.get("quests", []):
+            for step in q["steps"]:
+                there("the townsperson", step["with"], v["folk"])
+                for x in [*step.get("needs", {}), *step.get("gives", {})]:
+                    there("the thing", x, [t["id"] for t in self.life["things"]])
+                if "lays" in step:
+                    there("the project", step["lays"], [b["id"] for b in self.life["builds"]])
+            if "quest" in q.get("after", {}):
+                there("the errand", q["after"]["quest"], [x["id"] for x in v["quests"]])
+        for x in [s["behind"] for s in v.get("bus", []) if "behind" in s]:
+            there("the project", x, [b["id"] for b in self.life["builds"]])
+        for s in v["skills"]:
+            for q in s["levels"]:
+                if "need" in q:
+                    there("the skill", q["need"][0], [x["id"] for x in v["skills"]])
         used = [(b["id"], x) for b in v["bakes"] + v["brews"] for x in [b["id"], *b["from"]]] + [(g["id"], g["id"]) for g in v["shop"] if "tool" not in g] + [(g["id"], g["id"]) for g in v.get("catalogue", [])]
         used += [(f["id"], f["id"]) for f in v["fish"] if not f.get("back")] + [(a["id"], a["item"]) for a in v["asks"]]
         used += [(who, x) for who, h in helps for x in [*h.get("daily", {}), *h.get("gives", {}), *h.get("parcel", {}).get("from", {})]] + [(b["id"], x) for b in self.life["builds"] for x in b.get("cost", {})]
@@ -374,7 +397,7 @@ class Story:
                     self.name(x.at, "piece of mail", q[1])
         elif m := re.fullmatch(rf"(letter|ending)\s+({ID}):\s*(.+)", t):
             self.name(at, m[1], m[2])
-        elif m := re.fullmatch(rf"scene\s+({ID})\s+(?:with\s+{ID}(?:\s+at\s+(?:supper|(?:show|mail)\s+{ID}|lesson\s+{ID}\s+\d))?|at\s+(?:dawn|dusk|call|(?:spot|air)\s+.+))", t):
+        elif m := re.fullmatch(rf"scene\s+({ID})\s+(?:with\s+{ID}(?:\s+at\s+(?:supper|(?:show|mail)\s+{ID}|(?:lesson|quest)\s+{ID}\s+\d))?|at\s+(?:dawn|dusk|call|(?:spot|air)\s+.+))", t):
             self.name(at, "scene", m[1])
         else:
             word = t.split()[0].rstrip(":")
@@ -828,7 +851,7 @@ class Story:
                     scene["at"] = how[1]
                     if how[1] == "show":
                         scene["item"] = "any" if how[2] == "any" else self.thing(at, how[2])
-                    elif how[1] == "lesson":
+                    elif how[1] in ("lesson", "quest"):
                         scene["item"] = f"{how[2]}:{how[3]}"
                     elif how[1] == "mail":
                         scene["item"] = self.need(at, "piece of mail", how[2])

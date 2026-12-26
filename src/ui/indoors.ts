@@ -18,7 +18,7 @@ import { keepFocus, leave } from './feel';
 import { applyDeadzone } from '../input/mapping';
 import { keyIs } from '../input/keymap';
 import { arrived, comeIn, headFor, spotNear, spotsIn, walkStep, type Hall, type Spot, type SpotKind } from '../sim/roomwalk';
-import { coins, lessonCard, openPerson } from './living';
+import { coins, gotText, lessonCard, openPerson, questCard } from './living';
 import { nameThing, talkBox, talkKeys } from './town';
 import { openWork, type Sheet } from './townwork';
 
@@ -74,7 +74,7 @@ export function openPlace(o: PlaceOptions): Sheet {
   /** `only`: what belongs to one spot of the room. Without a room to walk in, all of it. */
   const pane = (only?: SpotKind | null) => {
     const on = (k: SpotKind) => !only || only === k;
-    const g = x.gossip ? gossip(p, s.seed, s.n) : undefined, plans = x.ledger ? projects(p, l) : [], later = x.ledger ? p.builds.filter((b) => b.cost && !plans.includes(b)).length : 0;
+    const g = x.gossip ? gossip(p, l, s.seed, s.n) : undefined, plans = x.ledger ? projects(p, l) : [], later = x.ledger ? p.builds.filter((b) => b.cost && !plans.includes(b)).length : 0;
     const read = Object.keys(v.book).filter((id) => p.living!.reads.some((r) => r.id === id)).length;
     return `${only ? '' : who.map(personRow).join('')}${!on('counter') || who.includes(x.keeper) ? '' : `<p class="muted">${esc(x.out)}</p>`}
       ${g && on('counter') ? `<p class="pl-heard">👂 At the next table: “What ${esc(o.name(g.npc))} would love? ${nameThing(p, g.item).icon} ${esc(nameThing(p, g.item).name)}. You don't have that from me.”</p>` : ''}
@@ -89,6 +89,7 @@ export function openPlace(o: PlaceOptions): Sheet {
     room?.talkTo(talk ? last : null);
     if (talk) { room?.inset(0); talkBox(ui, o.said(), Boolean(talk.replies), say); return; }
     for (const q of o.play.run.learned?.splice(0) ?? []) { o.flash(lessonCard(p, q)); chime(); }
+    for (const q of o.play.run.errands?.splice(0) ?? []) if (q.over) { o.flash(questCard(p, q)); chime(); } else if (gotText(p, q)) { note = gotText(p, q); pickupBlip(); }
     if (room && !shown) { room.inset(0); stroll(); return; }
     const top = ui.querySelector('.hm-pane')?.scrollTop ?? 0;
     ui.innerHTML = `<div class="card home-card pl-card"><div class="shop-head"><h2>${esc(x.name)}</h2><div class="shop-pills"><span class="chip">${coins(v.coins)}</span></div></div><p class="muted pl-about">${esc(x.about)}</p>
@@ -98,7 +99,7 @@ export function openPlace(o: PlaceOptions): Sheet {
     const on = (id: string, f: () => void) => ui.querySelector(`#${CSS.escape(id)}`)?.addEventListener('click', keepFocus(() => { f(); if (alive) render(); }));
     for (const id of who) on(`tk-${id}`, () => speak(id));
     on('pl-back', () => { shown = null; note = ''; });
-    for (const m of x.menu ?? []) on(`mn-${m.id}`, () => { if (act.order(m.id)) { note = `${m.icon} ${esc(m.text)}`; room?.serve(m.cup ? 'espresso' : m.gives ? Object.keys(m.gives)[0] : { cinnamon: 'bun', hot_roll: 'loaf', mead: 'jam' }[m.id]); pickupBlip(); } });
+    for (const m of x.menu ?? []) on(`mn-${m.id}`, () => { if (act.order(m.id)) { note = `${m.icon} ${esc(m.text)}`; room?.serve(m.cup ? 'espresso' : m.gives ? Object.keys(m.gives)[0] : { cinnamon: 'bun', hot_roll: 'loaf', mead: 'jam', smoke_plate: 'smoked_mackerel' }[m.id]); pickupBlip(); } });
     for (const t of p.living!.treats) on(`tr-${t.id}`, () => { if (act.treat(t.id)) { note = `${t.icon} ${esc(t.name)}: tomorrow. Noora has already told four people.`; o.flash(`<div class="ray"></div><div class="big">${t.icon}</div><small>Tomorrow</small><b>${esc(t.name)}</b><span>For everybody, from you.</span>`); chime(); } });
     on('pl-read', () => { page = act.read(); pageTurn(); });
     for (const b of p.builds) for (const what of ['things', 'coins'] as const) on(`${what === 'things' ? 'gt' : 'gc'}-${b.id}`, () => {

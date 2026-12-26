@@ -650,7 +650,7 @@
    "icon": "🪂",
    "teacher": "albin_birds",
    "move": true,
-   "how": "",
+   "how": "Glide. Every second in the air counts.",
    "levels": [
     {
      "gives": "Hold jump in the air to glide on your coat",
@@ -665,6 +665,37 @@
        "value": 1
       }
      ]
+    },
+    {
+     "gives": "You sink a third slower, and glide a little faster",
+     "practice": 60,
+     "hearts": 3,
+     "lesson": "learn_glide_2",
+     "effects": [
+      {
+       "stat": "glideFall",
+       "op": "mul",
+       "value": 0.67
+      },
+      {
+       "stat": "glideSpeed",
+       "op": "mul",
+       "value": 1.12
+      }
+     ]
+    },
+    {
+     "gives": "Over the roofs, warm air lifts you while you glide",
+     "practice": 130,
+     "hearts": 5,
+     "lesson": "learn_glide_3",
+     "effects": [
+      {
+       "stat": "thermals",
+       "op": "flag",
+       "value": 1
+      }
+     ]
     }
    ]
   },
@@ -674,7 +705,7 @@
    "icon": "⏫",
    "teacher": "lumi_tinker",
    "move": true,
-   "how": "",
+   "how": "Jump again in the air, and kick off walls.",
    "levels": [
     {
      "gives": "Jump once more in the air, and kick off walls",
@@ -694,6 +725,32 @@
        "value": 1
       }
      ]
+    },
+    {
+     "gives": "You jump higher: the first time, and the second",
+     "practice": 60,
+     "hearts": 4,
+     "lesson": "learn_leap_2",
+     "effects": [
+      {
+       "stat": "jump",
+       "op": "mul",
+       "value": 1.12
+      }
+     ]
+    },
+    {
+     "gives": "A third jump before you land",
+     "practice": 130,
+     "hearts": 6,
+     "lesson": "learn_leap_3",
+     "effects": [
+      {
+       "stat": "airJumps",
+       "op": "flag",
+       "value": 2
+      }
+     ]
     }
    ]
   },
@@ -703,7 +760,7 @@
    "icon": "💨",
    "teacher": "old_bram",
    "move": true,
-   "how": "",
+   "how": "Dash, on the ground or in the air.",
    "levels": [
     {
      "gives": "A burst of speed",
@@ -718,6 +775,294 @@
        "value": 1
       }
      ]
+    },
+    {
+     "gives": "Dash twice before you land",
+     "practice": 60,
+     "hearts": 5,
+     "lesson": "learn_dash_2",
+     "effects": [
+      {
+       "stat": "dashes",
+       "op": "flag",
+       "value": 2
+      }
+     ]
+    },
+    {
+     "gives": "A kick off a wall gives you your dashes back, and you dash further",
+     "practice": 130,
+     "hearts": 7,
+     "lesson": "learn_dash_3",
+     "effects": [
+      {
+       "stat": "tailspin",
+       "op": "flag",
+       "value": 1
+      },
+      {
+       "stat": "dashMul",
+       "op": "mul",
+       "value": 1.15
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "line",
+   "name": "The long line",
+   "icon": "🪝",
+   "teacher": "juho_net",
+   "move": true,
+   "how": "Swing on the Hook, on roofs and lamps.",
+   "levels": [
+    {
+     "gives": "The Hook reaches a quarter further",
+     "practice": 0,
+     "hearts": 1,
+     "lesson": "learn_line_1",
+     "day": 6,
+     "need": [
+      "fish",
+      1
+     ],
+     "effects": [
+      {
+       "stat": "hookReach",
+       "op": "mul",
+       "value": 1.25
+      },
+      {
+       "stat": "hookPull",
+       "op": "mul",
+       "value": 1.25
+      }
+     ]
+    },
+    {
+     "gives": "You throw mail much further, and quicker",
+     "practice": 40,
+     "hearts": 3,
+     "lesson": "learn_line_2",
+     "effects": [
+      {
+       "stat": "throwRange",
+       "op": "mul",
+       "value": 1.35
+      },
+      {
+       "stat": "chargeRate",
+       "op": "mul",
+       "value": 1.25
+      }
+     ]
+    },
+    {
+     "gives": "You keep more of your speed when you let go, and can hook mail out of the air",
+     "practice": 100,
+     "hearts": 5,
+     "lesson": "learn_line_3",
+     "effects": [
+      {
+       "stat": "hookKeep",
+       "op": "mul",
+       "value": 1.3
+      },
+      {
+       "stat": "hookAir",
+       "op": "flag",
+       "value": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sled",
+   "name": "Sledding",
+   "icon": "🛷",
+   "teacher": "matti_sled",
+   "move": true,
+   "how": "Go by sled. Every second counts, uphill as well.",
+   "levels": [
+    {
+     "gives": "Your sled is a quarter faster",
+     "practice": 0,
+     "hearts": 1,
+     "lesson": "learn_sled_1",
+     "day": 6,
+     "effects": [
+      {
+       "stat": "sledMul",
+       "op": "mul",
+       "value": 1.25
+      }
+     ]
+    },
+    {
+     "gives": "Cobbles are as fast as snow",
+     "practice": 80,
+     "hearts": 3,
+     "lesson": "learn_sled_2",
+     "effects": [
+      {
+       "stat": "sledAnywhere",
+       "op": "flag",
+       "value": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "wind",
+   "name": "Riding the wind",
+   "icon": "🌬️",
+   "teacher": "arvo_weather",
+   "move": true,
+   "how": "Let the wind carry you upwards while you glide.",
+   "levels": [
+    {
+     "gives": "Glide into the wind over the canal, on the Hill or on the Cliffs, and it carries you up",
+     "practice": 0,
+     "hearts": 2,
+     "lesson": "learn_wind_1",
+     "day": 10,
+     "need": [
+      "glide",
+      1
+     ],
+     "effects": [
+      {
+       "stat": "canGust",
+       "op": "flag",
+       "value": 1
+      }
+     ]
+    },
+    {
+     "gives": "On rainy and stormy days you glide a third faster, and hardly sink",
+     "practice": 30,
+     "hearts": 4,
+     "lesson": "learn_wind_2",
+     "rough": [
+      {
+       "stat": "glideSpeed",
+       "op": "mul",
+       "value": 1.33
+      },
+      {
+       "stat": "glideFall",
+       "op": "mul",
+       "value": 0.5
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "trade",
+   "name": "Tricks of the trade",
+   "icon": "📯",
+   "teacher": "marta_post",
+   "move": true,
+   "how": "Hand over mail as you dash by.",
+   "levels": [
+    {
+     "gives": "Dash past somebody, and they take their mail out of your hands",
+     "practice": 0,
+     "hearts": 2,
+     "lesson": "learn_trade_1",
+     "day": 12,
+     "need": [
+      "dash",
+      1
+     ],
+     "effects": [
+      {
+       "stat": "swoop",
+       "op": "flag",
+       "value": 1
+      }
+     ]
+    },
+    {
+     "gives": "The old short cuts, from tomorrow on: a plank over the canal, and steps up the Hill and the Cliffs",
+     "practice": 36,
+     "hearts": 4,
+     "lesson": "learn_trade_2",
+     "paths": [
+      "bram_plank",
+      "kaisu_steps",
+      "aarne_ladder"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "tide",
+   "name": "The tide",
+   "icon": "🌊",
+   "teacher": "brynja_ferry",
+   "how": "Make things for the water with Brynja.",
+   "levels": [
+    {
+     "gives": "When the water goes out, and what it leaves: a tide table to make",
+     "practice": 0,
+     "hearts": 0,
+     "lesson": "learn_tide_1"
+    },
+    {
+     "gives": "The way in between the rocks, and a clock for the tide",
+     "practice": 30,
+     "hearts": 1,
+     "lesson": "learn_tide_2",
+     "perks": {
+      "finds": 2
+     }
+    }
+   ]
+  },
+  {
+   "id": "light",
+   "name": "Lamps and lenses",
+   "icon": "🔦",
+   "teacher": "ilse_keeper",
+   "how": "Make lanterns, and keep your thumbs off the glass.",
+   "levels": [
+    {
+     "gives": "How a small lamp shines a long way: a storm lantern to make",
+     "practice": 0,
+     "hearts": 0,
+     "lesson": "learn_light_1"
+    },
+    {
+     "gives": "What a light says by going out, and a ring of glass for the fireflies",
+     "practice": 30,
+     "hearts": 1,
+     "lesson": "learn_light_2"
+    }
+   ]
+  },
+  {
+   "id": "stars",
+   "name": "The stars",
+   "icon": "⭐",
+   "teacher": "pia_school",
+   "how": "Draw the sky with Pia, and make things that turn like it.",
+   "levels": [
+    {
+     "gives": "How to find north by night, and a star chart to make",
+     "practice": 0,
+     "hearts": 0,
+     "lesson": "learn_stars_1"
+    },
+    {
+     "gives": "How old the light is, and a sky that you can turn",
+     "practice": 30,
+     "hearts": 1,
+     "lesson": "learn_stars_2"
     }
    ]
   }
@@ -1990,6 +2335,51 @@
    "id": "dye",
    "npc": "ning_drum",
    "price": 9
+  },
+  {
+   "id": "twine",
+   "npc": "juho_net",
+   "price": 5
+  },
+  {
+   "id": "juniper",
+   "npc": "matti_sled",
+   "price": 4
+  },
+  {
+   "id": "paper",
+   "npc": "marta_post",
+   "price": 5
+  },
+  {
+   "id": "salt",
+   "npc": "odd_smoke",
+   "price": 4
+  },
+  {
+   "id": "rope",
+   "npc": "brynja_ferry",
+   "price": 17
+  },
+  {
+   "id": "plank",
+   "npc": "gunnar_boards",
+   "price": 8
+  },
+  {
+   "id": "twine",
+   "npc": "sune_nets",
+   "price": 5
+  },
+  {
+   "id": "candle",
+   "npc": "tuva_lamps",
+   "price": 10
+  },
+  {
+   "id": "paper",
+   "npc": "pia_school",
+   "price": 5
   }
  ],
  "folk": {
@@ -2239,20 +2629,16 @@
   },
   "juho_net": {
    "likes": [
-    "driftwood",
-    "crab",
-    "coin",
-    "sea_glass",
     "twine",
-    "smoked_herring"
+    "rolls",
+    "coffee",
+    "cork_float"
    ],
    "loves": [
-    "pike",
-    "potato_bread",
-    "garfish",
-    "ship_bottle"
+    "fish_pie",
+    "net_bag"
    ],
-   "birthday": 22
+   "birthday": 13
   },
   "rasmus_clerk": {
    "likes": [
@@ -2442,6 +2828,142 @@
    ],
    "birthday": 35,
    "far": "Chinatown"
+  },
+  "matti_sled": {
+   "likes": [
+    "plank",
+    "juniper",
+    "rolls",
+    "apple"
+   ],
+   "loves": [
+    "honey_cake",
+    "hat"
+   ],
+   "birthday": 22,
+   "far": "the Hill"
+  },
+  "marta_post": {
+   "likes": [
+    "paper",
+    "green_tea",
+    "jasmine",
+    "ink"
+   ],
+   "loves": [
+    "oolong",
+    "honey_drops"
+   ],
+   "birthday": 27,
+   "far": "Chinatown"
+  },
+  "brynja_ferry": {
+   "likes": [
+    "rope",
+    "coffee",
+    "rye_loaf"
+   ],
+   "loves": [
+    "tar",
+    "mittens",
+    "fish_soup"
+   ],
+   "birthday": 7,
+   "far": "the Skerries"
+  },
+  "sune_nets": {
+   "likes": [
+    "twine",
+    "herring",
+    "black_tea"
+   ],
+   "loves": [
+    "net_bag",
+    "honey_cake"
+   ],
+   "birthday": 36,
+   "far": "the Skerries"
+  },
+  "ilse_keeper": {
+   "likes": [
+    "felt",
+    "lavender_tea",
+    "candle"
+   ],
+   "loves": [
+    "lavender",
+    "glass_bell",
+    "oolong"
+   ],
+   "birthday": 37,
+   "far": "the Skerries"
+  },
+  "aava_chapel": {
+   "likes": [
+    "flower",
+    "mint_tea",
+    "candle"
+   ],
+   "loves": [
+    "wind_chime",
+    "sweet_peas"
+   ],
+   "birthday": 38,
+   "far": "the Skerries"
+  },
+  "odd_smoke": {
+   "likes": [
+    "juniper",
+    "salt",
+    "cod"
+   ],
+   "loves": [
+    "potato_bread",
+    "strawberry_jam",
+    "salmon"
+   ],
+   "birthday": 39,
+   "far": "the Skerries"
+  },
+  "pia_school": {
+   "likes": [
+    "paper",
+    "apple",
+    "ink"
+   ],
+   "loves": [
+    "kite",
+    "postcard",
+    "sea_picture"
+   ],
+   "birthday": 40,
+   "far": "the Skerries"
+  },
+  "gunnar_boards": {
+   "likes": [
+    "plank",
+    "coffee",
+    "rye_loaf"
+   ],
+   "loves": [
+    "toy_boat",
+    "fish_pie"
+   ],
+   "birthday": 41,
+   "far": "the Skerries"
+  },
+  "tuva_lamps": {
+   "likes": [
+    "candle",
+    "rolls",
+    "radish"
+   ],
+   "loves": [
+    "paper_lantern",
+    "berry_tart"
+   ],
+   "birthday": 42,
+   "far": "the Skerries"
   }
  },
  "events": [
@@ -3285,6 +3807,86 @@
    "item": "flower",
    "n": 4,
    "text": "They won't last till evening. That's rather the point of them."
+  },
+  {
+   "id": "brynja_tar",
+   "npc": "brynja_ferry",
+   "item": "tar",
+   "n": 2,
+   "level": [
+    "boats",
+    1
+   ],
+   "text": "She's opening at the seams again. The boat."
+  },
+  {
+   "id": "sune_twine",
+   "npc": "sune_nets",
+   "item": "twine",
+   "n": 3,
+   "level": [
+    "make",
+    1
+   ],
+   "text": "Hm. I've not run out. I'm nearly not run out."
+  },
+  {
+   "id": "ilse_tea",
+   "npc": "ilse_keeper",
+   "item": "lavender_tea",
+   "n": 1,
+   "level": [
+    "brew",
+    3
+   ],
+   "text": "To sleep. By day. One has to do it some time."
+  },
+  {
+   "id": "aava_flower",
+   "npc": "aava_chapel",
+   "item": "flower",
+   "n": 3,
+   "text": "For the sill. Nothing grows here but lichen, and it doesn't like to be picked."
+  },
+  {
+   "id": "odd_jam",
+   "npc": "odd_smoke",
+   "item": "strawberry_jam",
+   "n": 1,
+   "level": [
+    "garden",
+    1
+   ],
+   "text": "With HERRING! Don't look at me like that! TRY it!"
+  },
+  {
+   "id": "pia_shell",
+   "npc": "pia_school",
+   "item": "shell",
+   "n": 5,
+   "text": "One each. They have to be different, and they have to be the *same*. It's for sums."
+  },
+  {
+   "id": "gunnar_plank",
+   "npc": "gunnar_boards",
+   "item": "plank",
+   "n": 3,
+   "level": [
+    "make",
+    1
+   ],
+   "text": "Board two hundred and six. It's thinking about it."
+  },
+  {
+   "id": "tuva_candle",
+   "npc": "tuva_lamps",
+   "item": "candle",
+   "n": 2,
+   "level": [
+    "make",
+    1
+   ],
+   "text": "For when the wind takes number eleven. It's *always* eleven!"
   }
  ],
  "mail": [
@@ -4044,6 +4646,54 @@
    ]
   },
   {
+   "id": "skerries",
+   "name": "From the Skerries",
+   "icon": "⛴️",
+   "reward": 500,
+   "items": [
+    {
+     "id": "souwester",
+     "hint": "For whoever brings the first bag of post."
+    },
+    {
+     "id": "spare_lens",
+     "hint": "Ilse has one light too many."
+    },
+    {
+     "id": "hand_bell",
+     "hint": "From the chapel, for something that took two people to carry."
+    },
+    {
+     "id": "star_picture",
+     "hint": "Something came of a question in Pia's school."
+    },
+    {
+     "id": "tide_table",
+     "hint": "Brynja knows when the water goes out."
+    },
+    {
+     "id": "tide_clock",
+     "hint": "It has one hand. The tide, level 2."
+    },
+    {
+     "id": "storm_lantern",
+     "hint": "Ilse on lamps. Mind your thumbs."
+    },
+    {
+     "id": "lens_ring",
+     "hint": "Lamps and lenses, level 2."
+    },
+    {
+     "id": "star_map",
+     "hint": "Pia begins with seven stars."
+    },
+    {
+     "id": "planisphere",
+     "hint": "The stars, level 2."
+    }
+   ]
+  },
+  {
    "id": "reads",
    "name": "Read at the school",
    "icon": "📖",
@@ -4176,6 +4826,10 @@
     {
      "id": "bandstand",
      "hint": "On Halla's list, in the post office."
+    },
+    {
+     "id": "ferry_line",
+     "hint": "There is a full shelf behind Halla's counter."
     }
    ]
   }
@@ -4300,12 +4954,30 @@
   "haddock": "Haddock",
   "ling": "Ling",
   "wolffish": "Wolffish",
-  "halibut": "Halibut"
+  "halibut": "Halibut",
+  "spiral": "A paper snake over a candle",
+  "flea": "A flea, much too big",
+  "skipstone": "A stone that skips",
+  "tackle": "Two pulleys, one rope",
+  "spinletter": "A letter with a spin",
+  "kicksled": "A kick-sled",
+  "stonesled": "A stone on a sled, and wet sand",
+  "cups": "Four cups in the wind",
+  "mailcrane": "The mail, waiting for the train",
+  "lanemap": "Every lane once",
+  "swing": "A cork on a string",
+  "tideglobe": "The moon, and two lumps of sea",
+  "leadmarks": "Two lamps, one on top of the other",
+  "lens": "A lens with the middle left out",
+  "flashes": "Two short, and nine seconds of nothing",
+  "plough": "The Plough, and the star that stays",
+  "lightway": "More than four hundred years of light"
  },
  "places": [
   {
    "id": "cafe",
    "name": "Noora's café",
+   "icon": "☕",
    "door": [
     14,
     0,
@@ -4355,6 +5027,7 @@
   {
    "id": "bakery",
    "name": "Aino's bakery",
+   "icon": "🥐",
    "door": [
     0,
     0,
@@ -4394,6 +5067,7 @@
   {
    "id": "post",
    "name": "The post office",
+   "icon": "📮",
    "door": [
     12.5,
     0,
@@ -4441,6 +5115,7 @@
   {
    "id": "clock",
    "name": "The clock tower",
+   "icon": "🕰️",
    "door": [
     0,
     0,
@@ -4466,6 +5141,7 @@
   {
    "id": "school",
    "name": "The school library",
+   "icon": "📚",
    "door": [
     -20.4,
     0,
@@ -4480,6 +5156,7 @@
   {
    "id": "honey",
    "name": "Elsa's honey kitchen",
+   "icon": "🍯",
    "door": [
     -29.4,
     0,
@@ -4511,6 +5188,93 @@
      }
     }
    ]
+  },
+  {
+   "id": "lamp_room",
+   "name": "The lamp room",
+   "icon": "🔦",
+   "door": [
+    28,
+    0,
+    182.2
+   ],
+   "keeper": "ilse_keeper",
+   "art": "lamp",
+   "out": "Ilse is out on the rock, looking at the sky. There is a sign: Do not touch.",
+   "about": "Everything is very clean, and there are eleven of you.",
+   "menu": [
+    {
+     "id": "lamp_watch",
+     "icon": "🔦",
+     "name": "A quarter of an hour at the lamp",
+     "price": 6,
+     "text": "You know what to look for in the dark now: more fireflies come tonight.",
+     "perks": {
+      "flies": 4
+     }
+    },
+    {
+     "id": "lamp_glass",
+     "icon": "💠",
+     "name": "Chips from an old lens",
+     "price": 9,
+     "text": "Three pieces, with round corners.",
+     "gives": {
+      "sea_glass": 3
+     }
+    }
+   ]
+  },
+  {
+   "id": "smokehouse",
+   "name": "Odd's smokehouse",
+   "icon": "🐟",
+   "door": [
+    -22,
+    0,
+    255
+   ],
+   "keeper": "odd_smoke",
+   "art": "smoke",
+   "out": "Odd is outside, telling somebody about it. The fire is small, and is to stay small.",
+   "about": "It is warm, and dark, and golden, and your coat will tell everybody where you were.",
+   "menu": [
+    {
+     "id": "smoke_plate",
+     "icon": "🍽️",
+     "name": "Whatever is ready, on a plate",
+     "price": 12,
+     "text": "You smell of it all day, and the fish have noticed. One more bite everywhere.",
+     "perks": {
+      "bites": 1
+     }
+    },
+    {
+     "id": "smoke_box",
+     "icon": "🐟",
+     "name": "One to take with you",
+     "price": 17,
+     "text": "A smoked herring, in yesterday's paper.",
+     "gives": {
+      "smoked_herring": 1
+     }
+    }
+   ]
+  },
+  {
+   "id": "island_school",
+   "name": "The island school",
+   "icon": "⭐",
+   "door": [
+    22,
+    0,
+    256
+   ],
+   "keeper": "pia_school",
+   "art": "school",
+   "out": "They are all out on the rocks, looking for something beginning with B.",
+   "about": "Four desks for five people, one stove, and a window with the whole sea in it.",
+   "reads": true
   }
  ],
  "chat": {
@@ -4603,6 +5367,61 @@
    "One, two, three and *you're here*! Four! You came in on the four, it's perfect!",
    "The neighbours asked me to play something quieter! So I played it further away!",
    "Listen to that gutter! Tak, tak, tiki-tak! It's better than my nephew!"
+  ],
+  "juho_net": [
+   "A hundred and sixty-one knots. Dad does a hundred and eighty. He says it isn't a race. He says it from the front.",
+   "Six knots undone, seven done. Don't work it out, it's worse than it sounds.",
+   "I timed the gulls. Four seconds from chip to gone."
+  ],
+  "matti_sled": [
+   "Second turn, there's a bump. Everybody says take it out. *Everybody* goes round twice for it.",
+   "Fast? Ha! That was me with the brakes on.",
+   "I've waxed the bench. Don't tell Tove. Just watch."
+  ],
+  "marta_post": [
+   "Two hundred and six steps to the top door. I've delivered to it eleven thousand times. They've never once had a stamp of their own.",
+   "You lean to the left. That's the bag. Swap shoulders at noon, or you'll walk in circles when you're seventy.",
+   "I still wake at five. I lie there and sort the birds."
+  ],
+  "brynja_ferry": [
+   "Wind's going round. Don't ask me where. It hasn't told *me*.",
+   "Feet dry? Good. That's the whole job.",
+   "A seal's been sitting in my boat. He looked at me as if I was late."
+  ],
+  "sune_nets": [
+   "Hm. You again. …Sit, if you like. I'm not using the box.",
+   "I know every hole in this net. I've mended them all twice. We're on speaking terms.",
+   "The kettle's on by the bell. Hm. It's a good bell."
+  ],
+  "ilse_keeper": [
+   "One moon, one lamp, one keeper. I've checked twice.",
+   "A ship said good night to me yesterday. Two short, one long. I was quite red in the face.",
+   "There's a gull on the rail who thinks it's *his* lamp. We take turns."
+  ],
+  "aava_chapel": [
+   "Listen. …No, it's gone. You'd have liked it.",
+   "Somebody has left one shoe in the front row. I've put it straight.",
+   "When the wind's in the east, the bell hums before I touch it. I say good morning to it."
+  ],
+  "odd_smoke": [
+   "COME IN! Mind the door! Mind the FISH! Mind the other door!",
+   "I've hugged the ferry-woman! Once! I got a splash of tar for it! WORTH IT!",
+   "My hat's been smoked! It's a very good hat now! You could keep it for a YEAR!"
+  ],
+  "pia_school": [
+   "Who can tell me what our visitor has got on their shoes? Seaweed! Which kind? Anybody?",
+   "Nils has asked why the sea is salty but the rain isn't. It took us until lunch. It was a *lovely* morning.",
+   "I found a word yesterday that I've never used. I'm saving it for Thursday."
+  ],
+  "gunnar_boards": [
+   "There's four hundred and twelve boards out here. I know which one you came over.",
+   "Measured it twice. It was the same both times. That's a good day.",
+   "Bruno's my nephew. He'd carry the whole chapel, if you asked. Don't ask."
+  ],
+  "tuva_lamps": [
+   "Can't stop! Nineteen lamps! …All right. *One* minute. Walk with me.",
+   "I lit one with my eyes shut. The lamp's all right. We don't talk about the sleeve.",
+   "You know what's under a lamp post? The best bit of the evening."
   ]
  },
  "reads": [
@@ -4760,6 +5579,14 @@
    "icon": "🗼",
    "far": "the Lighthouse Cliffs",
    "walk": true
+  },
+  {
+   "id": "skerries",
+   "name": "The Skerries",
+   "icon": "⛴️",
+   "far": "the Skerries",
+   "behind": "ferry_line",
+   "about": "Over the water with Brynja."
   }
  ],
  "waters": [
@@ -5094,6 +5921,260 @@
    "perks": {
     "supper": 20
    }
+  }
+ ],
+ "quests": [
+  {
+   "id": "ferry",
+   "name": "A boat to the Skerries",
+   "icon": "⛴️",
+   "day": 6,
+   "done": "The ferry sails tomorrow morning, from every bus stop.",
+   "steps": [
+    {
+     "with": "halla_post",
+     "text": "Halla's full shelf",
+     "how": "There is a shelf of post behind Halla's counter that never gets any emptier. Ask her about it."
+    },
+    {
+     "with": "ole_boats",
+     "text": "The boat in Ole's shed",
+     "how": "Halla has mentioned it. Go and see Ole."
+    },
+    {
+     "with": "ole_boats",
+     "text": "Planks and tar for the ferry",
+     "how": "Ole sells planks. Tar is made of bark, once he has shown you how.",
+     "needs": {
+      "plank": 4,
+      "tar": 2
+     },
+     "coins": 40
+    },
+    {
+     "with": "henrik_ropes",
+     "text": "A rope for the landing",
+     "how": "Henrik splices it, out of three. He sells them, too, and he can show you how to make them.",
+     "needs": {
+      "rope": 3
+     },
+     "coins": 40
+    },
+    {
+     "with": "arvo_weather",
+     "text": "When to cross",
+     "how": "Arvo has it written down. He will have had it written down for some time."
+    },
+    {
+     "with": "halla_post",
+     "text": "Everything in order",
+     "how": "Take it all back to Halla.",
+     "coins": 80,
+     "lays": "ferry_line"
+    }
+   ]
+  },
+  {
+   "id": "bag",
+   "name": "The first bag",
+   "icon": "✉️",
+   "after": {
+    "quest": "ferry",
+    "built": "ferry_line"
+   },
+   "done": "The Skerries have their post again.",
+   "steps": [
+    {
+     "with": "brynja_ferry",
+     "text": "The first crossing",
+     "how": "Get on at any bus stop: ⛴️ The Skerries. Brynja is at the landing."
+    },
+    {
+     "with": "sune_nets",
+     "text": "A letter for Sune",
+     "how": "On the net rock, to the west. It has been two years."
+    },
+    {
+     "with": "gunnar_boards",
+     "text": "A parcel for Gunnar",
+     "how": "Beside the chapel, on the boards. It is heavy."
+    },
+    {
+     "with": "aava_chapel",
+     "text": "A letter for Aava",
+     "how": "In front of the chapel. It has a black edge."
+    },
+    {
+     "with": "brynja_ferry",
+     "text": "Back to Brynja",
+     "how": "She wants to know how it went. She will say that she doesn't.",
+     "coins": 90,
+     "gives": {
+      "souwester": 1
+     }
+    }
+   ]
+  },
+  {
+   "id": "lamp",
+   "name": "The glass",
+   "icon": "🔦",
+   "after": {
+    "quest": "bag"
+   },
+   "done": "The lamp can be seen from thirty kilometres again.",
+   "steps": [
+    {
+     "with": "ilse_keeper",
+     "text": "Ilse's lamp is dim",
+     "how": "She won't say so. She keeps the lamp on the eastern skerry."
+    },
+    {
+     "with": "ilse_keeper",
+     "text": "Felt for the lens",
+     "how": "Kaisu can show you how to make it out of wool.",
+     "needs": {
+      "felt": 2
+     },
+     "coins": 60
+    },
+    {
+     "with": "tuva_lamps",
+     "text": "Tell Tuva that the glass is clean",
+     "how": "The lamplighter, east of the chapel. She will know what it means."
+    },
+    {
+     "with": "ilse_keeper",
+     "text": "What Tuva said",
+     "how": "Ilse is not waiting on the stairs.",
+     "gives": {
+      "spare_lens": 1
+     },
+     "hearts": {
+      "tuva_lamps": 60
+     }
+    }
+   ]
+  },
+  {
+   "id": "bell",
+   "name": "The bell",
+   "icon": "🔔",
+   "after": {
+    "quest": "bag"
+   },
+   "done": "It rings at ten, and everybody's kettle goes on.",
+   "steps": [
+    {
+     "with": "aava_chapel",
+     "text": "The bell that nobody hears",
+     "how": "Ask Aava, in front of the chapel."
+    },
+    {
+     "with": "gunnar_boards",
+     "text": "Rope for the bell",
+     "how": "Take it to Gunnar. It is his beam.",
+     "needs": {
+      "rope": 2
+     },
+     "coins": 30
+    },
+    {
+     "with": "gunnar_boards",
+     "text": "A new beam",
+     "how": "Four planks, laid together.",
+     "needs": {
+      "plank": 4
+     },
+     "coins": 50
+    },
+    {
+     "with": "aava_chapel",
+     "text": "Aava can pull",
+     "how": "Go and tell her.",
+     "gives": {
+      "hand_bell": 1
+     },
+     "hearts": {
+      "gunnar_boards": 40,
+      "sune_nets": 40
+     }
+    }
+   ]
+  },
+  {
+   "id": "smoke",
+   "name": "Odd's fire",
+   "icon": "🐟",
+   "after": {
+    "quest": "bag"
+   },
+   "done": "There is smoke over the big island again, the good kind.",
+   "steps": [
+    {
+     "with": "odd_smoke",
+     "text": "Odd has no juniper",
+     "how": "The smokehouse, on the big island in the south. You can hear him from the bridge."
+    },
+    {
+     "with": "odd_smoke",
+     "text": "Juniper and salt for Odd",
+     "how": "Juniper lies about in town. Greta sells salt.",
+     "needs": {
+      "juniper": 4,
+      "salt": 2
+     },
+     "coins": 60,
+     "gives": {
+      "smoked_mackerel": 2,
+      "smoked_herring": 2
+     }
+    }
+   ]
+  },
+  {
+   "id": "school",
+   "name": "Night school",
+   "icon": "⭐",
+   "after": {
+    "quest": "lamp"
+   },
+   "done": "Five children have seen all of it, for one minute.",
+   "steps": [
+    {
+     "with": "pia_school",
+     "text": "A question from the school",
+     "how": "Pia's school is on the big island in the south."
+    },
+    {
+     "with": "pia_school",
+     "text": "Paper and paint for the school",
+     "how": "Six sheets, and one pot of a light colour.",
+     "needs": {
+      "paper": 6,
+      "paint": 1
+     },
+     "coins": 60
+    },
+    {
+     "with": "ilse_keeper",
+     "text": "Ask Ilse about the roof",
+     "how": "Somebody has to. Pia thinks that it should be you."
+    },
+    {
+     "with": "pia_school",
+     "text": "What the children saw",
+     "how": "They went up last night.",
+     "later": true,
+     "coins": 80,
+     "gives": {
+      "star_picture": 1
+     },
+     "hearts": {
+      "ilse_keeper": 60
+     }
+    }
+   ]
   }
  ]
 }

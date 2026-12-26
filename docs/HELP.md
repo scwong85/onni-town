@@ -1051,15 +1051,23 @@ More couriers bring more mail: about one more parcel waits at a time for each. T
 | Knots | Henrik, on the Lighthouse Cliffs | Tie, make things out of rope | Rope, a net bag, a hammock |
 | Sea angling | Rolf, at Fog Point | Fish from the pier there | Five sea fish |
 | Drums | Ning, in Chinatown | Play together | Drums, clappers, a lion's head |
-| Gliding, the second jump, the dash | Albin, Lumi, Bram | – | One lesson each, after a few days and a heart or more |
+| Gliding, the second jump, the dash | Albin, Lumi, Bram | Do them | Three lessons each: slower falls and warm air over the roofs; a higher and then a third jump; two dashes, and a fresh one after a kick off a wall |
+| The long line | Juho, by the nets | Swing on the Hook | A longer Hook, mail thrown further, and more speed when you let go |
+| Sledding | Matti, on the Hill | Sled | A faster sled, and then dry streets as well |
+| Riding the wind | Arvo, once you can glide | Glide in the wind | Three places where the wind lifts you, more of it in rain |
+| Tricks of the trade | Mei, in Chinatown, once you can dash | Hand over mail as you dash by | Handing over without stopping, and three short cuts |
+| The tide | Brynja, on the Skerries | Make things for the water | A tide table, a tide clock |
+| Lamps and lenses | Ilse, on the Skerries | Make lanterns | A storm lantern, a ring of glass |
+| The stars | Pia, on the Skerries | Draw the sky | A star chart, a sky that turns |
 
 At level 5 you choose one of two ways, and keep it. A lesson has a question in it. No answer is a mistake; a good one is a little practice extra.
 
-- **Fishing**: stand still at the canal and throw the Hook in; pull when the float goes under. A small thing comes straight out. A fish has to be brought in: **hold** Space (A, or the button) while it rests, **let go** while it runs. If the line goes red it snaps. The reeds, the bridge and the harbour mouth have different fish, by day, at dusk, at night and in rain, and only so many bite in one place each day.
+- **Fishing**: stand still at the canal and throw the Hook in; one button does all of it, the one that throws the Hook, and the screen shows which. Press it when the fish tugs. A small thing comes straight out. A fish has to be brought in: **hold** to pull while it rests, **let go** while it swims. The banner turns green (✔) when you are right and red (✖) when you are not, and the metres show whether it is coming in. If the line goes red it snaps. The reeds, the bridge and the harbour mouth have different fish, by day, at dusk, at night and in rain, and only so many bite in one place each day.
 - **At home** (the door left of the post office): *Stove* bakes and makes coffee and tea. Take the water off while the marker is in the green, then pour in time. *Crate*: what you put in goes with the night boat, and the coins are there in the morning. The first three of a kind bring the full price, the rest half. *Room*, *Bench*, *Table* and *Desk* are for your things, for making, for supper and for letters.
 - **The bench** has six drawers. *Tools and wear* are made once and work every day. *For the day*: press Use (at the bench or in the notebook), one of each a day, and it works until tonight. *For the room*: each thing makes it a little cosier, and a cosy room makes suppers count for more. A padlock says whose lessons bring the rest.
-- **Houses**: stand on the step of the café, the bakery, the post office, the clock tower, the school or Elsa's and press Interact. Inside you walk about: keys, left stick, or tap where you want to go. Next to a person, the counter, the shelves, the list or the board, Interact (A, or the button) opens just that; the door, or *Go out*, lets you out. A parcel in your hand is handed over first. Visitors from other districts sit in the café on their weekday; on other days they are at home.
-- **The post bus**: Interact at any stop for the timetable. It says who lives where and who has something to show you (🎓). A ride is free. The Hill and the Cliffs are reached on foot from town, the Island either way. The Skerries are not open in Town life.
+- **Houses**: one that you can go into has a sign, a mat and a ring of light at its step, and an icon on the map. **Your own home** has a teal sign with a house on it. Stand on the step and press Interact: the café, the bakery, the post office, the clock tower, the school, Elsa's, and three more on the Skerries. Inside you walk about: keys, left stick, or tap where you want to go. Next to a person, the counter, the shelves, the list or the board, Interact (A, or the button) opens just that; the door, or *Go out*, lets you out. A parcel in your hand is handed over first. Visitors from other districts sit in the café on their weekday; on other days they are at home.
+- **The post bus**: Interact at any stop for the timetable. It says who lives where and who has something to show you (🎓). A ride is free. The Hill and the Cliffs are reached on foot from town, the Island either way. The Skerries are in it once a ferry sails (see *Errands*).
+- **Errands**: some things take several visits, and now and then something you bring. The notebook (*Today → Errands*) says who is next and what is still missing. There is no hurry. The first is with Halla, **from day 6**: it opens **the Skerries**, where eight people live, three of them teach, and five more errands begin.
 - **A game in time** (milking, rowing, drums): press when the mark meets the ring. Drums play something first, and you play it back.
 - **A parcel for further away** comes each morning from post level 2, and pays more than twice as much.
 - **The town's list** hangs in the post office: ten things to build. Give materials and coins in bits. What is complete stands the next morning, and is of use to you every day.
@@ -1151,7 +1159,7 @@ npm run balance        # bot-driven balance reports into docs/balance/
 5. Solo is the host code with zero guests: one code path.
 6. Saves carry a version; any schema change needs a migration in `save/migrate.ts`.
 7. Keep `CREDITS.md` current for every asset.
-8. One milestone per session. Plan first, get it reviewed, then implement. No new feature until the current milestone's *Done when* passes. End with tests (the rule also says a deploy; publishing on merge is switched off for now). Read `CHANGELOG.md` at the start of a session and update it at the end.
+8. One milestone per session. Plan first, get it reviewed, then implement. No new feature until the current milestone's *Done when* passes. End with tests and a deploy (every merge to `main` publishes). Read `CHANGELOG.md` at the start of a session and update it at the end.
 
 **Data flow of a tick**: `loop.ts` fixed-steps the sim. Input → `InputFrame` → `sim/world.ts` (`step`) → state. `render/` reads the state each frame and interpolates. In co-op the host steps the sim and broadcasts snapshots; guests predict their own courier and reconcile.
 
@@ -1196,7 +1204,7 @@ npm run balance        # bot-driven balance reports into docs/balance/
 - **Unit tests** (`npm test`): per-milestone files (`tests/m*-*.test.ts`) plus architecture, save, net and parcel tests. They run the real sim headless with *bots* (`tests/bots.ts`).
 - **E2E smoke** (`npm run test:e2e`): Playwright drives a real browser against a build with `VITE_E2E=1`, which exposes the `__onni` test hook.
 - **Balance** (`npm run balance`, not in CI): bot-driven *paced* and *round* bots play whole rounds per courier and ascension level and write `docs/balance/report.md`. Use it after any number change. See `docs/plans/balancing.md` for what "balanced" means.
-- **CI and deploy** (`.github/workflows/deploy.yml`): every pull request runs typecheck, unit tests, a production build and the browser suite, which is split over three machines. A merge to `main` runs nothing: publishing to GitHub Pages on merge is off on purpose. A manual run of the workflow on `main` still publishes. A change that touches only Markdown files skips the checks.
+- **CI and deploy** (`.github/workflows/deploy.yml`): every pull request runs typecheck, unit tests, a production build and the browser suite, which is split over three machines. A merge to `main` builds the game and publishes it to GitHub Pages; so does a manual run on `main`. A change that touches only Markdown files skips the checks.
 - **A milestone is done when**: its *Done when* passes, tests are added and the CHANGELOG is updated.
 
 ## 20. Art pipeline

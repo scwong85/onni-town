@@ -1804,7 +1804,7 @@ describe('M17 rounds', () => {
     await page.waitForSelector('#title');
     expect(await page.isVisible('#fresh-notice')).toBe(true);
     expect(await page.isVisible('#invite-btn')).toBe(false);
-    expect(await page.evaluate(() => (window as any).__onni.save())).toMatchObject({ version: 35, name: 'Onni', rank: 1, coins: 0 }); // M30: friendship is not kept
+    expect(await page.evaluate(() => (window as any).__onni.save())).toMatchObject({ version: 36, name: 'Onni', rank: 1, coins: 0 }); // M30: friendship is not kept
     await snap(page, '110-title');
     await page.click('#new-run');
     await page.click('#courier-ronja');
@@ -2891,7 +2891,7 @@ describe('UX: courier select, the Tomorrow dialog, the shop, the wardrobe', () =
     expect(await page.getAttribute('#wear-hat_beret', 'aria-pressed')).toBe('true');
     expect(await page.getAttribute('#wear-hat_sailor', 'aria-pressed')).toBe('false');
     const saved = await page.evaluate(() => (window as any).__onni.save());
-    expect(saved.version).toBe(35);
+    expect(saved.version).toBe(36);
     expect(saved.cosmetics.equipped).toEqual({ hat: 'hat_beret' });
     expect(saved.pets.coats).toEqual({});
     await snap(page, '118-wardrobe');
@@ -3024,7 +3024,7 @@ describe('M24 climb rewards', () => {
     expect(await page.textContent('#end-seals')).toContain('Tailwind');
     await snap(page, '200-climb-round-end');
     const s = await page.evaluate(() => (window as any).__onni.save());
-    expect(s.version).toBe(35);
+    expect(s.version).toBe(36);
     expect(s.meta.stampSeals.tailwind).toBe(5);
     expect(s.meta.roundLog[0].badges.length).toBeGreaterThan(0);
     await page.click('#end-title-btn');
@@ -3262,7 +3262,7 @@ describe('A5 the Commissions board', () => {
     await page.reload();
     await page.waitForFunction(() => (window as any).__onni);
     const s = await page.evaluate(() => (window as any).__onni.save());
-    expect(s.version).toBe(35);
+    expect(s.version).toBe(36);
     expect(s.meta.commissions).toEqual([]);
     // Mark one done (v15 shape) and reload.
     await page.evaluate(() => { const v = JSON.parse(localStorage.getItem('onni.save')!); v.version = 15; v.meta.commissions = ['close_call']; localStorage.setItem('onni.save', JSON.stringify(v)); });
@@ -4017,7 +4017,7 @@ describe('Story mode (framework)', () => {
     expect(await page.evaluate(() => (window as any).__onni.save().story.ronja.past)).toHaveLength(5);
     expect(errors).toEqual([]);
     await page.close();
-  }, 900_000);
+  }, 1_500_000); // (Fourteen and a half minutes on a good day of the CI machine, a fifth more on a bad one.)
   const PART_1 = ['asked', 'answered', 'm_day', 'stopped', 'full', 'why', 'kept', 'saved', 'owned', 'juho_safe', 'm_child', 'maja', 'deal', 'address'];
   /** The morning of a later day, from a save written by hand. */
   const atDay = async (page: Page, at: { n: number; day: string; past: string[]; facts: string[]; choices: Record<string, string> }) => {
@@ -4169,10 +4169,21 @@ describe('Story mode (framework)', () => {
   ])('?story=$id: the first day from the title, and the last from a save', async ({ id, first, last }) => {
     const { page, errors } = await open(BASE);
     const { story, read, meet, morning, evening } = teller(page);
+    // A countdown runs in real time, and on a slow machine it was over before the last line of the talk had been read.
+    // Here it never gets below half; whether a run can be won in its time is for tests/story-runs.test.ts.
+    const hold = () => page.evaluate(() => { setInterval(() => { const t = (window as any).__onni?.world?.story?.run.timer; if (t && t.left < t.total / 2) t.left = t.total / 2; }, 50); });
     /** Someone to talk to, or a run: its places one after the other. */
     const play = async (steps: string[][]) => {
       for (const step of steps) {
-        if (!/_\d$/.test(step[0]!)) { await meet(step[0]!, step[1]!); continue; }
+        if (!/_\d$/.test(step[0]!)) {
+          // On a slow machine the key press that was to end the morning's film can start this very talk, and `read` reads it.
+          const had = await page.evaluate((n) => {
+            const { content, run } = (window as any).__onni.world.story;
+            return content.scenes.some((s: any) => s.at === 'talk' && s.npc === n && s.days?.includes(run.state.day) && run.state.seen[s.id] === run.state.n);
+          }, step[0]!);
+          if (!had) await meet(step[0]!, step[1]!);
+          continue;
+        }
         await page.waitForSelector('#story-timer', { state: 'visible' });
         for (const place of step) {
           const [x, y, z] = await page.evaluate((n) => (window as any).__onni.world.story.content.scenes.find((s: any) => s.id === n).spot, place);
@@ -4186,6 +4197,7 @@ describe('Story mode (framework)', () => {
     await page.click(`#story-${id}`);
     await page.waitForSelector('#story-dawn #st-start', { timeout: 60_000 });
     expect(page.url()).toContain(`story=${id}`);
+    await hold();
     await morning();
     expect(await page.evaluate(() => (window as any).__onni.world.state.players[0].courier)).toBe(id);
     await play(first);
@@ -4203,6 +4215,7 @@ describe('Story mode (framework)', () => {
       localStorage.setItem('onni.save', JSON.stringify(s));
     }, [id, days] as [string, string[]]);
     await page.goto(`${BASE}?story=${id}&seed=5`);
+    await hold();
     await morning();
     await play(last);
     await expect.poll(() => story((r) => Boolean(r.talk))).toBe(false);
@@ -4785,10 +4798,13 @@ describe('Town life', () => {
       await page.waitForTimeout(1200); // (now and then it is only a boot)
     }
     await page.waitForSelector('#tw-work[data-kind="fight"] #wk-act');
+    // It says which key, and waits for it; and then whether it is right.
+    expect(await page.textContent('.tw-now')).toContain('Hold V');
+    const looks = page.evaluate(() => new Promise<string[]>((done) => { const seen = new Set<string>(), go = () => { const r = document.querySelector<HTMLElement>('#tw-work'); if (!r || !document.querySelector('#wk-act')) { done([...seen]); return; } seen.add(r.dataset.look ?? ''); requestAnimationFrame(go); }; go(); }));
     await page.evaluate(() => new Promise<void>((done) => {
       const hold = () => {
         const root = document.querySelector<HTMLElement>('#tw-work'), b = document.querySelector('#wk-act');
-        const key = (type: string) => window.dispatchEvent(new KeyboardEvent(type, { code: 'Space', key: ' ', bubbles: true }));
+        const key = (type: string) => window.dispatchEvent(new KeyboardEvent(type, { code: 'KeyV', key: 'v', bubbles: true }));
         if (!root || !b) { key('keyup'); done(); return; }
         key(root.dataset.runs ? 'keyup' : 'keydown');
         requestAnimationFrame(hold);
@@ -4797,6 +4813,7 @@ describe('Town life', () => {
     }));
     await page.waitForSelector('#wk-over');
     await snap(page, '133-life-fish');
+    expect(await looks).toEqual(expect.arrayContaining(['do', 'ok']));
     expect(await page.textContent('#tw-work')).toMatch(/\d+ cm/);
     await page.waitForTimeout(400);
     await press('#wk-over');
@@ -4924,6 +4941,8 @@ describe('Town life', () => {
     // The post office: the town's list, and the morning's letters.
     await teleport(page, 12.5, 0.95, -13.4);
     await prompt('Go in The post office');
+    // Every house you can go into has its sign, and so has your own.
+    expect(await page.evaluate(() => ((window as any).__onni.world.state.plan.story.doors as { id: string }[]).map((d) => d.id))).toEqual(expect.arrayContaining(['home', 'post', 'cafe', 'bakery']));
     await page.keyboard.press('KeyE', { delay: 60 });
     await page.waitForSelector('#tw-place #go-list', { timeout: 15_000 });
     await snap(page, '138b-life-post');
@@ -4954,7 +4973,14 @@ describe('Town life', () => {
       await page.waitForSelector('#tw-person, #tw-talk', { timeout: 15_000 });
       if (await talk()) { await read(); await press('#go-halla_post'); }
       await page.waitForSelector('#tw-person #pn-help');
-      await press('#pn-help');
+      // Play test: on a pad, the card over the room has the highlight, not the room under it.
+      await setPad(page, [0, 0, 0, 0]);
+      const on = () => page.evaluate(() => { const e = document.querySelector('.pad-focus'); return e?.closest('#tw-person') ? e.id : null; });
+      await page.waitForFunction(() => document.querySelector('#tw-person .pad-focus'), undefined, { timeout: 10_000 });
+      for (let k = 0; k < 8 && (await on()) !== 'pn-help'; k++) await tap(page, k < 4 ? 12 : 13);
+      expect(await on()).toBe('pn-help');
+      await tap(page, 0);
+      await page.evaluate(() => { (window as any).__pad = null; });
       await page.waitForSelector('#tw-work[data-kind="sort"] #pk-0');
       while (await page.$('#pk-0')) {
         await page.evaluate(() => document.querySelector<HTMLButtonElement>(`#pk-${document.querySelector<HTMLElement>('#tw-work')!.dataset.right}`)!.click());
@@ -5055,6 +5081,79 @@ describe('Town life', () => {
     expect(errors).toEqual([]);
     await page.close();
   }, 420_000);
+  it('an errand opens the Skerries: the last word at the post office, a ferry in the timetable next morning, a lamp room to go into, and a lesson there', async () => {
+    const { page, errors } = await open(`${BASE}?story=life`);
+    await page.waitForSelector('#story-dawn #st-start', { timeout: 60_000 });
+    // (Nothing is saved before the first day begins.)
+    await page.click('#story-dawn #st-start');
+    await page.waitForFunction(() => Object.keys(localStorage).some((k) => localStorage[k].includes('"story"') && JSON.parse(localStorage[k]).story?.life), undefined, { timeout: 60_000 });
+    await page.evaluate(() => {
+      const key = Object.keys(localStorage).find((k) => localStorage[k].includes('"story"') && JSON.parse(localStorage[k]).story?.life)!, save = JSON.parse(localStorage[key]!), s = save.story.life, v = s.life.living;
+      s.n = 12; v.day = 12; v.coins = 300; v.quests = { ferry: 1105 };
+      for (const k of ['make', 'post', 'fish', 'garden', 'bake', 'brew', 'sky', 'sea']) v.skills[k] = { level: 1, practice: 0 };
+      localStorage[key] = JSON.stringify(save);
+    });
+    await page.reload();
+    await page.waitForSelector('#story-dawn #st-start', { timeout: 60_000 });
+    const press = (id: string) => page.evaluate((s) => { const b = document.querySelector<HTMLButtonElement>(s)!; if (!b || b.disabled) throw new Error(`cannot press ${s}`); b.click(); }, id);
+    const talk = () => page.evaluate(() => { const t = (window as any).__onni.world.story?.run.talk; return t ? { ask: Boolean(t.replies), show: String(t.show ?? '') } : null; });
+    const read = async (until?: (show: string) => boolean) => { for (let i = 0; i < 160; i++) { const t = await talk(); if (!t || until?.(t.show)) return; await page.keyboard.press(t.ask ? 'Digit1' : 'KeyE', { delay: 40 }); await page.waitForTimeout(80); } throw new Error('the talk goes on and on'); };
+    const prompt = (text: string) => page.waitForFunction((t) => { const el = document.querySelector<HTMLElement>('#prompt'); return el?.style.display === 'block' && el.textContent!.includes(t); }, text, { timeout: 15_000 });
+    const at = (id: string) => page.evaluate((x) => { const o = (window as any).__onni, f = o.folk().find((q: any) => q.id === x); return f && { x: f.x, y: f.y, z: f.z }; }, id);
+    const near = async (id: string) => { const q = (await at(id))!; await teleport(page, q.x + 0.6, q.y + 0.95, q.z + 0.9); await page.waitForTimeout(600); };
+    /** Goes up to somebody until it is this scene that they begin (the day's mail at their feet comes first). */
+    const scene = async (id: string, body: string) => { for (let k = 0; k < 10; k++) { await near(id); await page.keyboard.press('KeyE', { delay: 60 }); try { await page.waitForFunction((x) => (window as any).__onni.world.story.run.talk?.body === x, `scene:${body}`, { timeout: 2000 }); return; } catch { await read(); } } throw new Error(`${id} never says ${body}`); };
+    const go = async (n: number) => { await press('#st-start'); await page.waitForFunction((x) => (window as any).__onni.world?.story?.run.state.n === x, n, { timeout: 60_000 }); await page.waitForTimeout(800); await read(); };
+    const life = () => page.evaluate(() => { const l = (window as any).__onni.world.story.run.state.life; return { laid: l.laid as string[], built: l.built as string[], quests: l.living.quests as Record<string, number> }; });
+    await go(12);
+    // The notebook has the errand, and nobody out there is about yet.
+    expect(await at('brynja_ferry')).toBeFalsy();
+    await page.keyboard.press('Tab', { delay: 60 });
+    await page.waitForFunction(() => document.body.textContent!.includes('A boat to the Skerries') && document.body.textContent!.includes('Everything in order'), undefined, { timeout: 10_000 });
+    await snap(page, '148-life-errand');
+    await page.keyboard.press('Tab', { delay: 60 });
+    await scene('halla_post', 'ferry_6');
+    await read();
+    await page.waitForFunction(() => (window as any).__onni.world.story.run.state.life.laid.includes('ferry_line'), undefined, { timeout: 5000 });
+    expect((await life()).quests.ferry! % 100).toBe(6);
+    // Home to bed; in the morning it sails.
+    await teleport(page, 8.9, 0.95, -12.8);
+    await prompt('Go in');
+    await page.keyboard.press('KeyE', { delay: 60 });
+    await page.waitForSelector('#home #wait', { timeout: 15_000 });
+    await press('#wait');
+    await press('#bed');
+    await page.waitForSelector('#story-evening #st-next', { timeout: 20_000 });
+    await press('#st-next');
+    await page.waitForSelector('#story-dawn #st-start');
+    await go(13);
+    expect((await life()).built).toContain('ferry_line');
+    await teleport(page, 18.5, 0.95, -7.6);
+    await prompt('The post bus');
+    await page.keyboard.press('KeyE', { delay: 60 });
+    await page.waitForSelector('#tw-bus #bus-skerries', { timeout: 15_000 });
+    await snap(page, '149-life-ferry');
+    await press('#bus-skerries');
+    await page.waitForFunction(() => !document.querySelector('#tw-bus') && (window as any).__onni.world.state.players[0].pos.z > 125, undefined, { timeout: 10_000 });
+    await scene('brynja_ferry', 'bag_1');
+    await read();
+    // The lamp room: Ilse stands behind the counter, and shows what is in the middle of it.
+    await teleport(page, 28, 1.5, 182.2);
+    await prompt('Go in The lamp room');
+    await page.keyboard.press('KeyE', { delay: 60 });
+    await page.waitForSelector('#tw-place #go-ilse_keeper', { timeout: 15_000 });
+    await page.waitForTimeout(600);
+    await snap(page, '150-life-lamp-room');
+    await press('#go-ilse_keeper');
+    await page.waitForFunction(() => Boolean((window as any).__onni.world.story.run.talk), undefined, { timeout: 15_000 });
+    await read((show) => show === 'lens');
+    await page.waitForFunction(() => document.querySelector('#tw-exhibit')?.classList.contains('on'), undefined, { timeout: 5000 });
+    await snap(page, '151-life-lens');
+    await read();
+    await page.waitForFunction(() => (window as any).__onni.world.story.run.state.life.living.skills.light?.level === 1, undefined, { timeout: 5000 });
+    expect(errors).toEqual([]);
+    await page.close();
+  }, 240_000);
   it('with coins to spend: new shelves and a piece out of the catalogue overnight, a colour for the walls, and fireworks for the town the next evening', async () => {
     const { page, errors } = await open(`${BASE}?story=life`);
     await page.waitForSelector('#story-dawn #st-start', { timeout: 60_000 });

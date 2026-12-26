@@ -1,5 +1,5 @@
 /**
- * Town life: walking about in one of the six houses (docs/plans/L5-beyond-the-canal.md). What stands where by `art`, how
+ * Town life: walking about in one of the houses (docs/plans/L5-beyond-the-canal.md). What stands where by `art`, how
  * far you get, what you are next to, and the way there if you point at it. render/interior.ts puts the same things in the
  * same places. Metres; the back wall is at z = -2.5, the door in the left wall. No clock and no DOM: `dt` comes in.
  */
@@ -23,6 +23,10 @@ const ROOMS: Record<string, Plan> = {
   post: { blocks: [behind(1.02), [1.5, -2.5, 3.3, -1.4], [-3.1, -0.57, -2.42, 0.03], [2.48, -0.12, 3.05, 0.33]], keeper: [-0.45, -1.62], counter: 0.45, list: { id: 'list', kind: 'list', x: -2.75, z: 0.5, at: [-3.3, 0.35] }, board: { id: 'board', kind: 'board', x: 1.5, z: -1.1, at: [1.5, -2.5] }, others: [[1.95, 0.65, -0.5], [-1.7, 0.95, 0.9], [2.45, 1.75, -1.1]] },
   clock: { blocks: [behind(0.78), [0.78, -2.5, 1.25, -1.65], [2.25, -2, 3.3, 1.3]], keeper: [-0.45, -1.62], counter: 0.2, others: [[1.6, 0.45, -0.5], [-1.9, 0.75, 0.9], [2.1, 1.85, -1.1]] },
   library: { blocks: [behind(-0.8), [-0.8, -2.5, 0.08, -2.1], [-0.18, -1.02, 1.68, -0.08], disc(0.3, 0.15, 0.15), disc(1.1, 0.2, 0.15), disc(0.75, -1.3, 0.15), disc(2.7, -1.9, 0.33)], keeper: [-1.6, -1.62], shelves: { id: 'shelves', kind: 'shelves', x: -0.42, z: -1.6, at: [-0.42, -2.5] }, others: OTHERS },
+  // The lamp stands in the middle, and you go round it.
+  lamp: { blocks: [behind(-0.9), disc(0.85, -0.75, 0.82), [-0.9, -2.5, -0.35, -2.05], [2.6, 0.6, 3.3, 1.5]], keeper: [-1.75, -1.62], counter: -1.6, others: [[2.35, 0.3, -1.1], [-1.9, 0.75, 0.9], [1.9, 1.85, -1.4]] },
+  smoke: { blocks: [behind(0.62), [1.35, -2.5, 3.3, -1.1], disc(2.3, 1.15, 0.34), disc(1.55, 1.45, 0.2)], keeper: [-0.45, -1.62], counter: 0.15, others: [[1.5, 0.35, -0.5], [-1.9, 0.75, 0.9], [2.85, 1.85, -1.6]] },
+  school: { blocks: [behind(-0.8), [-0.8, -2.5, 0.08, -2.1], [0.02, -0.98, 0.72, -0.5], [1.22, -0.98, 1.92, -0.5], [0.02, 0.22, 0.72, 0.7], [1.22, 0.22, 1.92, 0.7], disc(2.8, -1.85, 0.36)], keeper: [-1.6, -1.62], shelves: { id: 'shelves', kind: 'shelves', x: -0.42, z: -1.6, at: [-0.42, -2.5] }, others: [[2.6, 0.5, -0.9], [-1.9, 0.75, 0.9], [2.3, 1.85, -1.4]] },
   honey: { blocks: [behind(0.87), [1.85, -2.25, 2.85, -1.05], [2.2, 1.05, 2.9, 1.65]], keeper: [-0.45, -1.62], counter: 0.3, others: [[1.95, 0.45, -0.5], [-1.9, 0.75, 0.9], [1.5, 1.75, -1.1]] },
 };
 export const roomPlan = (art: string): Plan => ROOMS[art] ?? ROOMS.cafe!;

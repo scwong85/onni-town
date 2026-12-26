@@ -19,7 +19,7 @@ python3 tools/story.py     # rebuild the stories after editing story/
 npm run build      # production build into dist/ (set VITE_BASE=/onni-town/ for Pages)
 ```
 
-Publishing to GitHub Pages on merge is off for now. A manual run of `.github/workflows/deploy.yml` on `main` still publishes there; uncomment its `push` lines to publish on every merge again (repo Settings → Pages → Source: GitHub Actions).
+Every merge to `main` publishes to GitHub Pages (`.github/workflows/deploy.yml`; a manual run on `main` does too; repo Settings → Pages → Source: GitHub Actions).
 
 ## Controls
 
@@ -66,7 +66,7 @@ A *round* is five days ending in a Festival. You pick a courier (Ronja, Kai, Wil
 - **World**: harbour town, Old Town (one Grand Bridge over the canal), Hill, Lighthouse Cliffs, Island, the village of **Fog Point**, the islets of **the Skerries** (by ferry from the Island's south shore, with the boathouse store) and **Chinatown** (red and orange halls, a paifang gate, a lantern shop, a cable lift). All three outer places are streamed regions with their own music. Bus, ferry and lift trips are instant and cost 10 s of the day. Festivals: Market, Lantern, Lighthouse Night, Midwinter Ice Fair.
 - **Shop and book**: evening shop with a "fills a gap" highlight for missing roles, a stack cue on every card, event pick screens (trade, sell, upgrade, workbench) with full Stamp cards.
 - **Onboarding**: a small *Quick start* controls card on first launch, then one-time tips that point at the live HUD (plus a full *How to play* guide on request); the *Deliver to* card and the day clock sit top centre on desktop and phone.
-- **Tech**: save version 30 (`save/migrate.ts` upgrades older saves), network protocol 39, co-op over WebRTC (host runs the sim, guests send inputs; free-play day only for now), mobile landscape PWA, rebindable controls, Quit to title from Settings during a round.
+- **Tech**: save version 36 (`save/migrate.ts` upgrades older saves), network protocol 39, co-op over WebRTC (host runs the sim, guests send inputs; free-play day only for now), mobile landscape PWA, rebindable controls, Quit to title from Settings during a round.
 - **Next**: `docs/plans/G1-gameplay-plan.md` (M42 onwards); co-op catch-up waits for the owner (`docs/plans/F1-free-play-and-co-op.md`).
 
 ## Balance and tests

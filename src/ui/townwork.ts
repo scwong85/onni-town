@@ -2,10 +2,10 @@
  * Town life: the pots by your door, and an hour's work for somebody (dough, bouquets, bees). Sheets over the town,
  * which waits meanwhile. The rules are in sim/town.ts and sim/townwork.ts; here is how they look and which key does it.
  */
-import { drumTap, pickupBlip, uiBack, uiTap, findChime } from './audio';
+import { drumTap, reelClick, pickupBlip, uiBack, uiTap, findChime } from './audio';
 import { keepFocus, leave } from './feel';
 import { nameThing } from './town';
-import { keyIs } from '../input/keymap';
+import { keyIs, keymap } from '../input/keymap';
 import { getNpcDef } from '../sim/content';
 import { hashSeed } from '../sim/stamps';
 import type { StoryContent } from '../sim/story';
@@ -77,6 +77,8 @@ export interface GameOptions {
   bye?: string;
   /** How strong the fish is; what the pot wants; the better reel or kettle. */
   pull?: number; pot?: { heat: readonly [number, number]; steep: readonly [number, number] }; good?: boolean;
+  /** The key or button to hold for the fish, as it is on what you play with now (none on a phone: it is on screen). */
+  hold?: () => string;
   /** Something of its own at the end (a model that turns). */
   after?: (root: HTMLElement, score: Score | 0) => (() => void) | void;
   /** Questions with a few answers each (letters, tables, wheels). */
@@ -106,21 +108,31 @@ export function openGame(o: GameOptions): Sheet {
   const $ = (q: string) => root.querySelector<HTMLElement>(q)!;
   const frame = (body: string, foot: string) => { root.innerHTML = `<div class="card wide st-card tw-work"><h2>${esc(o.name)}</h2><p class="muted tw-how">${esc(o.how)}</p>${body}<div class="sticky-foot st-foot">${foot}</div></div>`; };
   const shut = () => { if (!alive) return; alive = false; bye?.(); cancelAnimationFrame(raf); window.removeEventListener('keydown', onKey, true); window.removeEventListener('keyup', onUp, true); leave(root); o.onClose(); };
-  const finish = (score: Score | 0) => {
+  let ended = 0;
+  const finish = (score: Score | 0, why = '') => {
     cancelAnimationFrame(raf);
+    ended = performance.now();
+    bye?.();
     act = null; holds = null;
     const text = o.over(score);
-    frame(`<div class="tw-rated" data-score="${score}">${score ? RATED[score] : '〰️'}</div>${text}`, `<button class="btn" id="wk-over" data-pad-start>${esc(o.bye ?? 'Good')}</button>`);
+    frame(`<div class="tw-rated" data-score="${score}">${score ? RATED[score] : '〰️'}</div>${text}${why ? `<p class="tw-why">${why}</p>` : ''}`, `<button class="btn" id="wk-over" data-pad-start>${esc(o.bye ?? 'Good')}</button>`);
     if (score) findChime(); else uiBack();
     bye = o.after?.(root, score);
     const over = $('#wk-over');
     const since = performance.now();
     over.addEventListener('click', () => { if (performance.now() - since > 300) shut(); });
     over.focus({ preventScroll: true });
+    if (kind === 'fight') { // (On a pad too, the same button puts the fish away.)
+      let was = true;
+      const poll = () => { if (!alive) return; raf = requestAnimationFrame(poll); const on = [...(navigator.getGamepads?.() ?? [])].some((g) => g?.buttons[keymap().pad.hook ?? 0]?.pressed); if (on && !was && performance.now() - ended > 700) over.click(); was = on; };
+      raf = requestAnimationFrame(poll);
+    }
   };
   /** ...and this one is held down (a pad's click takes hold and lets go). */
   let holds: ((on: boolean) => void) | null = null;
-  const onUp = (e: KeyboardEvent) => { if (holds && (e.code === 'Space' || e.code === 'Enter' || keyIs(e.code, 'interact'))) holds(false); };
+  const mine = (code: string) => code === 'Space' || code === 'Enter' || keyIs(code, 'interact') || (kind === 'fight' && keyIs(code, 'hook'));
+  const letGo = () => { acted = performance.now(); holds?.(false); };
+  const onUp = (e: KeyboardEvent) => { if (holds && mine(e.code)) holds(false); };
   window.addEventListener('keyup', onUp, true);
   /** The one big button counts the moment it goes down: by hand, by key, or from a pad (which only clicks). */
   const bind = (b: HTMLElement, f: () => void) => {
@@ -130,12 +142,15 @@ export function openGame(o: GameOptions): Sheet {
   };
   const onKey = (e: KeyboardEvent) => {
     // (Still held down when it was over: that isn't a press of the button that came up.)
+    // (The same button puts the fish away.)
+    if (!act && kind === 'fight' && !e.repeat && keyIs(e.code, 'hook')) { e.preventDefault(); e.stopPropagation(); if (performance.now() - ended > 700) root.querySelector<HTMLElement>('#wk-over')?.click(); return; }
     if (!act && e.repeat) { e.preventDefault(); e.stopPropagation(); return; }
-    if (!act || document.getElementById('settings')?.classList.contains('show') || !(e.code === 'Space' || e.code === 'Enter' || keyIs(e.code, 'interact')) || (e.target as HTMLElement)?.id === 'wk-stop') return;
+    if (!act || document.getElementById('settings')?.classList.contains('show') || !mine(e.code) || (e.target as HTMLElement)?.id === 'wk-stop') return;
     e.preventDefault();
     e.stopPropagation();
     acted = performance.now();
-    if (!e.repeat) act();
+    // (Still held from the tug: that is the first pull.)
+    if (!e.repeat || holds) act();
   };
   window.addEventListener('keydown', onKey, true);
   const run = (tick: (dt: number) => void) => {
@@ -251,28 +266,57 @@ export function openGame(o: GameOptions): Sheet {
       if (tuneOver(n)) finish(tuneScore(n)); else draw();
     });
   } else if (kind === 'fight') {
-    let f = newFight(seed, o.pull ?? 1, o.good), ran = false;
-    frame(`<div class="tw-fight"><div class="far">🌿</div><div class="fish"><span>🐟</span><i></i></div><div class="you">🧍</div></div><div class="tw-line"><i></i></div><p class="tw-said"></p>`, `<button class="btn secondary" id="wk-stop">Let it go</button><button class="btn tw-big" id="wk-act" data-pad-start>Hold to reel</button>`);
+    let f = newFight(seed, o.pull ?? 1, o.good), ran = false, begun = false, click = 0, idle = 0;
+    // Play test: "I could not tell if it was right, or if the fish came in". So: one line in big with a tick or a cross for
+    // what you do now, the metres that are left, arrows for the way it goes, and both bars with their names.
+    frame(`<div class="tw-now" aria-live="polite"><b></b><span></span></div>
+      <div class="tw-fight"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><path class="rod" d="M97 34 L88 6"/><path class="cord"/></svg><div class="fish"><em></em><span>🐟</span></div><div class="shore"></div><div class="you">🧍</div></div>
+      <div class="tw-bars"><span>Reeled in</span><div class="tw-near"><i></i></div><b class="m"></b><span>Line</span><div class="tw-line"><i></i></div><b class="l"></b></div>`,
+      `<button class="btn tw-big" id="wk-act" data-pad-start></button>`);
+    let said = '', padHeld = false;
     const draw = () => {
-      root.dataset.runs = f.runs ? '1' : '';
+      const key = o.hold?.(), cap = key ? `<kbd class="tw-key">${esc(key)}</kbd>` : '👆', soon = begun && f.left < 0.45;
+      const [look, big, small] = !begun ? ['do', `Hold ${cap} to pull`, 'When it swims away, let go. Then hold again.']
+        : f.runs ? (f.hold ? ['bad', '✖ Let go!', 'It swims away. The line will snap.'] : soon ? ['do', 'Get ready to hold', 'It is getting tired.'] : ['ok', '✔ Good. Let it swim', 'Wait until it is tired.'])
+          : f.hold ? (soon ? ['do', 'Get ready to let go', 'It is about to swim away.'] : ['ok', '✔ Good. It is coming in!', 'Keep holding.']) : ['do', `Hold ${cap} now!`, 'It is tired.'];
+      root.dataset.runs = f.runs ? '1' : ''; root.dataset.look = look!;
+      if (big! + small !== said) { said = big! + small; $('.tw-now b').innerHTML = big!; $('.tw-now span').innerHTML = small!; $('.tw-now').className = `tw-now ${look}`; }
+      const x = 6 + f.near * 74, way = !begun ? '' : f.hold && !f.runs ? 'in' : 'out';
       $('.tw-fight').classList.toggle('runs', f.runs);
-      $('.tw-fight .fish').style.left = `${(6 + f.near * 74).toFixed(1)}%`;
+      $('.tw-fight .fish').style.left = `${x.toFixed(1)}%`;
+      const em = $('.tw-fight .fish em'); if (em.dataset.way !== way) { em.dataset.way = way; em.textContent = way === 'in' ? '▸▸▸' : way ? '◂◂' : ''; }
+      const cord = $('.tw-fight .cord'); cord.setAttribute('d', `M88 6 Q${(88 + x) / 2} ${(f.tight > 0.15 || f.hold ? 34 : 62)} ${x + 3} 66`); cord.style.stroke = f.tight > 0.65 ? '#ff6a48' : f.tight > 0.35 ? '#ffd76a' : '#ffffff';
+      $('.tw-near i').style.width = `${(f.near * 100).toFixed(1)}%`;
+      $('.tw-bars .m').textContent = `${((1 - f.near) * 10).toFixed(1)} m to go`;
       $('.tw-line i').style.width = `${(f.tight * 100).toFixed(1)}%`;
       $('.tw-line').classList.toggle('hot', f.tight > 0.65);
+      $('.tw-bars .l').textContent = f.tight > 0.65 ? 'snaps soon!' : f.tight > 0.35 ? 'tight' : 'safe';
       $('#wk-act').classList.toggle('on', f.hold);
-      $('.tw-said').textContent = f.runs ? (f.hold ? 'It runs! Let go!' : 'It runs. Let it.') : f.hold ? 'That\'s it. Reel…' : 'It rests. Now!';
     };
-    const b = $('#wk-act');
-    holds = (on) => { f = fightHand(f, on); };
+    // One button for all of it, and it always says the same: the one that threw the Hook. Held it pulls, and let go it lets go.
+    const b = $('#wk-act'), key = o.hold?.();
+    b.innerHTML = `Hold ${key ? `<kbd class="tw-key">${esc(key)}</kbd>` : ''} to pull`;
+    holds = (on) => { if (on) begun = true; f = fightHand(f, on); };
     act = () => holds?.(true);
-    b.addEventListener('pointerdown', (e) => { e.preventDefault(); acted = performance.now(); holds?.(true); b.setPointerCapture?.(e.pointerId); });
-    for (const n of ['pointerup', 'pointercancel', 'lostpointercapture']) b.addEventListener(n, () => { acted = performance.now(); holds?.(false); });
-    b.addEventListener('click', () => { if (performance.now() - acted > 500) holds?.(!f.hold); });
-    $('#wk-stop').addEventListener('click', () => finish(0));
+    // (By hand: anywhere on the screen.)
+    root.addEventListener('pointerdown', (e) => { if (!holds) return; e.preventDefault(); acted = performance.now(); holds(true); });
+    root.addEventListener('pointermove', (e) => { if (e.buttons && !f.hold) holds?.(true); });
+    for (const n of ['pointerup', 'pointercancel']) window.addEventListener(n, letGo, true);
+    bye = () => { for (const n of ['pointerup', 'pointercancel']) window.removeEventListener(n, letGo, true); };
+    // A pad's button is held like a key. (Its click, which comes as well, is not a second press.)
+    const padDown = () => [...(navigator.getGamepads?.() ?? [])].some((g) => g && [0, 2, keymap().pad.hook ?? 0].some((i) => g.buttons[i]?.pressed));
+    b.addEventListener('click', () => { if (performance.now() - acted > 500 && !padDown()) holds?.(!f.hold); });
     run((dt) => {
+      const pad = padDown();
+      if (pad !== padHeld) { padHeld = pad; acted = performance.now(); holds?.(pad); }
+      // It waits a while for your first pull: there is time to read. (After that, not to pull is to let it go.)
+      if (!begun) { idle += dt; if (idle > 8) begun = true; draw(); return; }
       f = fightStep(f, dt);
+      // The reel clicks while it comes in.
+      if (f.hold && !f.runs && (click += dt) > 0.16) { click = 0; reelClick(); }
       if (f.runs !== ran) { ran = f.runs; if (ran) uiBack(); else uiTap(); }
-      if (fightOver(f)) finish(fightScore(f)); else draw();
+      const end = fightOver(f);
+      if (end) finish(fightScore(f), end === 'snapped' ? 'The line snapped: it was held while the fish pulled away.' : end === 'away' ? 'It got too far away: hold while it is tired.' : ''); else draw();
     });
   } else if (kind === 'brew') {
     const pot = o.pot!, zone = ([a, z]: readonly [number, number], to: number) => `left:${(a / to) * 100}%;width:${((z - a) / to) * 100}%`;
