@@ -14,7 +14,7 @@ import { actorPose, arrived, cueStage, isProp, newStage, readTime, sayTime, type
 import type { StoryHook } from './storyhook';
 import type { Vec3 } from './types';
 import { biting, castAt, cook, drift, DUSK, EVENING, FLY, flyAt, flyNear, give, has, haul, HOUR, jobOf, make, newFlies, newLine, newStray, opened, paid, pick, pickUp, plant, plantOf, put, ripe, STRAY, strayStep, sunkNear, sunkNow, water as waterPots, writeInvite, writeLetter, type Fly, type Line as Cast, type Stray } from './town';
-import { areaAt, bite, bonus, buy, chatOf, busNow, chipIn, craft, order, placeBy, readPage, useUp, visitorOn, type PlaceDef, delivered as thanked, drink, eventOf, fulfil, gathered, giveTo, greet, helpAt, helped, hourAt, landed, made, note, orderPiece, orderTreat, orderWork, paintWalls, pack, PRACTICE, practise, unpack, type Bite, type Taste, type Waters } from './living';
+import { moved, areaAt, bite, bonus, buy, chatOf, busNow, chipIn, craft, order, placeBy, readPage, useUp, visitorOn, type PlaceDef, delivered as thanked, drink, eventOf, fulfil, gathered, giveTo, greet, helpAt, helped, hourAt, landed, made, note, orderPiece, orderTreat, orderWork, paintWalls, pack, PRACTICE, practise, unpack, type Bite, type Taste, type Waters } from './living';
 import type { Score } from './townwork';
 import { giveLetter, openStops, refreshPerks, ride, startTalk, syncPets, teleportPlayer, townNow, type World } from './world';
 
@@ -298,6 +298,16 @@ export function playStory(content: StoryContent, state: StoryState): StoryPlay {
     return castAt({ x0: q.pos[0] - q.size[0] / 2, x1: q.pos[0] + q.size[0] / 2, z0: q.pos[2] - q.size[2] / 2, z1: q.pos[2] + q.size[2] / 2, y: q.pos[1], dry }, p.pos, p.facing, p.pos.y - CAPSULE_CENTER_Y);
   };
   /** Everything of town life that goes on outdoors. True: it took the press. */
+  // The moves learn by being used, on the round or for fun: a second at a time, or once for each.
+  const spent = { glide: 0, sled: 0, wind: 0 };
+  const legs = (p: PlayerState): void => {
+    if (!living) return;
+    const sec = (id: keyof typeof spent, on: boolean) => { if (on && ++spent[id] >= TICK_RATE) { spent[id] = 0; moved(plan!, life!, id); } };
+    sec('glide', p.mode === 'gliding');
+    sec('sled', p.mode === 'sledding' && speedOf(p) > 2);
+    sec('wind', p.mode === 'gliding' && p.vel.y > 1);
+    for (const x of p.did ?? []) if (x === 'double' || x === 'kick') moved(plan!, life!, 'leap'); else if (x === 'dash') moved(plan!, life!, 'dash'); else if (x === 'hook') moved(plan!, life!, 'line');
+  };
   const outdoors = (w: World, p: PlayerState, did: { next: boolean; drop: boolean; hook?: boolean }, e: StoryEnv): void => {
     if (!bed || !plan || !life) return;
     for (const f of w.state.bag.slice(bagged)) { const n = living && bonus(plan, life, 'double') ? 2 : 1; give(life, f.kind, n); if (living) note(life, f.kind, n); }
@@ -336,7 +346,7 @@ export function playStory(content: StoryContent, state: StoryState): StoryPlay {
     for (const f of flies) if (f.off) f.off--;
     const show = w.state.plan.story!, { line: _, stray: __, flies: ___, ...rest } = show, down = sunkNow(plan, life, run.state.day, run.state.seen, run.state.n);
     w.state.plan.story = {
-      ...rest, door: plan.door, glints: down.filter((q) => !q.bottle).map((q) => q.at), bottles: down.filter((q) => q.bottle).map((q) => q.at),
+      ...rest, door: plan.door, doors: [{ id: 'home', icon: '🏠', name: 'Your home', at: plan.door, home: true }, ...(living && !run.night ? plan.living!.places.map((q) => ({ id: q.id, icon: q.icon, name: q.name, at: q.door })) : [])], glints: down.filter((q) => !q.bottle).map((q) => q.at), bottles: down.filter((q) => q.bottle).map((q) => q.at),
       ...(plan.garden && opened(life, 'garden') ? { garden: { at: plan.garden.at, pots: life.garden.map((q, i) => q && { plant: q.plant, wet: q.wet, k: ripe(plan, life, i) ? 2 as const : q.grown ? 1 as const : 0 as const }) } } : {}),
       ...(run.night ? { night: true, flies: flies.map((f) => ({ id: f.id, ...flyAt(f, w.state.tick, TICK_RATE) })) } : {}),
       ...(line ? { line: { x: line.x, y: line.y, z: line.z, bite: biting(line, TICK_RATE) } } : {}), ...(stray && s ? { stray: { ...stray, kind: s.kind } } : {}),
@@ -503,6 +513,7 @@ export function playStory(content: StoryContent, state: StoryState): StoryPlay {
       if (!life.posted.includes(id)) {
         life.posted.push(id);
         const to = w.state.plan.parcels[uid]!.recipientId;
+        if (living && p.dashTime > 0 && p.perks.swoop > 0) moved(plan!, life, 'trade');
         if (living) thanked(plan!, life, to, life.late.includes(id), dayFraction(w.state.tick, w.state.day.dayLength), w.state.deliveries[w.state.deliveries.length - 1]?.stars);
       }
       const x = run.talk ? undefined : mailScene(content, run, e, w.state.plan.parcels[uid]!.recipientId);
@@ -574,6 +585,7 @@ export function playStory(content: StoryContent, state: StoryState): StoryPlay {
       }
       taskNow(w);
       if (living) { if (!heard) { heard = true; p.heard = [...living.heard]; } else if (p.heard.length !== living.heard.length) living.heard = [...p.heard]; }
+      legs(p);
       outdoors(w, p, did, e);
       if (run.busy === 'fight') { sync(w, p); return true; }
       const free = !did.act || did.act === 'talk';

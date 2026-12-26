@@ -1151,7 +1151,7 @@ npm run balance        # bot-driven balance reports into docs/balance/
 5. Solo is the host code with zero guests: one code path.
 6. Saves carry a version; any schema change needs a migration in `save/migrate.ts`.
 7. Keep `CREDITS.md` current for every asset.
-8. One milestone per session. Plan first, get it reviewed, then implement. No new feature until the current milestone's *Done when* passes. End with tests (the rule also says a deploy; publishing on merge is switched off for now). Read `CHANGELOG.md` at the start of a session and update it at the end.
+8. One milestone per session. Plan first, get it reviewed, then implement. No new feature until the current milestone's *Done when* passes. End with tests and a deploy (every merge to `main` publishes). Read `CHANGELOG.md` at the start of a session and update it at the end.
 
 **Data flow of a tick**: `loop.ts` fixed-steps the sim. Input → `InputFrame` → `sim/world.ts` (`step`) → state. `render/` reads the state each frame and interpolates. In co-op the host steps the sim and broadcasts snapshots; guests predict their own courier and reconcile.
 
@@ -1196,7 +1196,7 @@ npm run balance        # bot-driven balance reports into docs/balance/
 - **Unit tests** (`npm test`): per-milestone files (`tests/m*-*.test.ts`) plus architecture, save, net and parcel tests. They run the real sim headless with *bots* (`tests/bots.ts`).
 - **E2E smoke** (`npm run test:e2e`): Playwright drives a real browser against a build with `VITE_E2E=1`, which exposes the `__onni` test hook.
 - **Balance** (`npm run balance`, not in CI): bot-driven *paced* and *round* bots play whole rounds per courier and ascension level and write `docs/balance/report.md`. Use it after any number change. See `docs/plans/balancing.md` for what "balanced" means.
-- **CI and deploy** (`.github/workflows/deploy.yml`): every pull request runs typecheck, unit tests, a production build and the browser suite, which is split over three machines. A merge to `main` runs nothing: publishing to GitHub Pages on merge is off on purpose. A manual run of the workflow on `main` still publishes. A change that touches only Markdown files skips the checks.
+- **CI and deploy** (`.github/workflows/deploy.yml`): every pull request runs typecheck, unit tests, a production build and the browser suite, which is split over three machines. A merge to `main` builds the game and publishes it to GitHub Pages; so does a manual run on `main`. A change that touches only Markdown files skips the checks.
 - **A milestone is done when**: its *Done when* passes, tests are added and the CHANGELOG is updated.
 
 ## 20. Art pipeline

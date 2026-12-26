@@ -63,7 +63,7 @@ export const hiveScore = (h: Hive): Score => (h.out >= 3 && h.slips === 0 ? 3 : 
 
 // ---- A fish on the line: reel while it rests, let it run when it runs ----------------------------------------
 
-export const FIGHT = { start: 0.3, reel: 0.3, slip: 0.05, tow: 0.12, strain: 0.62, ease: 0.75, tug: 0.12, longest: 45, reelTool: 0.7 } as const;
+export const FIGHT = { start: 0.3, reel: 0.3, slip: 0.05, tow: 0.06, strain: 0.62, ease: 0.75, tug: 0.12, longest: 45, reelTool: 0.7 } as const;
 export interface Fight {
   t: number; /** How near it is (1: on land), and how tight the line is (1: it breaks). */ near: number; tight: number; most: number;
   hold: boolean; /** Its strength, 1 to 5, and the seconds left of what it is doing. */ pull: number; runs: boolean; left: number; turn: number; seed: number; soft: boolean;

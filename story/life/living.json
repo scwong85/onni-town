@@ -650,7 +650,7 @@
    "icon": "🪂",
    "teacher": "albin_birds",
    "move": true,
-   "how": "",
+   "how": "Glide. Every second in the air counts.",
    "levels": [
     {
      "gives": "Hold jump in the air to glide on your coat",
@@ -665,6 +665,37 @@
        "value": 1
       }
      ]
+    },
+    {
+     "gives": "You sink a third slower, and glide a little faster",
+     "practice": 60,
+     "hearts": 3,
+     "lesson": "learn_glide_2",
+     "effects": [
+      {
+       "stat": "glideFall",
+       "op": "mul",
+       "value": 0.67
+      },
+      {
+       "stat": "glideSpeed",
+       "op": "mul",
+       "value": 1.12
+      }
+     ]
+    },
+    {
+     "gives": "Over the roofs, warm air lifts you while you glide",
+     "practice": 130,
+     "hearts": 5,
+     "lesson": "learn_glide_3",
+     "effects": [
+      {
+       "stat": "thermals",
+       "op": "flag",
+       "value": 1
+      }
+     ]
     }
    ]
   },
@@ -674,7 +705,7 @@
    "icon": "⏫",
    "teacher": "lumi_tinker",
    "move": true,
-   "how": "",
+   "how": "Jump again in the air, and kick off walls.",
    "levels": [
     {
      "gives": "Jump once more in the air, and kick off walls",
@@ -694,6 +725,32 @@
        "value": 1
       }
      ]
+    },
+    {
+     "gives": "You jump higher: the first time, and the second",
+     "practice": 60,
+     "hearts": 4,
+     "lesson": "learn_leap_2",
+     "effects": [
+      {
+       "stat": "jump",
+       "op": "mul",
+       "value": 1.12
+      }
+     ]
+    },
+    {
+     "gives": "A third jump before you land",
+     "practice": 130,
+     "hearts": 6,
+     "lesson": "learn_leap_3",
+     "effects": [
+      {
+       "stat": "airJumps",
+       "op": "flag",
+       "value": 2
+      }
+     ]
     }
    ]
   },
@@ -703,7 +760,7 @@
    "icon": "💨",
    "teacher": "old_bram",
    "move": true,
-   "how": "",
+   "how": "Dash, on the ground or in the air.",
    "levels": [
     {
      "gives": "A burst of speed",
@@ -717,6 +774,228 @@
        "op": "flag",
        "value": 1
       }
+     ]
+    },
+    {
+     "gives": "Dash twice before you land",
+     "practice": 60,
+     "hearts": 5,
+     "lesson": "learn_dash_2",
+     "effects": [
+      {
+       "stat": "dashes",
+       "op": "flag",
+       "value": 2
+      }
+     ]
+    },
+    {
+     "gives": "A kick off a wall gives you your dashes back, and you dash further",
+     "practice": 130,
+     "hearts": 7,
+     "lesson": "learn_dash_3",
+     "effects": [
+      {
+       "stat": "tailspin",
+       "op": "flag",
+       "value": 1
+      },
+      {
+       "stat": "dashMul",
+       "op": "mul",
+       "value": 1.15
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "line",
+   "name": "The long line",
+   "icon": "🪝",
+   "teacher": "juho_net",
+   "move": true,
+   "how": "Swing on the Hook, on roofs and lamps.",
+   "levels": [
+    {
+     "gives": "The Hook reaches a quarter further",
+     "practice": 0,
+     "hearts": 1,
+     "lesson": "learn_line_1",
+     "day": 6,
+     "need": [
+      "fish",
+      1
+     ],
+     "effects": [
+      {
+       "stat": "hookReach",
+       "op": "mul",
+       "value": 1.25
+      },
+      {
+       "stat": "hookPull",
+       "op": "mul",
+       "value": 1.25
+      }
+     ]
+    },
+    {
+     "gives": "You throw mail much further, and quicker",
+     "practice": 40,
+     "hearts": 3,
+     "lesson": "learn_line_2",
+     "effects": [
+      {
+       "stat": "throwRange",
+       "op": "mul",
+       "value": 1.35
+      },
+      {
+       "stat": "chargeRate",
+       "op": "mul",
+       "value": 1.25
+      }
+     ]
+    },
+    {
+     "gives": "You keep more of your speed when you let go, and can hook mail out of the air",
+     "practice": 100,
+     "hearts": 5,
+     "lesson": "learn_line_3",
+     "effects": [
+      {
+       "stat": "hookKeep",
+       "op": "mul",
+       "value": 1.3
+      },
+      {
+       "stat": "hookAir",
+       "op": "flag",
+       "value": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sled",
+   "name": "Sledding",
+   "icon": "🛷",
+   "teacher": "matti_sled",
+   "move": true,
+   "how": "Go by sled. Every second counts, uphill as well.",
+   "levels": [
+    {
+     "gives": "Your sled is a quarter faster",
+     "practice": 0,
+     "hearts": 1,
+     "lesson": "learn_sled_1",
+     "day": 6,
+     "effects": [
+      {
+       "stat": "sledMul",
+       "op": "mul",
+       "value": 1.25
+      }
+     ]
+    },
+    {
+     "gives": "Cobbles are as fast as snow",
+     "practice": 80,
+     "hearts": 3,
+     "lesson": "learn_sled_2",
+     "effects": [
+      {
+       "stat": "sledAnywhere",
+       "op": "flag",
+       "value": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "wind",
+   "name": "Riding the wind",
+   "icon": "🌬️",
+   "teacher": "arvo_weather",
+   "move": true,
+   "how": "Let the wind carry you upwards while you glide.",
+   "levels": [
+    {
+     "gives": "Glide into the wind over the canal, on the Hill or on the Cliffs, and it carries you up",
+     "practice": 0,
+     "hearts": 2,
+     "lesson": "learn_wind_1",
+     "day": 10,
+     "need": [
+      "glide",
+      1
+     ],
+     "effects": [
+      {
+       "stat": "canGust",
+       "op": "flag",
+       "value": 1
+      }
+     ]
+    },
+    {
+     "gives": "On rainy and stormy days you glide a third faster, and hardly sink",
+     "practice": 30,
+     "hearts": 4,
+     "lesson": "learn_wind_2",
+     "rough": [
+      {
+       "stat": "glideSpeed",
+       "op": "mul",
+       "value": 1.33
+      },
+      {
+       "stat": "glideFall",
+       "op": "mul",
+       "value": 0.5
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "trade",
+   "name": "Tricks of the trade",
+   "icon": "📯",
+   "teacher": "marta_post",
+   "move": true,
+   "how": "Hand over mail as you dash by.",
+   "levels": [
+    {
+     "gives": "Dash past somebody, and they take their mail out of your hands",
+     "practice": 0,
+     "hearts": 2,
+     "lesson": "learn_trade_1",
+     "day": 12,
+     "need": [
+      "dash",
+      1
+     ],
+     "effects": [
+      {
+       "stat": "swoop",
+       "op": "flag",
+       "value": 1
+      }
+     ]
+    },
+    {
+     "gives": "The old short cuts, from tomorrow on: a plank over the canal, and steps up the Hill and the Cliffs",
+     "practice": 36,
+     "hearts": 4,
+     "lesson": "learn_trade_2",
+     "paths": [
+      "bram_plank",
+      "kaisu_steps",
+      "aarne_ladder"
      ]
     }
    ]
@@ -1990,6 +2269,21 @@
    "id": "dye",
    "npc": "ning_drum",
    "price": 9
+  },
+  {
+   "id": "twine",
+   "npc": "juho_net",
+   "price": 5
+  },
+  {
+   "id": "juniper",
+   "npc": "matti_sled",
+   "price": 4
+  },
+  {
+   "id": "paper",
+   "npc": "marta_post",
+   "price": 5
   }
  ],
  "folk": {
@@ -2239,20 +2533,16 @@
   },
   "juho_net": {
    "likes": [
-    "driftwood",
-    "crab",
-    "coin",
-    "sea_glass",
     "twine",
-    "smoked_herring"
+    "rolls",
+    "coffee",
+    "cork_float"
    ],
    "loves": [
-    "pike",
-    "potato_bread",
-    "garfish",
-    "ship_bottle"
+    "fish_pie",
+    "net_bag"
    ],
-   "birthday": 22
+   "birthday": 13
   },
   "rasmus_clerk": {
    "likes": [
@@ -2441,6 +2731,34 @@
     "koi_lantern"
    ],
    "birthday": 35,
+   "far": "Chinatown"
+  },
+  "matti_sled": {
+   "likes": [
+    "plank",
+    "juniper",
+    "rolls",
+    "apple"
+   ],
+   "loves": [
+    "honey_cake",
+    "hat"
+   ],
+   "birthday": 22,
+   "far": "the Hill"
+  },
+  "marta_post": {
+   "likes": [
+    "paper",
+    "green_tea",
+    "jasmine",
+    "ink"
+   ],
+   "loves": [
+    "oolong",
+    "honey_drops"
+   ],
+   "birthday": 27,
    "far": "Chinatown"
   }
  },
@@ -4300,12 +4618,24 @@
   "haddock": "Haddock",
   "ling": "Ling",
   "wolffish": "Wolffish",
-  "halibut": "Halibut"
+  "halibut": "Halibut",
+  "spiral": "A paper snake over a candle",
+  "flea": "A flea, much too big",
+  "skipstone": "A stone that skips",
+  "tackle": "Two pulleys, one rope",
+  "spinletter": "A letter with a spin",
+  "kicksled": "A kick-sled",
+  "stonesled": "A stone on a sled, and wet sand",
+  "cups": "Four cups in the wind",
+  "mailcrane": "The mail, waiting for the train",
+  "lanemap": "Every lane once",
+  "swing": "A cork on a string"
  },
  "places": [
   {
    "id": "cafe",
    "name": "Noora's café",
+   "icon": "☕",
    "door": [
     14,
     0,
@@ -4355,6 +4685,7 @@
   {
    "id": "bakery",
    "name": "Aino's bakery",
+   "icon": "🥐",
    "door": [
     0,
     0,
@@ -4394,6 +4725,7 @@
   {
    "id": "post",
    "name": "The post office",
+   "icon": "📮",
    "door": [
     12.5,
     0,
@@ -4441,6 +4773,7 @@
   {
    "id": "clock",
    "name": "The clock tower",
+   "icon": "🕰️",
    "door": [
     0,
     0,
@@ -4466,6 +4799,7 @@
   {
    "id": "school",
    "name": "The school library",
+   "icon": "📚",
    "door": [
     -20.4,
     0,
@@ -4480,6 +4814,7 @@
   {
    "id": "honey",
    "name": "Elsa's honey kitchen",
+   "icon": "🍯",
    "door": [
     -29.4,
     0,
@@ -4603,6 +4938,21 @@
    "One, two, three and *you're here*! Four! You came in on the four, it's perfect!",
    "The neighbours asked me to play something quieter! So I played it further away!",
    "Listen to that gutter! Tak, tak, tiki-tak! It's better than my nephew!"
+  ],
+  "juho_net": [
+   "A hundred and sixty-one knots. Dad does a hundred and eighty. He says it isn't a race. He says it from the front.",
+   "Six knots undone, seven done. Don't work it out, it's worse than it sounds.",
+   "I timed the gulls. Four seconds from chip to gone."
+  ],
+  "matti_sled": [
+   "Second turn, there's a bump. Everybody says take it out. *Everybody* goes round twice for it.",
+   "Fast? Ha! That was me with the brakes on.",
+   "I've waxed the bench. Don't tell Tove. Just watch."
+  ],
+  "marta_post": [
+   "Two hundred and six steps to the top door. I've delivered to it eleven thousand times. They've never once had a stamp of their own.",
+   "You lean to the left. That's the bag. Swap shoulders at noon, or you'll walk in circles when you're seventy.",
+   "I still wake at five. I lie there and sort the birds."
   ]
  },
  "reads": [

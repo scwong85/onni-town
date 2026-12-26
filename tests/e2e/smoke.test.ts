@@ -4785,10 +4785,13 @@ describe('Town life', () => {
       await page.waitForTimeout(1200); // (now and then it is only a boot)
     }
     await page.waitForSelector('#tw-work[data-kind="fight"] #wk-act');
+    // It says which key, and waits for it; and then whether it is right.
+    expect(await page.textContent('.tw-now')).toContain('Hold V');
+    const looks = page.evaluate(() => new Promise<string[]>((done) => { const seen = new Set<string>(), go = () => { const r = document.querySelector<HTMLElement>('#tw-work'); if (!r || !document.querySelector('#wk-act')) { done([...seen]); return; } seen.add(r.dataset.look ?? ''); requestAnimationFrame(go); }; go(); }));
     await page.evaluate(() => new Promise<void>((done) => {
       const hold = () => {
         const root = document.querySelector<HTMLElement>('#tw-work'), b = document.querySelector('#wk-act');
-        const key = (type: string) => window.dispatchEvent(new KeyboardEvent(type, { code: 'Space', key: ' ', bubbles: true }));
+        const key = (type: string) => window.dispatchEvent(new KeyboardEvent(type, { code: 'KeyV', key: 'v', bubbles: true }));
         if (!root || !b) { key('keyup'); done(); return; }
         key(root.dataset.runs ? 'keyup' : 'keydown');
         requestAnimationFrame(hold);
@@ -4797,6 +4800,7 @@ describe('Town life', () => {
     }));
     await page.waitForSelector('#wk-over');
     await snap(page, '133-life-fish');
+    expect(await looks).toEqual(expect.arrayContaining(['do', 'ok']));
     expect(await page.textContent('#tw-work')).toMatch(/\d+ cm/);
     await page.waitForTimeout(400);
     await press('#wk-over');
@@ -4924,6 +4928,8 @@ describe('Town life', () => {
     // The post office: the town's list, and the morning's letters.
     await teleport(page, 12.5, 0.95, -13.4);
     await prompt('Go in The post office');
+    // Every house you can go into has its sign, and so has your own.
+    expect(await page.evaluate(() => ((window as any).__onni.world.state.plan.story.doors as { id: string }[]).map((d) => d.id))).toEqual(expect.arrayContaining(['home', 'post', 'cafe', 'bakery']));
     await page.keyboard.press('KeyE', { delay: 60 });
     await page.waitForSelector('#tw-place #go-list', { timeout: 15_000 });
     await snap(page, '138b-life-post');
@@ -4954,7 +4960,14 @@ describe('Town life', () => {
       await page.waitForSelector('#tw-person, #tw-talk', { timeout: 15_000 });
       if (await talk()) { await read(); await press('#go-halla_post'); }
       await page.waitForSelector('#tw-person #pn-help');
-      await press('#pn-help');
+      // Play test: on a pad, the card over the room has the highlight, not the room under it.
+      await setPad(page, [0, 0, 0, 0]);
+      const on = () => page.evaluate(() => { const e = document.querySelector('.pad-focus'); return e?.closest('#tw-person') ? e.id : null; });
+      await page.waitForFunction(() => document.querySelector('#tw-person .pad-focus'), undefined, { timeout: 10_000 });
+      for (let k = 0; k < 8 && (await on()) !== 'pn-help'; k++) await tap(page, k < 4 ? 12 : 13);
+      expect(await on()).toBe('pn-help');
+      await tap(page, 0);
+      await page.evaluate(() => { (window as any).__pad = null; });
       await page.waitForSelector('#tw-work[data-kind="sort"] #pk-0');
       while (await page.$('#pk-0')) {
         await page.evaluate(() => document.querySelector<HTMLButtonElement>(`#pk-${document.querySelector<HTMLElement>('#tw-work')!.dataset.right}`)!.click());

@@ -12,7 +12,7 @@
    "id": "spring",
    "shape": "town",
    "title": "Spring",
-   "src": "life/0-life.txt:63",
+   "src": "life/0-life.txt:65",
    "goal": "Take the post round, and then do as you like.",
    "evening": "Go to bed",
    "routes": {
@@ -172,7 +172,7 @@
    "id": "first_morning",
    "npc": "",
    "at": "dawn",
-   "src": "life/0-life.txt:82",
+   "src": "life/0-life.txt:84",
    "if": {
     "k": "not",
     "c": {
@@ -245,7 +245,7 @@
    "id": "cat_near",
    "npc": "",
    "at": "call",
-   "src": "life/0-life.txt:95",
+   "src": "life/0-life.txt:97",
    "repeat": true,
    "body": [
     {
@@ -334,7 +334,7 @@
    "id": "aino_worked",
    "npc": "",
    "at": "call",
-   "src": "life/0-life.txt:108",
+   "src": "life/0-life.txt:110",
    "repeat": true,
    "body": [
     {
@@ -367,7 +367,7 @@
    "id": "saga_worked",
    "npc": "",
    "at": "call",
-   "src": "life/0-life.txt:113",
+   "src": "life/0-life.txt:115",
    "repeat": true,
    "body": [
     {
@@ -400,7 +400,7 @@
    "id": "elsa_worked",
    "npc": "",
    "at": "call",
-   "src": "life/0-life.txt:118",
+   "src": "life/0-life.txt:120",
    "repeat": true,
    "body": [
     {
@@ -4579,6 +4579,1878 @@
       }
      ],
      "next": 4
+    }
+   ]
+  },
+  {
+   "id": "learn_glide_2",
+   "npc": "albin_birds",
+   "at": "lesson",
+   "src": "life/6-moves.txt:64",
+   "item": "glide:2",
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "albin_birds",
+       "text": "Forty-one seconds. Forgive me, I had the watch out for a falcon, and then it was you."
+      },
+      {
+       "cue": {
+        "c": "show",
+        "what": "wing"
+       }
+      },
+      {
+       "who": "albin_birds",
+       "text": "You come down rather like a hen. I say it with affection. A hen has short, round wings. They're for getting up into a tree in a hurry, and then she's finished."
+      },
+      {
+       "who": "albin_birds",
+       "text": "A gull is patient. She lays the wing nearly flat to the wind. If you tip it up too far, the air can't follow it round. It tears off at the back, and there's nothing holding you."
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "And then?",
+       "to": 2
+      },
+      {
+       "text": "I think I've done that.",
+       "to": 3
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "who": "albin_birds",
+       "text": "So, when you feel that you're sinking, what do you do with the front edge?"
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "Tip it down a little, and take up some speed.",
+       "to": 5
+      },
+      {
+       "text": "Tip it up as far as it goes.",
+       "to": 6
+      },
+      {
+       "text": "Flap.",
+       "to": 7
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "who": "albin_birds",
+       "text": "One sits down. Usually on something."
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "albin_birds",
+       "text": "On Tuesday. By the fountain. I didn't write it down."
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "albin_birds",
+       "text": "I've let out your hem by two fingers. A longer edge. Don't thank me, thank the albatross."
+      }
+     ],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "who": "albin_birds",
+       "text": "Yes! Everybody pulls it *up*. It feels right, and it's exactly how one falls. A little down, a little speed, and she carries you again."
+      },
+      {
+       "do": {
+        "k": "right"
+       }
+      }
+     ],
+     "next": 4
+    },
+    {
+     "steps": [
+      {
+       "who": "albin_birds",
+       "text": "Everybody does. It feels right, and it's exactly how one falls. A little down, please. Speed first, and then she carries you."
+      }
+     ],
+     "next": 4
+    },
+    {
+     "steps": [
+      {
+       "who": "albin_birds",
+       "text": "I'd so like to see that. But no. A little down, a little speed, and she carries you again."
+      }
+     ],
+     "next": 4
+    }
+   ]
+  },
+  {
+   "id": "learn_glide_3",
+   "npc": "albin_birds",
+   "at": "lesson",
+   "src": "life/6-moves.txt:83",
+   "item": "glide:3",
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "",
+       "text": "There is a candle on the bench, in daylight. Over it, on a thread, hangs a snake cut out of paper. It turns, and nobody is touching it."
+      },
+      {
+       "cue": {
+        "c": "show",
+        "what": "spiral"
+       }
+      },
+      {
+       "who": "albin_birds",
+       "text": "I made it for the children, and then I kept it. Watch. The candle warms the air, warm air is lighter, and up it goes. It takes the snake round with it."
+      },
+      {
+       "who": "albin_birds",
+       "text": "Now make the candle as large as a roof. Dark tiles, sun on them since morning. The air over it goes up all day long, and nobody sees it. Except a buzzard."
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "How does the buzzard see it?",
+       "to": 2
+      },
+      {
+       "text": "What does she do with it?",
+       "to": 3
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "who": "albin_birds",
+       "text": "If you were a buzzard, where would you go first on a fine day? The canal, the park, or the roofs?"
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "The roofs.",
+       "to": 5
+      },
+      {
+       "text": "The canal.",
+       "to": 6
+      },
+      {
+       "text": "The park, for the mice.",
+       "to": 7
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "who": "albin_birds",
+       "text": "She doesn't, I think. She *feels* one wing being lifted, and turns towards that side. And then round, and round, inside it."
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "albin_birds",
+       "text": "She goes round, and round, inside it. A kilometre up, and not one beat. Then she glides off to the next one."
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "albin_birds",
+       "text": "So, over a roof, don't hurry. Hold your coat open, and let the houses lift you."
+      }
+     ],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "who": "albin_birds",
+       "text": "The roofs. Water and grass keep their cool, and dark tiles don't. You'd make a very decent buzzard."
+      },
+      {
+       "do": {
+        "k": "right"
+       }
+      }
+     ],
+     "next": 4
+    },
+    {
+     "steps": [
+      {
+       "who": "albin_birds",
+       "text": "Water's slow to warm, so the air over it lies still. It's the roofs. Dark tiles, and sun on them since morning."
+      }
+     ],
+     "next": 4
+    },
+    {
+     "steps": [
+      {
+       "who": "albin_birds",
+       "text": "For supper, yes! But to get up there, the roofs. Grass keeps its cool, dark tiles don't."
+      }
+     ],
+     "next": 4
+    }
+   ]
+  },
+  {
+   "id": "learn_leap_2",
+   "npc": "lumi_tinker",
+   "at": "lesson",
+   "src": "life/6-moves.txt:102",
+   "item": "leap:2",
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "lumi_tinker",
+       "text": "Don't step there. That's where it was. It's gone now. It jumped."
+      },
+      {
+       "cue": {
+        "c": "show",
+        "what": "flea"
+       }
+      },
+      {
+       "who": "lumi_tinker",
+       "text": "A flea. It's two millimetres. It jumps as high as my knee. If I was a flea, I could jump over the clock tower. I've worked it out. Twice over."
+      },
+      {
+       "who": "lumi_tinker",
+       "text": "But its legs are too *slow* for that. No muscle's that quick. So how does it do it?"
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "It has a spring.",
+       "to": 2
+      },
+      {
+       "text": "It's very cross.",
+       "to": 3
+      },
+      {
+       "text": "It takes a run.",
+       "to": 4
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "who": "lumi_tinker",
+       "text": "It's like a bow and arrow. Your arm's slow. The arrow's not. You put it in slowly, and it comes out fast."
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "So I should crouch first.",
+       "to": 6
+      },
+      {
+       "text": "Can I have a lock?",
+       "to": 7
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "who": "lumi_tinker",
+       "text": "Yes! It's got a lump of something like rubber. It squeezes it slowly, and *locks* it. And then it lets go, all in one go."
+      },
+      {
+       "do": {
+        "k": "right"
+       }
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "lumi_tinker",
+       "text": "I'd be. But no. It's got a lump of something like rubber. It squeezes it slowly, and *locks* it. And then it lets go, all in one go."
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "lumi_tinker",
+       "text": "It just sits there! It's got a lump of something like rubber. It squeezes it slowly, and *locks* it. And then it lets go."
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "lumi_tinker",
+       "text": "I've wound your boots up two more turns. If they tick, that's fine. If they stop ticking, take them off."
+      }
+     ],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "who": "lumi_tinker",
+       "text": "Only a bit, and only quick. You haven't got a lock. I looked at your knees."
+      }
+     ],
+     "next": 5
+    },
+    {
+     "steps": [
+      {
+       "who": "lumi_tinker",
+       "text": "I asked at school. They said no. So you've got to do it quick: down, *up*."
+      }
+     ],
+     "next": 5
+    }
+   ]
+  },
+  {
+   "id": "learn_leap_3",
+   "npc": "lumi_tinker",
+   "at": "lesson",
+   "src": "life/6-moves.txt:121",
+   "item": "leap:3",
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "",
+       "text": "She has eleven flat stones in a row, in order of size. She gives you the seventh."
+      },
+      {
+       "cue": {
+        "c": "show",
+        "what": "skipstone"
+       }
+      },
+      {
+       "who": "lumi_tinker",
+       "text": "The world record's eighty-eight. Eighty-eight *jumps*, with one stone. And it hasn't even got legs."
+      },
+      {
+       "who": "lumi_tinker",
+       "text": "When it comes down, it pushes on the water. If it's fast, the water can't get out of the way in time. So it's hard, like a floor. It pushes back, and the stone goes up again."
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "And why does it stop?",
+       "to": 2
+      },
+      {
+       "text": "Eighty-eight?",
+       "to": 3
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "who": "lumi_tinker",
+       "text": "Some people measured how you've got to hold it when it hits. If it's quite flat, it sticks. If it's steep, it dives. So?"
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "Tipped up a bit at the front.",
+       "to": 5
+      },
+      {
+       "text": "As flat as it goes.",
+       "to": 6
+      },
+      {
+       "text": "On its edge.",
+       "to": 7
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "who": "lumi_tinker",
+       "text": "It loses a bit each time. When it's too slow, the water *has* got time. Then it's just a stone."
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "lumi_tinker",
+       "text": "I've got nine. It would've been ten, but there was a duck."
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "lumi_tinker",
+       "text": "The air's the same as the water, only you've got to be quicker. You can do two. So do three. Before it gets out of the way."
+      }
+     ],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "who": "lumi_tinker",
+       "text": "Twenty degrees! It's always twenty. For any stone! They built a machine for it. I want that machine."
+      },
+      {
+       "do": {
+        "k": "right"
+       }
+      }
+     ],
+     "next": 4
+    },
+    {
+     "steps": [
+      {
+       "who": "lumi_tinker",
+       "text": "Then there's too much on the water, and it gets stuck. It's twenty degrees. For any stone! They built a machine for it."
+      }
+     ],
+     "next": 4
+    },
+    {
+     "steps": [
+      {
+       "who": "lumi_tinker",
+       "text": "That's the one that goes *plop*. It's twenty degrees. For any stone! They built a machine for it."
+      }
+     ],
+     "next": 4
+    }
+   ]
+  },
+  {
+   "id": "learn_dash_2",
+   "npc": "old_bram",
+   "at": "lesson",
+   "src": "life/6-moves.txt:140",
+   "item": "dash:2",
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "old_bram",
+       "text": "There! Hold this end. No, don't pull. *Hold*. I once had a piano up a mast with this, and the man still sitting at it."
+      },
+      {
+       "cue": {
+        "c": "show",
+        "what": "tackle"
+       }
+      },
+      {
+       "who": "old_bram",
+       "text": "Two wheels, and one rope. Up goes the piano. How heavy is it, on your end?"
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "As heavy as a piano.",
+       "to": 2
+      },
+      {
+       "text": "Half a piano.",
+       "to": 3
+      },
+      {
+       "text": "Is he playing?",
+       "to": 4
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "who": "old_bram",
+       "text": "But nobody gives you anything, not even a wheel. For every yard that she goes up, you pull two. Half the weight, and twice the rope. It comes out the same."
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "Then what's the good of it?",
+       "to": 6
+      },
+      {
+       "text": "So I only pull longer.",
+       "to": 7
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "who": "old_bram",
+       "text": "Half! It hangs on two lengths of rope, see, and you've only the one of them in your hand. The beam's holding the other."
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "old_bram",
+       "text": "Half! It hangs on two lengths of rope, and you've only the one. The beam's holding the other. Who told you? Was it Henrik?"
+      },
+      {
+       "do": {
+        "k": "right"
+       }
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "old_bram",
+       "text": "A waltz! And it's *half*, on your end. It hangs on two lengths of rope, and you've only the one in your hand."
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "old_bram",
+       "text": "Now, you go off all at once, bang, and then you've nothing left. Do it in two. A pull, a breath, and another pull. You needn't come down in between."
+      },
+      {
+       "who": "",
+       "text": "He lets go of the rope. Something heavy lands behind the shed. He doesn't look round."
+      }
+     ],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "who": "old_bram",
+       "text": "That you can *do* it! A whole piano in one go, you can't. Two halves, one after the other, any fool can. I did."
+      }
+     ],
+     "next": 5
+    },
+    {
+     "steps": [
+      {
+       "who": "old_bram",
+       "text": "Longer, and you get there! A whole piano in one go, you can't. Two halves, any fool can. I did."
+      }
+     ],
+     "next": 5
+    }
+   ]
+  },
+  {
+   "id": "learn_dash_3",
+   "npc": "old_bram",
+   "at": "lesson",
+   "src": "life/6-moves.txt:159",
+   "item": "dash:3",
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "old_bram",
+       "text": "Did you ever step off a small boat onto a big quay? And did you end up *between* the two?"
+      },
+      {
+       "cue": {
+        "c": "show",
+        "what": "clinker"
+       }
+      },
+      {
+       "who": "old_bram",
+       "text": "You push yourself ashore, and she goes the other way. Same push! You can't give a shove without getting one back. There's no such thing in all the world."
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "Is that why you always fall in?",
+       "to": 2
+      },
+      {
+       "text": "So the boat pushes me.",
+       "to": 3
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "who": "old_bram",
+       "text": "Now if it's a *ship*. Two hundred tons. You step off her. What do you get?"
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "All of it. The ship hardly moves.",
+       "to": 5
+      },
+      {
+       "text": "Wet.",
+       "to": 6
+      },
+      {
+       "text": "Nothing. She's too heavy.",
+       "to": 7
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "who": "old_bram",
+       "text": "Twice! In sixty years! Three times."
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "old_bram",
+       "text": "She does! And the lighter she is, the more of it she keeps for herself."
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "old_bram",
+       "text": "So kick off it, and you've all your wind back. It's not yours. It's the wall's. It doesn't miss it."
+      },
+      {
+       "who": "",
+       "text": "He holds out his hand. It's to help you up. You weren't sitting down."
+      },
+      {
+       "who": "old_bram",
+       "text": "…Go on, then. I've nothing left to teach you. I'll make something up by Thursday."
+      }
+     ],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "who": "old_bram",
+       "text": "All of it! She doesn't budge, and off you go like a cork. That's what a wall is. A wall's a ship that's been paid off."
+      },
+      {
+       "do": {
+        "k": "right"
+       }
+      }
+     ],
+     "next": 4
+    },
+    {
+     "steps": [
+      {
+       "who": "old_bram",
+       "text": "Off a rowing boat! Not off a ship. She doesn't budge, and off *you* go, like a cork. That's what a wall is. A wall's a ship that's been paid off."
+      }
+     ],
+     "next": 4
+    },
+    {
+     "steps": [
+      {
+       "who": "old_bram",
+       "text": "Other way about! She's too heavy to budge, so it's you that goes. Like a cork! That's what a wall is. A ship that's been paid off."
+      }
+     ],
+     "next": 4
+    }
+   ]
+  },
+  {
+   "id": "learn_line_1",
+   "npc": "juho_net",
+   "at": "lesson",
+   "src": "life/6-moves.txt:180",
+   "item": "line:1",
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "juho_net",
+       "text": "You throw like my dad. That's not a good thing. He's strong, so he thinks that it's about being strong."
+      },
+      {
+       "cue": {
+        "c": "show",
+        "what": "twine"
+       }
+      },
+      {
+       "who": "juho_net",
+       "text": "What you throw is the Hook. What you *drag* is the line. The whole line, through the air, behind it. So what do I change?"
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "A thinner line.",
+       "to": 2
+      },
+      {
+       "text": "A heavier Hook.",
+       "to": 3
+      },
+      {
+       "text": "More breakfast.",
+       "to": 4
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "who": "juho_net",
+       "text": "I've had it on a bobbin since March. Go on. Ask."
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "Won't a thin one break?",
+       "to": 6
+      },
+      {
+       "text": "Does your dad know?",
+       "to": 7
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "who": "juho_net",
+       "text": "*Thank* you. I've been telling him for four years. Half as thick, half as much for the air to hold. And a quarter of the weight."
+      },
+      {
+       "do": {
+        "k": "right"
+       }
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "juho_net",
+       "text": "That's what he says! Then it goes two metres further, and you're tired at noon. It's the line. Half as thick, half as much for the air to hold."
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "juho_net",
+       "text": "That's what *he* says. It's the line. Half as thick, half as much for the air to hold. And a quarter of the weight."
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "juho_net",
+       "text": "Give me the Hook. Five minutes. …Four and a half. There. It'll go a quarter further, and you can tell him who did it."
+      }
+     ],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "who": "juho_net",
+       "text": "The old ones did. This is spun out of longer threads. The longer they lie side by side, the harder it is to pull them apart."
+      }
+     ],
+     "next": 5
+    },
+    {
+     "steps": [
+      {
+       "who": "juho_net",
+       "text": "He's got forty metres of it. He says that it was in the shed already. It was in *my* shed."
+      }
+     ],
+     "next": 5
+    }
+   ]
+  },
+  {
+   "id": "learn_line_2",
+   "npc": "juho_net",
+   "at": "lesson",
+   "src": "life/6-moves.txt:198",
+   "item": "line:2",
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "juho_net",
+       "text": "Watch the post. No, the *post*. I throw one letter flat, and one with a flick."
+      },
+      {
+       "who": "",
+       "text": "The first one turns over twice and comes back to his feet. The second one goes straight, and sticks behind the gutter."
+      },
+      {
+       "who": "juho_net",
+       "text": "…I'll get that down later."
+      },
+      {
+       "cue": {
+        "c": "show",
+        "what": "spinletter"
+       }
+      },
+      {
+       "who": "juho_net",
+       "text": "Same letter, same arm. What's different?"
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "The second one was spinning.",
+       "to": 2
+      },
+      {
+       "text": "The wind changed.",
+       "to": 3
+      },
+      {
+       "text": "The second one had a stamp on.",
+       "to": 4
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "who": "juho_net",
+       "text": "If it doesn't spin, the air gets under one side, and then it's a leaf. So: it's not from the shoulder. It's from here. The wrist, right at the end."
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "Was that somebody's letter?",
+       "to": 6
+      },
+      {
+       "text": "How far have you got one?",
+       "to": 7
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "who": "juho_net",
+       "text": "Yes. A thing that spins doesn't want to tip over. It keeps facing the way that it's facing. A top does it, and a bicycle wheel."
+      },
+      {
+       "do": {
+        "k": "right"
+       }
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "juho_net",
+       "text": "In half a second? It was the flick. A thing that spins doesn't want to tip over. A top does it, and a bicycle wheel."
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "juho_net",
+       "text": "They *both* had a stamp on. It was the flick. A thing that spins doesn't want to tip over. A top does it, and a bicycle wheel."
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "juho_net",
+       "text": "Try it now. You'll be surprised, and then you'll do it too hard. Everybody does."
+      }
+     ],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "who": "juho_net",
+       "text": "It's the gas bill. It's *our* gas bill. It's fine up there."
+      }
+     ],
+     "next": 5
+    },
+    {
+     "steps": [
+      {
+       "who": "juho_net",
+       "text": "Fifty-three metres. Over the canal, and in at a window. It was the wrong window. But it was *in*."
+      }
+     ],
+     "next": 5
+    }
+   ]
+  },
+  {
+   "id": "learn_line_3",
+   "npc": "juho_net",
+   "at": "lesson",
+   "src": "life/6-moves.txt:218",
+   "item": "line:3",
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "juho_net",
+       "text": "You hang on too long. I've been watching from the boat. You fly up beautifully, and then you just sort of… wait."
+      },
+      {
+       "who": "",
+       "text": "He has tied a cork to a string, and swings it in front of your nose. Left. Right. Left."
+      },
+      {
+       "cue": {
+        "c": "show",
+        "what": "swing"
+       }
+      },
+      {
+       "who": "juho_net",
+       "text": "At the bottom it's fastest. At the top, it stands still. It's always swapping. Height for speed, and speed for height."
+      },
+      {
+       "who": "juho_net",
+       "text": "So when do you let go, if you want to go *far*?"
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "On the way up, before the top.",
+       "to": 2
+      },
+      {
+       "text": "At the very top.",
+       "to": 3
+      },
+      {
+       "text": "At the very bottom.",
+       "to": 4
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "who": "juho_net",
+       "text": "There. Now you know more than most people who own a crane."
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "Did your dad teach you that?",
+       "to": 6
+      },
+      {
+       "text": "What about things in the air?",
+       "to": 7
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "who": "juho_net",
+       "text": "Right. At the bottom, you're fast, but you only go flat. At the top, you go nowhere. In between, you've got both."
+      },
+      {
+       "do": {
+        "k": "right"
+       }
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "juho_net",
+       "text": "That's what you do now! At the top, you've stopped. All that you can do there is fall. It's on the way up: fast, *and* going upwards."
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "juho_net",
+       "text": "Better than the top. You're fast there, but you only go flat, and then there's a wall. A bit later, on the way up. Then you've got both."
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "juho_net",
+       "text": "That's all I've got. It took me nine years, and you did it in a few weeks. I'm not annoyed. I'm going to go and look at a net now."
+      }
+     ],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "who": "juho_net",
+       "text": "I fell off his crane. So, in a way."
+      }
+     ],
+     "next": 5
+    },
+    {
+     "steps": [
+      {
+       "who": "juho_net",
+       "text": "Same. Don't aim at where it is. Aim at where it'll be when you get there. Dad can do it with his eyes shut. Don't tell him that I said so."
+      }
+     ],
+     "next": 5
+    }
+   ]
+  },
+  {
+   "id": "learn_sled_1",
+   "npc": "matti_sled",
+   "at": "lesson",
+   "src": "life/6-moves.txt:239",
+   "item": "sled:1",
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "matti_sled",
+       "text": "Stop! Don't move! …Feel that? You're *sliding*. Half a centimetre! That's how it starts!"
+      },
+      {
+       "cue": {
+        "c": "show",
+        "what": "kicksled"
+       }
+      },
+      {
+       "who": "matti_sled",
+       "text": "Now. Ice. Everybody knows that it's slippery. Nobody asks why! Two bits of glass aren't slippery. So what's under a sled?"
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "Water. A very thin bit of it.",
+       "to": 2
+      },
+      {
+       "text": "The heavy sled squeezes the ice until it melts.",
+       "to": 3
+      },
+      {
+       "text": "Courage.",
+       "to": 4
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "who": "matti_sled",
+       "text": "And that's why the *really* cold days are slow. Thirty below, and it's like sand. No water! The best day is just under freezing."
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "And the wax?",
+       "to": 6
+      },
+      {
+       "text": "What if there isn't any snow?",
+       "to": 7
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "who": "matti_sled",
+       "text": "HA! You've done this before! The runner rubs, the rubbing's warm, and it melts a skin of water. Thinner than a hair. You're not on the ice, you're on *that*!"
+      },
+      {
+       "do": {
+        "k": "right"
+       }
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "matti_sled",
+       "text": "That's what they told *me* at school! It's not enough. You'd need an elephant on a skate. It's the rubbing. It's warm, it melts a skin of water, and off you go."
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "matti_sled",
+       "text": "On *top* of the sled! Under it's water. The runner rubs, the rubbing's warm, and it melts a skin thinner than a hair."
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "matti_sled",
+       "text": "Hold still, I'm doing your runners. And don't brake on the second turn. It spoils it for the others."
+      }
+     ],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "who": "matti_sled",
+       "text": "Keeps the water in little drops. A whole wet sheet would suck you down. Drops roll. I dream about that."
+      }
+     ],
+     "next": 5
+    },
+    {
+     "steps": [
+      {
+       "who": "matti_sled",
+       "text": "Then it's rubbing, and *only* rubbing. Come back when you've gone a bit. I've got something for that. It's Egyptian!"
+      }
+     ],
+     "next": 5
+    }
+   ]
+  },
+  {
+   "id": "learn_sled_2",
+   "npc": "matti_sled",
+   "at": "lesson",
+   "src": "life/6-moves.txt:257",
+   "item": "sled:2",
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "matti_sled",
+       "text": "No snow! Not a flake! And they moved a stone man as heavy as ten elephants. In Egypt! On a *sled*!"
+      },
+      {
+       "cue": {
+        "c": "show",
+        "what": "stonesled"
+       }
+      },
+      {
+       "who": "matti_sled",
+       "text": "There's a picture of it. Four thousand years old. A hundred and seventy men on the ropes. And one of them stands right at the front, on the sled, and he's *pouring* something."
+      },
+      {
+       "who": "matti_sled",
+       "text": "For ages, clever people said it's a ceremony. And then somebody tried it out, with a tray of sand. What's he pouring?"
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "Water. Wet sand's firmer.",
+       "to": 2
+      },
+      {
+       "text": "Soup, for the men.",
+       "to": 3
+      },
+      {
+       "text": "Oil.",
+       "to": 4
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "who": "matti_sled",
+       "text": "Only a *bit*, mind. Too much, and it's a beach, and they're all in up to the knees. It's the same with castles."
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "So I pour water in front of me?",
+       "to": 6
+      },
+      {
+       "text": "And you've tried it on cobbles?",
+       "to": 7
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "who": "matti_sled",
+       "text": "HA! Yes! Dry sand piles up in front of you like porridge. A bit of water makes the grains hold hands. Half the men can go home!"
+      },
+      {
+       "do": {
+        "k": "right"
+       }
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "matti_sled",
+       "text": "Poor men! No, *water*. Dry sand piles up in front of you like porridge. A bit of water makes the grains hold hands. Half the men can go home!"
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "matti_sled",
+       "text": "You'd want a lake of it! Water. Dry sand piles up in front of you like porridge. A bit of water makes the grains hold hands."
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "matti_sled",
+       "text": "From now on, the whole town's a slope! Don't tell Tove. *Do* tell Tove. I want to see her face."
+      }
+     ],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "who": "matti_sled",
+       "text": "You're going thirty! You'd have to run ahead of yourself! No. I've put something on the runners. Greta made it. Don't lick it."
+      }
+     ],
+     "next": 5
+    },
+    {
+     "steps": [
+      {
+       "who": "matti_sled",
+       "text": "At four in the morning. Down past Liisa's. One goat saw me, and she's said nothing."
+      }
+     ],
+     "next": 5
+    }
+   ]
+  },
+  {
+   "id": "learn_wind_1",
+   "npc": "arvo_weather",
+   "at": "lesson",
+   "src": "life/6-moves.txt:277",
+   "item": "wind:1",
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "arvo_weather",
+       "text": "Ten past. There are nine gulls over the edge of the cliff. They've been there since seven. I've not seen one of them move a wing."
+      },
+      {
+       "cue": {
+        "c": "show",
+        "what": "wing"
+       }
+      },
+      {
+       "who": "arvo_weather",
+       "text": "People say that they're playing. I've written *hanging*. The wind comes in over the sea. Then there's a cliff in its way. A wind doesn't turn back. What does it do?"
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "It goes up.",
+       "to": 2
+      },
+      {
+       "text": "It stops.",
+       "to": 3
+      },
+      {
+       "text": "It goes round.",
+       "to": 4
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "who": "arvo_weather",
+       "text": "That's all that they do up there. They glide down, in air that's on its way up."
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "So they fall, and stay where they are?",
+       "to": 6
+      },
+      {
+       "text": "Is that how you got up here?",
+       "to": 7
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "who": "arvo_weather",
+       "text": "It goes up. At this cliff, by about four metres a second. A gull sinks by one. I've left some room for you."
+      },
+      {
+       "do": {
+        "k": "right"
+       }
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "arvo_weather",
+       "text": "It would be the first. There's more coming behind it. It goes *up*. By about four metres a second, here. A gull sinks by one."
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "arvo_weather",
+       "text": "At a post, yes. This cliff's six hundred metres long. It goes *up*. By about four metres a second, here. A gull sinks by one."
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "arvo_weather",
+       "text": "There are three places where it does that every day. By the canal bridge, on the Hill, and here. I've marked them. Open your coat before you're in it."
+      },
+      {
+       "who": "arvo_weather",
+       "text": "You'll be written down as *one large gull*. I hope that's all right."
+      }
+     ],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "who": "arvo_weather",
+       "text": "They fall all day long. The air goes up at least as fast. It's the best description of my work that I've heard."
+      }
+     ],
+     "next": 5
+    },
+    {
+     "steps": [
+      {
+       "who": "arvo_weather",
+       "text": "I took the steps. There are ninety-one. I count them every day, in case."
+      }
+     ],
+     "next": 5
+    }
+   ]
+  },
+  {
+   "id": "learn_wind_2",
+   "npc": "arvo_weather",
+   "at": "lesson",
+   "src": "life/6-moves.txt:296",
+   "item": "wind:2",
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "arvo_weather",
+       "text": "You're here on purpose. I've got it in writing that nobody comes here on purpose."
+      },
+      {
+       "cue": {
+        "c": "show",
+        "what": "cups"
+       }
+      },
+      {
+       "who": "arvo_weather",
+       "text": "Four cups on a cross. The wind blows into one of them, and over the round back of the other. So it turns. You count how often, and you've got the wind."
+      },
+      {
+       "who": "arvo_weather",
+       "text": "Before that, there was an admiral called Beaufort. He'd no cups. He had a ship. He wrote down what the wind *does*."
+      },
+      {
+       "who": "arvo_weather",
+       "text": "Nought: the smoke goes straight up. Twelve: he didn't look any further."
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "What's five?",
+       "to": 2
+      },
+      {
+       "text": "What are we now?",
+       "to": 3
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "who": "arvo_weather",
+       "text": "Now. The wind gets twice as fast. How much harder does it push? Most people say *twice*. I've a list."
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "Four times as hard.",
+       "to": 5
+      },
+      {
+       "text": "Twice as hard.",
+       "to": 6
+      },
+      {
+       "text": "It depends on the coat.",
+       "to": 7
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "who": "arvo_weather",
+       "text": "Small trees begin to sway. I've got one small tree. I'm very careful with it."
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "arvo_weather",
+       "text": "Four. Dust and loose paper. You're holding a loose paper."
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "arvo_weather",
+       "text": "So on a bad day, one coat carries you like four. In rain or in a storm, when everybody else goes in, you go out. I'd like to say *be careful*. I've underlined it."
+      }
+     ],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "who": "arvo_weather",
+       "text": "…Four times. There's twice as much air, and it comes twice as fast. I'll have to start a second list."
+      },
+      {
+       "do": {
+        "k": "right"
+       }
+      }
+     ],
+     "next": 4
+    },
+    {
+     "steps": [
+      {
+       "who": "arvo_weather",
+       "text": "Thirty-eight. It's four times. There's twice as much air in it, *and* it comes twice as fast. That's why a storm surprises people."
+      }
+     ],
+     "next": 4
+    },
+    {
+     "steps": [
+      {
+       "who": "arvo_weather",
+       "text": "That's not on the list. It's four times, whatever you wear. Twice as much air, *and* it comes twice as fast."
+      }
+     ],
+     "next": 4
+    }
+   ]
+  },
+  {
+   "id": "learn_trade_1",
+   "npc": "marta_post",
+   "at": "lesson",
+   "src": "life/6-moves.txt:317",
+   "item": "trade:1",
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "marta_post",
+       "text": "You stop at every door. I watched you come up. Stop, smile, hand it over, start again. Your knees will send you a letter about that."
+      },
+      {
+       "cue": {
+        "c": "show",
+        "what": "mailcrane"
+       }
+      },
+      {
+       "who": "marta_post",
+       "text": "My aunt sorted on the night train. It went through forty villages, and stopped at six. And all forty had their post by breakfast. How?"
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "They hung the bag out, and the train caught it.",
+       "to": 2
+      },
+      {
+       "text": "They threw it out of the window.",
+       "to": 3
+      },
+      {
+       "text": "It was a slow train.",
+       "to": 4
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "who": "marta_post",
+       "text": "Braking a train and starting it again costs more coal than ten kilometres of going. It's the same with a girl and a bag. It was, then."
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "Did she ever miss one?",
+       "to": 6
+      },
+      {
+       "text": "But people like it when I stop.",
+       "to": 7
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "who": "marta_post",
+       "text": "On a post by the line! An iron arm out of the wagon, and *whap*. And the bag for the village went out at the same door. Eighty kilometres an hour."
+      },
+      {
+       "do": {
+        "k": "right"
+       }
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "marta_post",
+       "text": "That's the half of it! And the other half hung on a post by the line. An iron arm out of the wagon, and *whap*. Eighty kilometres an hour."
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "marta_post",
+       "text": "Eighty kilometres an hour, it was! The bag hung on a post by the line. An iron arm out of the wagon, and *whap*."
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "marta_post",
+       "text": "So. Bag in front, arm out, look them in the eye, and *go*. Don't slow down. They'll take it. People always hold out a hand when there's post in it."
+      }
+     ],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "who": "marta_post",
+       "text": "Once. It went into a field. A cow had it. The cow's in the *report*."
+      }
+     ],
+     "next": 5
+    },
+    {
+     "steps": [
+      {
+       "who": "marta_post",
+       "text": "Then stop on Sundays! On a Tuesday, they like it when the letter's there."
+      }
+     ],
+     "next": 5
+    }
+   ]
+  },
+  {
+   "id": "learn_trade_2",
+   "npc": "marta_post",
+   "at": "lesson",
+   "src": "life/6-moves.txt:335",
+   "item": "trade:2",
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "",
+       "text": "She unrolls a map. It has been folded so often that some of the lanes are only holes."
+      },
+      {
+       "cue": {
+        "c": "show",
+        "what": "lanemap"
+       }
+      },
+      {
+       "who": "marta_post",
+       "text": "Every lane, once. And home again. That's the job."
+      },
+      {
+       "who": "marta_post",
+       "text": "In 1960, a man called Guan sat down and worked out how. They call it the Chinese postman problem, all over the world."
+      },
+      {
+       "who": "marta_post",
+       "text": "You draw the lanes, and you count at each corner how many meet there. If it's an even number everywhere, you can do them all, and never walk one twice. Why's that?"
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "Each time I come in, there's another one to go out by.",
+       "to": 2
+      },
+      {
+       "text": "Even numbers are lucky.",
+       "to": 3
+      },
+      {
+       "text": "Because the map's square.",
+       "to": 4
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "who": "marta_post",
+       "text": "It's the same with shoes, and with aunts."
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "And if it's an odd number?",
+       "to": 6
+      },
+      {
+       "text": "How many corners have you got?",
+       "to": 7
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "who": "marta_post",
+       "text": "In by one, out by another. They go in pairs! You had to see that. I only had to walk it, and it took me nine years."
+      },
+      {
+       "do": {
+        "k": "right"
+       }
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "marta_post",
+       "text": "Eight is. But it's because you go *in* by one, and *out* by another. They go in pairs. With three, you're stuck, or you walk one twice."
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "marta_post",
+       "text": "My map's round, dear, it's been in the wash. It's because you go *in* by one, and *out* by another. They go in pairs. With three, you're stuck."
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "marta_post",
+       "text": "There's a plank behind Bram's, over the canal. There are steps up the Hill that Kaisu's mother cut. And a stair on the Cliffs, for the keeper. The post has always had them."
+      },
+      {
+       "who": "marta_post",
+       "text": "I'll write three notes tonight. In the morning, they'll be there for you. That's all of it. There's no more to know. The rest's only weather."
+      }
+     ],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "who": "marta_post",
+       "text": "Then you walk one of them twice. So you look for the shortest. *Or* you put something where there was nothing."
+      }
+     ],
+     "next": 5
+    },
+    {
+     "steps": [
+      {
+       "who": "marta_post",
+       "text": "Seventy-four. And at nine of them three lanes meet, and I've had words with every one of them."
+      }
+     ],
+     "next": 5
     }
    ]
   },
@@ -10681,7 +12553,7 @@
    "text": [
     "And in the morning there is mail."
    ],
-   "src": "life/0-life.txt:78"
+   "src": "life/0-life.txt:80"
   }
  ],
  "life": {
@@ -15350,7 +17222,7 @@
      "icon": "🪂",
      "teacher": "albin_birds",
      "move": true,
-     "how": "",
+     "how": "Glide. Every second in the air counts.",
      "levels": [
       {
        "gives": "Hold jump in the air to glide on your coat",
@@ -15365,6 +17237,37 @@
          "value": 1
         }
        ]
+      },
+      {
+       "gives": "You sink a third slower, and glide a little faster",
+       "practice": 60,
+       "hearts": 3,
+       "lesson": "learn_glide_2",
+       "effects": [
+        {
+         "stat": "glideFall",
+         "op": "mul",
+         "value": 0.67
+        },
+        {
+         "stat": "glideSpeed",
+         "op": "mul",
+         "value": 1.12
+        }
+       ]
+      },
+      {
+       "gives": "Over the roofs, warm air lifts you while you glide",
+       "practice": 130,
+       "hearts": 5,
+       "lesson": "learn_glide_3",
+       "effects": [
+        {
+         "stat": "thermals",
+         "op": "flag",
+         "value": 1
+        }
+       ]
       }
      ]
     },
@@ -15374,7 +17277,7 @@
      "icon": "⏫",
      "teacher": "lumi_tinker",
      "move": true,
-     "how": "",
+     "how": "Jump again in the air, and kick off walls.",
      "levels": [
       {
        "gives": "Jump once more in the air, and kick off walls",
@@ -15394,6 +17297,32 @@
          "value": 1
         }
        ]
+      },
+      {
+       "gives": "You jump higher: the first time, and the second",
+       "practice": 60,
+       "hearts": 4,
+       "lesson": "learn_leap_2",
+       "effects": [
+        {
+         "stat": "jump",
+         "op": "mul",
+         "value": 1.12
+        }
+       ]
+      },
+      {
+       "gives": "A third jump before you land",
+       "practice": 130,
+       "hearts": 6,
+       "lesson": "learn_leap_3",
+       "effects": [
+        {
+         "stat": "airJumps",
+         "op": "flag",
+         "value": 2
+        }
+       ]
       }
      ]
     },
@@ -15403,7 +17332,7 @@
      "icon": "💨",
      "teacher": "old_bram",
      "move": true,
-     "how": "",
+     "how": "Dash, on the ground or in the air.",
      "levels": [
       {
        "gives": "A burst of speed",
@@ -15417,6 +17346,228 @@
          "op": "flag",
          "value": 1
         }
+       ]
+      },
+      {
+       "gives": "Dash twice before you land",
+       "practice": 60,
+       "hearts": 5,
+       "lesson": "learn_dash_2",
+       "effects": [
+        {
+         "stat": "dashes",
+         "op": "flag",
+         "value": 2
+        }
+       ]
+      },
+      {
+       "gives": "A kick off a wall gives you your dashes back, and you dash further",
+       "practice": 130,
+       "hearts": 7,
+       "lesson": "learn_dash_3",
+       "effects": [
+        {
+         "stat": "tailspin",
+         "op": "flag",
+         "value": 1
+        },
+        {
+         "stat": "dashMul",
+         "op": "mul",
+         "value": 1.15
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "line",
+     "name": "The long line",
+     "icon": "🪝",
+     "teacher": "juho_net",
+     "move": true,
+     "how": "Swing on the Hook, on roofs and lamps.",
+     "levels": [
+      {
+       "gives": "The Hook reaches a quarter further",
+       "practice": 0,
+       "hearts": 1,
+       "lesson": "learn_line_1",
+       "day": 6,
+       "need": [
+        "fish",
+        1
+       ],
+       "effects": [
+        {
+         "stat": "hookReach",
+         "op": "mul",
+         "value": 1.25
+        },
+        {
+         "stat": "hookPull",
+         "op": "mul",
+         "value": 1.25
+        }
+       ]
+      },
+      {
+       "gives": "You throw mail much further, and quicker",
+       "practice": 40,
+       "hearts": 3,
+       "lesson": "learn_line_2",
+       "effects": [
+        {
+         "stat": "throwRange",
+         "op": "mul",
+         "value": 1.35
+        },
+        {
+         "stat": "chargeRate",
+         "op": "mul",
+         "value": 1.25
+        }
+       ]
+      },
+      {
+       "gives": "You keep more of your speed when you let go, and can hook mail out of the air",
+       "practice": 100,
+       "hearts": 5,
+       "lesson": "learn_line_3",
+       "effects": [
+        {
+         "stat": "hookKeep",
+         "op": "mul",
+         "value": 1.3
+        },
+        {
+         "stat": "hookAir",
+         "op": "flag",
+         "value": 1
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "sled",
+     "name": "Sledding",
+     "icon": "🛷",
+     "teacher": "matti_sled",
+     "move": true,
+     "how": "Go by sled. Every second counts, uphill as well.",
+     "levels": [
+      {
+       "gives": "Your sled is a quarter faster",
+       "practice": 0,
+       "hearts": 1,
+       "lesson": "learn_sled_1",
+       "day": 6,
+       "effects": [
+        {
+         "stat": "sledMul",
+         "op": "mul",
+         "value": 1.25
+        }
+       ]
+      },
+      {
+       "gives": "Cobbles are as fast as snow",
+       "practice": 80,
+       "hearts": 3,
+       "lesson": "learn_sled_2",
+       "effects": [
+        {
+         "stat": "sledAnywhere",
+         "op": "flag",
+         "value": 1
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "wind",
+     "name": "Riding the wind",
+     "icon": "🌬️",
+     "teacher": "arvo_weather",
+     "move": true,
+     "how": "Let the wind carry you upwards while you glide.",
+     "levels": [
+      {
+       "gives": "Glide into the wind over the canal, on the Hill or on the Cliffs, and it carries you up",
+       "practice": 0,
+       "hearts": 2,
+       "lesson": "learn_wind_1",
+       "day": 10,
+       "need": [
+        "glide",
+        1
+       ],
+       "effects": [
+        {
+         "stat": "canGust",
+         "op": "flag",
+         "value": 1
+        }
+       ]
+      },
+      {
+       "gives": "On rainy and stormy days you glide a third faster, and hardly sink",
+       "practice": 30,
+       "hearts": 4,
+       "lesson": "learn_wind_2",
+       "rough": [
+        {
+         "stat": "glideSpeed",
+         "op": "mul",
+         "value": 1.33
+        },
+        {
+         "stat": "glideFall",
+         "op": "mul",
+         "value": 0.5
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "trade",
+     "name": "Tricks of the trade",
+     "icon": "📯",
+     "teacher": "marta_post",
+     "move": true,
+     "how": "Hand over mail as you dash by.",
+     "levels": [
+      {
+       "gives": "Dash past somebody, and they take their mail out of your hands",
+       "practice": 0,
+       "hearts": 2,
+       "lesson": "learn_trade_1",
+       "day": 12,
+       "need": [
+        "dash",
+        1
+       ],
+       "effects": [
+        {
+         "stat": "swoop",
+         "op": "flag",
+         "value": 1
+        }
+       ]
+      },
+      {
+       "gives": "The old short cuts, from tomorrow on: a plank over the canal, and steps up the Hill and the Cliffs",
+       "practice": 36,
+       "hearts": 4,
+       "lesson": "learn_trade_2",
+       "paths": [
+        "bram_plank",
+        "kaisu_steps",
+        "aarne_ladder"
        ]
       }
      ]
@@ -16690,6 +18841,21 @@
      "id": "dye",
      "npc": "ning_drum",
      "price": 9
+    },
+    {
+     "id": "twine",
+     "npc": "juho_net",
+     "price": 5
+    },
+    {
+     "id": "juniper",
+     "npc": "matti_sled",
+     "price": 4
+    },
+    {
+     "id": "paper",
+     "npc": "marta_post",
+     "price": 5
     }
    ],
    "folk": {
@@ -16939,20 +19105,16 @@
     },
     "juho_net": {
      "likes": [
-      "driftwood",
-      "crab",
-      "coin",
-      "sea_glass",
       "twine",
-      "smoked_herring"
+      "rolls",
+      "coffee",
+      "cork_float"
      ],
      "loves": [
-      "pike",
-      "potato_bread",
-      "garfish",
-      "ship_bottle"
+      "fish_pie",
+      "net_bag"
      ],
-     "birthday": 22
+     "birthday": 13
     },
     "rasmus_clerk": {
      "likes": [
@@ -17141,6 +19303,34 @@
       "koi_lantern"
      ],
      "birthday": 35,
+     "far": "Chinatown"
+    },
+    "matti_sled": {
+     "likes": [
+      "plank",
+      "juniper",
+      "rolls",
+      "apple"
+     ],
+     "loves": [
+      "honey_cake",
+      "hat"
+     ],
+     "birthday": 22,
+     "far": "the Hill"
+    },
+    "marta_post": {
+     "likes": [
+      "paper",
+      "green_tea",
+      "jasmine",
+      "ink"
+     ],
+     "loves": [
+      "oolong",
+      "honey_drops"
+     ],
+     "birthday": 27,
      "far": "Chinatown"
     }
    },
@@ -19000,12 +21190,24 @@
     "haddock": "Haddock",
     "ling": "Ling",
     "wolffish": "Wolffish",
-    "halibut": "Halibut"
+    "halibut": "Halibut",
+    "spiral": "A paper snake over a candle",
+    "flea": "A flea, much too big",
+    "skipstone": "A stone that skips",
+    "tackle": "Two pulleys, one rope",
+    "spinletter": "A letter with a spin",
+    "kicksled": "A kick-sled",
+    "stonesled": "A stone on a sled, and wet sand",
+    "cups": "Four cups in the wind",
+    "mailcrane": "The mail, waiting for the train",
+    "lanemap": "Every lane once",
+    "swing": "A cork on a string"
    },
    "places": [
     {
      "id": "cafe",
      "name": "Noora's café",
+     "icon": "☕",
      "door": [
       14,
       0,
@@ -19055,6 +21257,7 @@
     {
      "id": "bakery",
      "name": "Aino's bakery",
+     "icon": "🥐",
      "door": [
       0,
       0,
@@ -19094,6 +21297,7 @@
     {
      "id": "post",
      "name": "The post office",
+     "icon": "📮",
      "door": [
       12.5,
       0,
@@ -19141,6 +21345,7 @@
     {
      "id": "clock",
      "name": "The clock tower",
+     "icon": "🕰️",
      "door": [
       0,
       0,
@@ -19166,6 +21371,7 @@
     {
      "id": "school",
      "name": "The school library",
+     "icon": "📚",
      "door": [
       -20.4,
       0,
@@ -19180,6 +21386,7 @@
     {
      "id": "honey",
      "name": "Elsa's honey kitchen",
+     "icon": "🍯",
      "door": [
       -29.4,
       0,
@@ -19303,6 +21510,21 @@
      "One, two, three and *you're here*! Four! You came in on the four, it's perfect!",
      "The neighbours asked me to play something quieter! So I played it further away!",
      "Listen to that gutter! Tak, tak, tiki-tak! It's better than my nephew!"
+    ],
+    "juho_net": [
+     "A hundred and sixty-one knots. Dad does a hundred and eighty. He says it isn't a race. He says it from the front.",
+     "Six knots undone, seven done. Don't work it out, it's worse than it sounds.",
+     "I timed the gulls. Four seconds from chip to gone."
+    ],
+    "matti_sled": [
+     "Second turn, there's a bump. Everybody says take it out. *Everybody* goes round twice for it.",
+     "Fast? Ha! That was me with the brakes on.",
+     "I've waxed the bench. Don't tell Tove. Just watch."
+    ],
+    "marta_post": [
+     "Two hundred and six steps to the top door. I've delivered to it eleven thousand times. They've never once had a stamp of their own.",
+     "You lean to the left. That's the bag. Swap shoulders at noon, or you'll walk in circles when you're seventy.",
+     "I still wake at five. I lie there and sort the birds."
     ]
    },
    "reads": [

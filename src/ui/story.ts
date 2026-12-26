@@ -256,7 +256,7 @@ export function openStory(o: StoryOptions): StoryMode {
       if (!play || house || sheet || play.run.dayOver) return null;
       const at = plan && !levelIn(play.run.state.life!, 'fish') ? null : play.water(w), key = `<b>${device === 'touch' ? 'Hook' : first('hook', device)}</b>`;
       if (at === 'bite') return `${key} <b>Now! Pull!</b>`;
-      if (at === 'line') return `Wait for the tug… <span class="muted">(walk off to let it be)</span>`;
+      if (at === 'line') return `Wait… When it tugs, press ${key} and hold <span class="muted">(walk off to let it be)</span>`;
       if (!act || act === 'talk') { // a parcel in reach comes first; these come before a chat (as in `step`, sim/storyworld.ts)
         const step = play.place.near(w);
         if (play.home.near(w)) return `<b>${glyph(device, 'interact')}</b> Go in <span class="muted">home, above the post office</span>`;
@@ -281,6 +281,10 @@ export function openStory(o: StoryOptions): StoryMode {
   caught.id = 'tw-catch';
   caught.className = 'ui';
   document.body.appendChild(caught);
+  const press = document.createElement('div');
+  press.id = 'tw-press';
+  press.className = 'ui';
+  document.body.appendChild(press);
   let catchT = 0;
   /** Something for the middle of the picture. */
   const flash = (html: string, ms: number) => {
@@ -517,9 +521,13 @@ export function openStory(o: StoryOptions): StoryMode {
       if (play?.run.busy && !sheet && !house && !card) {
         closePage();
         const now = play, onClose = () => { sheet = null; };
-        sheet = now.run.busy === 'bus' ? openBus({ content: c, play: now, world: host.world, name, onClose }) : now.run.busy === 'person' ? openPerson({ content: c, play: now, name, onClose }) : now.run.busy === 'fight' ? openFight({ content: c, play: now, world: host.world, onClose: () => { fished.clear(); onClose(); } }) : now.run.busy === 'garden' ? openGarden({ content: c, play: now, onClose }) : openWork({ content: c, play: now, world: host.world, onClose });
+        sheet = now.run.busy === 'bus' ? openBus({ content: c, play: now, world: host.world, name, onClose }) : now.run.busy === 'person' ? openPerson({ content: c, play: now, name, onClose }) : now.run.busy === 'fight' ? openFight({ content: c, play: now, world: host.world, hold: () => (seen === 'touch' ? '' : first('hook', seen)), onClose: () => { fished.clear(); onClose(); } }) : now.run.busy === 'garden' ? openGarden({ content: c, play: now, onClose }) : openWork({ content: c, play: now, world: host.world, onClose });
       }
       const on_ = Boolean(play) && !card && !house && !sheet && host.world.state.day.phase === 'playing';
+      // The tug: which button, big, in the middle of the picture (and on a phone the button itself lights up).
+      const tug = Boolean(on_ && life && play?.water(host.world) === 'bite');
+      if (tug !== press.classList.contains('on')) { press.classList.toggle('on', tug); document.body.classList.toggle('tw-tug', tug); }
+      if (tug) put(press, `<kbd class="tw-key">${device === 'touch' ? '🪝 Hook' : esc(first('hook', device))}</kbd><b>Press it, and hold!</b>`);
       if ((button.style.display !== 'none') !== on_) button.style.display = on_ ? 'flex' : 'none';
       // Any conversation, the thank-you after a delivery too (play test: the label below lay over it).
       // Town life: in bed, what is said is seen from there, not from the street. A cut scene is seen where it is.

@@ -187,7 +187,7 @@ export function movementMods(
     // M31 Mantle: no climbing with a two-person parcel or the cart; a stack on the hands climbs slower.
     mantle: held && (isDuo(held.defId) || held.cart) ? 0
       : parcels.some((q) => q.stack && !q.delivered && q.petOf === self.id) ? CLIMB.stackTime : CLIMB.time,
-    sledSpeed: perks.canSled >= 1 && !heavy ? (snow || perks.sledAnywhere >= 1 ? SLED.snowSpeed : SLED.speed) : 0,
+    sledSpeed: perks.canSled >= 1 && !heavy ? (snow || perks.sledAnywhere >= 1 ? SLED.snowSpeed : SLED.speed) * perks.sledMul : 0,
     airJump: perks.canAirJump >= 1 && !heavy, wallKick: perks.canWallKick >= 1 && !heavy, dash: perks.canDash >= 1 && !heavy && !locks.cold,
     ...(boosted ? { boosted } : {}), ...(perks.vault >= 1 && !heavy ? { vault: true } : {}),
     gustLift: gust ? DASH.gustLift : updraft ? UPDRAFT_LIFT : 0,

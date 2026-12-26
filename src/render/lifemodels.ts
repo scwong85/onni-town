@@ -3,6 +3,7 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import { FAR } from './farmodels';
 import { HOME } from './homemodels';
 import { CRAFTS } from './craftmodels';
+import { MOVING } from './movemodels';
 import { bent, box, lathe, leafShape, sphere, tube, type Kit, type V3 } from './propkit';
 
 /**
@@ -250,7 +251,7 @@ const PROPS: Record<string, (add: Kit, g: THREE.Group) => void> = {
   spring: (add) => { const pts: V3[] = []; for (let i = 0; i <= 96; i++) { const a = (i / 96) * Math.PI * 2 * 6; pts.push([Math.cos(a) * 0.2, i / 96 * 0.72, Math.sin(a) * 0.2]); } add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map((p) => new THREE.Vector3(...p))), 260, 0.026, 8), '#a9b6be'); add(tube(0.27, 0.27, 0.05), '#b3372c', [0, -0.03, 0]); add(tube(0.27, 0.27, 0.05), '#b3372c', [0, 0.75, 0]); },
   sail: (add) => { add(tube(0.02, 0.026, 1.2), '#6b4226', [0, 0.1, 0]); add(tube(0.016, 0.016, 0.62), '#8a5a34', [0.29, -0.32, 0], [0, 0, Math.PI / 2]); const g = new THREE.PlaneGeometry(1, 1, 12, 14), p = g.getAttribute('position'); for (let i = 0; i < p.count; i++) { const v = p.getY(i) + 0.5, u = p.getX(i) + 0.5, w = 0.6 * (1 - v * 0.95); p.setXYZ(i, 0.02 + u * w, -0.3 + v * 0.95, Math.sin(u * Math.PI) * 0.2 * (1 - v * 0.6)); } g.computeVertexNormals(); add(g, '#f4ecd8'); add(flat([[0, 0], [0.18, 0.05], [0, 0.1]], 0.01), '#b3372c', [0.01, 0.6, 0]); },
 };
-Object.assign(PROPS, CRAFTS, FAR, HOME);
+Object.assign(PROPS, CRAFTS, FAR, HOME, MOVING);
 /** Things in the book that look like something above. */
 const SAME: Record<string, string> = {
   brown_cheese: 'browncheese', wind_vane: 'windvane', hand_drum: 'handdrum', rowboat: 'clinker', jasmine: 'jasmineflower', small_cups: 'gaiwan', dried_haddock: 'smokedfish',

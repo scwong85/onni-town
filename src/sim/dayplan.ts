@@ -209,7 +209,8 @@ export interface DayPlan {
     /** It rains all day (to be seen and heard: nobody slips). */ rain?: boolean; /** Town life: over the harbour at dusk. */ fest?: 'fireworks';
     /** How far the tide is in, 0 to 1 (days with a `tide` block). */ tide?: number;
     /** Town life: a Hook in the water, glints on it, and an animal of nobody's. */
-    line?: { x: number; y: number; z: number; bite: boolean }; glints?: [number, number][]; /** ...bottles, the pots by your door, and the night with its fireflies. */ bottles?: [number, number][]; garden?: { at: [number, number, number]; pots: ({ plant: string; k: 0 | 1 | 2; wet: boolean } | null)[] }; night?: boolean; flies?: { id: number; x: number; y: number; z: number; lit: boolean }[]; stray?: Stray & { kind: string }; door?: [number, number, number]; };
+    line?: { x: number; y: number; z: number; bite: boolean }; glints?: [number, number][]; /** ...bottles, the pots by your door, and the night with its fireflies. */ bottles?: [number, number][]; garden?: { at: [number, number, number]; pots: ({ plant: string; k: 0 | 1 | 2; wet: boolean } | null)[] }; night?: boolean; flies?: { id: number; x: number; y: number; z: number; lit: boolean }[]; stray?: Stray & { kind: string }; door?: [number, number, number];
+    /** The steps where you can go in now: the houses that are open, and your own home (`home`). */ doors?: { id: string; icon: string; name: string; at: [number, number, number]; home?: true }[]; };
   /** F2: today is a Festival (free play). */
   festival?: { id: string; name: string };
   /** Pets that came along today, one per courier at most (M13). */

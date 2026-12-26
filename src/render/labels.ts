@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { pickLabels, type LabelAsk } from './labelpick';
 
 /** How a floating name tag looks: plain (a name), to (deliver here), from (has a parcel for you), wait (Gossip), speech (chatter). */
-export type LabelTone = 'plain' | 'to' | 'from' | 'wait' | 'player' | 'speech' | 'quest';
+export type LabelTone = 'plain' | 'to' | 'from' | 'wait' | 'player' | 'speech' | 'quest' | 'door' | 'home';
 
 // Darkish backgrounds: a bright white tag would bloom into a glow under the post-processing.
 const TONES: Record<LabelTone, { bg: string; fg: string; sub: string }> = {
@@ -15,6 +15,9 @@ const TONES: Record<LabelTone, { bg: string; fg: string; sub: string }> = {
   speech: { bg: 'rgba(78,64,104,0.86)', fg: '#fff6e6', sub: '#e6dcf2' },
   /** Quests (M14): ! a quest on offer, ? bring it back, and spots to visit. */
   quest: { bg: 'rgba(196,92,40,0.94)', fg: '#ffffff', sub: '#ffe6cc' },
+  /** Town life: a house you can go into, and your own. */
+  door: { bg: 'rgba(150,92,44,0.94)', fg: '#ffffff', sub: '#ffe9c4' },
+  home: { bg: 'rgba(24,118,124,0.96)', fg: '#fff3c4', sub: '#dff6ee' },
 };
 
 /** World-space height of a one-line tag (metres); two-line tags are taller. */

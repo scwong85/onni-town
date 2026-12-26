@@ -43,6 +43,7 @@ const pages = (id: string) => { const root = document.createElement('div'); root
 export function nextText(p: LifePlan, l: Life, id: string, n: number, name: (npc: string) => string): string {
   const q = nextLevel(p, l, id), m = missingFor(p, l, id, n), s = skillPlan(p, id);
   if (!q || !m) return 'You know all there is to it.';
+  if (m.need && !m.day) return `First: ${skillPlan(p, m.need[0]).name.toLowerCase()}, level ${m.need[1]}.`;
   const need = [m.day ? `from day ${n + m.day}` : '', m.practice ? `${m.practice} more practice` : '', m.hearts ? `${m.hearts} more ♥ with ${name(s.teacher)}` : ''].filter(Boolean);
   const f = p.living!.folk[s.teacher]!, here = visitorOn(p, n) === s.teacher;
   return need.length ? `Next lesson: ${need.join(', ')}.` : `🎓 ${name(s.teacher)} can show you more now${here ? ", in Noora's café" : f.far ? `, ${livesAt(f.far)}` : ''}.`;
@@ -102,11 +103,11 @@ export function openBus(o: { content: StoryContent; play: StoryPlay; world: Worl
 
 // ---- What pulls on the line -----------------------------------------------------------------------------------------
 
-export function openFight(o: { content: StoryContent; play: StoryPlay; world: World; onClose: () => void }): Sheet {
+export function openFight(o: { content: StoryContent; play: StoryPlay; world: World; hold: () => string; onClose: () => void }): Sheet {
   const p = o.content.life!, s = o.play.run.state, l = s.life!, { fish, cm } = o.play.run.fight!, f = fishBy(p, fish)!, known = Boolean(l.living!.book[fish]);
   return openGame({
-    kind: 'fight', plan: p, seed: hashSeed(s.seed, 0xf197, l.casts), pull: f.pull, good: l.living!.tools.includes('rod'),
-    name: known ? `It pulls like ${/^[aeiou]/i.test(f.name) ? 'an' : 'a'} ${f.name.toLowerCase()}` : f.pull > 3 ? 'Something big!' : 'Something bites!', how: 'Hold to reel it in. When it runs, let go.',
+    kind: 'fight', plan: p, seed: hashSeed(s.seed, 0xf197, l.casts), pull: f.pull, good: l.living!.tools.includes('rod'), hold: o.hold,
+    name: known ? `It pulls like ${/^[aeiou]/i.test(f.name) ? 'an' : 'a'} ${f.name.toLowerCase()}` : f.pull > 3 ? 'Something big!' : 'Something bites!', how: '',
     over: (score) => {
       const got = o.play.fought(o.world, score);
       if (!got) return `<p><b>It got away.</b></p><p class="muted">${score ? '' : 'The Hook comes back alone. The canal looks as if nothing had happened.'}</p>`;

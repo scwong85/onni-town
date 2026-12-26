@@ -250,7 +250,7 @@ The game is a static TypeScript site (Vite + Three.js + Rapier) where simulation
 | Audio | Howler.js or Web Audio | Simple music cross-fades for golden hour |
 | UI | Plain DOM/CSS overlay | Menus and dialogue are easier in HTML than in WebGL |
 | Tests | Vitest (simulation), Playwright (smoke) | Simulation is pure logic and testable headless |
-| Hosting | GitHub Pages or Cloudflare Pages | Static files only (publishing on merge is off for now) |
+| Hosting | GitHub Pages or Cloudflare Pages | Static files only (every merge to `main` publishes to GitHub Pages) |
 
 ### Folder layout
 

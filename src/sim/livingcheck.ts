@@ -2,7 +2,7 @@ import {
   cataloguePage, cosiness, orderPiece, orderTreat, orderWork, ownsPiece, worksOpen,
   chipIn, craft, order, visitorOn, projects, readPage, stillNeeds, useUp,
   askOf, bakesNow, bite, bitesLeft, bookOf, brewsNow, buy, canMake, claim, costOf, delivered, feasted, foundOn, fulfil, gathered, giftsLeft, giveTo, goodsOf, greet, heartsOf, helpAt, helped, chooseWay,
-  landed, lessonsReady, levelIn, levelUp, made, note, pack, practise, PRACTICE, sellable, tasteOf, type Area, type Hour,
+  landed, lessonsReady, levelIn, levelUp, made, moved, MOVES, note, pack, practise, PRACTICE, sellable, tasteOf, type Area, type Hour,
 } from './living';
 import { mulberry32 } from './rng';
 import { hashSeed } from './stamps';
@@ -49,6 +49,8 @@ export function live(c: StoryContent, seed: number, days: number, style: Style):
       const f = p.living!.fish.find((x) => x.id === got.fish)!;
       if (rng() < 0.95 - f.pull * (style.score === 3 ? 0.04 : 0.09)) landed(p, l, got.fish, got.cm, style.score);
     }
+    // On the way: whatever your legs have learned, they use.
+    for (const q of p.living!.skills) if (q.move) { const id = q.id as Exclude<keyof typeof MOVES, 'day'>; moved(p, l, id, id === 'trade' ? Math.min(2, mail.length) : style.score * 7); }
     if (style.garden && levelIn(l, 'garden')) {
       l.garden.forEach((_, i) => { if (ripe(p, l, i)) { const got = pick(p, l, i); if (got) gathered(p, l, got); } });
       l.garden.forEach((q, i) => {

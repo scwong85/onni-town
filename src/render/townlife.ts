@@ -34,6 +34,28 @@ export function createTownLife(scene: THREE.Scene, kit: Kit) {
   part(door, new THREE.BoxGeometry(0.05, 0.05, 0.3), '#3a2e2a', 0.78, 2.1, -0.66, 0);
   door.add(lamp);
   root.add(door);
+  // Your own: a little sign with a house on it over the door, and a pennant.
+  const teal = '#1f868c', gold = '#ffd76a';
+  part(door, new THREE.BoxGeometry(0.06, 0.06, 0.75), '#3a2e2a', -0.78, 2.72, -0.42, 0);
+  part(door, new THREE.CylinderGeometry(0.36, 0.36, 0.07, 28).rotateX(Math.PI / 2), teal, -0.78, 2.3, -0.1);
+  part(door, new THREE.BoxGeometry(0.3, 0.22, 0.05), gold, -0.78, 2.22, -0.05, 0);
+  part(door, new THREE.CylinderGeometry(0, 0.26, 0.2, 4).rotateY(Math.PI / 4).scale(1, 1, 0.2), gold, -0.78, 2.42, -0.05, 0);
+  part(door, new THREE.BoxGeometry(0.08, 0.13, 0.03), teal, -0.78, 2.18, -0.02, 0);
+  // A way in: a mat, a ring of light that breathes round it, and an arrow that points down at the step. Yours is teal.
+  const ways = new Map<string, { g: THREE.Group; ring: THREE.Mesh; arrow: THREE.Object3D }>();
+  const wayGeo = new THREE.RingGeometry(0.62, 0.8, 36).rotateX(-Math.PI / 2), arrowGeo = new THREE.ConeGeometry(0.2, 0.34, 4).rotateX(Math.PI).rotateY(Math.PI / 4), matGeo = new THREE.BoxGeometry(1.05, 0.035, 0.62), insetGeo = new THREE.BoxGeometry(0.8, 0.04, 0.4);
+  const way = (id: string, home: boolean) => {
+    let q = ways.get(id);
+    if (q) return q;
+    const g = new THREE.Group(), ring = new THREE.Mesh(wayGeo, new THREE.MeshBasicMaterial({ color: home ? '#5fe0d8' : '#ffcf6a', transparent: true, opacity: 0.5, depthWrite: false }));
+    ring.position.y = 0.05;
+    if (!home) { part(g, matGeo, '#8a4f34', 0, 0.02, 0, 0.5); part(g, insetGeo, '#e0a35a', 0, 0.022, 0, 0); }
+    const arrow = part(g, arrowGeo, home ? teal : '#f0a53c', 0, 2.5, 0);
+    arrow.castShadow = false;
+    g.add(ring); root.add(g);
+    ways.set(id, q = { g, ring, arrow });
+    return q;
+  };
   const unlit = new THREE.Color('#9a8a66'), lit = new THREE.Color('#ffdf8a');
 
   // The line and what is on the end of it: the brass hook hangs under a cork.
@@ -180,6 +202,14 @@ export function createTownLife(scene: THREE.Scene, kit: Kit) {
       if (!root.visible || !s?.door) { still = 0; return; }
       door.position.set(s.door[0], s.door[1], s.door[2]);
       lampMat.color.lerpColors(unlit, lit, evening);
+      for (const q of ways.values()) q.g.visible = false;
+      for (const q of s.doors ?? []) {
+        const { g, ring, arrow } = way(q.id, Boolean(q.home)), beat = 0.5 + 0.5 * Math.sin(time * 2.4);
+        g.visible = !hand || Math.hypot(hand.x - q.at[0], hand.z - q.at[2]) < 70;
+        g.position.set(q.at[0], q.at[1], q.at[2]);
+        ring.scale.setScalar((q.home ? 1.2 : 1) * (1 + beat * 0.08)); (ring.material as THREE.MeshBasicMaterial).opacity = 0.3 + beat * 0.35;
+        arrow.position.y = (q.home ? 2.75 : 2.5) + beat * 0.12; arrow.rotation.y = time * 0.9;
+      }
       camera.getWorldPosition(at);
       camera.getWorldDirection(ahead).setY(0).normalize();
       const show = s.fest === 'fireworks' && evening > 0.75;

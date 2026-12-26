@@ -1,4 +1,4 @@
-# ---- Moving: three people who each know one thing about it ----
+# ---- Moving: who knows what about it, from the first lesson to the last ----
 scene learn_glide_1 with albin at lesson glide 1
   > He has a finger up. It's not for you. Somewhere over the square something says *tsee*, and he takes it down again.
   albin: Swift. The first this year. You've a coat on, I see. May I ask, have you ever *opened* it?
@@ -59,3 +59,296 @@ scene learn_dash_1 with bram at lesson dash 1
   bram: Truth is…
   > He looks at the rope in his hands.
   bram: He was faster.
+
+# ---- ...and once you have practised ----
+scene learn_glide_2 with albin at lesson glide 2
+  albin: Forty-one seconds. Forgive me, I had the watch out for a falcon, and then it was you.
+  @ show wing
+  albin: You come down rather like a hen. I say it with affection. A hen has short, round wings. They're for getting up into a tree in a hurry, and then she's finished.
+  albin: A gull is patient. She lays the wing nearly flat to the wind. If you tip it up too far, the air can't follow it round. It tears off at the back, and there's nothing holding you.
+  * And then?
+    albin: One sits down. Usually on something.
+  * I think I've done that.
+    albin: On Tuesday. By the fountain. I didn't write it down.
+  albin: So, when you feel that you're sinking, what do you do with the front edge?
+  * Tip it down a little, and take up some speed.
+    albin: Yes! Everybody pulls it *up*. It feels right, and it's exactly how one falls. A little down, a little speed, and she carries you again.
+    ! right
+  * Tip it up as far as it goes.
+    albin: Everybody does. It feels right, and it's exactly how one falls. A little down, please. Speed first, and then she carries you.
+  * Flap.
+    albin: I'd so like to see that. But no. A little down, a little speed, and she carries you again.
+  albin: I've let out your hem by two fingers. A longer edge. Don't thank me, thank the albatross.
+
+scene learn_glide_3 with albin at lesson glide 3
+  > There is a candle on the bench, in daylight. Over it, on a thread, hangs a snake cut out of paper. It turns, and nobody is touching it.
+  @ show spiral
+  albin: I made it for the children, and then I kept it. Watch. The candle warms the air, warm air is lighter, and up it goes. It takes the snake round with it.
+  albin: Now make the candle as large as a roof. Dark tiles, sun on them since morning. The air over it goes up all day long, and nobody sees it. Except a buzzard.
+  * How does the buzzard see it?
+    albin: She doesn't, I think. She *feels* one wing being lifted, and turns towards that side. And then round, and round, inside it.
+  * What does she do with it?
+    albin: She goes round, and round, inside it. A kilometre up, and not one beat. Then she glides off to the next one.
+  albin: If you were a buzzard, where would you go first on a fine day? The canal, the park, or the roofs?
+  * The roofs.
+    albin: The roofs. Water and grass keep their cool, and dark tiles don't. You'd make a very decent buzzard.
+    ! right
+  * The canal.
+    albin: Water's slow to warm, so the air over it lies still. It's the roofs. Dark tiles, and sun on them since morning.
+  * The park, for the mice.
+    albin: For supper, yes! But to get up there, the roofs. Grass keeps its cool, dark tiles don't.
+  albin: So, over a roof, don't hurry. Hold your coat open, and let the houses lift you.
+
+scene learn_leap_2 with lumi at lesson leap 2
+  lumi: Don't step there. That's where it was. It's gone now. It jumped.
+  @ show flea
+  lumi: A flea. It's two millimetres. It jumps as high as my knee. If I was a flea, I could jump over the clock tower. I've worked it out. Twice over.
+  lumi: But its legs are too *slow* for that. No muscle's that quick. So how does it do it?
+  * It has a spring.
+    lumi: Yes! It's got a lump of something like rubber. It squeezes it slowly, and *locks* it. And then it lets go, all in one go.
+    ! right
+  * It's very cross.
+    lumi: I'd be. But no. It's got a lump of something like rubber. It squeezes it slowly, and *locks* it. And then it lets go, all in one go.
+  * It takes a run.
+    lumi: It just sits there! It's got a lump of something like rubber. It squeezes it slowly, and *locks* it. And then it lets go.
+  lumi: It's like a bow and arrow. Your arm's slow. The arrow's not. You put it in slowly, and it comes out fast.
+  * So I should crouch first.
+    lumi: Only a bit, and only quick. You haven't got a lock. I looked at your knees.
+  * Can I have a lock?
+    lumi: I asked at school. They said no. So you've got to do it quick: down, *up*.
+  lumi: I've wound your boots up two more turns. If they tick, that's fine. If they stop ticking, take them off.
+
+scene learn_leap_3 with lumi at lesson leap 3
+  > She has eleven flat stones in a row, in order of size. She gives you the seventh.
+  @ show skipstone
+  lumi: The world record's eighty-eight. Eighty-eight *jumps*, with one stone. And it hasn't even got legs.
+  lumi: When it comes down, it pushes on the water. If it's fast, the water can't get out of the way in time. So it's hard, like a floor. It pushes back, and the stone goes up again.
+  * And why does it stop?
+    lumi: It loses a bit each time. When it's too slow, the water *has* got time. Then it's just a stone.
+  * Eighty-eight?
+    lumi: I've got nine. It would've been ten, but there was a duck.
+  lumi: Some people measured how you've got to hold it when it hits. If it's quite flat, it sticks. If it's steep, it dives. So?
+  * Tipped up a bit at the front.
+    lumi: Twenty degrees! It's always twenty. For any stone! They built a machine for it. I want that machine.
+    ! right
+  * As flat as it goes.
+    lumi: Then there's too much on the water, and it gets stuck. It's twenty degrees. For any stone! They built a machine for it.
+  * On its edge.
+    lumi: That's the one that goes *plop*. It's twenty degrees. For any stone! They built a machine for it.
+  lumi: The air's the same as the water, only you've got to be quicker. You can do two. So do three. Before it gets out of the way.
+
+scene learn_dash_2 with bram at lesson dash 2
+  bram: There! Hold this end. No, don't pull. *Hold*. I once had a piano up a mast with this, and the man still sitting at it.
+  @ show tackle
+  bram: Two wheels, and one rope. Up goes the piano. How heavy is it, on your end?
+  * As heavy as a piano.
+    bram: Half! It hangs on two lengths of rope, see, and you've only the one of them in your hand. The beam's holding the other.
+  * Half a piano.
+    bram: Half! It hangs on two lengths of rope, and you've only the one. The beam's holding the other. Who told you? Was it Henrik?
+    ! right
+  * Is he playing?
+    bram: A waltz! And it's *half*, on your end. It hangs on two lengths of rope, and you've only the one in your hand.
+  bram: But nobody gives you anything, not even a wheel. For every yard that she goes up, you pull two. Half the weight, and twice the rope. It comes out the same.
+  * Then what's the good of it?
+    bram: That you can *do* it! A whole piano in one go, you can't. Two halves, one after the other, any fool can. I did.
+  * So I only pull longer.
+    bram: Longer, and you get there! A whole piano in one go, you can't. Two halves, any fool can. I did.
+  bram: Now, you go off all at once, bang, and then you've nothing left. Do it in two. A pull, a breath, and another pull. You needn't come down in between.
+  > He lets go of the rope. Something heavy lands behind the shed. He doesn't look round.
+
+scene learn_dash_3 with bram at lesson dash 3
+  bram: Did you ever step off a small boat onto a big quay? And did you end up *between* the two?
+  @ show clinker
+  bram: You push yourself ashore, and she goes the other way. Same push! You can't give a shove without getting one back. There's no such thing in all the world.
+  * Is that why you always fall in?
+    bram: Twice! In sixty years! Three times.
+  * So the boat pushes me.
+    bram: She does! And the lighter she is, the more of it she keeps for herself.
+  bram: Now if it's a *ship*. Two hundred tons. You step off her. What do you get?
+  * All of it. The ship hardly moves.
+    bram: All of it! She doesn't budge, and off you go like a cork. That's what a wall is. A wall's a ship that's been paid off.
+    ! right
+  * Wet.
+    bram: Off a rowing boat! Not off a ship. She doesn't budge, and off *you* go, like a cork. That's what a wall is. A wall's a ship that's been paid off.
+  * Nothing. She's too heavy.
+    bram: Other way about! She's too heavy to budge, so it's you that goes. Like a cork! That's what a wall is. A ship that's been paid off.
+  bram: So kick off it, and you've all your wind back. It's not yours. It's the wall's. It doesn't miss it.
+  > He holds out his hand. It's to help you up. You weren't sitting down.
+  bram: …Go on, then. I've nothing left to teach you. I'll make something up by Thursday.
+
+# ---- The long line: Eino's son Juho, by the nets ----
+scene learn_line_1 with juho at lesson line 1
+  juho: You throw like my dad. That's not a good thing. He's strong, so he thinks that it's about being strong.
+  @ show twine
+  juho: What you throw is the Hook. What you *drag* is the line. The whole line, through the air, behind it. So what do I change?
+  * A thinner line.
+    juho: *Thank* you. I've been telling him for four years. Half as thick, half as much for the air to hold. And a quarter of the weight.
+    ! right
+  * A heavier Hook.
+    juho: That's what he says! Then it goes two metres further, and you're tired at noon. It's the line. Half as thick, half as much for the air to hold.
+  * More breakfast.
+    juho: That's what *he* says. It's the line. Half as thick, half as much for the air to hold. And a quarter of the weight.
+  juho: I've had it on a bobbin since March. Go on. Ask.
+  * Won't a thin one break?
+    juho: The old ones did. This is spun out of longer threads. The longer they lie side by side, the harder it is to pull them apart.
+  * Does your dad know?
+    juho: He's got forty metres of it. He says that it was in the shed already. It was in *my* shed.
+  juho: Give me the Hook. Five minutes. …Four and a half. There. It'll go a quarter further, and you can tell him who did it.
+
+scene learn_line_2 with juho at lesson line 2
+  juho: Watch the post. No, the *post*. I throw one letter flat, and one with a flick.
+  > The first one turns over twice and comes back to his feet. The second one goes straight, and sticks behind the gutter.
+  juho: …I'll get that down later.
+  @ show spinletter
+  juho: Same letter, same arm. What's different?
+  * The second one was spinning.
+    juho: Yes. A thing that spins doesn't want to tip over. It keeps facing the way that it's facing. A top does it, and a bicycle wheel.
+    ! right
+  * The wind changed.
+    juho: In half a second? It was the flick. A thing that spins doesn't want to tip over. A top does it, and a bicycle wheel.
+  * The second one had a stamp on.
+    juho: They *both* had a stamp on. It was the flick. A thing that spins doesn't want to tip over. A top does it, and a bicycle wheel.
+  juho: If it doesn't spin, the air gets under one side, and then it's a leaf. So: it's not from the shoulder. It's from here. The wrist, right at the end.
+  * Was that somebody's letter?
+    juho: It's the gas bill. It's *our* gas bill. It's fine up there.
+  * How far have you got one?
+    juho: Fifty-three metres. Over the canal, and in at a window. It was the wrong window. But it was *in*.
+  juho: Try it now. You'll be surprised, and then you'll do it too hard. Everybody does.
+
+scene learn_line_3 with juho at lesson line 3
+  juho: You hang on too long. I've been watching from the boat. You fly up beautifully, and then you just sort of… wait.
+  > He has tied a cork to a string, and swings it in front of your nose. Left. Right. Left.
+  @ show swing
+  juho: At the bottom it's fastest. At the top, it stands still. It's always swapping. Height for speed, and speed for height.
+  juho: So when do you let go, if you want to go *far*?
+  * On the way up, before the top.
+    juho: Right. At the bottom, you're fast, but you only go flat. At the top, you go nowhere. In between, you've got both.
+    ! right
+  * At the very top.
+    juho: That's what you do now! At the top, you've stopped. All that you can do there is fall. It's on the way up: fast, *and* going upwards.
+  * At the very bottom.
+    juho: Better than the top. You're fast there, but you only go flat, and then there's a wall. A bit later, on the way up. Then you've got both.
+  juho: There. Now you know more than most people who own a crane.
+  * Did your dad teach you that?
+    juho: I fell off his crane. So, in a way.
+  * What about things in the air?
+    juho: Same. Don't aim at where it is. Aim at where it'll be when you get there. Dad can do it with his eyes shut. Don't tell him that I said so.
+  juho: That's all I've got. It took me nine years, and you did it in a few weeks. I'm not annoyed. I'm going to go and look at a net now.
+
+# ---- Sledding: Matti, on the Hill ----
+scene learn_sled_1 with matti at lesson sled 1
+  matti: Stop! Don't move! …Feel that? You're *sliding*. Half a centimetre! That's how it starts!
+  @ show kicksled
+  matti: Now. Ice. Everybody knows that it's slippery. Nobody asks why! Two bits of glass aren't slippery. So what's under a sled?
+  * Water. A very thin bit of it.
+    matti: HA! You've done this before! The runner rubs, the rubbing's warm, and it melts a skin of water. Thinner than a hair. You're not on the ice, you're on *that*!
+    ! right
+  * The heavy sled squeezes the ice until it melts.
+    matti: That's what they told *me* at school! It's not enough. You'd need an elephant on a skate. It's the rubbing. It's warm, it melts a skin of water, and off you go.
+  * Courage.
+    matti: On *top* of the sled! Under it's water. The runner rubs, the rubbing's warm, and it melts a skin thinner than a hair.
+  matti: And that's why the *really* cold days are slow. Thirty below, and it's like sand. No water! The best day is just under freezing.
+  * And the wax?
+    matti: Keeps the water in little drops. A whole wet sheet would suck you down. Drops roll. I dream about that.
+  * What if there isn't any snow?
+    matti: Then it's rubbing, and *only* rubbing. Come back when you've gone a bit. I've got something for that. It's Egyptian!
+  matti: Hold still, I'm doing your runners. And don't brake on the second turn. It spoils it for the others.
+
+scene learn_sled_2 with matti at lesson sled 2
+  matti: No snow! Not a flake! And they moved a stone man as heavy as ten elephants. In Egypt! On a *sled*!
+  @ show stonesled
+  matti: There's a picture of it. Four thousand years old. A hundred and seventy men on the ropes. And one of them stands right at the front, on the sled, and he's *pouring* something.
+  matti: For ages, clever people said it's a ceremony. And then somebody tried it out, with a tray of sand. What's he pouring?
+  * Water. Wet sand's firmer.
+    matti: HA! Yes! Dry sand piles up in front of you like porridge. A bit of water makes the grains hold hands. Half the men can go home!
+    ! right
+  * Soup, for the men.
+    matti: Poor men! No, *water*. Dry sand piles up in front of you like porridge. A bit of water makes the grains hold hands. Half the men can go home!
+  * Oil.
+    matti: You'd want a lake of it! Water. Dry sand piles up in front of you like porridge. A bit of water makes the grains hold hands.
+  matti: Only a *bit*, mind. Too much, and it's a beach, and they're all in up to the knees. It's the same with castles.
+  * So I pour water in front of me?
+    matti: You're going thirty! You'd have to run ahead of yourself! No. I've put something on the runners. Greta made it. Don't lick it.
+  * And you've tried it on cobbles?
+    matti: At four in the morning. Down past Liisa's. One goat saw me, and she's said nothing.
+  matti: From now on, the whole town's a slope! Don't tell Tove. *Do* tell Tove. I want to see her face.
+
+# ---- The wind: Arvo, once you can glide ----
+scene learn_wind_1 with arvo at lesson wind 1
+  arvo: Ten past. There are nine gulls over the edge of the cliff. They've been there since seven. I've not seen one of them move a wing.
+  @ show wing
+  arvo: People say that they're playing. I've written *hanging*. The wind comes in over the sea. Then there's a cliff in its way. A wind doesn't turn back. What does it do?
+  * It goes up.
+    arvo: It goes up. At this cliff, by about four metres a second. A gull sinks by one. I've left some room for you.
+    ! right
+  * It stops.
+    arvo: It would be the first. There's more coming behind it. It goes *up*. By about four metres a second, here. A gull sinks by one.
+  * It goes round.
+    arvo: At a post, yes. This cliff's six hundred metres long. It goes *up*. By about four metres a second, here. A gull sinks by one.
+  arvo: That's all that they do up there. They glide down, in air that's on its way up.
+  * So they fall, and stay where they are?
+    arvo: They fall all day long. The air goes up at least as fast. It's the best description of my work that I've heard.
+  * Is that how you got up here?
+    arvo: I took the steps. There are ninety-one. I count them every day, in case.
+  arvo: There are three places where it does that every day. By the canal bridge, on the Hill, and here. I've marked them. Open your coat before you're in it.
+  arvo: You'll be written down as *one large gull*. I hope that's all right.
+
+scene learn_wind_2 with arvo at lesson wind 2
+  arvo: You're here on purpose. I've got it in writing that nobody comes here on purpose.
+  @ show cups
+  arvo: Four cups on a cross. The wind blows into one of them, and over the round back of the other. So it turns. You count how often, and you've got the wind.
+  arvo: Before that, there was an admiral called Beaufort. He'd no cups. He had a ship. He wrote down what the wind *does*.
+  arvo: Nought: the smoke goes straight up. Twelve: he didn't look any further.
+  * What's five?
+    arvo: Small trees begin to sway. I've got one small tree. I'm very careful with it.
+  * What are we now?
+    arvo: Four. Dust and loose paper. You're holding a loose paper.
+  arvo: Now. The wind gets twice as fast. How much harder does it push? Most people say *twice*. I've a list.
+  * Four times as hard.
+    arvo: …Four times. There's twice as much air, and it comes twice as fast. I'll have to start a second list.
+    ! right
+  * Twice as hard.
+    arvo: Thirty-eight. It's four times. There's twice as much air in it, *and* it comes twice as fast. That's why a storm surprises people.
+  * It depends on the coat.
+    arvo: That's not on the list. It's four times, whatever you wear. Twice as much air, *and* it comes twice as fast.
+  arvo: So on a bad day, one coat carries you like four. In rain or in a storm, when everybody else goes in, you go out. I'd like to say *be careful*. I've underlined it.
+
+# ---- Tricks of the trade: Mei, thirty-one years on the lane route ----
+scene learn_trade_1 with mei at lesson trade 1
+  mei: You stop at every door. I watched you come up. Stop, smile, hand it over, start again. Your knees will send you a letter about that.
+  @ show mailcrane
+  mei: My aunt sorted on the night train. It went through forty villages, and stopped at six. And all forty had their post by breakfast. How?
+  * They hung the bag out, and the train caught it.
+    mei: On a post by the line! An iron arm out of the wagon, and *whap*. And the bag for the village went out at the same door. Eighty kilometres an hour.
+    ! right
+  * They threw it out of the window.
+    mei: That's the half of it! And the other half hung on a post by the line. An iron arm out of the wagon, and *whap*. Eighty kilometres an hour.
+  * It was a slow train.
+    mei: Eighty kilometres an hour, it was! The bag hung on a post by the line. An iron arm out of the wagon, and *whap*.
+  mei: Braking a train and starting it again costs more coal than ten kilometres of going. It's the same with a girl and a bag. It was, then.
+  * Did she ever miss one?
+    mei: Once. It went into a field. A cow had it. The cow's in the *report*.
+  * But people like it when I stop.
+    mei: Then stop on Sundays! On a Tuesday, they like it when the letter's there.
+  mei: So. Bag in front, arm out, look them in the eye, and *go*. Don't slow down. They'll take it. People always hold out a hand when there's post in it.
+
+scene learn_trade_2 with mei at lesson trade 2
+  > She unrolls a map. It has been folded so often that some of the lanes are only holes.
+  @ show lanemap
+  mei: Every lane, once. And home again. That's the job.
+  mei: In 1960, a man called Guan sat down and worked out how. They call it the Chinese postman problem, all over the world.
+  mei: You draw the lanes, and you count at each corner how many meet there. If it's an even number everywhere, you can do them all, and never walk one twice. Why's that?
+  * Each time I come in, there's another one to go out by.
+    mei: In by one, out by another. They go in pairs! You had to see that. I only had to walk it, and it took me nine years.
+    ! right
+  * Even numbers are lucky.
+    mei: Eight is. But it's because you go *in* by one, and *out* by another. They go in pairs. With three, you're stuck, or you walk one twice.
+  * Because the map's square.
+    mei: My map's round, dear, it's been in the wash. It's because you go *in* by one, and *out* by another. They go in pairs. With three, you're stuck.
+  mei: It's the same with shoes, and with aunts.
+  * And if it's an odd number?
+    mei: Then you walk one of them twice. So you look for the shortest. *Or* you put something where there was nothing.
+  * How many corners have you got?
+    mei: Seventy-four. And at nine of them three lanes meet, and I've had words with every one of them.
+  mei: There's a plank behind Bram's, over the canal. There are steps up the Hill that Kaisu's mother cut. And a stair on the Cliffs, for the keeper. The post has always had them.
+  mei: I'll write three notes tonight. In the morning, they'll be there for you. That's all of it. There's no more to know. The rest's only weather.

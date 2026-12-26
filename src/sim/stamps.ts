@@ -155,7 +155,7 @@ export const isKeepsake = (id: string): boolean => Boolean(getStampDef(id).keeps
 export interface Perks {
   walk: number; jump: number; glideSpeed: number; glideFall: number; heavy: number;
   throwRange: number; catchReach: number; drift: number; tips: number;
-  shield: number; sweetTalk: number; gossip: number; sledAnywhere: number;
+  shield: number; sweetTalk: number; gossip: number; sledAnywhere: number; /** Town life: how much faster the sled is. */ sledMul: number;
   /** Gear (M13): damage taken by fragile parcels, room for a second small parcel, pet trot speed. */
   padding: number; satchel: number; petSpeed: number;
   /** R3 Fell Valley: how much of the valley's deep cold a parcel in your hands feels (1 = all of it). */
@@ -295,7 +295,7 @@ export interface Perks {
 
 export const BASE_PERKS: Readonly<Perks> = {
   walk: 1, jump: 1, glideSpeed: 1, glideFall: 1, heavy: 1, throwRange: 1, catchReach: 1, drift: 1, tips: 1,
-  shield: 0, sweetTalk: 0, gossip: 0, sledAnywhere: 0, padding: 1, cold: 1, satchel: 0, petSpeed: 1, petsAlong: 0, canGlide: 1, canSled: 1, canAirJump: 1, canWallKick: 1, canDash: 1, canGust: 1,
+  shield: 0, sweetTalk: 0, gossip: 0, sledAnywhere: 0, sledMul: 1, padding: 1, cold: 1, satchel: 0, petSpeed: 1, petsAlong: 0, canGlide: 1, canSled: 1, canAirJump: 1, canWallKick: 1, canDash: 1, canGust: 1,
   slots: 0, reach: 1, earlyBird: 0, flatTip: 0, goldenBonus: 0, dueWarmth: 0,
   chainSecs: 0, quickSort: 0, momentum: 0, encore: 0, envelope: 0, bulkRate: 0, satchelWarmth: 0, goldStandard: 0, signature: 0, expressBag: 0, specialDelivery: 0, firstClass: 0,
   airMail: 0, airMailReach: 1, longShot: 0, bullseye: 0, trickShot: 0, homing: 0, chargeRate: 1, catchChain: 0, softHands: 0, noCart: 0,

@@ -6,7 +6,7 @@ import { Button } from '../src/sim/input';
 import {
   cataloguePage, orderPiece, orderTreat, orderWork, paintWalls, ranksOf, sellable, treatOn, treatWait, worksOpen,
   birthdayOn, bonus, chipIn, craft, gossip, order, visitorOn, farMail, busNow, forecast, areaAt, paidFor, projects, readPage, restLiving, useUp, bite, bitesLeft, bookOf, buy, canMake, claim, delivered, earn, feasted, fitLiving, FOND, fonder, foundOn, fulfil, GIFTS, giftsLeft, giveTo, goodsOf, greet, HEART, heartsOf, hintsNow, isReady, landed,
-  skyOf, lessonsReady, levelIn, levelUp, made, mailFor, missingFor, newAsks, newLiving, nextLevel, pack, parcelBy, practise, priceOf, ROUND, shoal, unpack, type Area, type Hour,
+  skyOf, lessonsReady, levelIn, levelUp, livingKit, made, mailFor, moved, MOVES, pathsOf, missingFor, newAsks, newLiving, nextLevel, pack, parcelBy, practise, priceOf, ROUND, shoal, unpack, type Area, type Hour,
 } from '../src/sim/living';
 import { live, STYLES } from '../src/sim/livingcheck';
 import { CAPSULE_CENTER_Y, initPhysics } from '../src/sim/physics';
@@ -320,10 +320,38 @@ describe('the town', () => {
     l.built = all.slice(0, 7).map((b) => b.id);
     expect(projects(p, l).length).toBe(10);
   });
+  it('moving is learned from people: you practise by doing it (so much a day), some of it needs another skill first, and the rough weather helps who knows how', () => {
+    const l = fresh(), kit = (sky?: 'clear' | 'rain' | 'gale') => livingKit(p, l, sky).map((e) => JSON.stringify(e));
+    moved(p, l, 'glide', 5);
+    expect(l.living!.skills.glide).toBeUndefined();
+    // Juho's line starts with a Hook in your hand.
+    l.living!.hearts.juho_net = 1e4;
+    expect(missingFor(p, l, 'line', 20)!.need).toEqual(['fish', 1]);
+    expect(lessonsReady(p, l, 20).some((s) => s.id === 'line')).toBe(false);
+    l.living!.skills.fish = { level: 1, practice: 0 };
+    expect(lessonsReady(p, l, 20).some((s) => s.id === 'line')).toBe(true);
+    l.living!.skills.glide = { level: 1, practice: 0 };
+    moved(p, l, 'glide', 500);
+    expect(l.living!.skills.glide.practice).toBe(MOVES.day);
+    moved(p, l, 'glide', 1);
+    expect(l.living!.skills.glide.practice).toBe(MOVES.day);
+    // What Arvo knows is for rain and gales.
+    l.living!.skills.wind = { level: 2, practice: 0 };
+    expect(kit('clear')).toEqual(kit());
+    expect(kit('rain').length).toBeGreaterThan(kit('clear').length);
+    expect(kit('gale')).toEqual(kit('rain'));
+    // And Mei knows three short cuts that are on no map.
+    expect(pathsOf(p, l)).toEqual([]);
+    l.living!.skills.trade = { level: 2, practice: 0 };
+    expect(pathsOf(p, l).length).toBe(3);
+    const run = newStory(c, 5);
+    Object.assign(run, { life: l, day: 'life' });
+    for (const id of pathsOf(p, l)) expect(planStoryDay(c, { ...run, day: c.days.find((d) => !d.until)?.id ?? c.days[0]!.id }).shortcuts).toContain(id);
+  });
   it('people from other districts come over on their own weekday, and only the mail for beyond the canal is for them', () => {
     const guests = Object.entries(q.folk).filter(([, f]) => f.visits), far = Object.keys(q.folk).filter((id) => q.folk[id]!.far);
     expect(guests.length).toBe(5);
-    expect(far.length).toBe(12);
+    expect(far.length).toBe(14);
     for (const [id, f] of guests) expect(f.far).toBeTruthy();
     for (let n = 1; n <= 28; n++) {
       expect(mailFor(p, 3, n).some((m) => q.folk[m.to]!.far)).toBe(false);
@@ -336,7 +364,7 @@ describe('the town', () => {
   it('the timetable says who is at home at every other stop, and who has something to show you', () => {
     const l = fresh(), at = (n: number) => busNow(p, l, n, 'town'), all = (n: number) => at(n).flatMap((s) => s.folk.map((x) => x.npc));
     expect(at(1).some((s) => s.id === 'town')).toBe(false);
-    for (let n = 1; n <= 7; n++) { const v = visitorOn(p, n), here = all(n); expect(new Set(here).size).toBe(here.length); expect(here.length).toBe(v ? 11 : 12); if (v) expect(here).not.toContain(v); }
+    for (let n = 1; n <= 7; n++) { const v = visitorOn(p, n), here = all(n); expect(new Set(here).size).toBe(here.length); expect(here.length).toBe(v ? 13 : 14); if (v) expect(here).not.toContain(v); }
     expect(at(1).flatMap((s) => s.folk).some((x) => x.npc === 'liisa_hill' && x.ready)).toBe(false);
     expect(at(6).flatMap((s) => s.folk).some((x) => x.npc === 'liisa_hill' && x.ready)).toBe(true);
   });

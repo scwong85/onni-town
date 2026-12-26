@@ -10,7 +10,7 @@ import { hashSeed, MAX_RANK } from './stamps';
 import type { LetterPlace, LetterState, StoryState } from './storyslot';
 import { newLife, type Life } from './storyslot';
 import { dayFinds, fitLife, give, has, INVITE, inRoom, newToday, nightLife, openUp, showable, take, thingOf, type LifePlan, type Opening, type Try } from './town';
-import { bonus, treatOn, eventOf, feasted, levelUp, livingDay, livingKit, newLiving, parcelBy, PRACTICE, practise, readyWith, restLiving, wake, chooseWay, type Lesson } from './living';
+import { bonus, treatOn, eventOf, feasted, levelUp, livingDay, livingKit, newLiving, parcelBy, PRACTICE, practise, readyWith, restLiving, wake, chooseWay, skyOf, pathsOf, type Lesson } from './living';
 import { learnSkill, moreTime, rankOf, skillBlock, skillKit, skillTree, XP } from './storyskills';
 
 export * from './storyskills';
@@ -891,7 +891,7 @@ export const hasTask = (d: StoryDay): boolean => Boolean(SHAPES[d.shape].task) &
 const POST_OFFICE: [number, number, number] = [12.5, 0, -10.6];
 
 /** What the courier of a story can do: their skills, or (as yourself, in a town) what the story says. */
-export const kitOf = (c: StoryContent, s: StoryState): ReturnType<typeof skillKit> => (c.life?.living && s.life?.living ? { stamps: [], skills: [], talents: [...livingKit(c.life, s.life), ...skillKit(treeOf(c), s).talents] }
+export const kitOf = (c: StoryContent, s: StoryState): ReturnType<typeof skillKit> => (c.life?.living && s.life?.living ? { stamps: [], skills: [], talents: [...livingKit(c.life, s.life, skyOf(s.seed, s.n)), ...skillKit(treeOf(c), s).talents] }
   : c.life ? { stamps: [], skills: [], talents: c.life.kit } : skillKit(skillTree(c.courier), s));
 
 /** The town for a story day: an ordinary planned day, with the clock, the mail and the townsfolk the kind of day asks for. */
@@ -924,7 +924,7 @@ export function planStoryDay(c: StoryContent, s: StoryState): DayPlan {
     ...(shape.mail ? {} : { parcels: plan.parcels.filter((p) => p.task), stream: [], mailTarget: 0 }),
     ...(life ? {
       parcels: mailOf(c, s).map((m) => ({ defId: m.def, recipientId: m.to, spawn: POST_OFFICE, senderId: 'halla_post', post: m.id })), giftGivers: [],
-      open: life.living?.open ?? ['harbour', 'oldtown'], shortcuts: life.builds.filter((b) => b.shortcut && s.life!.built.includes(b.id)).map((b) => b.shortcut!), finds: dayFinds(life, hashSeed(s.seed, 0xf1d5, s.n), baseLevel.spots, life.living ? (eventOf(life, s.seed, s.n)?.finds ?? 0) + bonus(life, s.life!, 'finds') : 0),
+      open: life.living?.open ?? ['harbour', 'oldtown'], shortcuts: life.builds.filter((b) => b.shortcut && s.life!.built.includes(b.id)).map((b) => b.shortcut!).concat(life.living && s.life!.living ? pathsOf(life, s.life!) : []), finds: dayFinds(life, hashSeed(s.seed, 0xf1d5, s.n), baseLevel.spots, life.living ? (eventOf(life, s.seed, s.n)?.finds ?? 0) + bonus(life, s.life!, 'finds') : 0),
     } : {}),
     ...(day.away ? { open: [day.away.district] } : {}),
     ...(district ? { start: { district, pos: at ? [at.pos[0], at.pos[1] + 1, at.pos[2]] : districtStart(district, baseLevel.busStops) } } : {}),

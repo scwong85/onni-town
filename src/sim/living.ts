@@ -15,8 +15,8 @@ import type { Score } from './townwork';
 // ---- Content -------------------------------------------------------------------------------------------------
 
 /** One step of a skill: what it takes and what it opens. `ways`: at this step you choose one of two. */
-export interface LevelDef { gives: string; practice: number; hearts: number; /** Not before this day. */ day?: number; effects?: StampEffect[]; /** What it does for you from then on, as a tool would. */ perks?: Record<string, number>; daily?: Record<string, number>; lesson: string }
-export interface SkillPlan { id: string; name: string; icon: string; teacher: string; /** How it is practised, in a line. */ how: string; levels: LevelDef[]; ways?: { id: string; name: string; text: string }[]; /** A move: one lesson, no practice. */ move?: true }
+export interface LevelDef { gives: string; practice: number; hearts: number; /** Not before this day. */ day?: number; /** Another skill it rests on: no gliding on the wind before you can glide. */ need?: [string, number]; effects?: StampEffect[]; /** ...and these only in rain and in a storm. */ rough?: StampEffect[]; /** Short cuts (of the level) that are open from the next morning on. */ paths?: string[]; /** What it does for you from then on, as a tool would. */ perks?: Record<string, number>; daily?: Record<string, number>; lesson: string }
+export interface SkillPlan { id: string; name: string; icon: string; teacher: string; /** How it is practised, in a line. */ how: string; levels: LevelDef[]; ways?: { id: string; name: string; text: string }[]; /** A move: practised with your legs out in the town (`moved`), not out of a book. */ move?: true }
 export type Area = 'reeds' | 'bridge' | 'mouth' | 'pier';
 export type Hour = 'day' | 'dusk' | 'night';
 export interface FishDef {
@@ -34,7 +34,7 @@ export interface BusStop { id: string; name: string; icon: string; far?: string;
 export interface MenuItem extends Omit<Help, 'daily'> { id: string; icon: string; name: string; price: number; /** It is the day's cup. */ cup?: boolean; gives?: Record<string, number>; /** Comes with the boat in the morning: so many draws, and what may be in it (how often). */ parcel?: { draws: number; from: Record<string, number> } }
 /** A house you can go into: its step, who keeps it, and what there is. */
 export interface PlaceDef {
-  id: string; name: string; door: [number, number, number]; keeper: string; art: string; about: string; /** When the keeper is out. */ out: string;
+  id: string; name: string; icon: string; door: [number, number, number]; keeper: string; art: string; about: string; /** When the keeper is out. */ out: string;
   menu?: MenuItem[]; visitors?: boolean; gossip?: boolean; ledger?: boolean; board?: boolean; reads?: boolean;
 }
 export interface EventDef { id: string; icon: string; name: string; text: string; /** A kind of thing sells for more. */ pays?: { kind: string; by: number }; bites?: string; finds?: number; cheap?: number; hearts?: number }
@@ -68,6 +68,8 @@ export const PAY = { parcel: 20, late: 12, far: 28, request: 1.6 } as const;
 export const FOND = { talk: 15, mail: 20, like: 20, love: 40, plain: 6, request: 30, supper: 50, help: 15, lesson: 25, craft: 10 } as const;
 /** ...and what a skill learns from. */
 export const PRACTICE = { parcel: 8, sow: 3, water: 2, pick: 14, tray: 10, cup: 7, help: 12, answer: 10, craft: 7, fresh: 9, read: 8 } as const;
+/** What the moves learn from: a second of gliding, sledding or being carried up by the wind; a jump in the air or off a wall, a dash, a swing on the Hook, mail handed over in passing. So much of it counts in a day. */
+export const MOVES = { glide: 1, sled: 1, wind: 1, leap: 1, dash: 1, line: 4, trade: 12, day: 40 } as const;
 
 const of = (p: LifePlan): LivingPlan => p.living!;
 export const skillPlan = (p: LifePlan, id: string): SkillPlan => of(p).skills.find((s) => s.id === id)!;
@@ -133,11 +135,11 @@ export const dayName = (p: LifePlan, n: number): string => of(p).weekdays[(n - 1
 /** The next step of a skill, if there is one. */
 export const nextLevel = (p: LifePlan, l: Life, id: string): LevelDef | undefined => skillPlan(p, id).levels[levelIn(l, id)];
 /** What is still missing for it: nothing left means the teacher is waiting for you. */
-export function missingFor(p: LifePlan, l: Life, id: string, n: number): { practice: number; hearts: number; day: number } | undefined {
+export function missingFor(p: LifePlan, l: Life, id: string, n: number): { practice: number; hearts: number; day: number; /** The skill to learn first. */ need?: [string, number] } | undefined {
   const q = nextLevel(p, l, id);
-  return q && { practice: Math.max(0, q.practice - (l.living!.skills[id]?.practice ?? 0)), hearts: Math.max(0, q.hearts - heartsOf(l, skillPlan(p, id).teacher)), day: Math.max(0, (q.day ?? 1) - n) };
+  return q && { practice: Math.max(0, q.practice - (l.living!.skills[id]?.practice ?? 0)), hearts: Math.max(0, q.hearts - heartsOf(l, skillPlan(p, id).teacher)), day: Math.max(0, (q.day ?? 1) - n), ...(q.need && levelIn(l, q.need[0]) < q.need[1] ? { need: q.need } : {}) };
 }
-export const isReady = (p: LifePlan, l: Life, id: string, n: number): boolean => { const m = missingFor(p, l, id, n); return Boolean(m && !m.practice && !m.hearts && !m.day); };
+export const isReady = (p: LifePlan, l: Life, id: string, n: number): boolean => { const m = missingFor(p, l, id, n); return Boolean(m && !m.practice && !m.hearts && !m.day && !m.need); };
 /** The skill this person can take further today. This, and nothing else, is worth a mark over their head. */
 export const readyWith = (p: LifePlan, l: Life, npc: string, n: number): SkillPlan | undefined => of(p).skills.find((s) => s.teacher === npc && isReady(p, l, s.id, n));
 export const lessonsReady = (p: LifePlan, l: Life, n: number): SkillPlan[] => of(p).skills.filter((s) => isReady(p, l, s.id, n));
@@ -151,6 +153,12 @@ export function practise(p: LifePlan, l: Life, id: string, n: number): void {
   if (!l.living!.today.did[`practice:${id}`]) fonder(l, skillPlan(p, id).teacher, FOND.craft);
   l.living!.today.did[`practice:${id}`] = (l.living!.today.did[`practice:${id}`] ?? 0) + n;
 }
+/** The courier has moved: practice for whoever taught it, up to so much a day. */
+export function moved(p: LifePlan, l: Life, id: Exclude<keyof typeof MOVES, 'day'>, n = 1): void {
+  if (levelIn(l, id)) practise(p, l, id, Math.min(n * MOVES[id], MOVES.day - (l.living!.today.did[`practice:${id}`] ?? 0)));
+}
+/** The short cuts somebody has told you about. */
+export const pathsOf = (p: LifePlan, l: Life): string[] => of(p).skills.flatMap((s) => s.levels.slice(0, levelIn(l, s.id)).flatMap((q) => q.paths ?? []));
 /** `points`: what it is worth on the delivery tree. */
 export interface Lesson { skill: string; level: number; gives: string; points: number; right?: boolean }
 /** The lesson is over. */
@@ -168,8 +176,8 @@ export function levelUp(p: LifePlan, l: Life, id: string): Lesson | undefined {
 export const chooseWay = (l: Life, id: string, way: string): void => { (l.living!.skills[id] ??= { level: 0, practice: 0 }).way = way; };
 
 /** What you can do with your own legs and hands: from lessons, tools, and the cup you had. */
-export const livingKit = (p: LifePlan, l: Life): StampEffect[] => [
-  ...p.kit, ...of(p).skills.flatMap((s) => s.levels.slice(0, levelIn(l, s.id)).flatMap((q) => q.effects ?? [])),
+export const livingKit = (p: LifePlan, l: Life, sky: Sky = 'clear'): StampEffect[] => [
+  ...p.kit, ...of(p).skills.flatMap((s) => s.levels.slice(0, levelIn(l, s.id)).flatMap((q) => [...(q.effects ?? []), ...(sky === 'rain' || sky === 'gale' ? q.rough ?? [] : [])])),
   ...helps(p, l).flatMap((h) => h.effects ?? []),
   ...(l.living!.today.cup ? [{ stat: 'walk', op: 'mul', value: wayOf(l, 'brew') === 'coffee' ? 1.18 : 1.1 } as StampEffect] : []),
 ];

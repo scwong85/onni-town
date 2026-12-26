@@ -19,7 +19,7 @@ python3 tools/story.py     # rebuild the stories after editing story/
 npm run build      # production build into dist/ (set VITE_BASE=/onni-town/ for Pages)
 ```
 
-Publishing to GitHub Pages on merge is off for now. A manual run of `.github/workflows/deploy.yml` on `main` still publishes there; uncomment its `push` lines to publish on every merge again (repo Settings → Pages → Source: GitHub Actions).
+Every merge to `main` publishes to GitHub Pages (`.github/workflows/deploy.yml`; a manual run on `main` does too; repo Settings → Pages → Source: GitHub Actions).
 
 ## Controls
 
