@@ -3607,7 +3607,17 @@ describe('Onboarding: the guide, the Deliver-to card and the day clock', () => {
     // A tip points at the card with a pulsing outline (tips are on here with ?tutorial=1).
     // (the Stamp-pick tip may be up first: tips queue, one at a time; tapping one dismisses it)
     // (a held parcel with a trait queues its own tip first, and a slow runner shows them one at a time: allow for a few)
-    for (let i = 0; i < 8 && !(await page.$('#objective.coach-target')); i++) { await page.locator('#tip:visible').click({ timeout: 1500 }).catch(() => undefined); await page.waitForTimeout(900); }
+    // Look and tap in one go: a click that waits for a tip can dismiss the very one we are waiting for.
+    for (let i = 0; i < 30; i++) {
+      const there = await page.evaluate(() => {
+        if (document.querySelector('#objective.coach-target')) return true;
+        const tip = document.querySelector<HTMLElement>('#tip');
+        if (tip && tip.style.display !== 'none') tip.querySelector('.tip-ok')!.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true, pointerType: 'mouse' }));
+        return false;
+      });
+      if (there) break;
+      await page.waitForTimeout(700); // the next tip in the queue comes after 600 ms
+    }
     await page.waitForSelector('#objective.coach-target', { timeout: 10_000 });
     const text = await page.textContent('#objective');
     expect(text).toContain('Deliver to');
@@ -5018,7 +5028,8 @@ describe('Town life', () => {
     await page.evaluate(() => { const root = document.querySelector<HTMLElement>('#tw-work')!; let was = Infinity; const go = () => { const due = Number(root.dataset.due), act = document.querySelector<HTMLElement>('#wk-act'); if (!act) return; if (root.dataset.due && due <= 0.05 && was > 0.05) act.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true })); was = due; requestAnimationFrame(go); }; go(); });
     await page.waitForTimeout(3000);
     await snap(page, '142-life-row');
-    await page.waitForSelector('#wk-over', { timeout: 60_000 });
+    // (Its half minute is counted in frames of at most 0.05 s: a machine that draws five a second takes two minutes over it.)
+    await page.waitForSelector('#wk-over', { timeout: 180_000 });
     expect(Number(await page.getAttribute('.tw-rated', 'data-score'))).toBeGreaterThan(1);
     await page.waitForTimeout(400);
     await press('#wk-over');
@@ -5042,7 +5053,7 @@ describe('Town life', () => {
     await snap(page, '144-life-pier');
     expect(errors).toEqual([]);
     await page.close();
-  }, 240_000);
+  }, 420_000);
   it('with coins to spend: new shelves and a piece out of the catalogue overnight, a colour for the walls, and fireworks for the town the next evening', async () => {
     const { page, errors } = await open(`${BASE}?story=life`);
     await page.waitForSelector('#story-dawn #st-start', { timeout: 60_000 });
