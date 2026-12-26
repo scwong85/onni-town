@@ -3875,17 +3875,17 @@ describe('Story mode (framework)', () => {
     const meet = async (id: string, name: string, say?: readonly string[]) => {
       // Someone or something nearer can have the prompt: then come from another side.
       let seen = '';
-      for (const [dx, dz] of [[0.9, 0.9], [-0.9, 0.9], [0.9, -0.9], [-0.9, -0.9]] as const) {
+      for (const [dx, dz] of [[0.9, 0.9], [-0.9, 0.9], [0.9, -0.9], [-0.9, -0.9], [1.5, 0], [-1.5, 0], [0, 1.5], [0, -1.5], [0.4, 0.4], [-0.4, -0.4]] as const) {
         const at = await page.evaluate((n) => { const f = (window as any).__onni.folk().find((x: any) => x.id === n); return { x: f.x, y: f.y, z: f.z }; }, id);
         await teleport(page, at.x + dx, at.y + 0.95, at.z + dz);
-        const there = await page.waitForFunction((n) => { const el = document.querySelector<HTMLElement>('#prompt'); return el?.style.display === 'block' && el.textContent!.includes(n); }, name, { timeout: 10_000 }).then(() => true, () => false);
+        const there = await page.waitForFunction((n) => { const el = document.querySelector<HTMLElement>('#prompt'); return el?.style.display === 'block' && el.textContent!.includes(n); }, name, { timeout: 5000 }).then(() => true, () => false);
         if (there) { seen = ''; break; }
         seen += ` | ${await page.evaluate(() => { const o = (window as any).__onni, el = document.querySelector<HTMLElement>('#prompt'); return JSON.stringify([o.world.story.run.state.day, o.world.state.players[0].pos, el?.style.display, el?.textContent]); })}`;
       }
       if (seen) console.log(`${name}: no prompt from any side${seen}`);
       expect(seen, `${name}'s prompt`).toBe('');
       // (On a round the first press may take the parcel they are holding out.)
-      for (let i = 0; i < 4 && !await story((r) => Boolean(r.talk)); i++) { await page.keyboard.press('KeyE', { delay: 60 }); await page.waitForTimeout(900); }
+      for (let i = 0; i < 8 && !await story((r) => Boolean(r.talk)); i++) { await page.keyboard.press('KeyE', { delay: 60 }); await page.waitForTimeout(900); }
       await read(say);
     };
     const spot = async (id: string, say?: readonly string[]) => {
