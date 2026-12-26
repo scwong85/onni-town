@@ -983,7 +983,7 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
         const mark = questMarks.get(def.id);
         // M29 step 5: words near (and only the few that matter most), a small icon far (render/labelpick.ts).
         if (carrying.has(def.id)) labels.ask(def.id, top, `${stopOf.has(def.id) ? `${stopOf.get(def.id)} · ` : '✉ '}${def.name}`, doing ? `deliver here · ${doing}` : 'deliver here', 'to', tagBob, { d, rank: LABEL_RANK.to, icon: stopOf.has(def.id) ? `✉ ${stopOf.get(def.id)}` : '✉', near: 30 });
-        else if (mark && d < (mark === '?' ? 70 : 40)) labels.ask(def.id, top, `${mark} ${def.name}`, state.plan?.story?.door ? (mark === '?' ? 'curious about your bag' : 'has something to say') : mark === '?' ? 'bring it back here' : mark === '…' ? 'just a chat' : questStory.has(def.id) ? 'has something to ask you' : state.plan?.story ? 'wants a word' : 'has a favour to ask', 'quest', tagBob, { d, rank: LABEL_RANK.quest, icon: mark });
+        else if (mark && d < (mark === '?' || mark === '🎓' ? 70 : 40)) labels.ask(def.id, top, `${mark} ${def.name}`, state.plan?.story?.door ? (mark === '🎓' ? 'can show you more' : 'has something to say') : mark === '?' ? 'bring it back here' : mark === '…' ? 'just a chat' : questStory.has(def.id) ? 'has something to ask you' : state.plan?.story ? 'wants a word' : 'has a favour to ask', 'quest', tagBob, { d, rank: LABEL_RANK.quest, icon: mark });
         else if (chatLine.has(def.id) && d < 22) labels.ask(def.id, top, chatLine.get(def.id)!, def.name, 'speech', 0, { d, rank: LABEL_RANK.speech, icon: '💬', near: 12 });
         else if (listening.has(def.id) && d < 22) continue; // their friend has the floor (tags would overlap)
         else if (k > 0 && d < 45) {

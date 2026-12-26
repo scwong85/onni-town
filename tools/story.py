@@ -102,10 +102,36 @@ class Story:
             for x in w["want"]:
                 if x not in flowers:
                     self.errors.append(f"{at}: a bouquet wants `{x}`, which is not among the flowers" + self.near(x, flowers))
+        used += self.lived()
         self.late.append(lambda: [self.need(at, "scene", x) for x in [q[k] for q in self.life["sunk"] for k in ("scene", "after") if k in q] + [j["then"] for j in self.life.get("work", {}).get("jobs", [])]])
         for what, x in used:
             if x not in things:
                 self.errors.append(f"{at}: `{what}` speaks of `{x}`, which is not among the things" + self.near(x, things))
+
+    def lived(self):
+        """Life without an end (`living.json`): the things it speaks of; its people, parcels and lessons have to be there too."""
+        v, at = self.life.get("living"), f"{self.out['id']}/living.json"
+        if not v:
+            return []
+        def there(what, x, options):
+            if x not in options:
+                self.errors.append(f"{at}: {what} `{x}` is not there" + self.near(x, list(options)))
+        people = [s["teacher"] for s in v["skills"]] + [g["npc"] for g in v["shop"]] + [a["npc"] for a in v["asks"]] + list(v["folk"])
+        for x in people:
+            there("the townsperson", x, self.known["npcs"])
+        for x in v["mail"]:
+            there("the parcel", x, self.known["parcels"])
+        for x in [g["level"][0] for g in v["shop"] + v["asks"] if "level" in g]:
+            there("the skill", x, [s["id"] for s in v["skills"]])
+        def lessons():
+            for s in v["skills"]:
+                for i, q in enumerate(s["levels"], 1):
+                    if not any(x["at"] == "lesson" and x["item"] == f"{s['id']}:{i}" and x["id"] == q["lesson"] for x in self.out["scenes"]):
+                        self.errors.append(f"{at}: `{s['id']}` level {i} has no `scene {q['lesson']} with … at lesson {s['id']} {i}`")
+        self.late.append(lessons)
+        used = [(b["id"], x) for b in v["bakes"] + v["brews"] for x in [b["id"], *b["from"]]] + [(g["id"], g["id"]) for g in v["shop"] if "tool" not in g]
+        used += [(f["id"], f["id"]) for f in v["fish"] if not f.get("back")] + [(a["id"], a["item"]) for a in v["asks"]]
+        return used + [(who, x) for who, q in v["folk"].items() for x in q["likes"] + q["loves"]]
 
     def thing(self, at, tid, kind="things"):
         if not self.life:
@@ -329,7 +355,7 @@ class Story:
                     self.name(x.at, "piece of mail", q[1])
         elif m := re.fullmatch(rf"(letter|ending)\s+({ID}):\s*(.+)", t):
             self.name(at, m[1], m[2])
-        elif m := re.fullmatch(rf"scene\s+({ID})\s+(?:with\s+{ID}(?:\s+at\s+(?:supper|(?:show|mail)\s+{ID}))?|at\s+(?:dawn|dusk|call|(?:spot|air)\s+.+))", t):
+        elif m := re.fullmatch(rf"scene\s+({ID})\s+(?:with\s+{ID}(?:\s+at\s+(?:supper|(?:show|mail)\s+{ID}|lesson\s+{ID}\s+\d))?|at\s+(?:dawn|dusk|call|(?:spot|air)\s+.+))", t):
             self.name(at, "scene", m[1])
         else:
             word = t.split()[0].rstrip(":")
@@ -434,6 +460,11 @@ class Story:
             return {"k": "timer", "s": int(m[1]), "id": self.need(at, "scene", m[2]), "text": m[3]}
         if m := re.fullmatch(rf"work\s+({ID})", t):
             return {"k": "work", "id": self.one_of(at, "kind of work (life.json)", m[1], [j["kind"] for j in (self.life or {}).get("work", {}).get("jobs", [])])}
+        if t == "right" and self.life and "living" in self.life:
+            return {"k": "right"}
+        if m := re.fullmatch(rf"way\s+({ID})\s+({ID})", t):
+            skills = {s["id"]: [w["id"] for w in s.get("ways", [])] for s in (self.life or {}).get("living", {}).get("skills", [])}
+            return {"k": "way", "id": self.one_of(at, "skill (living.json)", m[1], skills), "is": self.one_of(at, "way", m[2], skills[m[1]])}
         if t == "end day":
             return {"k": "endDay"}
         if t == "end story":
@@ -457,6 +488,8 @@ class Story:
     def cue(self, at, t):
         num = r"(-?\d+(?:\.\d+)?)"
         n = lambda x: float(x) if "." in x else int(x)
+        if m := re.fullmatch(rf"show\s+({ID})", t):
+            return {"c": "show", "what": self.one_of(at, "model (living.json)", m[1], (self.life or {}).get("living", {}).get("models", []))}
         if t in ("film", "live"):
             return {"c": t}
         if m := re.fullmatch(rf"shot\s+{num}\s+{num}\s+{num}\s+look\s+{num}\s+{num}\s+{num}(?:\s+over\s+{num})?", t):
@@ -776,6 +809,8 @@ class Story:
                     scene["at"] = how[1]
                     if how[1] == "show":
                         scene["item"] = "any" if how[2] == "any" else self.thing(at, how[2])
+                    elif how[1] == "lesson":
+                        scene["item"] = f"{how[2]}:{how[3]}"
                     elif how[1] == "mail":
                         scene["item"] = self.need(at, "piece of mail", how[2])
             else:
@@ -859,6 +894,8 @@ def main():
         life = json.loads(beside.read_text(encoding="utf-8")) if beside.exists() else None
         if life and (src / name / "letters.json").exists():
             life["post"] = json.loads((src / name / "letters.json").read_text(encoding="utf-8"))
+        if life and (src / name / "living.json").exists():
+            life["living"] = json.loads((src / name / "living.json").read_text(encoding="utf-8"))
         s = Story(name, files, dict(facts), shelf, life)
         errors += s.errors
         if s.blurb:

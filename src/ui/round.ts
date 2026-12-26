@@ -118,7 +118,7 @@ export interface TitleOptions {
   /** Story mode: the list of stories (`showStories`). */
   onStory?: () => void;
   /** Town life (a test): the page reloads into `?story=town`. */
-  onTown?: () => void;
+  onTown?: (id: 'life' | 'town') => void;
   /** Free play: wipe its progress (after a confirmation here); the title is shown again. */
   onResetFree?: () => void;
   onWardrobe: () => void;
@@ -173,7 +173,7 @@ export function showTitle(o: TitleOptions): Closable {
       <button class="btn" id="new-run"${r ? ' style="background:#6fa8dc"' : ''}>New run <span class="muted">(five-day round)</span></button>
       <div class="menu-pair">${o.onStory ? `<button class="btn small" id="title-story">Story <span class="muted">(${at})</span></button>` : ''}
       ${o.onFreePlay ? '<button class="btn small" id="free-play">Free play <span class="muted">(your own Stamps)</span></button>' : ''}</div>
-      ${o.onTown ? `<button class="btn small" id="title-town">Town life <span class="muted">(a test: ${s.story.town ? `day ${s.story.town.n}` : 'a week'})</span></button>` : ''}
+      ${o.onTown ? `<button class="btn small" id="title-town">Town life <span class="muted">(${s.story.life ? `day ${s.story.life.n}` : 'move in'})</span></button>${s.story.town ? '<button class="btn tiny secondary" id="title-week">The week in town (the test, with its story)</button>' : ''}` : ''}
       ${o.onResetFree && hasFreeProgress(s) ? '<button class="btn tiny secondary" id="reset-free">Start free play over…</button>' : ''}
     </div>
     <div class="menu-tiles" id="menu-keep">
@@ -193,7 +193,7 @@ export function showTitle(o: TitleOptions): Closable {
   if (o.onContinue) on(root, '#continue-run', o.onContinue);
   on(root, '#new-run', o.onNew);
   if (o.onStory) on(root, '#title-story', o.onStory);
-  if (o.onTown) on(root, '#title-town', o.onTown);
+  if (o.onTown) { on(root, '#title-town', () => o.onTown!('life')); if (root.querySelector('#title-week')) on(root, '#title-week', () => o.onTown!('town')); }
   if (o.onFreePlay) on(root, '#free-play', o.onFreePlay);
   if (o.onResetFree) {
     const reset = o.onResetFree;

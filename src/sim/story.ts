@@ -10,6 +10,7 @@ import { hashSeed, MAX_RANK } from './stamps';
 import type { LetterPlace, LetterState, StoryState } from './storyslot';
 import { newLife, type Life } from './storyslot';
 import { dayFinds, fitLife, give, has, INVITE, inRoom, newToday, nightLife, openUp, showable, take, thingOf, type LifePlan, type Opening, type Try } from './town';
+import { eventOf, feasted, levelUp, livingDay, livingKit, newLiving, parcelBy, PRACTICE, practise, readyWith, restLiving, wake, chooseWay, type Lesson } from './living';
 import { learnSkill, moreTime, rankOf, skillBlock, skillKit, skillTree, XP } from './storyskills';
 
 export * from './storyskills';
@@ -53,6 +54,8 @@ export type Effect =
   /** Another scene follows at once; this scene may be opened again; seconds to do something in, or `scene` plays. */
   | { k: 'then'; id: string } | { k: 'again' } | { k: 'timer'; s: number; id: string; text: string } | { k: 'timerOff' }
   | { k: 'endDay' } | { k: 'endStory' }
+  /** Life without an end (sim/living.ts): the right answer in a lesson; and the way chosen in a skill. */
+  | { k: 'right' } | { k: 'way'; id: string; is: string }
   /** Town life: something changes hands, a dish is learned, somebody will come to supper, something is paid for and stands in the morning. */
   | { k: 'give' | 'take'; id: string; n?: number } | { k: 'dish' | 'guest' | 'build'; id: string }
   /** An hour's work begins when this conversation is over (sim/townwork.ts). */
@@ -70,7 +73,7 @@ export type Body = Node[];
 
 /** `call`: only another scene or a timer opens it. */
 /** Town life: `show`: something from the bag is held out to them; `mail`: the moment a piece of the written mail is theirs; `supper`: at your table. */
-export type SceneAt = 'talk' | 'dawn' | 'dusk' | 'spot' | 'call' | 'show' | 'mail' | 'supper';
+export type SceneAt = 'talk' | 'dawn' | 'dusk' | 'spot' | 'call' | 'show' | 'mail' | 'supper' | 'lesson';
 export type SpotLook = 'letterbox' | 'flower' | 'shell' | 'feather' | 'herb' | 'mark' | 'beacon' | 'letter';
 export interface Scene extends StoryTalk {
   at: SceneAt;
@@ -85,7 +88,7 @@ export interface Scene extends StoryTalk {
   /** Reached in the air, by jumping and gliding to it (the deck of a boat, say). */
   air?: true;
   look?: SpotLook;
-  /** What is shown (a thing's id, or `any`), or which piece of mail. */
+  /** What is shown (a thing's id, or `any`), or which piece of mail, or which lesson (`fish:2`: what takes you to level 2). */
   item?: string;
   body: Body;
   /** Where it was written, for the checker's messages. */
@@ -219,6 +222,8 @@ export interface Talking {
   last: boolean;
   /** How everybody looks: a mood stays until the next one, or the end of the talk. */
   moods?: Record<string, Mood>;
+  /** What is held up for you to look at (render/lifemodels.ts). */
+  show?: string;
 }
 export interface StoryRun {
   state: StoryState;
@@ -244,7 +249,9 @@ export interface StoryRun {
   /** Town life: at home (the town waits); what is being held out to somebody; supper is over. */
   indoors?: boolean;
   /** ...at the pots by the door, or at work for somebody; and out again after dark. */
-  busy?: 'garden' | 'work';
+  busy?: 'garden' | 'work' | 'person' | 'fight';
+  /** Whom you are having a longer word with; what pulls on the line; and what you have just been taught. */
+  person?: string; fight?: { fish: string; cm: number }; right?: boolean; learned?: Lesson[];
   work?: string;
   night?: boolean;
   showing?: string;
@@ -255,8 +262,10 @@ const CALM: StoryEnv = { weather: 'clear', fraction: 0 };
 
 export const newStory = (c: StoryContent, seed: number): StoryState => ({
   story: c.id, seed, n: 1, day: c.days[0]!.id, past: [], facts: {}, trust: {}, sides: {}, clocks: {}, letters: {}, seen: {}, choices: {}, tasks: {},
-  xp: 0, points: 0, taught: [], skills: {}, ...(c.animal ? { animal: c.animal } : {}), ...(c.life ? { life: newLife() } : {}),
+  xp: 0, points: 0, taught: [], skills: {}, ...(c.animal ? { animal: c.animal } : {}), ...(c.life ? { life: { ...newLife(), ...(c.life.living ? { living: newLiving() } : {}) } } : {}),
 });
+/** The tree a story's points go into. */
+export const treeOf = (c: StoryContent) => skillTree(c.life?.living ? 'life' : c.courier);
 export const newRun = (state: StoryState): StoryRun => ({ state: structuredCloneOf(state), talk: null, queue: [], asked: [], cues: [], gained: [], dawned: false, dayOver: false, storyOver: false });
 const structuredCloneOf = <T>(x: T): T => JSON.parse(JSON.stringify(x)) as T;
 
@@ -275,7 +284,7 @@ export function fitSlot(c: StoryContent, s: StoryState): StoryState | null {
   const on = s.ended !== undefined && s.past[s.past.length - 1] === s.day && (!end || end.more) ? dayAfter(c, s) : undefined;
   if (s.ended !== undefined && !end && !on) return null;
   const keep = <T>(r: Record<string, T>, ok: (id: string) => boolean) => Object.fromEntries(Object.entries(r).filter(([id]) => ok(id)));
-  const tree = skillTree(c.courier);
+  const tree = treeOf(c);
   const out: StoryState = {
     ...structuredCloneOf(s), facts: keep(s.facts, (id) => id in c.facts), sides: keep(s.sides, (id) => id in c.sides), clocks: keep(s.clocks, (id) => id in c.clocks),
     letters: keep(s.letters, (id) => c.letters.some((l) => l.id === id)), seen: keep(s.seen, (id) => c.scenes.some((x) => x.id === id)),
@@ -292,7 +301,15 @@ export function fitSlot(c: StoryContent, s: StoryState): StoryState | null {
   return out;
 }
 
-export const dayOf = (c: StoryContent, s: StoryState): StoryDay => c.days.find((d) => d.id === s.day)!;
+/** Days without end are made from the seed on the frame of the one that is written; the last one asked for is kept. */
+let made: { c: StoryContent; key: string; day: StoryDay } | undefined;
+export const dayOf = (c: StoryContent, s: StoryState): StoryDay => {
+  const day = c.days.find((d) => d.id === s.day)!;
+  if (!c.life?.living) return day;
+  const key = `${s.seed}:${s.n}:${s.life?.living?.today.did.mail ?? 0}`;
+  if (made?.c !== c || made.key !== key) made = { c, key, day: livingDay(c.life, day, s.seed, s.n, s.life?.living ? s.life : undefined) };
+  return made.day;
+};
 const limit = (n: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, n));
 
 export function holds(c: Cond | undefined, s: StoryState, env: StoryEnv): boolean {
@@ -330,6 +347,7 @@ const parts = (c: Cond | undefined): number => (!c ? 0 : c.k === 'all' ? c.of.re
 
 /** Experience, and what it was for. */
 function gain(run: StoryRun, n: number, why: string): void {
+  if (run.state.life?.living) return; // there you learn from people, and by doing
   run.state.xp += n;
   run.gained.push({ n, why });
 }
@@ -360,7 +378,7 @@ function apply(c: StoryContent, run: StoryRun, e: Effect, from: string): void {
     case 'teach': if (!s.taught.includes(e.id)) s.taught.push(e.id); break;
     case 'animal': if (e.id) s.animal = e.id; else delete s.animal; break;
     case 'learn': {
-      const d = skillTree(c.courier).find((x) => x.id === e.id)!;
+      const d = treeOf(c).find((x) => x.id === e.id)!;
       if (!s.taught.includes(e.id)) s.taught.push(e.id);
       if (!rankOf(s, e.id)) { s.points += d.cost ?? 1; s.skills = { ...s.skills, [e.id]: 1 }; }
       break;
@@ -373,9 +391,11 @@ function apply(c: StoryContent, run: StoryRun, e: Effect, from: string): void {
       if (s.life && run.showing) s.life.shown = s.life.shown.filter((x) => x !== `${sceneById(c, id!)?.npc}:${run.showing}`);
       break;
     }
-    case 'timer': { const n = Math.round(e.s * moreTime(skillTree(c.courier), s) * TICK_RATE); run.timer = { left: n, total: n, id: e.id, text: e.text }; break; }
+    case 'timer': { const n = Math.round(e.s * moreTime(treeOf(c), s) * TICK_RATE); run.timer = { left: n, total: n, id: e.id, text: e.text }; break; }
     case 'timerOff': delete run.timer; break;
     case 'work': run.work = e.id; break;
+    case 'right': run.right = true; break;
+    case 'way': if (s.life?.living) chooseWay(s.life, e.id, e.is); break;
     case 'endDay': run.dayOver = true; break;
     case 'endStory': run.dayOver = run.storyOver = true; break;
     default: if (s.life) applyLife(s.life, e);
@@ -523,6 +543,7 @@ export function sitDown(c: StoryContent, run: StoryRun, env: StoryEnv): boolean 
   if (!x) return false;
   openScene(c, run, env, x.id);
   run.supped = true;
+  if (c.life?.living && run.state.life?.living) feasted(c.life, run.state.life, x.npc);
   return true;
 }
 
@@ -591,6 +612,7 @@ function pump(c: StoryContent, run: StoryRun, env: StoryEnv): void {
         t.step++;
         const q = step.cue;
         if (q.c === 'feel') { t.moods = { ...t.moods, [q.who]: q.mood }; continue; }
+        if (q.c === 'show') { t.show = q.what; continue; }
         if (q.c === 'film') run.film = true;
         if (q.c === 'wait' || q.c === 'title') { t.line = { who: '', text: q.c === 'title' ? q.text : '', beat: q.c === 'title' ? { title: true } : { ...(q.s ? { s: q.s } : {}), ...(q.who ? { who: q.who } : {}) } }; said = true; }
         else run.cues.push(q);
@@ -627,6 +649,8 @@ function opensWithFilm(c: StoryContent, id: string): boolean {
   return false;
 }
 function close(c: StoryContent, run: StoryRun, env: StoryEnv): void {
+  const lesson = run.talk?.body.startsWith('scene:') ? sceneById(c, run.talk.body.slice(6)) : undefined;
+  if (lesson?.at === 'lesson' && c.life?.living && run.state.life?.living) taught(c, run, lesson.item!.split(':')[0]!);
   run.talk = null;
   delete run.showing;
   // A film that leads straight into the next one stays on the stage: the same light, and everybody as they stood.
@@ -636,6 +660,23 @@ function close(c: StoryContent, run: StoryRun, env: StoryEnv): void {
   const next = run.queue.shift();
   if (next !== undefined && run.state.letters[next]?.at === 'bag') askLetter(run, next);
 }
+
+/** What a lesson leaves you with. The right answer is worth a little practice towards the next one. */
+function taught(c: StoryContent, run: StoryRun, id: string): void {
+  const s = run.state, l = s.life!;
+  // (Chosen in the last lines, before the level itself is there.)
+  const q = levelUp(c.life!, l, id);
+  if (!q) return;
+  s.points += q.points;
+  if (run.right) practise(c.life!, l, id, PRACTICE.answer);
+  (run.learned ??= []).push({ ...q, right: Boolean(run.right) });
+  delete run.right;
+}
+/** The lesson somebody has for you now, if any: the only thing worth a mark over their head. */
+export const lessonWith = (c: StoryContent, run: StoryRun, npc: string): Scene | undefined => {
+  const l = run.state.life, k = c.life?.living && l?.living && !run.night ? readyWith(c.life, l, npc, run.state.n) : undefined;
+  return k && (scenesOf(c).at.get('lesson') ?? []).find((x) => x.item === `${k.id}:${(l!.living!.skills[k.id]?.level ?? 0) + 1}`);
+};
 
 /** On to the next line (never past a question). */
 export function advance(c: StoryContent, run: StoryRun, env: StoryEnv): void {
@@ -801,19 +842,32 @@ export function closing(c: StoryContent, run: StoryRun, env: StoryEnv): boolean 
 
 /** The next day that can come: not of the same kind as this one. */
 function dayAfter(c: StoryContent, s: StoryState): StoryDay | undefined {
+  if (c.life?.living) return c.days[0];
   const at = c.days.findIndex((d) => d.id === s.day);
   return c.days.slice(at + 1).find((d) => (d.shape !== c.days[at]!.shape || SHAPES[d.shape].bed) && holds(d.if, s, CALM));
 }
 /** The written mail for a day: what was left over first. */
 export const mailOf = (c: StoryContent, s: StoryState): { id: string; def: string; to: string; late: boolean }[] => {
-  const all = c.days.flatMap((d) => d.mail ?? []);
+  const p = c.life?.living ? c.life : undefined;
+  const all = p ? (s.life?.late ?? []).flatMap((id) => parcelBy(p, s.seed, id) ?? []) : c.days.flatMap((d) => d.mail ?? []);
   return [...(s.life?.late ?? []).flatMap((id) => all.filter((m) => m.id === id).map((m) => ({ ...m, late: true }))), ...(dayOf(c, s).mail ?? []).map((m) => ({ ...m, late: false }))]
     .filter((m) => !s.life?.posted.includes(m.id));
 };
+/** A parcel goes back to where it came from after so many days. */
+const KEPT = 3;
 /** The day after this one, or the ending: what is saved overnight. No two days in a row are of one kind. */
 export function nextMorning(c: StoryContent, run: StoryRun): StoryState {
   const s = structuredCloneOf(run.state);
   s.xp += XP.day;
+  if (s.life && c.life?.living) {
+    const l = s.life, wet = restLiving(c.life, l, s.seed, s.n);
+    nightLife(l, mailOf(c, run.state).map((m) => m.id).filter((id) => { const n = Number(/^d(\d+)_/.exec(id)?.[1]); return s.n - n < KEPT; }), c.life, s.n + 1, dayOf(c, s).rain);
+    if (wet) l.garden = l.garden.map((q) => q && { ...q, wet: true });
+    l.posted = [];
+    delete s.animal;
+    s.n += 1;
+    return s;
+  }
   if (s.life) { nightLife(s.life, mailOf(c, s).map((m) => m.id), c.life, s.n + 1, dayOf(c, s).rain); delete s.animal; }
   const next = run.storyOver ? undefined : dayAfter(c, s);
   s.past.push(s.day);
@@ -822,8 +876,8 @@ export function nextMorning(c: StoryContent, run: StoryRun): StoryState {
 }
 
 /** Town life: what is new to do today; and the day begins with it (nothing happens when it has). */
-export const openings = (c: StoryContent, s: StoryState): Opening[] => (c.life && s.life ? newToday(c.life, s.life, s.day, c.days.map((d) => d.id)) : []);
-export const beginDay = (c: StoryContent, s: StoryState): StoryState => { if (c.life && s.life) openUp(c.life, s.life, s.day, c.days.map((d) => d.id)); return s; };
+export const openings = (c: StoryContent, s: StoryState): Opening[] => (c.life && !c.life.living && s.life ? newToday(c.life, s.life, s.day, c.days.map((d) => d.id)) : []);
+export const beginDay = (c: StoryContent, s: StoryState): StoryState => { if (c.life && s.life) { openUp(c.life, s.life, s.day, c.days.map((d) => d.id)); if (c.life.living) wake(c.life, s.life, s.seed, s.n); } return s; };
 /** Whom you could write to: people you have met, on any day but the last (nobody would bring the answer). */
 export const penFriends = (c: StoryContent, s: StoryState): string[] =>
   (s.day === c.days[c.days.length - 1]!.id ? [] : Object.keys(c.life?.post?.people ?? {}).filter((id) => c.scenes.some((x) => x.npc === id && x.id in s.seen)));
@@ -835,7 +889,8 @@ export const hasTask = (d: StoryDay): boolean => Boolean(SHAPES[d.shape].task) &
 const POST_OFFICE: [number, number, number] = [12.5, 0, -10.6];
 
 /** What the courier of a story can do: their skills, or (as yourself, in a town) what the story says. */
-export const kitOf = (c: StoryContent, s: StoryState): ReturnType<typeof skillKit> => (c.life ? { stamps: [], skills: [], talents: c.life.kit } : skillKit(skillTree(c.courier), s));
+export const kitOf = (c: StoryContent, s: StoryState): ReturnType<typeof skillKit> => (c.life?.living && s.life?.living ? { stamps: [], skills: [], talents: [...livingKit(c.life, s.life), ...skillKit(treeOf(c), s).talents] }
+  : c.life ? { stamps: [], skills: [], talents: c.life.kit } : skillKit(skillTree(c.courier), s));
 
 /** The town for a story day: an ordinary planned day, with the clock, the mail and the townsfolk the kind of day asks for. */
 export function planStoryDay(c: StoryContent, s: StoryState): DayPlan {
@@ -864,7 +919,7 @@ export function planStoryDay(c: StoryContent, s: StoryState): DayPlan {
     ...(shape.mail ? {} : { parcels: plan.parcels.filter((p) => p.task), stream: [], mailTarget: 0 }),
     ...(life ? {
       parcels: mailOf(c, s).map((m) => ({ defId: m.def, recipientId: m.to, spawn: POST_OFFICE, senderId: 'halla_post', post: m.id })), giftGivers: [],
-      open: ['harbour', 'oldtown'], shortcuts: life.builds.filter((b) => b.shortcut && s.life!.built.includes(b.id)).map((b) => b.shortcut!), finds: dayFinds(life, hashSeed(s.seed, 0xf1d5, s.n), baseLevel.spots),
+      open: ['harbour', 'oldtown'], shortcuts: life.builds.filter((b) => b.shortcut && s.life!.built.includes(b.id)).map((b) => b.shortcut!), finds: dayFinds(life, hashSeed(s.seed, 0xf1d5, s.n), baseLevel.spots, life.living ? eventOf(life, s.seed, s.n)?.finds : 0),
     } : {}),
     ...(day.away ? { open: [day.away.district] } : {}),
     ...(district ? { start: { district, pos: at ? [at.pos[0], at.pos[1] + 1, at.pos[2]] : districtStart(district, baseLevel.busStops) } } : {}),

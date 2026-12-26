@@ -120,6 +120,8 @@ export class Hud {
   guide: GuideCtx | null = null;
   /** Quest marks for the local courier (M14), set from main each frame. */
   marks = new Map<string, QuestMark>();
+  /** Town life: a chat can go on to more than chatting (what it says instead of "walk away"). */
+  more?: (npc: string) => boolean;
   /** M21: quests are favours on round days (the words change). */
   roundDay = false;
   private dialogue = div('dialogue');
@@ -623,7 +625,8 @@ export class Hud {
       const keys = pickKeys(device);
       const replies = choosing ? `<div class="replies">${t.choices.map((c, i) => `<div class="reply" data-reply="${i}">${keys[i] ? `<b class="key">${keys[i]}</b> ` : ''}${c.text}</div>`).join('')}</div>` : '';
       const last = p.scene.line >= p.scene.lineCount - 1;
-      const next = choosing ? `pick a reply · ${glyph(device, 'drop')} walk away` : `${glyph(device, 'interact')} ${last ? 'bye' : 'next'} · ${glyph(device, 'drop')} walk away`;
+      const off = this.more?.(npc.id) ? '<b>gifts, requests, shop…</b>' : 'walk away';
+      const next = choosing ? `pick a reply · ${glyph(device, 'drop')} ${off}` : `${glyph(device, 'interact')} ${last ? 'bye' : 'next'} · ${glyph(device, 'drop')} ${off}`;
       this.chat = choosing ? 'choose' : 'next';
       this.set(this.dialogue, 'dlg', `<div class="name">${npc.name} <span class="muted">${npc.title}${raw?.npc === '*' ? ' · gossip' : ''}</span></div>
         ${you}<div class="text">${text}</div>${replies}<div class="next">${next}</div>`);
@@ -789,7 +792,7 @@ export class Hud {
         const npc = getNpcDef(act.npcId);
         const pose = npcAt(level, act.npcId, secs, state.plan?.schedule, state.day.dayLength);
         const mark = this.marks.get(act.npcId);
-        const q = mark && state.plan?.story?.door ? ` · <b class="qmark">${mark}</b> ${mark === '?' ? 'curious about your bag' : 'has something to say'}` : mark === '!' ? ` · <b class="qmark">!</b> has ${state.plan?.story ? 'something to say' : `a ${this.roundDay ? 'favour' : 'quest'} for you`}` : mark === '?' ? ' · <b class="qmark">?</b> bring back what they asked for' : mark === '…' ? ' · just a chat' : '';
+        const q = mark && state.plan?.story?.door ? ` · <b class="qmark">${mark}</b> ${mark === '🎓' ? 'can show you more' : 'has something to say'}` : mark === '!' ? ` · <b class="qmark">!</b> has ${state.plan?.story ? 'something to say' : `a ${this.roundDay ? 'favour' : 'quest'} for you`}` : mark === '?' ? ' · <b class="qmark">?</b> bring back what they asked for' : mark === '…' ? ' · just a chat' : '';
         html = `<b>${glyph(device, 'interact')}</b> Talk to ${npc.name} <span class="muted">${describeStop(pose.stop, pose.walking) || npc.title}</span>${q}`;
       }
       else if (!act && state.task?.result === 'open' && taskDef(state.task.id)?.kind === 'handover' && p.mode === 'grounded' && !chainReady(taskDef(state.task.id)!, state.task.helpers, chainLink(state.pets ?? []))) {

@@ -9,9 +9,11 @@ import { keyIs } from '../input/keymap';
 import { hashSeed } from '../sim/stamps';
 import type { StoryContent } from '../sim/story';
 import type { StoryPlay } from '../sim/storyworld';
-import { jobOf, plantOf, ripe } from '../sim/town';
+import { jobOf, plantOf, ripe, type LifePlan } from '../sim/town';
+import { seasonDay, WAGE } from '../sim/living';
 import {
   bouquetHits, bouquets, bouquetScore, DOUGH, doughHeight, doughOver, doughPush, doughScore, doughStep, hiveHand, hiveOver, hiveScore, hiveStep, humming, newDough, newHive,
+  BREW, brewOver, brewPress, brewScore, brewStep, fightHand, fightOver, fightScore, fightStep, heatAt, newBrew, newFight, steepAt,
   type Score, type WorkKind,
 } from '../sim/townwork';
 import type { World } from '../sim/world';
@@ -33,7 +35,7 @@ export function openGarden(o: { content: StoryContent; play: StoryPlay; onClose:
   const root = sheet('tw-garden');
   let note = '';
   /** The day it will be ready, if it gets its water. */
-  const when = (nights: number): string => { const i = o.content.days.findIndex((d) => d.id === s.day) + nights, d = o.content.days[i]; return !d ? 'not before Sunday is over' : nights === 1 ? 'ready tomorrow' : `ready on ${d.title.replace(/[:,].*/, '')}`; };
+  const when = (nights: number): string => { if (p.living) return nights === 1 ? 'ready tomorrow' : `ready on day ${seasonDay(s.n + nights)}`; const i = o.content.days.findIndex((d) => d.id === s.day) + nights, d = o.content.days[i]; return !d ? 'not before Sunday is over' : nights === 1 ? 'ready tomorrow' : `ready on ${d.title.replace(/[:,].*/, '')}`; };
   const render = () => {
     const thirsty = l.garden.some((q, i) => q && !q.wet && !ripe(p, l, i)), seeds = p.garden!.plants.filter((x) => l.bag[x.seed]);
     root.innerHTML = `<div class="card wide st-card tw-garden"><h2>The pots by your door</h2><div class="tw-pots">${l.garden.map((q, i) => {
@@ -58,27 +60,61 @@ export function openGarden(o: { content: StoryContent; play: StoryPlay; onClose:
 
 // ---- An hour's work ----------------------------------------------------------------------------------------
 
+const wage = (n: Score) => WAGE[n];
 const RATED: Record<Score, string> = { 1: '★☆☆', 2: '★★☆', 3: '★★★' };
 
+/** A small game over the town: an hour's work, the oven, the kettle, a fish on the line. */
+export interface GameOptions {
+  kind: WorkKind | 'fight' | 'brew';
+  plan: LifePlan;
+  name: string; how: string;
+  seed: number;
+  /** It's over (0: nothing came of it). What it brought is done here, and said in a few lines. */
+  over: (score: Score | 0) => string;
+  /** The word on the last button. */
+  bye?: string;
+  /** How strong the fish is; what the pot wants; the better reel or kettle. */
+  pull?: number; pot?: { heat: readonly [number, number]; steep: readonly [number, number] }; good?: boolean;
+  /** Something of its own at the end (a model that turns). */
+  after?: (root: HTMLElement, score: Score | 0) => (() => void) | void;
+  onClose: () => void;
+}
 export function openWork(o: { content: StoryContent; play: StoryPlay; world: World; onClose: () => void }): Sheet {
   const p = o.content.life!, kind = o.play.run.work as WorkKind, job = jobOf(p, kind)!, s = o.play.run.state;
-  const seed = hashSeed(s.seed, s.n, 0x40b);
+  let score: Score = 1;
+  return openGame({
+    kind, plan: p, name: job.name, how: job.how, seed: hashSeed(s.seed, s.n, 0x40b), bye: 'Show how it went',
+    over: (n) => {
+      score = n || 1;
+      const got = Object.entries(job.gives[score]).map(([id, k]) => { const t = nameThing(p, id); return `${t.icon} ${esc(t.name)}${k > 1 ? ` ×${k}` : ''}`; }).join(' · ');
+      return `<p>For your trouble: <b>${got}${p.living ? ` · 🪙 ${wage(score)}` : ''}</b></p>`;
+    },
+    onClose: () => { o.play.worked(o.world, score); o.onClose(); },
+  });
+}
+export function openGame(o: GameOptions): Sheet {
+  const p = o.plan, kind = o.kind, seed = o.seed;
   const root = sheet('tw-work');
   root.dataset.kind = kind;
-  let alive = true, raf = 0, last = 0, act: (() => void) | null = null, acted = -1e9;
+  let alive = true, raf = 0, last = 0, act: (() => void) | null = null, acted = -1e9, bye: (() => void) | void;
   const $ = (q: string) => root.querySelector<HTMLElement>(q)!;
-  const frame = (body: string, foot: string) => { root.innerHTML = `<div class="card wide st-card tw-work"><h2>${esc(job.name)}</h2><p class="muted tw-how">${esc(job.how)}</p>${body}<div class="sticky-foot st-foot">${foot}</div></div>`; };
-  const shut = () => { if (!alive) return; alive = false; cancelAnimationFrame(raf); window.removeEventListener('keydown', onKey, true); leave(root); o.onClose(); };
-  const finish = (score: Score) => {
+  const frame = (body: string, foot: string) => { root.innerHTML = `<div class="card wide st-card tw-work"><h2>${esc(o.name)}</h2><p class="muted tw-how">${esc(o.how)}</p>${body}<div class="sticky-foot st-foot">${foot}</div></div>`; };
+  const shut = () => { if (!alive) return; alive = false; bye?.(); cancelAnimationFrame(raf); window.removeEventListener('keydown', onKey, true); window.removeEventListener('keyup', onUp, true); leave(root); o.onClose(); };
+  const finish = (score: Score | 0) => {
     cancelAnimationFrame(raf);
-    act = null;
-    const got = Object.entries(job.gives[score]).map(([id, n]) => { const t = nameThing(p, id); return `${t.icon} ${esc(t.name)}${n > 1 ? ` ×${n}` : ''}`; }).join(' · ');
-    frame(`<div class="tw-rated" data-score="${score}">${RATED[score]}</div><p>For your trouble: <b>${got}</b></p>`, '<button class="btn" id="wk-over" data-pad-start>Show how it went</button>');
-    findChime();
+    act = null; holds = null;
+    const text = o.over(score);
+    frame(`<div class="tw-rated" data-score="${score}">${score ? RATED[score] : '〰️'}</div>${text}`, `<button class="btn" id="wk-over" data-pad-start>${esc(o.bye ?? 'Good')}</button>`);
+    if (score) findChime(); else uiBack();
+    bye = o.after?.(root, score);
     const over = $('#wk-over');
-    over.addEventListener('click', () => { if (!alive) return; o.play.worked(o.world, score); shut(); });
+    over.addEventListener('click', shut);
     over.focus({ preventScroll: true });
   };
+  /** ...and this one is held down (a pad's click takes hold and lets go). */
+  let holds: ((on: boolean) => void) | null = null;
+  const onUp = (e: KeyboardEvent) => { if (holds && (e.code === 'Space' || e.code === 'Enter' || keyIs(e.code, 'interact'))) holds(false); };
+  window.addEventListener('keyup', onUp, true);
   /** The one big button counts the moment it goes down: by hand, by key, or from a pad (which only clicks). */
   const bind = (b: HTMLElement, f: () => void) => {
     act = f;
@@ -148,6 +184,51 @@ export function openWork(o: { content: StoryContent; play: StoryPlay; world: Wor
       if (hold > 0 && (hold -= dt) <= 0) said = '';
       if (hiveOver(h)) finish(hiveScore(h)); else draw();
     });
+  } else if (kind === 'fight') {
+    let f = newFight(seed, o.pull ?? 1, o.good), ran = false;
+    frame(`<div class="tw-fight"><div class="far">🌿</div><div class="fish"><span>🐟</span><i></i></div><div class="you">🧍</div></div><div class="tw-line"><i></i></div><p class="tw-said"></p>`, `<button class="btn secondary" id="wk-stop">Let it go</button><button class="btn tw-big" id="wk-act" data-pad-start>Hold to reel</button>`);
+    const draw = () => {
+      root.dataset.runs = f.runs ? '1' : '';
+      $('.tw-fight').classList.toggle('runs', f.runs);
+      $('.tw-fight .fish').style.left = `${(6 + f.near * 74).toFixed(1)}%`;
+      $('.tw-line i').style.width = `${(f.tight * 100).toFixed(1)}%`;
+      $('.tw-line').classList.toggle('hot', f.tight > 0.65);
+      $('#wk-act').classList.toggle('on', f.hold);
+      $('.tw-said').textContent = f.runs ? (f.hold ? 'It runs! Let go!' : 'It runs. Let it.') : f.hold ? 'That\'s it. Reel…' : 'It rests. Now!';
+    };
+    const b = $('#wk-act');
+    holds = (on) => { f = fightHand(f, on); };
+    act = () => holds?.(true);
+    b.addEventListener('pointerdown', (e) => { e.preventDefault(); acted = performance.now(); holds?.(true); b.setPointerCapture?.(e.pointerId); });
+    for (const n of ['pointerup', 'pointercancel', 'lostpointercapture']) b.addEventListener(n, () => { acted = performance.now(); holds?.(false); });
+    b.addEventListener('click', () => { if (performance.now() - acted > 500) holds?.(!f.hold); });
+    $('#wk-stop').addEventListener('click', () => finish(0));
+    run((dt) => {
+      f = fightStep(f, dt);
+      if (f.runs !== ran) { ran = f.runs; if (ran) uiBack(); else uiTap(); }
+      if (fightOver(f)) finish(fightScore(f)); else draw();
+    });
+  } else if (kind === 'brew') {
+    const pot = o.pot!, zone = ([a, z]: readonly [number, number], to: number) => `left:${(a / to) * 100}%;width:${((z - a) / to) * 100}%`;
+    let q = newBrew(o.good), boiled = false;
+    frame(`<div class="tw-brew"><div class="hm-big">🫖</div><div class="tw-dial" id="wk-heat"><small>Water</small><div class="track"><em style="${zone(pot.heat, 100)}"></em><i></i></div><b></b></div>
+      <div class="tw-dial" id="wk-steep"><small>In the pot</small><div class="track"><em style="${zone(pot.steep, BREW.minutes)}"></em><i></i></div><b></b></div></div><p class="tw-said"></p>`, `<button class="btn tw-big" id="wk-act" data-pad-start>Take it off</button>`);
+    const draw = () => {
+      const heat = q.heat ?? heatAt(q.t, q.good), min = q.steep ?? (q.heat === undefined ? 0 : steepAt(q.t));
+      $('#wk-heat i').style.left = `${heat}%`; $('#wk-heat b').textContent = `${Math.round(heat)} °C`;
+      $('#wk-steep i').style.left = `${(min / BREW.minutes) * 100}%`; $('#wk-steep b').textContent = `${min.toFixed(1)} min`;
+      $('#wk-steep').classList.toggle('off', q.heat === undefined);
+      $('.tw-brew').classList.toggle('hot', heat > 97 && q.heat === undefined);
+      root.dataset.at = q.heat === undefined ? heat.toFixed(1) : min.toFixed(2);
+      root.dataset.step = q.heat === undefined ? 'heat' : 'steep';
+      const text = q.heat === undefined ? 'Take it off' : 'Pour';
+      if ($('#wk-act').textContent !== text) $('#wk-act').textContent = text;
+      $('.tw-said').textContent = q.heat === undefined ? (heat >= 99 ? 'It boils.' : 'The kettle is on.') : 'It draws. Wait…';
+      if (heat >= 99 && !boiled) { boiled = true; uiTap(); }
+    };
+    const next = (n: typeof q) => { q = n; if (brewOver(q)) finish(brewScore(q, pot.heat, pot.steep)); else draw(); };
+    bind($('#wk-act'), () => { uiTap(); next(brewPress(q)); });
+    run((dt) => next(brewStep(q, dt)));
   } else {
     const all = bouquets(p.work!.flowers, p.work!.wishes, seed), flower = (id: string) => p.work!.flowers.find((f) => f.id === id)!;
     let i = 0, hits = 0, picked: string[] = [], shown = false;

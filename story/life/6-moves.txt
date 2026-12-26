@@ -1,0 +1,61 @@
+# ---- Moving: three people who each know one thing about it ----
+scene learn_glide_1 with albin at lesson glide 1
+  > He has a finger up. It's not for you. Somewhere over the square something says *tsee*, and he takes it down again.
+  albin: Swift. The first this year. You've a coat on, I see. May I ask, have you ever *opened* it?
+  @ show wing
+  albin: This is a wing. A gull's. It's quite flat below and rounded above, do you see? One thinks that it is for flapping. It's mostly for *not* flapping.
+  albin: The air that goes under it is pushed down, and so the wing is pushed up. That's really all that it is. You push the air down, and it's polite enough to do the same for you.
+  @ show feather
+  albin: And a feather's not a hair, it's a zip. It has hundreds of little branches, with hooks on. When it comes apart, the bird puts it through its beak, and it's shut again.
+  albin: An albatross can go for hours without a single beat. Now, why are its wings so *long* and so narrow?
+  * To frighten people.
+    albin: It does, a little. No, it's the tips. The air curls round the end of a wing, and that drags. If it's long, there's much wing, and little end.
+  * So that there's much wing and little end.
+    albin: Oh, very good. It's at the tips that the air slips round, and holds you back. I should put you in the log.
+    ! right
+  * So that it can reach the fish.
+    albin: It uses its beak for that, on the whole. It's the tips: that's where the air slips round and holds you back. Long wing, small loss.
+  albin: So hold it wide. Jump, and hold on, and lean on the air. It's quite solid, when you trust it.
+
+scene learn_leap_1 with lumi at lesson leap 1
+  lumi: Sixteen. Seventeen. You bounce when you walk. I've been counting. Do you want to know why?
+  @ show spring
+  lumi: That's a spring. When you push it, the push doesn't go away. It's in there. It's *waiting*. Then you let go, and you get it back.
+  lumi: Your leg's got one. It's the string at the back over your heel. It's the thickest one you've got. When you land, it stretches, and when you go up, it gives it back.
+  * All of it?
+    lumi: Nearly. Nine out of ten. I've a watch that's worse than that.
+  * Did you take one apart?
+    lumi: No! It's in a book. I asked, though.
+  lumi: A kangaroo's got a really big one. When it goes faster, it hardly gets more tired. It's just bouncing. It's the only thing I'm jealous of. That, and owls.
+  lumi: So if you want to go *up*. When do you jump?
+  * After a good long rest.
+    lumi: Then it's gone. It turns into warm. You've got to go right when you land, while it's still in there.
+  * Right after you land, while it's still in there.
+    lumi: Yes! If you wait it turns into warm. Everything turns into warm in the end. That's a law. I didn't make it.
+    ! right
+  * On a Sunday.
+    lumi: I wrote that down, and then I crossed it out. It's when you've just landed. If you wait, it turns into warm.
+  lumi: I've put some of mine in your boots. They're only borrowed. You can jump once more, when you're already up there. Don't think about it, or it stops.
+
+scene learn_dash_1 with bram at lesson dash 1
+  bram: There you are! You walk like a man with the tide against him. Sit down, I'll tell you how I beat the wind to Visby. By nine hours!
+  @ show sail
+  bram: Now, any fool can sail with the wind behind him. That's a leaf, that is. A leaf can do that. But I've gone *up* the wind, with her nose nearly in it. How's that done, then?
+  * You row?
+    bram: Row! Forty tons of her! No. She goes across it. A sail's a wing, stood on its end. It doesn't get pushed. It gets *pulled*.
+  * You wait for it to turn?
+    bram: I'd be there yet! No. She goes across it. A sail's a wing, stood on its end. It doesn't get pushed. It gets *pulled*.
+  bram: And she'd slide off sideways, only there's the keel. The wind squeezes her from the one side and the water from the other. And she shoots out between them like a wet pip.
+  > He shows you, with an apple pip. It goes in the canal. He's as pleased as if he had never done it before.
+  bram: So to get to where the wind's from, you go a bit left. Then a bit right. Zig, zag. Twice as far, and you get there. What's it called?
+  * Getting lost.
+    bram: I've been told that as well! No: tacking. You don't go against her, and you don't go with her. You go *across*.
+  * Tacking.
+    bram: Tacking! Who's been talking? You don't go against her, and you don't go with her. You go *across*.
+    ! right
+  * Nine hours.
+    bram: Eleven, it was! No: tacking. You don't go against her, and you don't go with her. You go *across*.
+  bram: You try that. Duck your shoulder, find the gap, and go, like that pip. All at once and no thinking.
+  bram: Truth is…
+  > He looks at the rope in his hands.
+  bram: He was faster.

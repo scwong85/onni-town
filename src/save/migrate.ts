@@ -194,6 +194,8 @@ export function migrate(raw: unknown): PlayerSave {
   if (r.version === 30) r = { ...r, version: 31 };
   // v31 -> v32 (L2): a life in town has pots, letters of your own, nights and work too. `readSlot` fills in what is missing: none yet.
   if (r.version === 31) r = { ...r, version: 32 };
+  // v32 -> v33 (L3): a life in town may go on without an end (coins, skills, hearts, the collection book). None is begun yet.
+  if (r.version === 32) r = { ...r, version: 33 };
   if (r.version !== SAVE_VERSION) return freshSave(); // from a newer build: do not guess
   const f = freshSave();
   const town = (r.town ?? {}) as Raw;
@@ -239,7 +241,7 @@ export function migrate(raw: unknown): PlayerSave {
   for (const [k, v] of Object.entries((album.badges ?? {}) as Raw)) if (getBadge(k) && typeof v === 'number' && v > 0) badges[k] = Math.round(v);
   const free = sanitizeFree(r.free);
   return {
-    version: 32,
+    version: 33,
     story: readSlots(r.story),
     postmarks: strs(r.postmarks).filter((id) => Boolean(taskDef(id)?.challenge)),
     animals: bookOf(r.animals, ownedPets),

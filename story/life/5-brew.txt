@@ -1,0 +1,134 @@
+# ---- Noora: coffee and tea ----
+scene learn_brew_1 with noora at lesson brew 1
+  noora: You want to know about coffee. Everyone wants to *drink* it. That's different. Sit there. Not there.
+  @ show cherry
+  noora: That's it. That's coffee.
+  * It's a cherry.
+    noora: Looks like one. Tastes of nothing much. You throw that bit away.
+  * Are you sure?
+    noora: I've got a shop. Yes.
+  @ show greenbean
+  noora: There's two seeds in it, flat sides together. That's your bean. It isn't a bean. It's green, and it smells of hay.
+  @ show coffeebean
+  noora: Then somebody gets it very hot. About two hundred, it goes *crack*. Out loud, like popcorn. That's the water in it, getting out. Now it smells like a reason to get up.
+  noora: Grind it when you want it. Not before. It's got about ten minutes of good smell in it, and most people give that to the tin.
+  noora: Water. How hot?
+  * Boiling. As hot as it goes.
+    noora: No. Burns it. You get the bitter stuff. Just *off* the boil. Ninety, ninety-five.
+  * Just off the boil.
+    noora: Yeah. Ninety to ninety-six. All right. You can stay.
+    ! right
+  * Warm.
+    noora: That's soup. Just off the boil. Ninety, ninety-five.
+  noora: Beans are on the counter. First lot's on me. Don't make it weird.
+  ! give beans 2
+
+scene learn_brew_2 with noora at lesson brew 2
+  noora: Two cups. That's green tea. That's black. Which plant's which?
+  @ show tealeaf
+  * That's a trick.
+    noora: Yeah. It is.
+  * The dark one's from a dark plant?
+    noora: Everyone says that.
+  noora: It's the same plant. Same bush. It's a camellia, there's one in your aunt's front garden. Green, black, all of it. It's only what they do to it afterwards.
+  noora: Bite an apple, and leave it. It goes brown. Same thing. You pick a leaf, you roll it, you leave it, it goes black. That's black tea.
+  noora: For green, they heat it, quick, the same day. Then it can't go brown. It's stopped. It thinks it's still Tuesday.
+  @ show teapot
+  noora: Black can take a beating. Boiling water, four minutes. Green can't. So what d'you do with green?
+  * Boil it for longer, it's weaker.
+    noora: And then it tastes like a fence. No. Cooler. Seventy, eighty. Two minutes. Then stop.
+  * Cooler water, and not so long.
+    noora: Seventy, eighty. Two minutes. Somebody's been listening.
+    ! right
+  * Milk.
+    noora: Out. No. Sit down. Cooler water. Seventy, eighty. Two minutes.
+  noora: People say they don't like green tea. They've only ever had it shouted at.
+  ! give tea
+  ! give green_leaf
+
+scene learn_brew_3 with noora at lesson brew 3
+  noora: Watch this. Don't talk.
+  @ show dripper
+  > She wets the grounds. Only that, a few spoons of water, and then she puts the kettle down. The coffee swells up like a cushion. It breathes. There are bubbles.
+  noora: You can talk now.
+  * What's it doing?
+    noora: Breathing out. There's gas in it, from the roasting. As long as that's coming out, water can't get in.
+  * It's beautiful.
+    noora: It's gas.
+    > She looks at it for a bit longer than she needs to.
+  noora: That's called the bloom. Half a minute. Then you pour the rest. Slowly, round and round. If you just tip it all in, it runs past, and you get brown water.
+  noora: So. You wet it, and nothing happens. No bubbles. It's flat. What's that tell you?
+  * The coffee's old.
+    noora: Yeah. The gas went weeks ago, and it took the smell with it. It won't lie to you. That's more than most.
+    ! right
+  * The water's too good.
+    noora: What does that even… No. The beans are old. The gas is gone. So's the smell.
+  * It's shy.
+    noora: Don't. No. It's old. The gas has gone, and the smell went with it.
+  @ show mint
+  noora: Saga's growing mint, isn't she. That's no tea. There's no tea in it. But pour boiling water on it, and leave it for six minutes. You can't hurt mint.
+
+scene learn_brew_4 with noora at lesson brew 4
+  noora: Milk. Everyone thinks it's easy. It's the hardest thing in here, and I've had the *mayor* in here.
+  @ show milkjug
+  noora: You're doing two things. You're putting air in it, and you're heating it.
+  noora: The stuff in the milk wraps itself round the air. That's foam. Tiny bubbles, that's silk. Big ones, that's washing up.
+  noora: And it gets sweeter. There's no sugar gone in. Warm milk just tastes sweeter than cold. Up to about sixty, sixty-five. It's as good as it gets.
+  noora: And then?
+  * You keep going till it boils.
+    noora: And it smells of eggs, and the foam falls in. No. You stop at sixty. You stop while it's *good*.
+  * You stop.
+    noora: You stop. That's it. That's the whole trick, with nearly everything.
+    ! right
+  * You put cocoa on it.
+    noora: If somebody's crying, yeah. But first you stop. Sixty, sixty-five. Not more.
+  > She pours. She doesn't look as though she was doing anything. There's a leaf on the coffee.
+  noora: It's a leaf. It's always a leaf. Somebody asked for a swan once.
+  * Did you do it?
+    noora: He's still telling people.
+  * Can I try?
+    noora: That's a potato. Drink it anyway. The first forty are potatoes.
+  ! give milk
+
+scene learn_brew_5 with noora at lesson brew 5
+  > It's quiet. There are two chairs down, and the rest are up on the tables. She's never put a chair down for you before.
+  @ show teapot
+  noora: There's a way of making tea where they take a whole afternoon. One bowl.
+  noora: They walk through a garden first, so as to get the street off them. Everybody turns the bowl, so you don't drink from its best side.
+  noora: I thought that was stupid. Then I tried it. I turned the phone off, and I turned the cup. It was just tea.
+  noora: It was the best one I'd ever had.
+  @ show espresso
+  noora: And then there's this. Twenty-five seconds. Hot water, through a cake of coffee, as hard as you can push it.
+  noora: You drink it standing up. You say one thing to the person next to you, and you go.
+  noora: That's good as well. Some people only have twenty-five seconds. You can still be nice to them.
+  noora: So which is it?
+  * [big brew=tea] The whole afternoon.
+    ! way brew tea
+    noora: Yeah. All right. One cup more from every pot, then. It's for whoever turns up.
+  * [big brew=coffee] Twenty-five seconds.
+    ! way brew coffee
+    noora: Good. You'll sell it for more, and it'll get you up the hill faster.
+  @ show oolong
+  noora: This one's for both sorts. It's between green and black. They let it go brown round the edges, and then they stop it.
+  noora: You can pour on it five times, and it's different every time. Like people. Some people.
+  ! give half_leaf
+
+scene learn_brew_6 with noora at lesson brew 6
+  noora: I haven't got anything left. That's it. I taught you the lot. So I've made something up.
+  @ show lavendertea
+  noora: Lavender. Yours. And Elsa's honey. Don't boil it, or it's soap. A bit under. Five minutes, with a *lid* on. Why the lid?
+  * So it stays hot.
+    noora: Bit of that. It's the smell, though. It goes off with the steam. Put a lid on, and it runs back in.
+  * To keep the smell in.
+    noora: Yeah. It'd go up with the steam. You smell it in the room, that means that it isn't in the cup.
+    ! right
+  * So nobody sees.
+    noora: Nobody's looking. It's the smell. It goes up with the steam. The lid sends it back.
+  > You both drink it. She doesn't wipe anything.
+  noora: You taste with your nose, mostly. The tongue does sweet, sour, salt, bitter and that. All the rest is up here. So when you're sad, and you've a cold, coffee's just hot.
+  noora: When I opened I'd got one cup with no handle. I thought, I'll do it for a year. It's just a room with cups in.
+  * It isn't, though.
+    noora: No.
+  * How long ago was that?
+    noora: Shut up.
+  noora: You get a hook. There. By the door, for your own cup. There's six people with a hook. Don't make it weird.

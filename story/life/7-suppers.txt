@@ -1,0 +1,282 @@
+# ---- Suppers: the first one with each of them, and then a short one for every other time. No plot: only who they are. ----
+scene sup_halla with halla at supper
+  > Halla comes at seven. Not about seven. She has brought her own napkin, and a second one, "in case of yours".
+  halla: You have moved the bed. It was a hand to the left.
+  * Do you like it?
+    halla: It is a bed. Yes.
+  * How do you know that?
+    halla: I hear where people walk. I am underneath.
+  halla: May I tell you something that I do? When a letter has no name on the back, I write the date on a list. It is not a rule. Nobody asked for it.
+  halla: I think that somebody ought to know that it was sent.
+  > She eats everything. She puts the knife and the fork side by side, and then she puts yours like that, too.
+
+scene sup_halla_more with halla at supper
+  again: daily
+  > Halla comes at seven. She has brought the second napkin again. You've got a napkin now. She sees it, and puts hers away.
+  halla: That is a good napkin.
+  > From Halla that's a speech.
+
+scene sup_eino with eino at supper
+  > Eino has put on another jersey. It's just like the first one, but it's dry.
+  eino: Good stairs.
+  > He eats. He looks at the window. He gets up, opens it, shuts it, takes something out of his pocket, does something to the hinge, and sits down again.
+  * Did it squeak?
+    eino: Not now.
+  * Thank you.
+    eino: Hm.
+  > You don't say anything for a quarter of an hour. It isn't a gap. It's more like a third person who's come along, and whom you both like.
+  eino: My father talked. Good talker. I'd listen. We were a good pair.
+  > It's nearly fourteen words. He wipes his hands, though they're clean.
+
+scene sup_eino_more with eino at supper
+  again: daily
+  > He tries the window. It doesn't squeak. He nods to it, and sits down.
+  eino: Good, this.
+  > And then you both listen to the canal for a bit.
+
+scene sup_saga with saga at supper
+  > Saga's brought flowers, a jar for the flowers, and an extra jar.
+  saga: So this is it. It's got a *slope*! I love it. If you drop a pea in here you'll meet it again by the door.
+  * Do you always give things names?
+    saga: Always. I had a doll called Table. Things with names don't get thrown out, have you noticed? You can't throw out a Gerald.
+  * Who are the flowers for?
+    saga: The room! It's its birthday. Every room's got one. It's the first time somebody comes to supper.
+  saga: I came here when I was fourteen, with one bag. Grandmother gave me a bed and a flowerbed on the same day. She said that one of them was for crying in, and she'd let me choose.
+  * Which one did you choose?
+    saga: Why d'you think they're so well watered?
+  * Why did you stay?
+    saga: I'd named everything by then.
+
+scene sup_saga_more with saga at supper
+  again: daily
+  saga: I've brought a jar! You'll have to start *eating* out of them soon.
+  > She sings while she dries up. The people on the bridge stop to listen, and she waves to them with a plate.
+
+scene sup_aino with aino at supper
+  > Aino has brought bread. She holds it behind her back, as if you mightn't notice. You could smell it from the stairs.
+  aino: I know, I know! You asked *me*. I can't come to a house with my hands empty, they don't know what to do.
+  > She sits down. She gets up. She's put a cloth on something. She sits down again.
+  * Let me do it.
+    aino: You know, nobody's cooked for me since the year of the big ice. I keep wanting to check on it.
+  * You could have a look at the oven, if it helps.
+    aino: Could I? Just a peep. Oh, it's a *good* little oven. It's got a cold corner, back left. They all have.
+  aino: I get up at three. Everybody says you poor thing.
+  aino: But there's an hour there when I'm the only one awake, and the whole town's going to be hungry, and I'm the only one who knows it.
+  aino: I look at their windows and I think: rolls for you. And a bun for you, you've had a week.
+
+scene sup_aino_more with aino at supper
+  again: daily
+  > She's got nothing in her hands. She shows you, both sides, like a magician.
+  aino: See? I can do it! It's in my *pocket*. It's only a small loaf.
+
+scene sup_noora with noora at supper
+  > Noora stands in the door with her jacket on for quite a while.
+  noora: I don't usually. Go places.
+  * I'm glad you came.
+    noora: Don't make it weird.
+    > But she takes her jacket off.
+  * There's coffee.
+    noora: Who made it?
+    > You say that you did. She smells it. She has some. She doesn't say anything, and she has some more.
+  noora: People tell me stuff. Over the counter. I don't ask. I think it's because I'm wiping something.
+  noora: There's one who comes in every day, and has a coffee, and says it's too hot. Every day.
+  noora: I make it cooler now, and he still says it. I think he just wants to say something to somebody.
+  * What do you say?
+    noora: "Yeah. It's hot."
+  * That's kind of you.
+    noora: It's coffee.
+
+scene sup_noora_more with noora at supper
+  again: daily
+  > She takes her jacket off without being asked. She sits in the same place. She's got a place, then.
+  noora: What.
+  > You say that it's nothing.
+
+scene sup_elsa with elsa at supper
+  > You hear her on the stairs a good while before she knocks.
+  elsa: I know this house. We used to post apples up that stair, when I was a girl.
+  * Is it warm enough for you?
+    elsa: It is quite warm. You must not mind my coat. It comes to supper with me.
+  * Tell me something about the bees.
+    elsa: When one of them has found something good, she goes home and dances it for the others. How far it is, and which way. In the dark, on the wall. They follow her with their feet.
+  elsa: One has to tell them things, you know. When somebody is born, or dies, or goes away. One knocks on the hive and says it. It is a very old custom.
+  elsa: I am not sure that it is for the bees.
+  > She has two sugars, and turns the cup so that the handle is on the left.
+
+scene sup_elsa_more with elsa at supper
+  again: daily
+  elsa: I have told the bees that I was coming here. They think well of it.
+  > She has brought a very small jar, tied down with string. She puts it on the shelf as if it had been there all along.
+
+scene sup_bram with bram at supper
+  bram: Twenty-two stairs! There were only eleven last time. What a ship you've got here!
+  > He walks up and down in it. It takes him three steps each way. He taps the wall, and nods to the wall.
+  bram: Did I tell you about the whale?
+  * No.
+    bram: As long as this street! And she looked at me. With one eye, like that. As big as a plate. And I took my hat off.
+  * Yes.
+    bram: I haven't! It's got longer since then.
+  bram: You know, I did see one. A small one. It was a grey morning, and I was all alone. She came up right beside me and breathed.
+  bram: I never tell that one right. There's nothing in it.
+  > He has another helping. A bit later the whale is back to being as long as the street, and he's happy again.
+
+scene sup_bram_more with bram at supper
+  again: daily
+  bram: Permission to come aboard!
+  > The whale is nearly as long as the canal now. You take your hat off, too.
+
+scene sup_lumi with lumi at supper
+  lumi: Eleven stairs. Still. I've brought a list of things to say, in case we stop.
+  > The list is quite long. She puts it by her plate and ticks off "hello".
+  * What's the next one?
+    lumi: "Ask a question." What's your favourite noise? Mine's when a lid fits.
+  * We don't have to talk.
+    lumi: That's number nine.
+  lumi: I count things so that they stay. If I know that there are seven lamps, and then there are seven, then nobody's gone.
+  * And if there are six?
+    lumi: Then I go and mend it. That's what it's for.
+  * How many are there tonight?
+    lumi: Seven. And you've got one in here. I'll put it down. Eight.
+
+scene sup_lumi_more with lumi at supper
+  again: daily
+  > She has a new list. It's got only one thing on it: "stay till the end".
+  lumi: I've done it! Can I go on anyway?
+
+scene sup_ilmari with ilmari at supper
+  ilmari: Good evening. I am two minutes early, for which I apologise. I set out in good time and it turned out to be downhill.
+  * How is the clock?
+    ilmari: She is well. She lost four seconds in March. We have not spoken of it.
+  * Sit down!
+    ilmari: Thank you. I shall take this one. It ticks a little. All chairs do. One must know what to listen for.
+  ilmari: People say that a clock tells you how late it is. It doesn't. It tells you that everybody else has the same minute as you do. That's a comfort, I always think, at night.
+  > He listens to your room. He looks pleased with it.
+  ilmari: You have no clock in here. No, no. Leave it so. A room should be allowed to have no idea.
+
+scene sup_ilmari_more with ilmari at supper
+  again: daily
+  ilmari: One minute early. I took the longer way round.
+  > You can tell that this has cost him something.
+
+scene sup_marit with marit at supper
+  > Marit has brought a book. She hasn't brought it for you. She just always has one.
+  marit: I'll only stay till the end of the chapter. Which chapter, I didn't say.
+  * What's it about?
+    marit: A man who stays at home. It's terribly exciting. Something's just about to happen, on every page, and he makes tea.
+  * Is it good?
+    marit: I'm keeping the last page. I've got forty-one last pages saved up. It's like having money.
+  marit: I travel about with other people's stories, and I'm never in one place for more than a month or so. You'd think I'd have one of my own by now.
+  marit: Then somebody asks you to supper. And you think, well. That's a first line.
+
+scene sup_marit_more with marit at supper
+  again: daily
+  marit: Chapter two.
+  > She's got her finger in the book the whole evening. She doesn't open it once.
+
+scene sup_albin with albin at supper
+  albin: What a very good window. You've a wagtail, did you know? Under the gutter. He's been late twice this week, but it's early days.
+  * How do you tell them apart?
+    albin: One doesn't, at first. One just keeps on saying good morning, and one day one of them's Henrik.
+  * Do you write it all down?
+    albin: Thirty years of it. It mostly says "fog". But then on one line in the middle it says "forty cranes", and I can still hear them.
+  albin: They have maps in them, you know. A young cuckoo's never met her parents.
+  albin: She was brought up by a pipit the size of a bun. And in August she gets up, one night, alone, and flies to Africa.
+  albin: I find that a great help, when I can't find my glasses.
+
+scene sup_albin_more with albin at supper
+  again: daily
+  albin: He was on time today. I thought you'd like to know.
+  > You both listen for a bit. There's a small dry noise under the gutter, like a person putting down a very small bag.
+
+scene sup_vesa with vesa at supper
+  vesa: It's so *quiet*. Is it always so… No, sorry. Shoes. I was going to tell you to put on your shoes.
+  * How many have you got today?
+    vesa: Nineteen, and one who says he's a dog. He's a very good dog. He can do his eight times table.
+  * Eat something.
+    vesa: I'm going to eat *sitting down*. With both hands. Do you know what I had for lunch? Standing. I had standing.
+  vesa: They ask you things, and it's always the good ones that you can't answer. "Where does the dark go?" And there's a queue for the tap, and you say later.
+  vesa: I write them down. The laters. I've a whole drawer of them. Some day I'm going to go through it with… Is that a second helping? For me?
+
+scene sup_vesa_more with vesa at supper
+  again: daily
+  vesa: I've brought a later. "Do fish know that it's raining?"
+  > You think about it together until the soup's cold. It's a very good question.
+
+scene sup_kaisu with kaisu at supper
+  > Kaisu's knitting before she's through the door. She doesn't stop. She eats with whichever hand is free.
+  kaisu: That's a draughty wall. Turn round. Arms up. Forty-four. I'm not making anything, I'm only asking.
+  * What are you making?
+    kaisu: It's a sleeve. I don't know yet who's in it.
+  * Is that for me?
+    kaisu: It's for whoever's cold in a draughty room. If you know anybody.
+  kaisu: You can read it, you know. In the old days each village had its own pattern. So if a man was washed up, they knew where to send him home to.
+  kaisu: Ours is a wave, a wave and a mistake. My grandmother put in the mistake. I've never found out if she meant to. I put it in every time.
+
+scene sup_kaisu_more with kaisu at supper
+  again: daily
+  kaisu: Arms up. Hm. You've been eating better.
+  > The sleeve has a cuff now. It has a wave, a wave, and a mistake.
+
+scene sup_pip with pip at supper
+  pip: What a lot of stairs, dear! I had a rest on each of them. I know them all now.
+  * Let me take your coat.
+    pip: You're a dear. There's a biscuit in the pocket. It's for the way home. It's always as well to have something to look forward to.
+  * Would you like the good chair?
+    pip: I'll have whichever's the lowest, dear. You can only fall off the high ones.
+  pip: I'm eighty-four, and people ask me what the secret is. I say porridge. It isn't porridge at all. I don't care for it.
+  * What is it, then?
+    pip: Is that the kettle, dear?
+  * Your secret's safe.
+    pip: I'm nosy. I want to know how it goes on. That's all that it's ever been.
+
+scene sup_pip_more with pip at supper
+  again: daily
+  pip: Now then, dear. Where had we got to?
+  > You've got to the baker, and the captain, and who has been seen carrying whose umbrella. She doesn't miss a thing.
+
+scene sup_hilda with hilda at supper
+  hilda: First, good evening. Second, your stairs want a rail. Third, that smells very good. Do you know which of those I thought of first?
+  * The rail.
+    hilda: Correct.
+  * The smell?
+    hilda: It would be polite to say so.
+  hilda: One can tell a person by the hand. Yours leans forward. You write as though you had somewhere to be. The baker presses. The clockmaker puts a full stop after his own name.
+  * And yours?
+    hilda: Mine is very clear. It was not always. I had a teacher who said that nobody would ever be able to read it, and I took that as an instruction. Do you see what I mean by that?
+  * What do you do with the ones you can't read?
+    hilda: I read them again on the next day. It is remarkable how much better people write, when one has slept.
+
+scene sup_hilda_more with hilda at supper
+  again: daily
+  hilda: First, good evening. There is no second. I left it out on purpose.
+  > She looks as if she had come out without her hat.
+
+scene sup_juho with juho at supper
+  juho: Hang on. Your ceiling's not straight. It's four centimetres lower on this side. You could work out how old the house is from that.
+  * How?
+    juho: You measure it again in a year. Then you know how much it does in a year. I've got a wall at home that I'm doing. It's very slow. It's great.
+  * Is it dangerous?
+    juho: No! Well. Not until I'm about three hundred.
+  juho: I'm going to be a harbour engineer. Or something with nets. A net's just maths that gets wet.
+  juho: Everybody says, you'll grow out of it. I've been measuring that as well. I'm growing, but I'm not growing *out* of it.
+
+scene sup_juho_more with juho at supper
+  again: daily
+  juho: Four centimetres and one *millimetre*.
+  > He writes it down. You both look up at the ceiling with respect.
+
+scene sup_rasmus with rasmus at supper
+  rasmus: Okay, so, I wasn't going to say anything, but there's a mouse in the town hall. Is it one mouse? No. It's three. It could be five.
+  * What do they want?
+    rasmus: The minutes! They eat the minutes. Only the old ones. So now there's a whole meeting in 1911 that nobody can prove.
+  * Have some more.
+    rasmus: I shouldn't. Can I? Yes. Am I going to? I already am.
+  rasmus: Okay, so, people think I talk because I know things. It's the other way round. If I stop, I can hear what I'm thinking.
+  > He stops.
+  > It's quite nice. A boat goes by.
+  rasmus: Huh.
+
+scene sup_rasmus_more with rasmus at supper
+  again: daily
+  rasmus: Okay, so. Seven mice.
+  > He tells you all their names. He says that he's not getting attached. He's knitted something very small.

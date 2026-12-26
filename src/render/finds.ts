@@ -10,6 +10,7 @@ const LOOK: Record<string, { color: string; geo: () => THREE.BufferGeometry }> =
   sea_glass: { color: '#7fd6c4', geo: () => new THREE.OctahedronGeometry(0.2) },
   driftwood: { color: '#b89a72', geo: () => new THREE.CylinderGeometry(0.07, 0.09, 0.6, 7).rotateZ(Math.PI / 2.4) },
   flower: { color: '#ffd23f', geo: () => new THREE.IcosahedronGeometry(0.2, 0) },
+  feather: { color: '#dfe6ea', geo: () => new THREE.SphereGeometry(0.24, 10, 6).scale(0.35, 1.2, 0.1) },
   wool: { color: '#f1ece2', geo: () => new THREE.SphereGeometry(0.24, 10, 8) },
 };
 

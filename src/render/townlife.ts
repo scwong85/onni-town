@@ -81,8 +81,16 @@ export function createTownLife(scene: THREE.Scene, kit: Kit) {
     if (k === 0) { for (const [x, z] of [[-0.08, 0], [0.09, 0.05], [0.01, -0.08]] as const) { stem(x, 0.09, z, 0.012); leaf(x, 0.1, z, 0.04); } return; }
     const full = k === 2;
     if (plant === 'cress') for (let i = 0; i < 14; i++) { const a = i * 2.4, r = 0.045 * Math.sqrt(i); stem(Math.cos(a) * r, 0.16, Math.sin(a) * r, 0.01); leaf(Math.cos(a) * r, 0.18, Math.sin(a) * r, 0.05); }
-    else if (plant === 'berry') for (let i = 0; i < 6; i++) { const a = i * 1.05, x = Math.cos(a) * 0.15, z = Math.sin(a) * 0.15; leaf(x, 0.13, z, 0.1); if (i % 2 === 0 || full) ball(x * 1.45, full ? 0.06 : 0.22, z * 1.45, 0.05, full ? '#e0403a' : '#ffffff'); }
-    else if (plant === 'pea') for (let i = 0; i < 5; i++) { const x = (i - 2) * 0.07, h = (full ? 0.75 : 0.4) + (i % 2) * 0.12; stem(x, h, 0, 0.013); leaf(x, h * 0.5, 0.03); if (full) for (const y of [0.98, 0.72]) ball(x, h * y, 0.05, 0.06, ['#f28fb0', '#b58fe0', '#ffd6e6'][i % 3]!); }
+    else if (plant === 'radish' || plant === 'potato') for (let i = 0; i < 6; i++) {
+      const a = i * 1.05, r = plant === 'potato' ? 0.15 : 0.12, x = Math.cos(a) * r, z = Math.sin(a) * r, h = (full ? 0.3 : 0.18) * (plant === 'potato' ? 1.5 : 1);
+      stem(x, h, z, 0.012); leaf(x * 1.3, h, z * 1.3, 0.09); if (plant === 'potato') leaf(x, h * 0.6, z, 0.08);
+      if (full && i % 2) { if (plant === 'radish') ball(x * 0.9, 0.04, z * 0.9, 0.055, '#d8344f'); else ball(x, h + 0.05, z, 0.035, '#f2ecff'); }
+    }
+    else if (plant === 'mint') for (let i = 0; i < 9; i++) { const a = i * 2.4, r = 0.05 * Math.sqrt(i), x = Math.cos(a) * r, z = Math.sin(a) * r, h = (full ? 0.42 : 0.22) + (i % 3) * 0.05; stem(x, h, z, 0.011); for (const y of full ? [0.4, 0.7, 1] : [1]) { leaf(x + 0.04, h * y, z, 0.05); leaf(x - 0.04, h * y - 0.03, z, 0.05); } }
+    else if (plant === 'lavender') for (let i = 0; i < 11; i++) { const a = i * 2.4, r = 0.055 * Math.sqrt(i), x = Math.cos(a) * r, z = Math.sin(a) * r, h = (full ? 0.5 : 0.28) + (i % 3) * 0.05; stem(x, h, z, 0.01); if (full) for (let k = 0; k < 4; k++) ball(x, h + k * 0.045, z, 0.03 - k * 0.004, k % 2 ? '#8f6fc4' : '#a98ad8', 0.5); }
+    else if (plant === 'lily') for (let i = 0; i < 4; i++) { const a = i * 1.57, x = Math.cos(a) * 0.09, z = Math.sin(a) * 0.09, h = full ? 0.46 : 0.25; const m = ball(x * 1.7, h * 0.5, z * 1.7, 0.1, '#4f9a4a', 0.6); m.scale.set(0.45, 2.1, 0.8); stem(x, h, z, 0.011); if (full) for (let k = 0; k < 4; k++) ball(x + (k % 2 ? 0.045 : -0.045), h - k * 0.07, z, 0.032, '#ffffff', 0.5); }
+    else if (plant === 'berry' || plant === 'strawberry') for (let i = 0; i < 6; i++) { const a = i * 1.05, x = Math.cos(a) * 0.15, z = Math.sin(a) * 0.15; leaf(x, 0.13, z, 0.1); if (i % 2 === 0 || full) ball(x * 1.45, full ? 0.06 : 0.22, z * 1.45, 0.05, full ? '#e0403a' : '#ffffff'); }
+    else if (plant === 'pea' || plant === 'sweet_peas') for (let i = 0; i < 5; i++) { const x = (i - 2) * 0.07, h = (full ? 0.75 : 0.4) + (i % 2) * 0.12; stem(x, h, 0, 0.013); leaf(x, h * 0.5, 0.03); if (full) for (const y of [0.98, 0.72]) ball(x, h * y, 0.05, 0.06, ['#f28fb0', '#b58fe0', '#ffd6e6'][i % 3]!); }
     else {
       const h = full ? 1.75 : 0.7;
       stem(0, h, 0, 0.032);
@@ -99,7 +107,7 @@ export function createTownLife(scene: THREE.Scene, kit: Kit) {
   };
   const pot = (i: number) => {
     const g = new THREE.Group();
-    g.position.set((i % 2) * 0.62 - 0.31, 0, Math.floor(i / 2) * 0.6 - 0.3);
+    g.position.set((i % 2) * 0.62 - 0.31 + Math.floor(i / 4) * 1.3, 0, Math.floor((i % 4) / 2) * 0.6 - 0.3);
     part(g, new THREE.CylinderGeometry(0.25, 0.18, 0.32, 18), '#c2703f', 0, 0.16, 0);
     part(g, new THREE.CylinderGeometry(0.28, 0.28, 0.07, 18), '#d08050', 0, 0.33, 0, 0.7);
     const earth = part(g, new THREE.CylinderGeometry(0.23, 0.23, 0.03, 18), '#8a6242', 0, 0.36, 0, 0);

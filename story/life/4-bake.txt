@@ -1,0 +1,127 @@
+# ---- Aino: bread ----
+scene learn_bake_1 with aino at lesson bake 1
+  aino: In you come! Mind the cat. We haven't got a cat. Mind the tray, then. Wash your hands. Now, what's bread made of?
+  @ show flour
+  aino: Flour, water, salt. That's glue, love. You could hang wallpaper with it. So what else is there?
+  @ show yeast
+  aino: This is yeast. It's alive! It's a mushroom, really, a very small one. There are billions in that little cube, and every one of them's hungry.
+  aino: They eat the sugar in the flour, and they burp. I'm sorry, but they do. That's what the holes are. Every hole in a loaf is somebody saying pardon me.
+  * Does it hurt them?
+    aino: In the oven? It's quick. Over sixty degrees they've had it. They give one great big push first. Bakers call it the spring.
+  * How long does it take?
+    aino: As long as it takes. You can't shout at it. My mother did. It was the same bread.
+  aino: So you want it slow, for tomorrow morning. Where do you put the dough?
+  * By the oven, where it's cosy.
+    aino: That's for bread in an hour, love. For tomorrow you put it in the cold. They go to sleep, and they dream, and it tastes better for it.
+  * Somewhere cold.
+    aino: That's it! They go to sleep in the cold. Slow bread, and it tastes of more. You'll do.
+    ! right
+  * In a drawer.
+    aino: I've lost a glove that way. In the cold, love! They slow down in the cold. It tastes better for it.
+  aino: You've an oven at home, haven't you? Two trays a day's enough for anybody. Here's flour, to start you off.
+  ! give flour 3
+
+scene learn_bake_2 with aino at lesson bake 2
+  aino: You've been at it! I can tell from your sleeves. Come here. Today it's kneading, and I'll tell you what you're *doing*, since nobody ever told me till I was thirty.
+  @ show dough
+  aino: There's two things in flour that don't know each other. You add water, and you push them about, and they take each other by the hand. That's gluten. It's a net.
+  aino: And the net catches the burps. No net, no bun. You've got a biscuit.
+  > She pulls off a bit of dough the size of a walnut, and stretches it between her fingers, wider and wider, and holds it up against the window.
+  > You can see the light through it, and Eino going past.
+  aino: That's the window. If you can see your neighbour through it, it's done. If it tears, it wants two more minutes. No clock can tell you that.
+  aino: So it tears. What do you do?
+  * Put more flour in.
+    aino: That's what everybody does! And then you've a brick. It only wants more kneading. Two more minutes, and try again.
+  * Knead it a bit more, and look again.
+    aino: And look again. That's all there is to it. That's marriage as well.
+    ! right
+  * Throw it away.
+    aino: Throw it *away*? I'll pretend I was in the other room. You go on kneading, love. Two minutes.
+  @ show bun
+  aino: And now you can have my buns. Cardamom. Crush it yourself, don't buy it crushed, or it's only dust that remembers something.
+  ! give cardamom
+  ! give honey
+
+scene learn_bake_3 with aino at lesson bake 3
+  aino: Now, don't be frightened. It's a jar. It's going to look at you.
+  @ show sourdough
+  > It's grey. It's got a skin on. As you look at it, one bubble comes up, very slowly, and goes *pop*.
+  aino: That's Mother. I don't mean that she's called that after my mother, though there's a likeness.
+  aino: That's sourdough. It's flour and water and patience. I didn't put anything in it. They just came.
+  * Who came?
+    aino: Wild ones! They're on the grain, and on your hands. Yeast, and little sour ones, the same sort that turn milk into yoghurt.
+  * How old is she?
+    aino: Older than me. She came here in a pail with a cloth over. She's outlived three ovens and a mayor.
+  aino: You see, rye's got hardly any net in it. You can knead it till Christmas. It's the *sour* that holds it up.
+  aino: So that's how the whole of the north has got its bread, from something that went off in a bucket.
+  aino: You bake with her, and what do you do then?
+  * Use it all, so it's fresh.
+    aino: And bake what tomorrow? No, love. Keep a spoonful back, always, and feed it. That's how she got to be this old.
+  * Keep some back, and feed it.
+    aino: One spoonful, always. That's how she got to be this old. And that's how you get a tomorrow.
+    ! right
+  * Say thank you.
+    aino: Well, that too! And keep a spoonful back, and feed her. There's got to be some for tomorrow.
+  @ show ryeloaf
+  aino: It keeps for weeks, a rye loaf. They used to bake twice a year out in the west, with a hole in the middle, and hang it up under the roof on a pole.
+  aino: You could have roofed the house with it.
+  ! give rye 2
+
+scene learn_bake_4 with aino at lesson bake 4
+  aino: Shut your eyes. What do you smell?
+  @ show loaf
+  * Bread.
+    aino: That's what I said, too, for forty years. Listen to this.
+  * Home.
+    aino: Oh, don't. I've only just done my face. Listen to this.
+  aino: Dough doesn't smell of anything much. Put a loaf in, and for a good while, nothing. And then you could stop a horse with it. So what happened? It got *brown*.
+  aino: Vesa told me the name of it, it's French, and I've lost it again. It has to be hot, a hundred and thirty, a hundred and forty.
+  aino: Then the sugar and the other stuff in there fall into each other's arms. And you get hundreds of new smells that weren't in there before. Hundreds!
+  aino: It's only on the outside, though. Inside it never gets over a hundred. It can't, it's wet. That's why a crumb's white and a crust is a story.
+  aino: So I want a pale old bun to brown up nicely. What do I brush on?
+  * Water.
+    aino: That's for a crackly one! For brown you want egg, or milk, or a bit of honey: something with sugar and the other stuff in it.
+  * Egg or milk or honey.
+    aino: There! Something for the heat to get hold of. Who taught you? Don't tell me, I'll blush.
+    ! right
+  * Paint.
+    aino: You laugh, but there was a man in the next town. No, love! Egg, or milk. Or honey.
+  @ show cake
+  aino: And that's how you come to a honey cake. Turn it down a bit, honey's quick to brown. It's black before you've found the cloth.
+  ! give honey 2
+
+scene learn_bake_5 with aino at lesson bake 5
+  > She's sitting down. You've never seen her do it. She does it as if somebody might come and stop her.
+  @ show loaf
+  aino: Do you know what the word is, for a friend? In French and I don't know what else, it's "somebody with bread". *Com-panion*. With. Bread. Vesa again. I did remember that one.
+  aino: I've had both, you see. I had a shop with a queue down to the water, and I'd be so proud I could've burst. And I've had one table, with six people at it, and nobody getting up.
+  aino: And I thought it'd be the queue I'd remember.
+  * Isn't it?
+    aino: Some days it is! It was a *very* good queue.
+  * What do you remember?
+    aino: Somebody reaching across for the butter. That's all. It wasn't even good butter.
+  aino: So what's it to be, with you? There's no wrong way to want it.
+  * [big bake=shop] A queue down to the water.
+    ! way bake shop
+    aino: Ha! I'd join it. You'll get a good quarter more for everything you bake.
+  * [big bake=host] One table, and nobody getting up.
+    ! way bake host
+    aino: Then ask people. A supper at yours'll mean half as much again.
+
+scene learn_bake_6 with aino at lesson bake 6
+  aino: This is the last one. It's my father's. He was from the lakes. He'd have liked you, he liked anybody with a bag.
+  @ show fishpie
+  aino: You take rye dough, and you put your *whole lunch* in it. Perch, little ones, bones and all. And bacon. You shut it up tight, and put it in the oven, and go to work.
+  aino: It's in there for five hours, six, as low as it goes. And the bones go soft. You can eat them. You'd never know.
+  aino: They took it to the forest, and to the hay. It keeps for days, since nothing gets in. It's a tin, only it's made of bread, and you eat the tin.
+  aino: So why does it have to be so slow?
+  * So that the crust gets harder.
+    aino: It gets hard all right! But it's for the bones. They want hours and hours, and then they're soft as butter.
+  * So that there's time for a nap.
+    aino: He did say that! But it's the bones, love. They need all those hours to go soft.
+  * So that the bones go soft.
+    aino: That's it. Low and long. Most things with bones in are like that.
+    ! right
+  > She wraps it up in a cloth, and then in another one. She takes a good long time over the knot.
+  aino: He's been gone for years, and I've never told that to anybody. Well. I've told you. So now there's two of us that know it.
+  aino: That's how you keep a spoonful back.

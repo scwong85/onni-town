@@ -15,6 +15,8 @@ import type { Answer, Life } from '../sim/storyslot';
 import { keyIs } from '../input/keymap';
 import type { World } from '../sim/world';
 import type { Look } from '../sim/content';
+import { crateHtml, kitchenHtml, openStove } from './living';
+import { bakesNow, brewsNow, sellable } from '../sim/living';
 
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
 
@@ -50,10 +52,10 @@ export interface HouseOptions {
   /** The house was left: out of the door, or into bed. */
   onClose: () => void;
 }
-type Tab = 'room' | 'bench' | 'table' | 'desk';
+type Tab = 'room' | 'bench' | 'table' | 'desk' | 'stove' | 'crate';
 
 export function openHouse(o: HouseOptions): { close: () => void } {
-  const p = o.content.life!, l = o.play.run.state.life!, home = o.play.home, w = o.world;
+  const p = o.content.life!, l = o.play.run.state.life!, home = o.play.home, w = o.world, living = p.living && l.living;
   const root = document.createElement('div');
   root.id = 'home';
   root.className = 'ui screen full tw-house';
@@ -82,8 +84,8 @@ export function openHouse(o: HouseOptions): { close: () => void } {
   const benchPane = () => `<div class="hm-grid">${recipes(p, l).map((t) => { const ok = affords(l, t.from!); return `<div class="hm-card"><div class="hm-big">${t.icon}</div><b>${esc(t.name)}</b><div class="muted">${esc(t.about ?? '')}</div><div>${cost(t.from!)}</div>${l.bag[t.id] ? `<div class="muted">${l.bag[t.id]} in your bag</div>` : ''}<div><button class="btn tiny" id="make-${t.id}" ${ok ? '' : 'disabled'}>${t.after ? 'Mend' : 'Make'}</button></div></div>`; }).join('')}</div>`;
   const tablePane = () => {
     const guest = home.guest(), done = o.play.run.supped;
-    const say = done ? 'Two bowls in the basin.' : guest ? `<b>${esc(o.name(guest))}</b> is coming to supper tonight.${l.dish ? '' : ' What will there be?'}` : has(l, INVITE) ? 'The invitation is in your bag. Give it to somebody: talk to them and open your bag.' : 'One stool is yours. The other one is for somebody.';
-    return `<p>${say}</p>${canInvite(l) && !done ? '<p><button class="btn small" id="invite">💌 Write an invitation</button></p>' : ''}
+    const say = done ? 'Two bowls in the basin.' : guest ? `<b>${esc(o.name(guest))}</b> is coming to supper tonight.${l.dish ? '' : ' What will there be?'}` : has(l, INVITE) ? 'The invitation is in your bag. Give it to somebody: talk to them and open your bag.' : living ? 'Nobody is coming tonight. Talk to somebody, and ask them.' : 'One stool is yours. The other one is for somebody.';
+    return `<p>${say}</p>${canInvite(l) && !living && !done ? '<p><button class="btn small" id="invite">💌 Write an invitation</button></p>' : ''}
       ${done ? '' : `<h3>On the stove</h3><div class="hm-grid">${dishes(p, l).map((d) => { const on = l.dish === d.id, ok = affords(l, d.from); return `<div class="hm-card${on ? ' pinned' : ''}"><div class="hm-big">${d.icon}</div><b>${esc(d.name)}</b><div class="muted">${esc(d.about ?? '')}</div><div>${cost(d.from)}</div><div><button class="btn tiny" id="cook-${d.id}" ${ok && !on ? '' : 'disabled'}>${on ? 'On the table' : 'Make it'}</button></div></div>`; }).join('')}</div>`}`;
   };
   const deskPane = () => {
@@ -126,12 +128,12 @@ export function openHouse(o: HouseOptions): { close: () => void } {
       if (asks) box.querySelector<HTMLElement>('[data-reply]')?.focus({ preventScroll: true });
       return;
     }
-    const tabs: [Tab, string][] = [['room', 'Room'], ['bench', 'Bench'], ['table', 'Table'], ...(p.post && opened(l, 'letters') ? [['desk', 'Desk'] as [Tab, string]] : [])], left = w.state.parcels.filter((q) => !q.delivered).length;
+    const tabs: [Tab, string][] = [['room', 'Room'], ['bench', 'Bench'], ['table', 'Table'], ...(p.post && opened(l, 'letters') ? [['desk', 'Desk'] as [Tab, string]] : []), ...(living ? [['stove', '🔥 Stove'], ['crate', '📦 Crate']] as [Tab, string][] : [])], left = w.state.parcels.filter((q) => !q.delivered).length;
     ui.innerHTML = `<div class="card home-card">
       <div class="shop-head"><h2>Above the post office</h2><div class="shop-pills"><span class="chip">${late ? '🌙 evening' : '☀️ day'}</span></div></div>
       <div class="hm-bag">${Object.entries(l.bag).map(([id, n]) => { const t = nameThing(p, id); return `<span class="chip" title="${esc(t.name)}">${t.icon}${n > 1 ? ` ${n}` : ''}</span>`; }).join('') || '<span class="muted">Your bag is empty.</span>'}</div>
       <div class="hm-tabs">${tabs.map(([id, t]) => `<button class="btn tiny${tab === id ? ' on' : ''}" id="tab-${id}">${t}${id === 'table' && guest && !l.dish ? '<span class="hm-dot"></span>' : ''}</button>`).join('')}</div>
-      <div class="hm-pane">${tab === 'room' ? roomPane() : tab === 'bench' ? benchPane() : tab === 'desk' ? deskPane() : tablePane()}</div>
+      <div class="hm-pane">${tab === 'room' ? roomPane() : tab === 'bench' ? benchPane() : tab === 'desk' ? deskPane() : tab === 'stove' ? kitchenHtml(p, l) : tab === 'crate' ? crateHtml(p, l, o.play.run.state) : tablePane()}</div>
       <div class="hm-note">${note}</div>
       <div class="sticky-foot"><button class="btn secondary" id="home-done">Go out</button>
         ${!late ? '<button class="btn secondary" id="wait">Wait for evening</button>' : ''}
@@ -147,6 +149,15 @@ export function openHouse(o: HouseOptions): { close: () => void } {
     }
     for (const s of p.slots) on(`take-${s.id}`, () => { home.pickUp(s.id); note = ''; });
     for (const d of p.dishes) on(`cook-${d.id}`, () => { if (home.cook(d.id)) note = `${d.icon} ${esc(dishOf(p, d.id)!.name)}, for two.`; });
+    if (living) {
+      for (const b of [...bakesNow(p, l), ...brewsNow(p, l)]) on(`bake-${b.id}`, () => { note = ''; at = openStove({ content: o.content, play: o.play, id: b.id, onClose: () => { at = null; if (alive) render(); } }); });
+      for (const t of sellable(p, l)) {
+        on(`one-${t.id}`, () => { home.pack(t.id); });
+        on(`all-${t.id}`, () => { if (home.pack(t.id, true)) note = `${t.icon} Into the crate with it.`; });
+        on(`cup-${t.id}`, () => { if (home.drink(t.id)) note = `${t.icon} You drink it at the window. Your feet feel lighter.`; });
+      }
+      for (const id of Object.keys(living.crate)) on(`out-${id}`, () => { home.unpack(id); });
+    }
     on('invite', () => { if (home.invite()) note = '💌 It is in your bag. Who will you give it to?'; });
     for (const id of Object.keys(p.post?.people ?? {})) on(`to-${id}`, () => { draft.to = id; note = ''; });
     for (const m of p.post?.matters ?? []) on(`about-${m.id}`, () => { draft.about = m.id; });
@@ -163,7 +174,7 @@ export function openHouse(o: HouseOptions): { close: () => void } {
       if (home.sleep(w)) shut();
     });
   };
-  let alive = true;
+  let alive = true, at: { close: () => void } | null = null;
   const say = (i: number) => { if (!alive || !o.play.run.talk) return; home.say(w, i); render(); };
   const onKey = (e: KeyboardEvent) => {
     if (!alive || !o.play.run.talk || document.getElementById('settings')?.classList.contains('show')) return;
@@ -179,6 +190,7 @@ export function openHouse(o: HouseOptions): { close: () => void } {
   const shut = () => {
     if (!alive) return;
     alive = false;
+    at?.close();
     window.removeEventListener('keydown', onKey);
     window.removeEventListener('resize', fit);
     room?.dispose();

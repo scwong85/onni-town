@@ -18,6 +18,8 @@ export function levelBar(xp: number): string {
 
 export interface TreeOptions {
   courier: string;
+  /** Points come from lessons, not from levels: no experience is shown. */
+  plain?: boolean;
   get(): StoryState;
   /** What kind of day it is, on the morning when points may be moved; undefined in the middle of a day. */
   morning?: ShapeId;
@@ -62,7 +64,7 @@ export function skillScreen(root: HTMLElement, o: TreeOptions, picked?: string):
   const nodes = root.querySelectorAll<HTMLElement>('[data-skill]');
   const draw = () => {
     const s = o.get(), left = pointsLeft(tree, s);
-    part('.st-xp').innerHTML = levelBar(s.xp);
+    part('.st-xp').innerHTML = o.plain ? '<span class="muted">Halla\'s lessons bring two points each.</span>' : levelBar(s.xp);
     part('.st-points').innerHTML = `<b>${left}</b> point${left === 1 ? '' : 's'}`;
     part('.st-points').classList.toggle('some', left > 0);
     nodes.forEach((b) => {

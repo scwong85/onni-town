@@ -39,6 +39,30 @@ export interface Life {
   post?: OwnLetter; answers: Answer[];
   /** Nights out, and how well each kind of work went at best. */
   nights: number; worked: Record<string, number>;
+  /** v33. Town life without an end (sim/living.ts), in the story that is one. */
+  living?: Living;
+}
+export interface SkillState { level: number; /** Towards the next level; it goes on counting past what that needs. */ practice: number; /** The way chosen at level 5. */ way?: string }
+/** Somebody's request: gone on the morning of day `until`. */
+export interface Ask { id: string; until: number }
+export interface Living {
+  coins: number;
+  skills: Record<string, SkillState>;
+  /** How fond of you people are, in points (100 are a heart). They never fall. */
+  hearts: Record<string, number>;
+  /** The collection book: what was caught, grown, made and learned, and how often; the biggest of each fish; the full pages paid for. */
+  book: Record<string, number>; best: Record<string, number>; pages: string[];
+  tools: string[];
+  /** Packed for the night boat. */
+  crate: Record<string, number>;
+  asks: Ask[]; /** The day each request was last up. */ asked: Record<string, number>;
+  /** Small talk heard, so that it is new for a while. */
+  heard: string[];
+  /** Counted by the week and by the day: gifts, suppers, casts, trays, wages. */
+  week: Record<string, number>;
+  today: { talked: string[]; lessons: string[]; did: Record<string, number>; earned: Record<string, number>; /** Drunk today. */ cup?: string };
+  /** The day that was woken up to, and what the last one brought in. */
+  day?: number; last?: { earned: Record<string, number>; sold: Record<string, number> };
 }
 export interface Pot { plant: string; /** Nights it has grown. */ grown: number; wet: boolean }
 export interface OwnLetter { to: string; about: string; paper: string; /** Something in the envelope. */ with?: string }
@@ -95,6 +119,20 @@ function only<T>(x: unknown, read: (v: unknown) => T | undefined): Record<string
 }
 const mark = (v: unknown) => (whole(v) ? Math.max(-3, Math.min(3, v)) : undefined);
 
+function readLiving(x: Raw): Living {
+  const count = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) && v > 0 ? Math.min(9_999_999, Math.floor(v)) : undefined), text = (v: unknown) => (typeof v === 'string' && v ? v : undefined);
+  const today = isObj(x.today) ? x.today : {}, last = isObj(x.last) ? x.last : undefined, cup = text(today.cup), day = count(x.day);
+  return {
+    coins: count(x.coins) ?? 0,
+    skills: only(x.skills, (v) => (isObj(v) ? { level: Math.min(9, count(v.level) ?? 0), practice: count(v.practice) ?? 0, ...(text(v.way) ? { way: v.way as string } : {}) } : undefined)),
+    hearts: only(x.hearts, count), book: only(x.book, count), best: only(x.best, count), pages: strings(x.pages), tools: strings(x.tools), crate: only(x.crate, count),
+    asks: Array.isArray(x.asks) ? x.asks.slice(0, 20).flatMap((a) => (isObj(a) && text(a.id) && whole(a.until) ? [{ id: a.id as string, until: a.until }] : [])) : [], asked: only(x.asked, count),
+    heard: strings(x.heard), week: only(x.week, count),
+    today: { talked: strings(today.talked), lessons: strings(today.lessons), did: only(today.did, count), earned: only(today.earned, count), ...(cup ? { cup } : {}) },
+    ...(day ? { day } : {}), ...(last ? { last: { earned: only(last.earned, count), sold: only(last.sold, count) } } : {}),
+  };
+}
+
 function readLife(x: Raw): Life {
   const count = (v: unknown) => (whole(v) && v > 0 ? Math.min(999, v) : undefined), text = (v: unknown) => (typeof v === 'string' && v ? v : undefined);
   const guest = text(x.guest), dish = text(x.dish);
@@ -107,6 +145,7 @@ function readLife(x: Raw): Life {
     ...(guest ? { guest } : {}), ...(dish ? { dish } : {}), shown: strings(x.shown), casts: whole(x.casts) ? Math.max(0, x.casts) : 0,
     opened: strings(x.opened), garden: Array.isArray(x.garden) ? x.garden.slice(0, 12).map(pot) : [], ...(post ? { post } : {}), answers: Array.isArray(x.answers) ? x.answers.slice(0, MAX_ENTRIES).flatMap(answer) : [],
     nights: whole(x.nights) ? Math.max(0, x.nights) : 0, worked: only(x.worked, count),
+    ...(isObj(x.living) ? { living: readLiving(x.living) } : {}),
   };
 }
 

@@ -39,7 +39,9 @@ export type Cue =
   | { c: 'sound'; id: StageSound }
   /** The next two hold the scene up: for so many seconds or until someone has arrived, and for a title. */
   | { c: 'wait'; s?: number; who?: string }
-  | { c: 'title'; text: string };
+  | { c: 'title'; text: string }
+  /** A lesson: this is held up to look at, until the next thing (never reaches the stage). */
+  | { c: 'show'; what: string };
 
 export interface Actor {
   path: Vec3[];

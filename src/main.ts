@@ -740,7 +740,7 @@ async function boot() {
     try { setCourierPortraits(renderer.portraits()); } catch (err) { console.warn('courier portraits', err); }
     try { setDresser((c, l) => renderer.dressed(c, l)); } catch (err) { console.warn('try-on', err); }
     show(showTitle({
-      save, onNew: newRunScreen, onStory: storiesScreen, onTown: () => { location.href = `${menuUrl()}?story=town`; }, onFreePlay: () => { location.href = `${menuUrl()}?mode=endless`; }, onResetFree: () => { persist(resetFreePlay(save)); toTitle(); }, onSettings: settings.toggle, onHelp: () => { showTutorial(input.lastDevice); },
+      save, onNew: newRunScreen, onStory: storiesScreen, onTown: (id) => { location.href = `${menuUrl()}?story=${id}`; }, onFreePlay: () => { location.href = `${menuUrl()}?mode=endless`; }, onResetFree: () => { persist(resetFreePlay(save)); toTitle(); }, onSettings: settings.toggle, onHelp: () => { showTutorial(input.lastDevice); },
       onWardrobe: () => show(showWardrobe(save, persist, toTitle), 'title'),
       // M27: the house from the title: craft and arrange any time (no evening points needed).
       onHome: () => {
@@ -852,7 +852,7 @@ async function boot() {
   if (storyText && host) {
     const { openStory } = await import('./ui/story'), content: StoryContent = storyText;
     story = openStory({
-      content, host, hud, you: { name: playerName, look: lookOf(save) }, saved: save.story[content.id],
+      content, host, hud, you: { name: playerName, look: lookOf(save) }, saved: save.story[content.id], week: save.story.town,
       keep: (s) => persist({ ...save, story: { ...save.story, [content.id]: s } }),
       begin: async (plan, length) => { unlockAudio(); await host!.nextDay(plan, params.get('day') ? dayLength : length); resetDay(); },
       toTitle: () => { location.href = menuUrl(); },

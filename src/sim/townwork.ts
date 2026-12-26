@@ -60,3 +60,57 @@ export function hiveStep(h: Hive, dt: number): Hive {
 }
 export const hiveHand = (h: Hive): Hive => ({ ...h, lifting: !h.lifting });
 export const hiveScore = (h: Hive): Score => (h.out >= 3 && h.slips === 0 ? 3 : h.out >= 2 ? 2 : 1);
+
+// ---- A fish on the line: reel while it rests, let it run when it runs ----------------------------------------
+
+export const FIGHT = { start: 0.3, reel: 0.3, slip: 0.05, tow: 0.12, strain: 0.62, ease: 0.75, tug: 0.12, longest: 45, reelTool: 0.7 } as const;
+export interface Fight {
+  t: number; /** How near it is (1: on land), and how tight the line is (1: it breaks). */ near: number; tight: number; most: number;
+  hold: boolean; /** Its strength, 1 to 5, and the seconds left of what it is doing. */ pull: number; runs: boolean; left: number; turn: number; seed: number; soft: boolean;
+}
+export const newFight = (seed: number, pull: number, soft = false): Fight => ({ t: 0, near: FIGHT.start, tight: 0, most: 0, hold: false, pull, runs: false, left: 1.6, turn: 0, seed, soft });
+export const fightOver = (f: Fight): 'landed' | 'snapped' | 'away' | null => (f.near >= 1 ? 'landed' : f.tight >= 1 ? 'snapped' : f.near <= 0 || f.t >= FIGHT.longest ? 'away' : null);
+export const fightHand = (f: Fight, hold: boolean): Fight => ({ ...f, hold });
+export function fightStep(f: Fight, dt: number): Fight {
+  if (fightOver(f)) return f;
+  const n: Fight = { ...f, t: f.t + dt, left: f.left - dt }, k = 0.7 + f.pull * 0.12;
+  if (n.left <= 0) {
+    const r = mulberry32(f.seed * 31 + f.turn)();
+    n.turn++; n.runs = !f.runs;
+    n.left = n.runs ? 0.7 + f.pull * 0.14 + r * 0.6 : 1.9 - f.pull * 0.12 + r * 0.9;
+  }
+  if (f.hold) {
+    n.tight = f.tight + (f.runs ? FIGHT.strain * k : FIGHT.tug) * (f.soft ? FIGHT.reelTool : 1) * dt;
+    n.near = f.near + (f.runs ? -FIGHT.slip : FIGHT.reel / k) * dt;
+  } else {
+    n.tight = Math.max(0, f.tight - FIGHT.ease * dt);
+    n.near = f.near - (f.runs ? FIGHT.tow * k : FIGHT.slip) * dt;
+  }
+  n.near = Math.min(1, n.near); n.tight = Math.min(1, n.tight);
+  n.most = Math.max(f.most, n.tight);
+  return n;
+}
+export const fightScore = (f: Fight): Score | 0 => (fightOver(f) !== 'landed' ? 0 : f.most < 0.55 ? 3 : f.most < 0.8 ? 2 : 1);
+
+// ---- Coffee and tea: off the stove at the right heat, and out of the pot in time ---------------------------------
+
+export const BREW = { cold: 15, secs: 11, slow: 1.35, minutes: 9, minute: 1.15 } as const;
+export interface Brew { t: number; /** Taken off at this many degrees; and poured after so many minutes. */ heat?: number; steep?: number; good: boolean }
+export const newBrew = (good = false): Brew => ({ t: 0, good });
+/** Quick at first, and then (as water does) a long time over the last few degrees. */
+export const heatAt = (t: number, good: boolean): number => { const k = Math.min(1, t / (BREW.secs * (good ? BREW.slow : 1))); return BREW.cold + (100 - BREW.cold) * (1 - (1 - k) ** 1.7); };
+export const steepAt = (t: number): number => Math.min(BREW.minutes, t / BREW.minute);
+export const brewOver = (b: Brew): boolean => b.steep !== undefined;
+export function brewStep(b: Brew, dt: number): Brew {
+  if (brewOver(b)) return b;
+  const n = { ...b, t: b.t + dt };
+  if (b.heat === undefined) return n;
+  return steepAt(n.t) >= BREW.minutes ? { ...n, steep: BREW.minutes } : n;
+}
+/** The one button: off the stove, and then out of the pot. */
+export const brewPress = (b: Brew): Brew => (brewOver(b) ? b : b.heat === undefined ? { ...b, heat: heatAt(b.t, b.good), t: 0 } : { ...b, steep: steepAt(b.t) });
+const within = (x: number, [a, z]: readonly [number, number], slack: number): 0 | 1 | 2 => (x >= a && x <= z ? 2 : x >= a - slack && x <= z + slack ? 1 : 0);
+export const brewScore = (b: Brew, heat: readonly [number, number], steep: readonly [number, number]): Score => {
+  const n = within(b.heat ?? 0, heat, 6) + within(b.steep ?? 0, steep, 0.8);
+  return n === 4 ? 3 : n >= 2 ? 2 : 1;
+};
