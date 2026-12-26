@@ -39,6 +39,9 @@ const THEMES: Record<string, Theme> = {
   post: { wall: '#e6e3d4', low: '#5a7fae', floor: ['#9c7550', '#a88058'], trim: '#5a4030', sky: ['#9fd0ea', '#eef4ea'], lamp: 0xffd9a0 },
   clock: { wall: '#b9ae9c', low: '#8f8574', floor: ['#7d6248', '#886b4f'], trim: '#4f3a2a', sky: ['#7fb5dc', '#e9f1ea'], lamp: 0xffc98a },
   library: { wall: '#dfe6cf', low: '#7f9a62', floor: ['#c39a62', '#b88f58'], trim: '#6b5236', sky: ['#a8d8ea', '#f2f4dc'], lamp: 0xffe0a8 },
+  lamp: { wall: '#dfe8ea', low: '#8f3f36', floor: ['#8a7a68', '#7f7060'], trim: '#59616b', sky: ['#6fa8cf', '#e6f0ee'], lamp: 0xfff0c8 },
+  smoke: { wall: '#7a5a42', low: '#5a4030', floor: ['#6b5038', '#745840'], trim: '#3f2c20', sky: ['#8fb8cf', '#e8dcc0'], lamp: 0xff9a4a },
+  school: { wall: '#f4ead0', low: '#5f9aa8', floor: ['#c8a070', '#bd9464'], trim: '#7a5a3c', sky: ['#8fcbe6', '#eef6ee'], lamp: 0xffe2b0 },
   honey: { wall: '#f8e6b4', low: '#e0a63f', floor: ['#b98a5e', '#ad7f54'], trim: '#8a5f2c', sky: ['#a8d8ea', '#e2f0c4'], lamp: 0xffcf6a },
 };
 const WIN = { x: 1.75, y0: 1.2, y1: 2.3, w: 1.5 } as const;
@@ -199,6 +202,71 @@ export function createInterior(canvas: HTMLCanvasElement, kit: Kit, art: string,
     put(cyl(0.2, 0.24, 0.06), theme.trim, 2.7, 0.03, -1.9); put(cyl(0.03, 0.03, 0.62, 10), theme.trim, 2.7, 0.35, -1.9, 0.5); const globe = new THREE.Group(); globe.position.set(2.7, 0.98, -1.9); globe.rotation.z = -0.41; room.add(globe); mesh(globe, new THREE.SphereGeometry(0.33, 28, 20), '#5f9fd0', 0, 0, 0); for (const [a, b, r] of [[0, 0.3, 0.17], [1.3, -0.2, 0.2], [2.6, 0.5, 0.15], [4, 0.1, 0.19], [5.2, -0.5, 0.13]] as const) mesh(globe, new THREE.SphereGeometry(r, 16, 12).scale(1, 0.8, 1), '#8fb86a', Math.cos(a) * Math.cos(b) * 0.2, Math.sin(b) * 0.24, Math.sin(a) * Math.cos(b) * 0.2, 0); anim.push((t) => { globe.rotation.y = t * 0.25; });
     put(rbox(1.7, 0.018, 1.2, 0.01), '#c2603f', 0.75, 0.012, -0.45, 0.4); put(rbox(1.45, 0.02, 0.95, 0.01), '#e8b06a', 0.75, 0.014, -0.45, 0);
     hang(0.7, -0.4, '#7f9a62');
+  } else if (art === 'lamp') {
+    // Stairs of glass round one small flame, turning on a brass table; and eleven of you.
+    const X = 0.85, Z = -0.75;
+    put(cyl(0.72, 0.8, 0.12, 40), '#59616b', X, 0.06, Z); put(cyl(0.3, 0.42, 0.55, 30), '#8f3f36', X, 0.4, Z); put(cyl(0.62, 0.62, 0.07, 40), '#d9a93a', X, 0.71, Z);
+    const lens = new THREE.Group(); lens.position.set(X, 1.42, Z); room.add(lens);
+    const glass = glow('#8fcfd6', 0.62);
+    for (let r = 0; r < 11; r++) { const y = (r - 5) * 0.115, k = Math.cos((r - 5) * 0.235) * 0.56; const g = mesh(lens, new THREE.TorusGeometry(k, r === 5 ? 0.07 : 0.042, 8, 40).rotateX(Math.PI / 2), '#cfeeee', 0, y, 0, r % 2 ? 0 : 0.5, r % 2 ? glass : undefined); g.castShadow = false; }
+    for (const a of [0, Math.PI]) { const eye = mesh(lens, new THREE.SphereGeometry(0.2, 24, 16).scale(1, 1, 0.35), '#f4fffc', Math.sin(a) * 0.6, 0, Math.cos(a) * 0.6, 0, glow('#fff6d0', 0.75)); eye.rotation.y = a; eye.castShadow = false; for (const q of [0.29, 0.38]) mesh(lens, new THREE.TorusGeometry(q, 0.022, 8, 36), '#c9e8e6', Math.sin(a) * 0.57, 0, Math.cos(a) * 0.57, 0, glass).castShadow = false; }
+    for (let i = 0; i < 6; i++) { const a = (i / 6) * Math.PI * 2 + 0.5; mesh(lens, cyl(0.014, 0.014, 1.36, 8), '#d9a93a', Math.cos(a) * 0.63, 0, Math.sin(a) * 0.63, 0.5); }
+    for (const y of [-0.68, 0.68]) mesh(lens, new THREE.TorusGeometry(y < 0 ? 0.6 : 0.42, 0.03, 8, 40).rotateX(Math.PI / 2), '#d9a93a', 0, y, 0, 0.6);
+    anim.push((t) => { lens.rotation.y = t * 0.35; });
+    put(new THREE.SphereGeometry(0.09, 16, 12), '#fff4d6', X, 1.42, Z, 0, glow('#fff1c8')).castShadow = false;
+    const beam = new THREE.PointLight(0xfff0c0, 2.4, 5, 1.7); beam.position.set(X, 1.5, Z); scene.add(beam); anim.push((t) => { beam.intensity = 2.2 + Math.sin(t * 0.7) * 0.7; });
+    counter(-1.75, 1.5, '#a8504a', '#8f979c'); ready = [-1.3, TOP, -0.9];
+    // The log, the cloths in a row, oil in a can; two cups on the sill, one without a handle.
+    put(rbox(0.42, 0.05, 0.3, 0.01), '#3f4f6a', -2.05, TOP + 0.03, -0.95); put(rbox(0.38, 0.02, 0.27, 0.005), '#fffaf0', -2.05, TOP + 0.065, -0.95, 0.4); put(cyl(0.012, 0.012, 0.24, 8).rotateZ(1.4), '#2f3a48', -1.98, TOP + 0.09, -0.85, 0);
+    shelf(-1.9, 1.55, 2.2); shelf(-1.9, 2.05, 2.2);
+    for (let i = 0; i < 6; i++) put(rbox(0.22, 0.07, 0.2, 0.02), ['#f4f0e6', '#cfe0f0', '#f6e0b8'][i % 3]!, -2.75 + i * 0.3, 1.61, bz + 0.2, 0.6);
+    for (let i = 0; i < 5; i++) { put(cyl(0.09, 0.11, 0.2), i % 2 ? '#d9a93a' : '#a8504a', -2.7 + i * 0.36, 2.17, bz + 0.2, 0.6); put(cyl(0.02, 0.03, 0.12), '#59616b', -2.7 + i * 0.36, 2.32, bz + 0.2, 0.4); }
+    for (const [x, hex] of [[1.5, '#fff6e4'], [1.75, '#7fb0d8']] as const) put(cyl(0.065, 0.05, 0.09), hex, x, WIN.y0 + 0.02, bz + 0.14, 0.5);
+    put(new THREE.TorusGeometry(0.035, 0.01, 6, 14), '#fff6e4', 1.57, WIN.y0 + 0.02, bz + 0.14, 0);
+    // The hatch in the floor with its rail, and a telescope that looks out.
+    put(rbox(0.6, 0.5, 0.8), '#59616b', 2.95, 0.25, 1.05); put(rbox(0.64, 0.06, 0.84), '#8f979c', 2.95, 0.53, 1.05); thing('telescope', 2.95, 0.56, 1.05, 0.55, -0.6);
+    hang(-1.8, 0.4, '#8f3f36');
+  } else if (art === 'smoke') {
+    // Fish in rows like washing, over a fire that is kept small.
+    counter(-0.7, 2.6, '#6b4a34', '#a87f4c'); ready = [-0.3, TOP, -0.9];
+    const fish = (x: number, y: number, z: number, hex: string, s = 1) => { const g = new THREE.Group(); g.position.set(x, y, z); g.scale.setScalar(s); room.add(g); mesh(g, cyl(0.006, 0.006, 0.12, 6), '#cdab72', 0, 0.2, 0, 0); mesh(g, new THREE.SphereGeometry(0.09, 16, 12).scale(0.55, 2.0, 0.9), hex, 0, 0, 0, 0.7); const tail = mesh(g, new THREE.ConeGeometry(0.075, 0.12, 4).scale(0.35, 1, 1), hex, 0, 0.19, 0, 0.5); tail.rotation.x = Math.PI; mesh(g, new THREE.SphereGeometry(0.012, 8, 6), '#1c1412', 0.045, -0.12, 0.03, 0); anim.push((t) => { g.rotation.z = Math.sin(t * 0.8 + x * 3 + z) * 0.05; }); };
+    for (const [y, z] of [[2.62, -1.5], [2.62, -2.0]] as const) { put(cyl(0.022, 0.022, 1.9, 10).rotateZ(Math.PI / 2), '#8a5f3c', 2.33, y, z, 0.6); for (let i = 0; i < 6; i++) fish(1.55 + i * 0.31, y - 0.27, z, ['#e0a23f', '#c9822f', '#eab75a'][(i + (z < -1.8 ? 1 : 0)) % 3]!); }
+    put(rbox(1.9, 0.42, 1.3, 0.05), '#6f6a66', 2.32, 0.21, -1.82); for (let i = 0; i < 10; i++) put(rbox(0.34, 0.17, 0.05, 0.03), i % 3 ? '#827c76' : '#918a82', 1.56 + (i % 5) * 0.38 + (i > 4 ? 0.06 : 0), 0.12 + (i > 4 ? 0.19 : 0), -1.16, 0.3);
+    put(rbox(1.6, 0.02, 1.0, 0.01), '#2a1c16', 2.32, 0.43, -1.82, 0);
+    for (let i = 0; i < 5; i++) { const g = put(cyl(0.055, 0.06, 0.9, 10).rotateZ(Math.PI / 2), i % 2 ? '#6b4a34' : '#50382a', 2.32, 0.5, -2.1 + i * 0.14, 0.5); g.rotation.y = (i - 2) * 0.22; }
+    for (let i = 0; i < 4; i++) { const f = put(new THREE.ConeGeometry(0.06, 0.24, 10), '#ff9a3c', 2.05 + i * 0.18, 0.66, -1.78, 0, glow(i % 2 ? '#ffc65a' : '#ff8a3c')); f.castShadow = false; anim.push((t) => { f.scale.y = 0.75 + Math.sin(t * 6 + i * 2) * 0.22; }); }
+    const fire = new THREE.PointLight(0xff8a3c, 6, 5, 1.6); fire.position.set(2.2, 0.95, -1.4); scene.add(fire); anim.push((t) => { fire.intensity = 5.4 + Math.sin(t * 8) * 0.6; });
+    for (let i = 0; i < 9; i++) { const mat = glow('#e8dccb', 0.2), m = put(new THREE.SphereGeometry(0.17, 12, 10), '#e8dccb', 2.3, 1, -1.8, 0, mat); m.castShadow = false; anim.push((t) => { const k = (t * 0.12 + i / 9) % 1; m.position.set(2.3 + Math.sin(t * 0.7 + i * 2) * 0.4, 0.8 + k * 2, -1.8 + Math.cos(i * 3) * 0.3); m.scale.setScalar(0.6 + k * 1.6); mat.opacity = 0.2 * Math.sin(k * Math.PI); }); }
+    // Juniper from the beam, salt in a tub, a chopping block for a chair.
+    for (const y of [1.5, 2.0]) shelf(-1.4, y, 2.3);
+    for (let i = 0; i < 12; i++) { const x = -2.35 + (i % 6) * 0.38, y = i < 6 ? 1.525 : 2.025; if (i % 3 === 1) thing('salt', x, y, bz + 0.2, 0.26); else { put(cyl(0.1, 0.1, 0.2), ['#c9822f', '#8fb5a8', '#d9786a'][i % 4 % 3]!, x, y + 0.1, bz + 0.2, 0.6); put(cyl(0.105, 0.105, 0.04), '#e6d3a8', x, y + 0.22, bz + 0.2, 0.4); } }
+    for (let i = 0; i < 3; i++) thing('juniper', -2.2 + i * 0.75, 2.5, -0.15, 0.4, i);
+    thing('smoked_mackerel', -1.35, TOP, -0.95, 0.44, 0.3); put(rbox(0.6, 0.035, 0.36), '#e6c48e', -1.35, TOP - 0.01, -0.95, 0.6);
+    put(cyl(0.34, 0.3, 0.52, 28), '#a87f4c', 2.3, 0.26, 1.15); for (const y of [0.14, 0.42]) put(new THREE.TorusGeometry(0.335, 0.018, 8, 32).rotateX(Math.PI / 2), '#59616b', 2.3, y, 1.15, 0.4); put(cyl(0.3, 0.3, 0.03, 28), '#fbfaf4', 2.3, 0.51, 1.15, 0);
+    put(cyl(0.2, 0.22, 0.42, 20), '#8a6239', 1.55, 0.21, 1.45); put(cyl(0.18, 0.18, 0.01, 20), '#d8b27c', 1.55, 0.425, 1.45, 0);
+    hang(-0.6, -0.1, '#c9822f');
+  } else if (art === 'school') {
+    // Four desks for five people, a stove, a blackboard, and the sky as they have seen it.
+    counter(-1.6, 1.5, '#c39a62', '#8a6239', -0.95); ready = [-1.2, TOP, -0.9];
+    put(cyl(0.14, 0.14, 0.02), '#fff6e4', -2.05, TOP + 0.01, -0.95, 0.4); thing('apple', -2.05, TOP + 0.02, -0.95, 0.3); put(cyl(0.05, 0.08, 0.1), '#d9a93a', -1.6, TOP + 0.05, -0.9, 0.5); put(cyl(0.012, 0.012, 0.1), '#8a5f3c', -1.6, TOP + 0.14, -0.9, 0.3);
+    put(rbox(1.75, 0.95, 0.06), theme.trim, -1.75, 1.85, bz + 0.03); put(rbox(1.63, 0.83, 0.03, 0.01), '#2f4a42', -1.75, 1.85, bz + 0.06, 0);
+    // (The seven, and the line on from the last two to the one that stays.)
+    const star = (x: number, y: number, r: number, hex = '#fff6d0') => { put(new THREE.SphereGeometry(r, 10, 8), hex, x, y, bz + 0.085, 0, glow(hex)).castShadow = false; };
+    const seven = [[-2.35, 1.75], [-2.18, 1.83], [-2.05, 1.8], [-1.92, 1.76], [-1.88, 1.62], [-1.66, 1.62], [-1.62, 1.8]] as const;
+    for (const [x, y] of seven) star(x, y, 0.024); star(-1.44, 2.16, 0.034, '#ffd98a');
+    for (let i = 1; i < 5; i++) put(rbox(0.03, 0.008, 0.008, 0.002), '#cfe0d4', -1.62 + 0.036 * i, 1.8 + 0.072 * i, bz + 0.082, 0).rotation.z = 1.1;
+    put(rbox(0.5, 0.02, 0.008, 0.002), '#e9e4d4', -1.3, 1.6, bz + 0.082, 0); put(rbox(0.36, 0.02, 0.008, 0.002), '#e9e4d4', -1.3, 1.53, bz + 0.082, 0);
+    put(rbox(0.9, 1.0, 0.36), theme.trim, -0.36, 0.5, bz + 0.18); for (let r = 0; r < 2; r++) for (let i = 0; i < 9; i++) if ((i + r * 4) % 8 !== 6) put(rbox(0.075, 0.24 + ((i * 5 + r) % 4) * 0.03, 0.1, 0.008), ['#b5533c', '#3f6f8a', '#e2b44a', '#5f8f6a', '#8a6fae'][(i * 3 + r) % 5]!, -0.72 + i * 0.09, 0.2 + r * 0.45, bz + 0.4, 0.3);
+    for (const [i, x, z, hex] of [[0, 0.37, -0.74, '#d9786a'], [1, 1.57, -0.74, '#7fb0d8'], [2, 0.37, 0.46, '#e2b44a'], [3, 1.57, 0.46, '#8fb86a']] as const) {
+      put(rbox(0.68, 0.05, 0.44), '#e6c48e', x, 0.56, z); for (const a of [-0.28, 0.28]) for (const b of [-0.16, 0.16]) put(cyl(0.022, 0.022, 0.54, 8), '#59616b', x + a, 0.27, z + b, 0);
+      put(rbox(0.36, 0.05, 0.28), hex, x, 0.34, z + 0.42); for (const a of [-0.12, 0.12]) put(cyl(0.018, 0.018, 0.32, 8), '#59616b', x + a, 0.16, z + 0.42, 0); put(rbox(0.36, 0.2, 0.04), hex, x, 0.52, z + 0.55);
+      put(rbox(0.26, 0.008, 0.2, 0.002), i % 2 ? '#2f3f5f' : '#fffaf0', x - 0.08, 0.592, z, 0.3).rotation.y = (i - 1.5) * 0.12; for (let k = 0; k < 5; k++) put(new THREE.SphereGeometry(0.012, 8, 6), i % 2 ? '#fff6d0' : '#3f6f8a', x - 0.17 + ((k * 7) % 5) * 0.045, 0.6, z - 0.06 + ((k * 3) % 4) * 0.04, 0); put(cyl(0.035, 0.03, 0.07), hex, x + 0.24, 0.62, z - 0.1, 0.5);
+    }
+    // The stove, with wet mittens over it.
+    put(cyl(0.28, 0.32, 0.78, 26), '#3f444c', 2.8, 0.45, -1.85); put(cyl(0.31, 0.31, 0.05, 26), '#59616b', 2.8, 0.86, -1.85); put(cyl(0.075, 0.075, 2.1), '#3f444c', 2.8, 1.92, -1.95); put(rbox(0.22, 0.16, 0.03), '#ff9a4a', 2.78, 0.46, -1.54, 0.4, glow('#ff9a4a')).castShadow = false;
+    const warm = new THREE.PointLight(0xff9a4a, 2.4, 3, 1.7); warm.position.set(2.6, 0.7, -1.2); scene.add(warm);
+    put(cyl(0.006, 0.006, 1.1, 6).rotateX(Math.PI / 2), '#cdab72', lx + 0.12, 1.9, -0.55, 0); for (let i = 0; i < 5; i++) { put(rbox(0.03, 0.15, 0.1, 0.03), ['#d9786a', '#7fb0d8', '#e2b44a', '#8fb86a', '#8a6fae'][i]!, lx + 0.12, 1.8, -0.98 + i * 0.21, 0.5); }
+    hang(0.95, -0.1, '#5f9aa8');
   } else if (art === 'honey') {
     counter(-0.5, 2.6, '#f2cf7a', '#a87233');
     for (const y of [1.45, 1.95]) shelf(-1.0, y, 3.0);

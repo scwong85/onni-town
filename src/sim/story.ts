@@ -10,7 +10,7 @@ import { hashSeed, MAX_RANK } from './stamps';
 import type { LetterPlace, LetterState, StoryState } from './storyslot';
 import { newLife, type Life } from './storyslot';
 import { dayFinds, fitLife, give, has, INVITE, inRoom, newToday, nightLife, openUp, showable, take, thingOf, type LifePlan, type Opening, type Try } from './town';
-import { bonus, treatOn, eventOf, feasted, levelUp, livingDay, livingKit, newLiving, parcelBy, PRACTICE, practise, readyWith, restLiving, wake, chooseWay, skyOf, pathsOf, type Lesson } from './living';
+import { openNow, questStep, questWith, stopsOpen, bonus, treatOn, eventOf, feasted, levelUp, livingDay, livingKit, newLiving, parcelBy, PRACTICE, practise, readyWith, restLiving, wake, chooseWay, skyOf, pathsOf, type Lesson, type QuestGot } from './living';
 import { learnSkill, moreTime, rankOf, skillBlock, skillKit, skillTree, XP } from './storyskills';
 
 export * from './storyskills';
@@ -73,7 +73,7 @@ export type Body = Node[];
 
 /** `call`: only another scene or a timer opens it. */
 /** Town life: `show`: something from the bag is held out to them; `mail`: the moment a piece of the written mail is theirs; `supper`: at your table. */
-export type SceneAt = 'talk' | 'dawn' | 'dusk' | 'spot' | 'call' | 'show' | 'mail' | 'supper' | 'lesson';
+export type SceneAt = 'talk' | 'dawn' | 'dusk' | 'spot' | 'call' | 'show' | 'mail' | 'supper' | 'lesson' | 'quest';
 export type SpotLook = 'letterbox' | 'flower' | 'shell' | 'feather' | 'herb' | 'mark' | 'beacon' | 'letter';
 export interface Scene extends StoryTalk {
   at: SceneAt;
@@ -253,7 +253,7 @@ export interface StoryRun {
   /** Inside one of the houses of the town, by its id. */
   place?: string;
   /** Whom you are having a longer word with; what pulls on the line; and what you have just been taught. */
-  person?: string; fight?: { fish: string; cm: number }; right?: boolean; learned?: Lesson[];
+  person?: string; fight?: { fish: string; cm: number }; right?: boolean; learned?: Lesson[]; errands?: QuestGot[];
   work?: string;
   night?: boolean;
   showing?: string;
@@ -652,6 +652,7 @@ function opensWithFilm(c: StoryContent, id: string): boolean {
 }
 function close(c: StoryContent, run: StoryRun, env: StoryEnv): void {
   const lesson = run.talk?.body.startsWith('scene:') ? sceneById(c, run.talk.body.slice(6)) : undefined;
+  if (lesson?.at === 'quest' && c.life?.living && run.state.life?.living) { const got = questStep(c.life, run.state.life, lesson.item!.split(':')[0]!, run.state.n); if (got) (run.errands ??= []).push(got); }
   if (lesson?.at === 'lesson' && c.life?.living && run.state.life?.living) taught(c, run, lesson.item!.split(':')[0]!);
   run.talk = null;
   delete run.showing;
@@ -678,6 +679,12 @@ function taught(c: StoryContent, run: StoryRun, id: string): void {
 export const lessonWith = (c: StoryContent, run: StoryRun, npc: string): Scene | undefined => {
   const l = run.state.life, k = c.life?.living && l?.living && !run.night ? readyWith(c.life, l, npc, run.state.n) : undefined;
   return k && (scenesOf(c).at.get('lesson') ?? []).find((x) => x.item === `${k.id}:${(l!.living!.skills[k.id]?.level ?? 0) + 1}`);
+};
+
+/** The next step of an errand with them, if you have what it takes. No mark for that: it is on the list of things to do. */
+export const errandWith = (c: StoryContent, run: StoryRun, npc: string): Scene | undefined => {
+  const l = run.state.life, q = c.life?.living && l?.living && !run.night ? questWith(c.life, l, npc, run.state.n) : undefined;
+  return q && (scenesOf(c).at.get('quest') ?? []).find((x) => x.item === `${q.quest.id}:${q.at}`);
 };
 
 /** On to the next line (never past a question). */
@@ -920,11 +927,11 @@ export function planStoryDay(c: StoryContent, s: StoryState): DayPlan {
   const blocks: StoryBlock[] = [...(treat?.blocks ?? []), ...(c.scenery ?? []), ...(day.blocks ?? [])].filter((b) => holds((b as { if?: Cond }).if, s, CALM)).map((b) => { const { if: _, ...rest } = b as StoryBlock & { if?: Cond }; return rest; });
   const at = day.start !== undefined ? c.stands?.[day.start] : undefined, district = at ? districtAt(at.pos[0], at.pos[2]) : day.start;
   return {
-    ...plan, drafts: false, schedule, story: { clock: shape.clock, ...(day.away ? { place: day.away.name } : {}), ...(blocks.length ? { blocks } : {}), ...(day.rain ? { rain: true } : {}), ...(treat?.fest ? { fest: treat.fest } : {}), ...(life?.living ? { bus: life.living.bus.filter((q) => !q.walk).map((q) => q.id) } : {}) },
+    ...plan, drafts: false, schedule, story: { clock: shape.clock, ...(day.away ? { place: day.away.name } : {}), ...(blocks.length ? { blocks } : {}), ...(day.rain ? { rain: true } : {}), ...(treat?.fest ? { fest: treat.fest } : {}), ...(life?.living ? { bus: stopsOpen(life, s.life).filter((q) => !q.walk).map((q) => q.id) } : {}) },
     ...(shape.mail ? {} : { parcels: plan.parcels.filter((p) => p.task), stream: [], mailTarget: 0 }),
     ...(life ? {
       parcels: mailOf(c, s).map((m) => ({ defId: m.def, recipientId: m.to, spawn: POST_OFFICE, senderId: 'halla_post', post: m.id })), giftGivers: [],
-      open: life.living?.open ?? ['harbour', 'oldtown'], shortcuts: life.builds.filter((b) => b.shortcut && s.life!.built.includes(b.id)).map((b) => b.shortcut!).concat(life.living && s.life!.living ? pathsOf(life, s.life!) : []), finds: dayFinds(life, hashSeed(s.seed, 0xf1d5, s.n), baseLevel.spots, life.living ? (eventOf(life, s.seed, s.n)?.finds ?? 0) + bonus(life, s.life!, 'finds') : 0),
+      open: life.living ? openNow(life, s.life) : ['harbour', 'oldtown'], shortcuts: life.builds.filter((b) => b.shortcut && s.life!.built.includes(b.id)).map((b) => b.shortcut!).concat(life.living && s.life!.living ? pathsOf(life, s.life!) : []), finds: dayFinds(life, hashSeed(s.seed, 0xf1d5, s.n), baseLevel.spots, life.living ? (eventOf(life, s.seed, s.n)?.finds ?? 0) + bonus(life, s.life!, 'finds') : 0),
     } : {}),
     ...(day.away ? { open: [day.away.district] } : {}),
     ...(district ? { start: { district, pos: at ? [at.pos[0], at.pos[1] + 1, at.pos[2]] : districtStart(district, baseLevel.busStops) } } : {}),

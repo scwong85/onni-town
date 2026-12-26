@@ -1,0 +1,359 @@
+# The Skerries (docs/plans/L7-moves-doors-skerries.md): errands that open them, the people out there, and what they know.
+# An errand's scene is `at quest <errand> <step>`; who, what it takes and what it pays are in living.json (`quests`).
+# What they say about the world is true; the sources are in CREDITS.md.
+
+# ---- A boat to the Skerries ----
+scene ferry_1 with halla at quest ferry 1
+  halla: You have been looking at that shelf. Everybody does, once. Then they ask about something else.
+  > It is behind the counter, at the height of her head. It is full, from one end to the other. The string has gone grey.
+  halla: It is post for the Skerries. There are eight people out there, and a school. The last crossing was two years ago in October.
+  * What happened in October?
+    halla: The landing broke loose, and the ferry with it. Nobody was on board. The ferry-woman was on the *other* side.
+  * That's a lot of post.
+    halla: It is one hundred and twelve pieces. I count them on Fridays. The number has not changed.
+  halla: I may not send anybody without a boat. I may, however, mention that Ole has a boat in his shed that is not his.
+  halla: I have mentioned it.
+
+scene ferry_2 with ole at quest ferry 2
+  ole: The *ferry*? Who told you? Halla told you! She's been not telling me for two years!
+  > He pulls a sheet of sailcloth off something long. A gull leaves.
+  ole: I found her on the rocks, upside down! Look at that! Not a rib broken! She only wants a few planks, and tar, and somebody to tell me to get on with it!
+  * Get on with it, Ole.
+    ole: HA! There! Was that so hard for anybody?
+  * Why didn't you say?
+    ole: I was going to! And then it was winter! And then it was the *other* winter!
+  ole: Four planks, and two pots of tar. You bring them, I'll do the hammering. And don't tell Brynja about the gull! She's particular!
+
+scene ferry_3 with ole at quest ferry 3
+  > He takes the planks out of your arms before you can put them down. He smells the tar. He seems to be listening to it.
+  ole: That's the stuff! Now hold that. No, *that*. No, the other end! Perfect! Don't breathe!
+  > It takes an hour. You hold a great many ends.
+  ole: There! She'll float! I'm nearly sure! My father used to say: if you're quite sure, you've forgotten something.
+  * What have we forgotten?
+    ole: Rope! We've nothing to tie her to anything with! She'd be off again by Tuesday!
+  * She's lovely.
+    ole: Isn't she? She's not going anywhere without a rope, though! Or she'd be going *everywhere*!
+  ole: See Henrik. Tell him it's for a landing. He'll look sad. That's him being pleased!
+
+scene ferry_4 with henrik at quest ferry 4
+  henrik: For a landing. Oh. That's the nicest thing that anybody's asked me for since the bell.
+  > He lays your three ropes side by side, and looks at them for some time, like a doctor.
+  henrik: They're good. I'll splice them into one. It won't show where one stops and the next begins. I've always thought that must be restful.
+  * How long will it last?
+    henrik: Ten years. It'll see most of us settled.
+  * Will it hold in a storm?
+    henrik: The rope will. The last one did, too. It was the ring in the rock that let go. I went out and looked at the hole.
+  henrik: I've put in a new ring. I did it last spring, in fact. I didn't like to mention it, in case nobody came.
+  henrik: Ask Arvo when to cross. He'll have it written down.
+
+scene ferry_5 with arvo at quest ferry 5
+  arvo: Twenty-six crossings to the Skerries are in my books. Twenty-five of them arrived. The other one went to Denmark.
+  > He opens a drawer. There's a card in it, with a line in pencil from one edge to the other.
+  arvo: You leave after breakfast. The wind out there gets up at eleven, and it sits down again at five. I've got nine years of it.
+  * And if I'm late?
+    arvo: Then you'll be wet, and I'll write it down.
+  * Why did you keep the card?
+    arvo: Somebody would ask. I gave it three years. It's been two years and two months.
+  arvo: Give it to Halla. She'll want to stamp it. Between us, there's nothing on it that needs a stamp.
+
+scene ferry_6 with halla at quest ferry 6
+  halla: The boat is sound. The rope is sound. The card is in order.
+  > She stamps the card. Then she stamps an empty sheet of paper. Then she puts the stamp down, and moves it one centimetre to the left.
+  halla: The first crossing is tomorrow morning. It is on the timetable from today. I had the line printed two years ago.
+  * You printed it two years ago?
+    halla: I printed it in pencil.
+  * Shall I take the shelf with me?
+    halla: One bag at a time. They have waited for two years. They should not have to read it all in one evening.
+  halla: You go from any bus stop. The bus takes you to the jetty, and Brynja takes you from there. Hold on to the rail. She does not slow down.
+
+# ---- The first bag ----
+scene bag_1 with brynja at quest bag 1
+  brynja: You're the post.
+  > She looks at the bag, and at your shoes, and at the sky. She nods at the sky.
+  brynja: Two years I've had a landing and no boat. A ferry-woman with no boat is a woman on a rock.
+  * I'm sorry that it took so long.
+    brynja: You weren't late. You weren't even born to it yet. Sit down before you fall in.
+  * Ole says that there was a gull in it.
+    brynja: There was an *egg* in it. I'm not going to ask.
+  brynja: There are three for today. They're from before. Sune, on the net rock. Gunnar and Aava are by the chapel. Do Sune first.
+  brynja: He'll say that he wasn't waiting.
+
+scene bag_2 with sune at quest bag 2
+  sune: Hm. I wasn't waiting.
+  > You give him the letter. He holds it away from him, and then further away, and then he gives it back.
+  sune: You read it. I've got my hands full.
+  > There's nothing in his hands.
+  * "Dear Sune. The boy's walking."
+    sune: Is he? …Hm. He'll be running by now. He'll be running all *over* the place.
+  * "Come at Christmas. There's a bed."
+    sune: That's two Christmases. Hm. She'll have kept it made up. She's like that.
+  > He takes it back, after all. He puts it inside his hat, and the hat on his head.
+  sune: Tell your boat that I might want a seat. I'm not saying when.
+
+scene bag_3 with gunnar at quest bag 3
+  gunnar: Mind that board. Third one. It's been going to break since April.
+  > It's a parcel for him, and it's heavy. He opens it with a chisel, along the edge, and folds the paper up.
+  gunnar: Screws.
+  * You ordered screws two years ago?
+    gunnar: Brass. The iron ones rust. I ordered them for that board.
+  * Is that good or bad?
+    gunnar: Good. It's four hundred. I've been using wooden pegs, and language.
+  > He kneels down, and puts in one. He gets up, and stands on the third board. He stands on it again.
+  gunnar: That's that, then. I'll have to find something else to look at.
+
+scene bag_4 with aava at quest bag 4
+  aava: Oh, stand still a moment. …There. Your steps have stopped, and you can hear the water under the floor.
+  > The envelope has a black edge. She doesn't open it. She lays her hand flat on it.
+  aava: It's from my aunt's house. I know what's in it. I rang for her that same week. I don't know how I knew. The wind was in the bell all night.
+  * Would you like me to stay?
+    aava: You did. That was just the right length.
+  * I'm sorry it came so late.
+    aava: It came to be read, not to be news. I'll sit with it when the sun's on the bench.
+  aava: Go back by the water. It's the same way, but it sounds better.
+
+scene bag_5 with brynja at quest bag 5
+  brynja: Well?
+  * He wasn't waiting.
+    brynja: No. He stood on that rock every evening for two years, not waiting.
+  * Gunnar's fixed the board.
+    brynja: The *third* board? Now what's he going to talk about?
+  brynja: That's your crossing paid, for good. And there's something here that I've kept for whoever came first. I thought that it'd be somebody taller.
+  brynja: Ilse's up in her lamp room, and won't ask you for help. Pia will ask you for everything. Odd will feed you. Go on.
+
+# ---- The lamp ----
+scene lamp_1 with ilse at quest lamp 1
+  ilse: Close the door. Not for the cold, for the *light*. It gets on everything.
+  > There's a cloth over the lamp. She takes one corner off, and puts it back again.
+  ilse: It's been burning at half since the winter. Salt. It comes in with the wind and sits on the glass. One can't rub it. It would scratch.
+  * What can one do?
+    ilse: Felt. Two pieces, quite soft, and never used for anything else. There's no sheep on a skerry. I've looked into it.
+  * Do the ships mind?
+    ilse: The ships are very polite. They've only started to come closer, and lean.
+  ilse: It isn't urgent. It's only every night.
+
+scene lamp_2 with ilse at quest lamp 2
+  > She puts the felt against her cheek, and shuts her eyes. Then she gives one piece to you.
+  ilse: From the middle, and outwards. Breathe on it. *Not* like that. As if you were telling it something.
+  > It takes an hour. When you're done, you can see yourself in it eleven times.
+  ilse: That's better. That's really very… One can see right through to the weather.
+  * Is it ready to light?
+    ilse: I don't light it. Tuva does. We're not speaking. It's nothing serious. We work at different ends of the night.
+  * Eleven of me is a lot.
+    ilse: I've had eleven of *me* since March. One stops saying good morning.
+  ilse: Would you fetch her? Tell her that the glass is clean. She'll know what I'm saying.
+
+scene lamp_3 with tuva at quest lamp 3
+  tuva: She *what*? She said that? In words?
+  * She said that the glass is clean.
+    tuva: Ha! That's "sorry". That's the biggest sorry there's been out here since the herring.
+  * She said that you'd know.
+    tuva: I left a thumb on it. One thumb! In February! She's got it in the log. "Thumb."
+  tuva: I do nineteen lamps, and I *run*, and I've never dropped a match. And up there I have to take my shoes off!
+  > She's already on her way. She turns round.
+  tuva: Tell her I'll come at dusk. And tell her that I'll wash my hands. Don't tell her that I'm smiling.
+
+scene lamp_4 with ilse at quest lamp 4
+  ilse: She's going to wash her hands? She said so herself?
+  * She's not smiling.
+    ilse: No. …No, I don't suppose that she would be. I'm not, either.
+  * And she's taking off her shoes.
+    ilse: She needn't. I've scrubbed the stairs. I hadn't anything else to do between three and four.
+  > She has put two cups on the window sill. One of them has no handle. That's the one that she has put on her own side.
+  ilse: This was a spare. I'd like you to have it. It's no use having two lights in one place. One of them's always only being polite.
+
+# ---- The bell ----
+scene bell_1 with aava at quest bell 1
+  aava: You didn't hear it. That's what I wanted to ask you about. It's ten o'clock, and you didn't hear it.
+  > You listen. There's the water, and a bird that wants something.
+  aava: The rope's gone. It was as old as the bell. I've been striking it with a spoon, but that's only for people who know.
+  * I could bring a rope.
+    aava: Would you? Two, if you can. It's higher than one thinks, and I'd like to stand on the floor.
+  * Who listens for it?
+    aava: Sune puts his kettle on by it. He's been having his tea at all hours. He hasn't complained. He's just been a little early to everything.
+  aava: It doesn't have to be a loud rope.
+
+scene bell_2 with gunnar at quest bell 2
+  gunnar: She's sent you about the beam.
+  * She only said rope.
+    gunnar: She would. Rope's no good on that beam. I put my knife in it. It went in like cake.
+  * What beam?
+    gunnar: The one that the bell hangs on. It's four hundred kilos, over her head, on *cake*.
+  > He has drawn it, on the back of a plank. The drawing's the right size. It's the plank.
+  gunnar: Four planks. I'll lay them together and peg them. Then it's not four planks, it's a beam.
+  gunnar: Don't tell her about the cake.
+
+scene bell_3 with gunnar at quest bell 3
+  > He lays the planks on each other, and turns two of them round. He looks at the ends. He turns one back.
+  gunnar: The rings have to look away from each other. They all want to bend. So you let them want it in different directions.
+  * Does that work with people?
+    gunnar: On a rock this size, it's the only thing that does.
+  * I'd have just nailed them.
+    gunnar: Most would.
+  > You carry it up between you. He goes backwards. He doesn't look round once.
+  gunnar: Fits. …Go and tell her that she can pull.
+
+scene bell_4 with aava at quest bell 4
+  aava: He says that I can pull. He didn't say why I couldn't.
+  > She gives you the end of the rope. It's *your* rope. She has sewn a bit of blue cloth round it, where the hands go.
+  aava: Don't pull it down. Let it go up. It does the ringing. We just remind it.
+  @ sound bell
+  > It goes out over the water, all the way, and it takes its time about coming back.
+  * Was that right?
+    aava: Somebody's just put a kettle on.
+  * I felt that in my feet.
+    aava: That's where I hear it, too.
+  aava: I want to give you something that nobody else has asked for. It isn't worth anything. It only rings.
+
+# ---- Odd's fire ----
+scene smoke_1 with odd at quest smoke 1
+  odd: IN! Come in! Sit! Not there, that's a fish! Have you eaten? You haven't eaten!
+  > Something is put into your hand. It's hot, and it's gone before you know what it was.
+  odd: GOOD? Good! That's the last one! That's the *last* one, and I'll tell you why, I've no juniper! Not a twig! What's a fire without juniper? It's a FIRE!
+  * What does juniper do?
+    odd: What does it DO? It's like a song with the words in! You can have it without! You can have a WEDDING without!
+  * Doesn't it grow here?
+    odd: It did! I was very keen, when I was young!
+  odd: Four good bunches, and two bags of salt. The salt's for the fish. The juniper's for the SOUL!
+
+scene smoke_2 with odd at quest smoke 2
+  odd: Smell that! SMELL it! No, not so close, that's your eyebrows!
+  > He hangs the fish up in rows, like washing. Then he closes the door very gently, as if they were children.
+  odd: Now we do nothing. That's the hard part! Everybody can make a fire. It takes a big man to sit down and let it be small!
+  * How long do we do nothing?
+    odd: Till it's gold! If you look, it takes longer! I've proved it! I always look!
+  * Can I look?
+    odd: NO! …All right. Quick! …Ohh. Look at that one.
+  > He cries a little. It's the smoke, he says. He's standing upwind.
+  odd: These are yours! And these! And take one to Brynja, she won't say thank you, she'll say "hm"! That's a big hm, from her!
+
+# ---- Night school ----
+scene school_1 with pia at quest school 1
+  pia: A visitor! Sit down, everybody. Hands down, Nils. Now: who can tell our visitor how many stars there are?
+  > There are five of them. The smallest says that it's nine. Nobody laughs. It was cloudy.
+  pia: Nine is what you've *seen*. That's a good answer. That's how one starts. And how could we find out if there are more?
+  * Stay up late?
+    pia: Stay up late! Write that down, Nils. No, don't write that down. Your mother reads your book.
+  * Draw them?
+    pia: Draw them! And what do we need for that? Paper! And have we got paper? We've got the backs of the *arithmetic*.
+  pia: Six sheets, and a pot of paint, any light colour. And then we shall need somewhere dark. I've got an idea about that, but it's got a door that shuts.
+
+scene school_2 with pia at quest school 2
+  pia: Six! One each, and one for me! And who can tell me what colour a star is? …White, says Elin. Yellow, says Nils. Red, says Olle, who's teasing.
+  pia: And Olle's right. Some are red. Those are the *cooler* ones. Close your mouth, Olle, it happens to all of us.
+  * What about the dark?
+    pia: Yes. There's one roof that's high enough. It's Ilse's. She's a wonderful person. She's never had five children in her.
+  * What about their mothers?
+    pia: They've signed. I said it was geography.
+  pia: Would you ask her? If *I* ask, I'll begin with "who can tell me", and then she'll shut the door.
+
+scene school_3 with ilse at quest school 3
+  ilse: Five. *Children*. In the lamp room.
+  * On the roof. For the stars.
+    ilse: On the roof. Above the lamp room. With their feet.
+  * They've got paper and one pot of paint.
+    ilse: *Paint*.
+  > She looks at the glass for a long time. All eleven of her look back.
+  ilse: When I was seven, my father let me turn the lamp off. For one minute. I've never told anybody. There were so many that I sat down.
+  ilse: At ten. For one minute. They're to hold on to each other. And nobody's to breathe on anything.
+
+scene school_4 with pia at quest school 4
+  pia: And who can tell our visitor what happened on Ilse's roof?
+  > They all can. They all do. It takes some time before there's a word in it.
+  * How many were there?
+    pia: Nils stopped at four hundred. Then he said that he didn't want to count any more, he just wanted to look. I've been a teacher for eleven years, waiting for that.
+  * What did Ilse say?
+    pia: She said, "That one's a planet, actually." And then she said it all again, for an hour, with her arms. She's coming on Thursdays.
+  pia: They've made one for you. You can see whose hand was where. That's not a cloud, that's Olle.
+
+# ---- What Brynja knows: the tide, and the line ----
+scene learn_tide_1 with brynja at lesson tide 1
+  brynja: See that weed? This morning, it was under water. You'd have rowed over it.
+  @ show tideglobe
+  brynja: That's the moon, pulling. The sea's got a lump on the side where the moon is. And there's another one, on the far side. The world turns round underneath.
+  brynja: So how many times a day do I get high water?
+  * Twice.
+    brynja: Twice. Two lumps, one turn. People forget the one at the back.
+    ! right
+  * Once, when the moon's up.
+    brynja: That's what everybody says. There's a lump on the far side, too. So it's twice.
+  * Whenever you like.
+    brynja: I wish. Twice. There's one lump under the moon, and one at the back.
+  brynja: And it's fifty minutes later every day, because the moon's moved on a bit. You can't be on time out here. You can only be *right*.
+  brynja: When it goes out, it leaves things. Nobody's written down what. I have. Here, copy that.
+
+scene learn_tide_2 with brynja at lesson tide 2
+  brynja: There's one way in here that doesn't have a rock in it. It's as wide as this boat, and a bit. How do I find it in the dark?
+  @ show leadmarks
+  brynja: Two lights. The one in front's low, and the one at the back's high. If I see one on the left and one on the right, I'm wrong.
+  * You steer until one's on top of the other.
+    brynja: And then I keep them there. That's all of it. Two lamps, and a child could come in.
+    ! right
+  * You steer between them.
+    brynja: Then you'd be on the Sow. That's a rock. No: one on *top* of the other. Then you're on the line.
+  * You steer for the brighter one.
+    brynja: You'd hit it. You want them one on top of the other. Then you're on the line, and the line's got no rocks.
+  brynja: If the top one slides left, you go left. My mother said it's the same with people. Look for two things that agree.
+  brynja: You can make one that tells you the water. It only needs one hand. It goes round with the moon, not with the sun.
+
+# ---- What Ilse knows: glass, and dark ----
+scene learn_light_1 with ilse at lesson light 1
+  ilse: One lamp. It isn't a large one. One could read by it. And yet it's seen from thirty kilometres. You might ask me how.
+  @ show lens
+  ilse: A lamp shines in all directions. It lights up the ceiling, and my shoes. That's wasted. So one bends it, until it all goes *out*.
+  ilse: A thick round glass would do it. But for this room it would weigh as much as a house. In 1822 a Frenchman, Fresnel, left most of it out. Which part?
+  * The inside. It's only the surface that bends the light.
+    ilse: Precisely. It bends where it goes in, and where it goes out. What's between is only heavy.
+    ! right
+  * The edges.
+    ilse: The edges do the most work. No, it's the inside. The light only bends at the surface. The rest is only heavy.
+  * The French part.
+    ilse: He'd have been hurt. No, it's the inside. Light only bends at the surface. The middle of a lens is only heavy.
+  ilse: So he cut it into rings, like stairs, and threw the middle away. It's the most beautiful thing that anybody ever made by leaving something out.
+  ilse: You could make a lantern. A small one. Do keep your thumbs off it.
+
+scene learn_light_2 with ilse at lesson light 2
+  ilse: There are four lighthouses that one can see from the sea out there. In the dark, they're all the same: a light. How does a ship know which is which?
+  @ show flashes
+  * Each one blinks in its own way.
+    ilse: Each has its own rhythm, and it's printed in a book. Mine is two short, and nine seconds of nothing.
+    ! right
+  * They're different colours.
+    ilse: A few are. But red doesn't carry as far. No, it's the rhythm. Each has its own. Mine is two short, and nine seconds of nothing.
+  * They ask.
+    ilse: One did, once, with a horn. No. Each has its own rhythm, and it's printed in a book. Mine is two short, and nine seconds of nothing.
+  ilse: People think that it's the light which tells them. It's the *dark*. Anybody can be bright. One is recognised by one's pauses.
+  > She says nothing for nine seconds. You count.
+  ilse: You see.
+  ilse: If you put a ring of glass round a candle, the moths and the fireflies come from the whole canal. I don't do it here. It would confuse the shipping.
+
+# ---- What Pia knows: the sky at night ----
+scene learn_stars_1 with pia at lesson stars 1
+  pia: Now, who can find north without a compass? Not you, Nils, you had it last week.
+  @ show plough
+  pia: Here's the Plough. Seven stars. It turns round all night, and it's upside down by the morning. But these two at the end always point at the same one.
+  pia: That's the Pole Star. It isn't very bright. Everybody's disappointed. So what's so special about it?
+  * It stays where it is.
+    pia: It stays! Everything else goes round it, once a day. Really it's *we* who turn, and it's straight above the end of the axle.
+    ! right
+  * It's the brightest one.
+    pia: That's what I was told at school! It's about the fiftieth. No: it *stays*. All the others go round it, because it's straight above the North Pole.
+  * It's the nearest one.
+    pia: It's ever so far away. No: it *stays*. All the others go round it, because it's straight above the North Pole.
+  pia: And the higher it stands, the further north you are. At the Pole, it's right over your hat. At the equator, it's lying on the sea. A sailor could read that like a house number.
+  pia: You can draw your own. Start with those seven. They're the ones who'll show you the rest.
+
+scene learn_stars_2 with pia at lesson stars 2
+  pia: I'm going to clap, and Olle's going to stand at the far end of the beach. Who can tell me what he'll see?
+  > She claps. Olle waves. The sound gets there after her hands do.
+  pia: He saw it first, and *then* he heard it. Light's quick. But it isn't there at once! From the moon, it takes about a second. From the sun, eight minutes.
+  @ show lightway
+  pia: And from the Pole Star, it's more than four hundred years. So if I look at it tonight, what do I see?
+  * What it looked like more than four hundred years ago.
+    pia: Yes! There weren't any lighthouses out here when that light set off. It's old post. It's just been delivered.
+    ! right
+  * A star that isn't there any more.
+    pia: It's almost certainly still there. Stars live for *ages*. But what we see is old: it set off more than four hundred years ago.
+  * The Pole Star.
+    pia: Nils says that, too. Yes, but *when*? It set off more than four hundred years ago. We see it as it was.
+  pia: So a sky's not a picture. It's a lot of letters that all came on the same night, and were posted in different centuries.
+  pia: You'd like that one, I thought. Here's how you make one that turns. Then you'll know who's up before you go out.

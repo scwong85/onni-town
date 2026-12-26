@@ -148,7 +148,7 @@ You start with run, jump and climb. Everything that opens a new way through town
 | **Dash** | Bram | 4 hearts: how to lean into the wind |
 | **Wall kick** | Lumi | 6 hearts |
 
-A life carried over from the test week keeps the Hook and the glide.
+A life carried over from the test week keeps the Hook and the glide. Deeper levels and four more moves came with [L7](L7-moves-doors-skerries.md).
 
 ## 7. Friendship
 

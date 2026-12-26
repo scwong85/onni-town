@@ -282,6 +282,9 @@ For making and building: a thing has `from`, `makes`, `group` (its drawer), `nee
 | `@ show herring` | the picture beside the talk; `@ show` alone takes it away. The models are in `src/render/lifemodels.ts` |
 | `! right` | under the good answer: a little practice extra |
 | `! way deep` | under a reply at level 5: this is the way chosen |
+| `scene ferry_1 with halla at quest ferry 1` | what is said at that step of an errand. Exactly one for each |
+
+An errand (`quests` in `living.json`) has a `day` or an `after` (`quest`, `built`), and `steps`: `with` whom, the `text` and `how` for the list, and if you like `needs`, `gives`, `coins`, `hearts`, `lays` (a build that stands the next morning) and `later` (a night has to pass first). A bus stop with `behind: ferry_line` opens, with everybody and every house there, once that build stands. A place has an `icon` for its sign and the map.
 
 A lesson is about something true, with one question that can be worked out from what was just said. Wrong answers are answered kindly, and with the reason. Check facts before writing them, put the source in `CREDITS.md`, and let the person say it as they would. `tests/living.test.ts` walks through every answer of every lesson.
 

@@ -245,7 +245,7 @@ describe('M41: one animal teaches another', () => {
     const s = book();
     const old = JSON.parse(JSON.stringify({ ...s, version: 29 }));
     expect(migrate(old)).toEqual({ ...s, version: SAVE_VERSION });
-    expect(SAVE_VERSION).toBe(35);
+    expect(SAVE_VERSION).toBe(36);
     const odd = JSON.parse(JSON.stringify(s));
     odd.animals.cat.trick = 'goat';
     odd.animals.seal.trick = 'dragon';

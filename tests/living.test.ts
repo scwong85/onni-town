@@ -5,7 +5,7 @@ import { TICK_RATE } from '../src/sim/constants';
 import { Button } from '../src/sim/input';
 import {
   cataloguePage, orderPiece, orderTreat, orderWork, paintWalls, ranksOf, sellable, treatOn, treatWait, worksOpen,
-  birthdayOn, bonus, chipIn, craft, gossip, order, visitorOn, farMail, busNow, forecast, areaAt, paidFor, projects, readPage, restLiving, useUp, bite, bitesLeft, bookOf, buy, canMake, claim, delivered, earn, feasted, fitLiving, FOND, fonder, foundOn, fulfil, GIFTS, giftsLeft, giveTo, goodsOf, greet, HEART, heartsOf, hintsNow, isReady, landed,
+  openNow, partyOn, placesNow, questDone, questsNow, questStep, questWith, stepsDone, within, birthdayOn, bonus, chipIn, craft, gossip, order, visitorOn, farMail, busNow, forecast, areaAt, paidFor, projects, readPage, restLiving, useUp, bite, bitesLeft, bookOf, buy, canMake, claim, delivered, earn, feasted, fitLiving, FOND, fonder, foundOn, fulfil, GIFTS, giftsLeft, giveTo, goodsOf, greet, HEART, heartsOf, hintsNow, isReady, landed,
   skyOf, lessonsReady, levelIn, levelUp, livingKit, made, mailFor, moved, MOVES, pathsOf, missingFor, newAsks, newLiving, nextLevel, pack, parcelBy, practise, priceOf, ROUND, shoal, unpack, type Area, type Hour,
 } from '../src/sim/living';
 import { live, STYLES } from '../src/sim/livingcheck';
@@ -351,7 +351,7 @@ describe('the town', () => {
   it('people from other districts come over on their own weekday, and only the mail for beyond the canal is for them', () => {
     const guests = Object.entries(q.folk).filter(([, f]) => f.visits), far = Object.keys(q.folk).filter((id) => q.folk[id]!.far);
     expect(guests.length).toBe(5);
-    expect(far.length).toBe(14);
+    expect(far.length).toBe(22);
     for (const [id, f] of guests) expect(f.far).toBeTruthy();
     for (let n = 1; n <= 28; n++) {
       expect(mailFor(p, 3, n).some((m) => q.folk[m.to]!.far)).toBe(false);
@@ -403,7 +403,7 @@ describe('the town', () => {
     expect(seen.size).toBe(q.reads.length);
   });
   it('the café knows what somebody loves, and somebody else every day', () => {
-    const days = Array.from({ length: 10 }, (_, i) => gossip(p, 6, i + 1));
+    const days = Array.from({ length: 10 }, (_, i) => gossip(p, fresh(), 6, i + 1));
     expect(new Set(days.map((g) => g.npc)).size).toBe(10);
     for (const g of days) expect(q.folk[g.npc]!.loves).toContain(g.item);
   });
@@ -546,7 +546,7 @@ describe('in town', () => {
     ride('island', 'town');
     // Nobody beyond the canal is missing, except whoever sits at Noora's.
     const now = townNow(w.level, w.state.plan, 60, w.state.day.dayLength);
-    for (const [id, f] of Object.entries(q.folk)) if (f.far && id !== visitorOn(p, 1)) expect(now.posOf(id), id).toBeTruthy();
+    for (const [id, f] of Object.entries(q.folk)) if (f.far && f.far !== 'the Skerries' && id !== visitorOn(p, 1)) expect(now.posOf(id), id).toBeTruthy();
   });
   it('without wings, you still get up to the weather station', async () => {
     const { w, play } = await start(beginDay(c, newStory(c, 3))), me = w.state.players[0]!;
@@ -683,3 +683,124 @@ describe('what a coin is for', () => {
     expect(l.living!.coins).toBeLessThan(20000);
   });
 });
+
+describe('the Skerries', () => {
+  const ISLES = Object.keys(q.folk).filter((id) => q.folk[id]!.far === 'the Skerries');
+  const open = (): Life => { const l = fresh(); l.built.push('ferry_line'); return l; };
+  const wants = (l: Life, id: string) => q.quests.find((x) => x.id === id)!.steps[stepsDone(l, id)]!;
+  /** Everything that a step asks for, out of thin air, and then the step. */
+  const doStep = (l: Life, id: string, n: number) => { for (const [x, k] of Object.entries(wants(l, id).needs ?? {})) give(l, x, k); return questStep(p, l, id, n); };
+  it('nobody hears of anybody out there before the ferry sails, and everybody does after', () => {
+    expect(ISLES.length).toBe(8);
+    const shut = fresh(), l = open();
+    for (const id of ISLES) { expect(within(p, shut, id)).toBe(false); expect(within(p, l, id)).toBe(true); }
+    expect(openNow(p, shut)).not.toContain('skerries');
+    expect(openNow(p, l)).toContain('skerries');
+    for (let n = 1; n <= ROUND; n++) {
+      expect(busNow(p, shut, n, 'town').some((s) => s.id === 'skerries')).toBe(false);
+      expect(ISLES).not.toContain(farMail(p, 3, n).to);
+      expect(ISLES).not.toContain(gossip(p, shut, 3, n).npc);
+      expect(ISLES).not.toContain(partyOn(p, shut, n));
+      expect(newAsks(p, top(fresh()), 3, n).some((a) => ISLES.includes(q.asks.find((x) => x.id === a.id)!.npc))).toBe(false);
+      const m = farMail(p, 3, n, true);
+      expect(parcelBy(p, 3, m.id)).toEqual(m);
+    }
+    expect(lessonsReady(p, shut, 40).some((s) => ISLES.includes(s.teacher))).toBe(false);
+    expect(lessonsReady(p, l, 40).filter((s) => ISLES.includes(s.teacher)).map((s) => s.id)).toEqual(['tide', 'light', 'stars']);
+    expect(placesNow(p, l).length - placesNow(p, shut).length).toBe(3);
+    expect(busNow(p, l, 9, 'town').find((s) => s.id === 'skerries')!.folk.length).toBe(8);
+    expect(Array.from({ length: 40 }, (_, n) => farMail(p, 3, n + 1, true).to).some((id) => ISLES.includes(id))).toBe(true);
+  });
+  it('the ferry takes six visits, and what you bring; it sails the morning after', () => {
+    const l = fresh();
+    expect(questsNow(p, l, 5)).toEqual([]);
+    expect(questsNow(p, l, 6).map((x) => x.quest.id)).toEqual(['ferry']);
+    expect(questWith(p, l, 'ole_boats', 6)).toBeUndefined();
+    expect(questStep(p, l, 'ferry', 6)).toMatchObject({ over: false });
+    questStep(p, l, 'ferry', 6);
+    // Nothing goes on until you have it all, and then exactly that is gone.
+    expect(questWith(p, l, 'ole_boats', 6)).toBeUndefined();
+    expect(questStep(p, l, 'ferry', 6)).toBeUndefined();
+    expect(hintsNow(p, l, 6, (x) => x).find((h) => h.id === 'quest_ferry')!.how).toContain('4 × plank');
+    give(l, 'plank', 5); give(l, 'tar', 2);
+    expect(questWith(p, l, 'ole_boats', 6)?.at).toBe(3);
+    const coins = l.living!.coins;
+    questStep(p, l, 'ferry', 6);
+    expect(l.bag.plank).toBe(1); expect(has(l, 'tar')).toBe(false); expect(l.living!.coins).toBeGreaterThan(coins);
+    for (let k = 0; k < 3; k++) doStep(l, 'ferry', 6);
+    expect(questDone(p, l, 'ferry')).toBe(true);
+    expect(l.laid).toContain('ferry_line'); expect(l.built).not.toContain('ferry_line');
+    expect(questsNow(p, l, 6)).toEqual([]);
+  });
+  it('one errand leads to the next, every one of them can be done, and what people give you is yours', () => {
+    const l = fresh(), done: string[] = [];
+    for (let n = 6; n < 20; n++) {
+      for (let k = 0; k < 30; k++) { const next = questsNow(p, l, n)[0]; if (!next) break; const got = doStep(l, next.quest.id, n); expect(got).toBeTruthy(); if (got!.over) done.push(next.quest.id); }
+      l.built.push(...l.laid.splice(0));
+    }
+    expect(done).toEqual(['ferry', 'bag', 'lamp', 'bell', 'smoke', 'school']);
+    for (const x of ['spare_lens', 'hand_bell', 'star_picture']) { expect(has(l, x)).toBe(true); expect(l.living!.book[x]).toBe(1); }
+    expect(l.living!.tools).toContain('souwester'); expect(l.bag.souwester).toBeUndefined();
+    // The children need a night for it.
+    const m = open(); m.living!.quests = { ferry: 606, bag: 705, lamp: 704 };
+    for (let k = 0; k < 3; k++) doStep(m, 'school', 8);
+    expect(questsNow(p, m, 8).some((x) => x.quest.id === 'school')).toBe(false);
+    expect(questsNow(p, m, 9).some((x) => x.quest.id === 'school')).toBe(true);
+    // Saved whole, and what is not known here is left out.
+    const slot = readSlot(JSON.parse(JSON.stringify({ ...beginDay(c, newStory(c, 5)), life: { ...m, living: { ...m.living!, quests: { ...m.living!.quests, nonsense: 101 } } } })))!;
+    expect(fitLiving(p, slot.life!.living!).quests).toEqual(m.living!.quests);
+  });
+  it('what they need can be had by then, and is for sale somewhere or found in town', () => {
+    for (const x of q.quests) for (const s of x.steps) for (const id of Object.keys(s.needs ?? {})) expect(q.shop.some((g) => g.id === id && !g.level) || Boolean(thingOf(p, id)!.from) || id in p.finds.kinds, id).toBe(true);
+  });
+  it('somebody who does a bit of everything crosses within three weeks, and has done it all within seven', () => {
+    const { state } = live(c, 11, 21, STYLES.busy!), later = live(c, 11, 49, STYLES.busy!).state;
+    expect(state.life!.built).toContain('ferry_line');
+    expect(q.quests.filter((x) => questDone(p, later.life!, x.id)).length).toBe(q.quests.length);
+  });
+  it('Halla has the words for it; and out there the people, the ferry and the doors are really there', async () => {
+    const s = beginDay(c, newStory(c, 5));
+    s.n = 6;
+    const { w, play } = await start(s), l = play.run.state.life!, folk = (x: World) => townNow(x.level, x.state.plan, x.state.tick / TICK_RATE, x.state.day.dayLength).folk;
+    read(w, play);
+    for (const id of ISLES) expect(folk(w).some((f) => f.id === id), id).toBe(false);
+    expect(w.state.plan.open).not.toContain('skerries');
+    expect(openStops(w.state.plan, w.level).some((x) => x.id === 'skerries')).toBe(false);
+    meet(w, 'halla_post');
+    // (The day's mail lies at her feet, and comes first.)
+    for (let k = 0; k < 8 && !play.run.talk; k++) press(w, Button.INTERACT);
+    expect(play.run.talk?.body).toBe('scene:ferry_1');
+    read(w, play);
+    expect(stepsDone(l, 'ferry')).toBe(1);
+    expect(play.run.errands).toMatchObject([{ over: false }]);
+    l.built.push('ferry_line');
+    l.living!.quests.ferry = 606;
+    const { w: sea, play: there } = await start(there0(play.run.state)), me = sea.state.players[0]!;
+    read(sea, there);
+    for (const id of ISLES) expect(folk(sea).some((f) => f.id === id), id).toBe(true);
+    const from = openStops(sea.state.plan, sea.level).find((x) => x.id === 'town')!;
+    teleportPlayer(sea, 0, { x: from.x, y: from.y + CAPSULE_CENTER_Y + 0.02, z: from.z });
+    go(sea, 5, frame());
+    press(sea, Button.INTERACT);
+    there.bus.ride(sea, 'skerries');
+    go(sea, 5, frame());
+    expect(me.pos.z).toBeGreaterThan(125);
+    meet(sea, 'brynja_ferry');
+    expect(there.run.talk?.body).toBe('scene:bag_1');
+    read(sea, there);
+    // Every step is dry; its keeper is near enough to be in, and you can go in without meeting them first.
+    for (const x of placesNow(p, l).filter((y) => ISLES.includes(y.keeper))) {
+      const f = folk(sea).find((y) => y.id === x.keeper)!, d = Math.hypot(f.x - x.door[0], f.z - x.door[2]);
+      expect(d, x.id).toBeLessThan(7); expect(d, x.id).toBeGreaterThan(1.15);
+      teleportPlayer(sea, 0, { x: x.door[0], y: x.door[1] + CAPSULE_CENTER_Y + 0.6, z: x.door[2] });
+      go(sea, 30, frame());
+      expect(there.place.near(sea)?.id).toBe(x.id);
+      press(sea, Button.INTERACT);
+      expect(there.run.place).toBe(x.id);
+      expect(there.place.who(sea)[0]).toBe(x.keeper);
+      there.place.leave();
+    }
+  });
+});
+/** The next day, as it was saved. */
+const there0 = (s: StoryState): StoryState => readSlot(JSON.parse(JSON.stringify({ ...s, n: 8 })))!;

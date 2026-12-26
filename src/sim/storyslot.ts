@@ -65,6 +65,8 @@ export interface Living {
   gave: Record<string, number>;
   /** v35. Work done on your home, what is ordered for tomorrow (work or furniture), the colour of the walls, and the treats for the town: the day each was last on (or will be tomorrow). */
   works: string[]; ordered: string[]; paint?: string; treats: Record<string, number>;
+  /** v36. Errands for people: the day of the last step × 100, and how many steps are done. */
+  quests: Record<string, number>;
   /** The day that was woken up to, and what the last one brought in. */
   day?: number; last?: { earned: Record<string, number>; sold: Record<string, number>; /** What was in the parcel you ordered for yourself. */ sent?: Record<string, number>; /** What was ordered, and is here now. */ came?: string[] };
 }
@@ -134,7 +136,7 @@ function readLiving(x: Raw): Living {
     heard: strings(x.heard), week: only(x.week, count),
     today: { talked: strings(today.talked), lessons: strings(today.lessons), did: only(today.did, count), earned: only(today.earned, count), ...(cup ? { cup } : {}), ...(strings(today.used).length ? { used: strings(today.used) } : {}) },
     gave: only(x.gave, count), works: strings(x.works), ordered: strings(x.ordered), ...(text(x.paint) ? { paint: x.paint as string } : {}),
-    treats: only(x.treats, count),
+    treats: only(x.treats, count), quests: only(x.quests, count),
     ...(day ? { day } : {}), ...(last ? { last: { earned: only(last.earned, count), sold: only(last.sold, count), ...(last.sent ? { sent: only(last.sent, count) } : {}), ...(strings(last.came).length ? { came: strings(last.came) } : {}) } } : {}),
   };
 }

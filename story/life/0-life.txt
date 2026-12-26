@@ -37,6 +37,15 @@ cast rolf = rolf_angler
 cast ning = ning_drum
 cast matti = matti_sled
 cast mei = marta_post
+# ...and out on the Skerries, once the ferry sails (living.json: `behind`).
+cast brynja = brynja_ferry
+cast sune = sune_nets
+cast ilse = ilse_keeper
+cast aava = aava_chapel
+cast odd = odd_smoke
+cast pia = pia_school
+cast gunnar = gunnar_boards
+cast tuva = tuva_lamps
 
 stand lamp_bench -3.2 0 29 90: the bench under the lamp
 stand crate -7.4 0 36.4 180: Marit's crate

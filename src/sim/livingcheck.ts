@@ -1,6 +1,6 @@
 import {
   cataloguePage, cosiness, orderPiece, orderTreat, orderWork, ownsPiece, worksOpen,
-  chipIn, craft, order, visitorOn, projects, readPage, stillNeeds, useUp,
+  folkNow, questsNow, questStep, chipIn, craft, order, visitorOn, projects, readPage, stillNeeds, useUp,
   askOf, bakesNow, bite, bitesLeft, bookOf, brewsNow, buy, canMake, claim, costOf, delivered, feasted, foundOn, fulfil, gathered, giftsLeft, giveTo, goodsOf, greet, heartsOf, helpAt, helped, chooseWay,
   landed, lessonsReady, levelIn, levelUp, made, moved, MOVES, note, pack, practise, PRACTICE, sellable, tasteOf, type Area, type Hour,
 } from './living';
@@ -29,7 +29,7 @@ export function live(c: StoryContent, seed: number, days: number, style: Style):
   let s = beginDay(c, newStory(c, seed));
   const log: DayLog[] = [];
   for (let day = 0; day < days; day++) {
-    const l = s.life!, v = l.living!, n = s.n, rng = mulberry32(hashSeed(seed, 0xb07, n)), was = Object.keys(v.book).length, bought: string[] = [], crafted: string[] = [], away = !v.today.did.far && n % 2 === 0, folk = Object.keys(p.living!.folk).filter((id) => !p.living!.folk[id]!.far || !away || visitorOn(p, n) === id);
+    const l = s.life!, v = l.living!, n = s.n, rng = mulberry32(hashSeed(seed, 0xb07, n)), was = Object.keys(v.book).length, bought: string[] = [], crafted: string[] = [], away = !v.today.did.far && n % 2 === 0, folk = folkNow(p, l).filter((id) => !p.living!.folk[id]!.far || !away || visitorOn(p, n) === id);
     // Lessons first: that's what the mark over their heads is for.
     const learn = () => { for (const q of lessonsReady(p, l, n)) { if (!folk.includes(q.teacher)) continue; if (levelIn(l, q.id) === 4 && q.ways) chooseWay(l, q.id, q.ways[Math.floor(rng() * 2)]!.id); taughtThings(c, l, `${q.id}:${levelIn(l, q.id) + 1}`); levelUp(p, l, q.id); if (rng() < 0.6) practise(p, l, q.id, PRACTICE.answer); greet(p, l, q.teacher, seed, n); } };
     learn();
@@ -80,10 +80,17 @@ export function live(c: StoryContent, seed: number, days: number, style: Style):
         shop(t.from!, 90);
         if (craft(p, l, t.id)) { crafted.push(t.id); useUp(p, l, t.id); }
       }
+      const get = (id: string, k: number, deep = 0): void => { for (let i = 0; i < 6 && (l.bag[id] ?? 0) < k; i++) { const t = recipes(p, l).find((x) => x.id === id); if (!t) return; if (deep < 2) for (const [x, m] of Object.entries(t.from!)) get(x, m, deep + 1); shop(t.from!, 90); if (!craft(p, l, id)) return; } };
+      // Errands: whoever is near, and what they need as far as it can be bought or made. Several steps a day, if it goes on.
+      for (let k = 0; k < 6; k++) {
+        for (const q of questsNow(p, l, n)) if (q.step.needs) { for (const [id, m] of Object.entries(q.step.needs)) if (!p.things.some((t) => t.id === id && t.kind === 'crop')) get(id, m); shop(q.step.needs, 60); }
+        const q = questsNow(p, l, n).find((x) => x.ready && folk.includes(x.step.with));
+        if (!q) break;
+        questStep(p, l, q.quest.id, n);
+      }
       const next = projects(p, l).filter((b) => !l.built.includes(b.id) && !l.laid.includes(b.id)).sort((a, b) => (a.coins ?? 0) - (b.coins ?? 0))[0];
       if (next) {
         const need = stillNeeds(l, next).things;
-        const get = (id: string, k: number, deep = 0): void => { for (let i = 0; i < 6 && (l.bag[id] ?? 0) < k; i++) { const t = recipes(p, l).find((x) => x.id === id); if (!t) return; if (deep < 2) for (const [x, m] of Object.entries(t.from!)) get(x, m, deep + 1); shop(t.from!, 90); if (!craft(p, l, id)) return; } };
         for (const [id, k] of Object.entries(need)) get(id, k);
         shop(need, 120); chipIn(p, l, next.id, 'things'); if (v.coins > 150) chipIn(p, l, next.id, 'coins');
       } else if (v.coins > 500) order(p, l, 'far_parcel');

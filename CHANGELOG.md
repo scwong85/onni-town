@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-26 — Town life: the Skerries
+
+- **The Skerries can be opened.** From day 6 Halla has an errand: a boat, planks and tar, a rope, the right day. The ferry sails the next morning, and the Skerries are in the bus timetable.
+- **Errands**: several visits in a row, some with something to bring. They stand in the notebook (*Today → Errands*) and in the list on the left. Six of them, five on the islands, with rewards you can keep.
+- **Eight people out there**, who chat, take presents, have birthdays, ask for things and get mail. **Three teach**, two lessons each: the tide (Brynja), lamps and lenses (Ilse), the stars (Pia).
+- **Three houses to walk about in**: the lamp room, Odd's smokehouse, the island school. Sixteen new models, and a page of ten in the book.
+- For developers: `quests` and `behind` in `story/life/living.json`, scenes `at quest <errand> <step>` in `story/life/a-skerries.txt`, `render/seamodels.ts`. **Save v36.** No protocol change. Plan: `docs/plans/L7-moves-doors-skerries.md`.
+
 ## 2026-12-26 — Town life: more to learn on your feet, a fish that answers, and doors you can see
 
 - **Four new things to learn about moving.** Juho teaches the long line (three levels), Matti the sled (two), Arvo the wind (two, once you can glide) and Mei the short cuts of the trade (two, once you can dash). Gliding, the second jump and the dash go on to levels 2 and 3. You practise by doing them, up to 40 points a day each.

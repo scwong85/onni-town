@@ -31,7 +31,7 @@ import css from './story.css?raw';
 import { openPlace } from './indoors';
 import { answerHtml, bagHtml, nameThing, openHouse } from './town';
 import { openGarden, openWork, type Sheet } from './townwork';
-import { bookHtml, coins, forecastHtml, openBus, createExhibit, dateOf, entry, lessonCard, morningHtml, openFight, openPerson, peopleHtml, skillsHtml, tallyHtml, type Leaf } from './living';
+import { bookHtml, coins, forecastHtml, openBus, createExhibit, dateOf, entry, lessonCard, questCard, questsHtml, gotText, morningHtml, openFight, openPerson, peopleHtml, skillsHtml, tallyHtml, type Leaf } from './living';
 import { createViewer, type Viewer } from '../render/lifemodels';
 import { areaAt, bitesLeft, bookOf, carryOver, claim, fishBy, foundOn, heartsOf, hintsNow, levelIn } from '../sim/living';
 import { townNow } from '../sim/world';
@@ -343,7 +343,7 @@ export function openStory(o: StoryOptions): StoryMode {
     const s = play!.run.state, l = s.life!, left = pointsLeft(tree, s), found = bookOf(p), all = found.reduce((n, x) => n + x.items.length, 0), have = found.reduce((n, x) => n + foundOn(l, x), 0);
     const tab = (id: Leaf, text: string) => `<button class="btn tiny secondary${leaf === id ? ' on' : ''}" id="lf-${id}" aria-pressed="${leaf === id}">${text}</button>`;
     const mail = host.world.state.parcels.filter((q) => !q.delivered).map((q) => `<li>${esc(getParcelDef(q.defId).name)} for <b>${esc(name(q.recipientId))}</b></li>`).join('');
-    const today = () => `<div class="st-cols"><section><h3>In my bag</h3><ul class="tw-bag">${bagHtml(p, l) || '<li class="muted">Nothing but room.</li>'}</ul></section><div>${part('Still to deliver', mail)}${forecastHtml(p, s)}<section><h3>Things to do</h3><ul class="tw-tries">${hintsNow(p, l, s.n, name).map((t) => `<li><span class="tw-ico">${t.icon}</span><span><b>${words(t.text)}</b><br><span class="muted">${howTo(t.how)}</span></span></li>`).join('') || '<li class="muted">Whatever you like.</li>'}</ul></section></div></div>`;
+    const today = () => `<div class="st-cols"><section><h3>In my bag</h3><ul class="tw-bag">${bagHtml(p, l) || '<li class="muted">Nothing but room.</li>'}</ul></section><div>${part('Still to deliver', mail)}${forecastHtml(p, s)}${questsHtml(p, l, s.n, name)}<section><h3>Things to do</h3><ul class="tw-tries">${hintsNow(p, l, s.n, name).filter((t) => !t.id.startsWith('quest_')).map((t) => `<li><span class="tw-ico">${t.icon}</span><span><b>${words(t.text)}</b><br><span class="muted">${howTo(t.how)}</span></span></li>`).join('') || '<li class="muted">Whatever you like.</li>'}</ul></section></div></div>`;
     return `<div class="card wide st-card st-page lv-page"><div class="lv-head"><div><p class="muted st-kind">${dateOf(s.n)}</p><h2>${esc(dayOf(c, s).title)}</h2></div><span class="chip">${coins(l.living!.coins)}</span></div>
       <div class="hm-tabs">${tab('today', 'Today')}${tab('skills', `Skills${left ? ' •' : ''}`)}${tab('people', 'People')}${tab('book', `📖 Book ${have}/${all}`)}</div>
       <div class="lv-leaf">${leaf === 'skills' ? skillsHtml(p, l, s.n, left, name) : leaf === 'people' ? peopleHtml(p, s, name) : leaf === 'book' ? bookHtml(p, l, shelf, item) : today()}</div>
@@ -605,7 +605,8 @@ export function openStory(o: StoryOptions): StoryMode {
         if (plan) {
           const l = s.life, v = l.living!;
           for (const q of play.run.learned?.splice(0) ?? []) { flash(lessonCard(plan, q), 5200); findChime(); }
-          for (const q of claim(plan, l)) { finds.push(`<small>📖 A full page</small><b>${esc(q.name)}</b><span>${coins(q.reward)} for the lot.</span>`); chime(); }
+          for (const q of play.run.errands?.splice(0) ?? []) { if (q.over) { flash(questCard(plan, q), 5200); findChime(); } else if (gotText(plan, q)) news.push(gotText(plan, q)); }
+          for (const q of claim(plan, l)) { finds.push(`<small>📖 A full page</small><b>${esc(q.name)}</b><span>🪙 ${q.reward} for the lot.</span>`); chime(); }
           for (const id of Object.keys(v.hearts)) { const h = heartsOf(l, id); if (told.hearts && h > (told.hearts[id] ?? 0)) news.push(`♥ <b>${esc(name(id))}</b> is fonder of you now (${h}).`); (told.hearts ??= {})[id] = h; }
           const got = Object.values(v.today.earned).reduce((a, b) => a + b, 0);
           if (told.got !== undefined && got > told.got) news.push(`🪙 +${got - told.got}`);

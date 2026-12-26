@@ -12,7 +12,7 @@
    "id": "spring",
    "shape": "town",
    "title": "Spring",
-   "src": "life/0-life.txt:65",
+   "src": "life/0-life.txt:74",
    "goal": "Take the post round, and then do as you like.",
    "evening": "Go to bed",
    "routes": {
@@ -172,7 +172,7 @@
    "id": "first_morning",
    "npc": "",
    "at": "dawn",
-   "src": "life/0-life.txt:84",
+   "src": "life/0-life.txt:93",
    "if": {
     "k": "not",
     "c": {
@@ -245,7 +245,7 @@
    "id": "cat_near",
    "npc": "",
    "at": "call",
-   "src": "life/0-life.txt:97",
+   "src": "life/0-life.txt:106",
    "repeat": true,
    "body": [
     {
@@ -334,7 +334,7 @@
    "id": "aino_worked",
    "npc": "",
    "at": "call",
-   "src": "life/0-life.txt:110",
+   "src": "life/0-life.txt:119",
    "repeat": true,
    "body": [
     {
@@ -367,7 +367,7 @@
    "id": "saga_worked",
    "npc": "",
    "at": "call",
-   "src": "life/0-life.txt:115",
+   "src": "life/0-life.txt:124",
    "repeat": true,
    "body": [
     {
@@ -400,7 +400,7 @@
    "id": "elsa_worked",
    "npc": "",
    "at": "call",
-   "src": "life/0-life.txt:120",
+   "src": "life/0-life.txt:129",
    "repeat": true,
    "body": [
     {
@@ -426,6 +426,2157 @@
       }
      ],
      "next": -1
+    }
+   ]
+  },
+  {
+   "id": "ferry_1",
+   "npc": "halla_post",
+   "at": "quest",
+   "src": "life/a-skerries.txt:6",
+   "item": "ferry:1",
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "halla_post",
+       "text": "You have been looking at that shelf. Everybody does, once. Then they ask about something else."
+      },
+      {
+       "who": "",
+       "text": "It is behind the counter, at the height of her head. It is full, from one end to the other. The string has gone grey."
+      },
+      {
+       "who": "halla_post",
+       "text": "It is post for the Skerries. There are eight people out there, and a school. The last crossing was two years ago in October."
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "What happened in October?",
+       "to": 2
+      },
+      {
+       "text": "That's a lot of post.",
+       "to": 3
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "who": "halla_post",
+       "text": "I may not send anybody without a boat. I may, however, mention that Ole has a boat in his shed that is not his."
+      },
+      {
+       "who": "halla_post",
+       "text": "I have mentioned it."
+      }
+     ],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "who": "halla_post",
+       "text": "The landing broke loose, and the ferry with it. Nobody was on board. The ferry-woman was on the *other* side."
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "halla_post",
+       "text": "It is one hundred and twelve pieces. I count them on Fridays. The number has not changed."
+      }
+     ],
+     "next": 1
+    }
+   ]
+  },
+  {
+   "id": "ferry_2",
+   "npc": "ole_boats",
+   "at": "quest",
+   "src": "life/a-skerries.txt:17",
+   "item": "ferry:2",
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "ole_boats",
+       "text": "The *ferry*? Who told you? Halla told you! She's been not telling me for two years!"
+      },
+      {
+       "who": "",
+       "text": "He pulls a sheet of sailcloth off something long. A gull leaves."
+      },
+      {
+       "who": "ole_boats",
+       "text": "I found her on the rocks, upside down! Look at that! Not a rib broken! She only wants a few planks, and tar, and somebody to tell me to get on with it!"
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "Get on with it, Ole.",
+       "to": 2
+      },
+      {
+       "text": "Why didn't you say?",
+       "to": 3
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "who": "ole_boats",
+       "text": "Four planks, and two pots of tar. You bring them, I'll do the hammering. And don't tell Brynja about the gull! She's particular!"
+      }
+     ],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "who": "ole_boats",
+       "text": "HA! There! Was that so hard for anybody?"
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "ole_boats",
+       "text": "I was going to! And then it was winter! And then it was the *other* winter!"
+      }
+     ],
+     "next": 1
+    }
+   ]
+  },
+  {
+   "id": "ferry_3",
+   "npc": "ole_boats",
+   "at": "quest",
+   "src": "life/a-skerries.txt:27",
+   "item": "ferry:3",
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "",
+       "text": "He takes the planks out of your arms before you can put them down. He smells the tar. He seems to be listening to it."
+      },
+      {
+       "who": "ole_boats",
+       "text": "That's the stuff! Now hold that. No, *that*. No, the other end! Perfect! Don't breathe!"
+      },
+      {
+       "who": "",
+       "text": "It takes an hour. You hold a great many ends."
+      },
+      {
+       "who": "ole_boats",
+       "text": "There! She'll float! I'm nearly sure! My father used to say: if you're quite sure, you've forgotten something."
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "What have we forgotten?",
+       "to": 2
+      },
+      {
+       "text": "She's lovely.",
+       "to": 3
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "who": "ole_boats",
+       "text": "See Henrik. Tell him it's for a landing. He'll look sad. That's him being pleased!"
+      }
+     ],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "who": "ole_boats",
+       "text": "Rope! We've nothing to tie her to anything with! She'd be off again by Tuesday!"
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "ole_boats",
+       "text": "Isn't she? She's not going anywhere without a rope, though! Or she'd be going *everywhere*!"
+      }
+     ],
+     "next": 1
+    }
+   ]
+  },
+  {
+   "id": "ferry_4",
+   "npc": "henrik_ropes",
+   "at": "quest",
+   "src": "life/a-skerries.txt:38",
+   "item": "ferry:4",
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "henrik_ropes",
+       "text": "For a landing. Oh. That's the nicest thing that anybody's asked me for since the bell."
+      },
+      {
+       "who": "",
+       "text": "He lays your three ropes side by side, and looks at them for some time, like a doctor."
+      },
+      {
+       "who": "henrik_ropes",
+       "text": "They're good. I'll splice them into one. It won't show where one stops and the next begins. I've always thought that must be restful."
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "How long will it last?",
+       "to": 2
+      },
+      {
+       "text": "Will it hold in a storm?",
+       "to": 3
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "who": "henrik_ropes",
+       "text": "I've put in a new ring. I did it last spring, in fact. I didn't like to mention it, in case nobody came."
+      },
+      {
+       "who": "henrik_ropes",
+       "text": "Ask Arvo when to cross. He'll have it written down."
+      }
+     ],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "who": "henrik_ropes",
+       "text": "Ten years. It'll see most of us settled."
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "henrik_ropes",
+       "text": "The rope will. The last one did, too. It was the ring in the rock that let go. I went out and looked at the hole."
+      }
+     ],
+     "next": 1
+    }
+   ]
+  },
+  {
+   "id": "ferry_5",
+   "npc": "arvo_weather",
+   "at": "quest",
+   "src": "life/a-skerries.txt:49",
+   "item": "ferry:5",
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "arvo_weather",
+       "text": "Twenty-six crossings to the Skerries are in my books. Twenty-five of them arrived. The other one went to Denmark."
+      },
+      {
+       "who": "",
+       "text": "He opens a drawer. There's a card in it, with a line in pencil from one edge to the other."
+      },
+      {
+       "who": "arvo_weather",
+       "text": "You leave after breakfast. The wind out there gets up at eleven, and it sits down again at five. I've got nine years of it."
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "And if I'm late?",
+       "to": 2
+      },
+      {
+       "text": "Why did you keep the card?",
+       "to": 3
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "who": "arvo_weather",
+       "text": "Give it to Halla. She'll want to stamp it. Between us, there's nothing on it that needs a stamp."
+      }
+     ],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "who": "arvo_weather",
+       "text": "Then you'll be wet, and I'll write it down."
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "arvo_weather",
+       "text": "Somebody would ask. I gave it three years. It's been two years and two months."
+      }
+     ],
+     "next": 1
+    }
+   ]
+  },
+  {
+   "id": "ferry_6",
+   "npc": "halla_post",
+   "at": "quest",
+   "src": "life/a-skerries.txt:59",
+   "item": "ferry:6",
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "halla_post",
+       "text": "The boat is sound. The rope is sound. The card is in order."
+      },
+      {
+       "who": "",
+       "text": "She stamps the card. Then she stamps an empty sheet of paper. Then she puts the stamp down, and moves it one centimetre to the left."
+      },
+      {
+       "who": "halla_post",
+       "text": "The first crossing is tomorrow morning. It is on the timetable from today. I had the line printed two years ago."
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "You printed it two years ago?",
+       "to": 2
+      },
+      {
+       "text": "Shall I take the shelf with me?",
+       "to": 3
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "who": "halla_post",
+       "text": "You go from any bus stop. The bus takes you to the jetty, and Brynja takes you from there. Hold on to the rail. She does not slow down."
+      }
+     ],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "who": "halla_post",
+       "text": "I printed it in pencil."
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "halla_post",
+       "text": "One bag at a time. They have waited for two years. They should not have to read it all in one evening."
+      }
+     ],
+     "next": 1
+    }
+   ]
+  },
+  {
+   "id": "bag_1",
+   "npc": "brynja_ferry",
+   "at": "quest",
+   "src": "life/a-skerries.txt:70",
+   "item": "bag:1",
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "brynja_ferry",
+       "text": "You're the post."
+      },
+      {
+       "who": "",
+       "text": "She looks at the bag, and at your shoes, and at the sky. She nods at the sky."
+      },
+      {
+       "who": "brynja_ferry",
+       "text": "Two years I've had a landing and no boat. A ferry-woman with no boat is a woman on a rock."
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "I'm sorry that it took so long.",
+       "to": 2
+      },
+      {
+       "text": "Ole says that there was a gull in it.",
+       "to": 3
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "who": "brynja_ferry",
+       "text": "There are three for today. They're from before. Sune, on the net rock. Gunnar and Aava are by the chapel. Do Sune first."
+      },
+      {
+       "who": "brynja_ferry",
+       "text": "He'll say that he wasn't waiting."
+      }
+     ],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "who": "brynja_ferry",
+       "text": "You weren't late. You weren't even born to it yet. Sit down before you fall in."
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "brynja_ferry",
+       "text": "There was an *egg* in it. I'm not going to ask."
+      }
+     ],
+     "next": 1
+    }
+   ]
+  },
+  {
+   "id": "bag_2",
+   "npc": "sune_nets",
+   "at": "quest",
+   "src": "life/a-skerries.txt:81",
+   "item": "bag:2",
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "sune_nets",
+       "text": "Hm. I wasn't waiting."
+      },
+      {
+       "who": "",
+       "text": "You give him the letter. He holds it away from him, and then further away, and then he gives it back."
+      },
+      {
+       "who": "sune_nets",
+       "text": "You read it. I've got my hands full."
+      },
+      {
+       "who": "",
+       "text": "There's nothing in his hands."
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "\"Dear Sune. The boy's walking.\"",
+       "to": 2
+      },
+      {
+       "text": "\"Come at Christmas. There's a bed.\"",
+       "to": 3
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "who": "",
+       "text": "He takes it back, after all. He puts it inside his hat, and the hat on his head."
+      },
+      {
+       "who": "sune_nets",
+       "text": "Tell your boat that I might want a seat. I'm not saying when."
+      }
+     ],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "who": "sune_nets",
+       "text": "Is he? …Hm. He'll be running by now. He'll be running all *over* the place."
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "sune_nets",
+       "text": "That's two Christmases. Hm. She'll have kept it made up. She's like that."
+      }
+     ],
+     "next": 1
+    }
+   ]
+  },
+  {
+   "id": "bag_3",
+   "npc": "gunnar_boards",
+   "at": "quest",
+   "src": "life/a-skerries.txt:93",
+   "item": "bag:3",
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "gunnar_boards",
+       "text": "Mind that board. Third one. It's been going to break since April."
+      },
+      {
+       "who": "",
+       "text": "It's a parcel for him, and it's heavy. He opens it with a chisel, along the edge, and folds the paper up."
+      },
+      {
+       "who": "gunnar_boards",
+       "text": "Screws."
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "You ordered screws two years ago?",
+       "to": 2
+      },
+      {
+       "text": "Is that good or bad?",
+       "to": 3
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "who": "",
+       "text": "He kneels down, and puts in one. He gets up, and stands on the third board. He stands on it again."
+      },
+      {
+       "who": "gunnar_boards",
+       "text": "That's that, then. I'll have to find something else to look at."
+      }
+     ],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "who": "gunnar_boards",
+       "text": "Brass. The iron ones rust. I ordered them for that board."
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "gunnar_boards",
+       "text": "Good. It's four hundred. I've been using wooden pegs, and language."
+      }
+     ],
+     "next": 1
+    }
+   ]
+  },
+  {
+   "id": "bag_4",
+   "npc": "aava_chapel",
+   "at": "quest",
+   "src": "life/a-skerries.txt:104",
+   "item": "bag:4",
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "aava_chapel",
+       "text": "Oh, stand still a moment. …There. Your steps have stopped, and you can hear the water under the floor."
+      },
+      {
+       "who": "",
+       "text": "The envelope has a black edge. She doesn't open it. She lays her hand flat on it."
+      },
+      {
+       "who": "aava_chapel",
+       "text": "It's from my aunt's house. I know what's in it. I rang for her that same week. I don't know how I knew. The wind was in the bell all night."
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "Would you like me to stay?",
+       "to": 2
+      },
+      {
+       "text": "I'm sorry it came so late.",
+       "to": 3
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "who": "aava_chapel",
+       "text": "Go back by the water. It's the same way, but it sounds better."
+      }
+     ],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "who": "aava_chapel",
+       "text": "You did. That was just the right length."
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "aava_chapel",
+       "text": "It came to be read, not to be news. I'll sit with it when the sun's on the bench."
+      }
+     ],
+     "next": 1
+    }
+   ]
+  },
+  {
+   "id": "bag_5",
+   "npc": "brynja_ferry",
+   "at": "quest",
+   "src": "life/a-skerries.txt:114",
+   "item": "bag:5",
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "brynja_ferry",
+       "text": "Well?"
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "He wasn't waiting.",
+       "to": 2
+      },
+      {
+       "text": "Gunnar's fixed the board.",
+       "to": 3
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "who": "brynja_ferry",
+       "text": "That's your crossing paid, for good. And there's something here that I've kept for whoever came first. I thought that it'd be somebody taller."
+      },
+      {
+       "who": "brynja_ferry",
+       "text": "Ilse's up in her lamp room, and won't ask you for help. Pia will ask you for everything. Odd will feed you. Go on."
+      }
+     ],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "who": "brynja_ferry",
+       "text": "No. He stood on that rock every evening for two years, not waiting."
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "brynja_ferry",
+       "text": "The *third* board? Now what's he going to talk about?"
+      }
+     ],
+     "next": 1
+    }
+   ]
+  },
+  {
+   "id": "lamp_1",
+   "npc": "ilse_keeper",
+   "at": "quest",
+   "src": "life/a-skerries.txt:124",
+   "item": "lamp:1",
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "ilse_keeper",
+       "text": "Close the door. Not for the cold, for the *light*. It gets on everything."
+      },
+      {
+       "who": "",
+       "text": "There's a cloth over the lamp. She takes one corner off, and puts it back again."
+      },
+      {
+       "who": "ilse_keeper",
+       "text": "It's been burning at half since the winter. Salt. It comes in with the wind and sits on the glass. One can't rub it. It would scratch."
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "What can one do?",
+       "to": 2
+      },
+      {
+       "text": "Do the ships mind?",
+       "to": 3
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "who": "ilse_keeper",
+       "text": "It isn't urgent. It's only every night."
+      }
+     ],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "who": "ilse_keeper",
+       "text": "Felt. Two pieces, quite soft, and never used for anything else. There's no sheep on a skerry. I've looked into it."
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "ilse_keeper",
+       "text": "The ships are very polite. They've only started to come closer, and lean."
+      }
+     ],
+     "next": 1
+    }
+   ]
+  },
+  {
+   "id": "lamp_2",
+   "npc": "ilse_keeper",
+   "at": "quest",
+   "src": "life/a-skerries.txt:134",
+   "item": "lamp:2",
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "",
+       "text": "She puts the felt against her cheek, and shuts her eyes. Then she gives one piece to you."
+      },
+      {
+       "who": "ilse_keeper",
+       "text": "From the middle, and outwards. Breathe on it. *Not* like that. As if you were telling it something."
+      },
+      {
+       "who": "",
+       "text": "It takes an hour. When you're done, you can see yourself in it eleven times."
+      },
+      {
+       "who": "ilse_keeper",
+       "text": "That's better. That's really very… One can see right through to the weather."
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "Is it ready to light?",
+       "to": 2
+      },
+      {
+       "text": "Eleven of me is a lot.",
+       "to": 3
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "who": "ilse_keeper",
+       "text": "Would you fetch her? Tell her that the glass is clean. She'll know what I'm saying."
+      }
+     ],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "who": "ilse_keeper",
+       "text": "I don't light it. Tuva does. We're not speaking. It's nothing serious. We work at different ends of the night."
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "ilse_keeper",
+       "text": "I've had eleven of *me* since March. One stops saying good morning."
+      }
+     ],
+     "next": 1
+    }
+   ]
+  },
+  {
+   "id": "lamp_3",
+   "npc": "tuva_lamps",
+   "at": "quest",
+   "src": "life/a-skerries.txt:145",
+   "item": "lamp:3",
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "tuva_lamps",
+       "text": "She *what*? She said that? In words?"
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "She said that the glass is clean.",
+       "to": 2
+      },
+      {
+       "text": "She said that you'd know.",
+       "to": 3
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "who": "tuva_lamps",
+       "text": "I do nineteen lamps, and I *run*, and I've never dropped a match. And up there I have to take my shoes off!"
+      },
+      {
+       "who": "",
+       "text": "She's already on her way. She turns round."
+      },
+      {
+       "who": "tuva_lamps",
+       "text": "Tell her I'll come at dusk. And tell her that I'll wash my hands. Don't tell her that I'm smiling."
+      }
+     ],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "who": "tuva_lamps",
+       "text": "Ha! That's \"sorry\". That's the biggest sorry there's been out here since the herring."
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "tuva_lamps",
+       "text": "I left a thumb on it. One thumb! In February! She's got it in the log. \"Thumb.\""
+      }
+     ],
+     "next": 1
+    }
+   ]
+  },
+  {
+   "id": "lamp_4",
+   "npc": "ilse_keeper",
+   "at": "quest",
+   "src": "life/a-skerries.txt:155",
+   "item": "lamp:4",
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "ilse_keeper",
+       "text": "She's going to wash her hands? She said so herself?"
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "She's not smiling.",
+       "to": 2
+      },
+      {
+       "text": "And she's taking off her shoes.",
+       "to": 3
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "who": "",
+       "text": "She has put two cups on the window sill. One of them has no handle. That's the one that she has put on her own side."
+      },
+      {
+       "who": "ilse_keeper",
+       "text": "This was a spare. I'd like you to have it. It's no use having two lights in one place. One of them's always only being polite."
+      }
+     ],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "who": "ilse_keeper",
+       "text": "No. …No, I don't suppose that she would be. I'm not, either."
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "ilse_keeper",
+       "text": "She needn't. I've scrubbed the stairs. I hadn't anything else to do between three and four."
+      }
+     ],
+     "next": 1
+    }
+   ]
+  },
+  {
+   "id": "bell_1",
+   "npc": "aava_chapel",
+   "at": "quest",
+   "src": "life/a-skerries.txt:165",
+   "item": "bell:1",
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "aava_chapel",
+       "text": "You didn't hear it. That's what I wanted to ask you about. It's ten o'clock, and you didn't hear it."
+      },
+      {
+       "who": "",
+       "text": "You listen. There's the water, and a bird that wants something."
+      },
+      {
+       "who": "aava_chapel",
+       "text": "The rope's gone. It was as old as the bell. I've been striking it with a spoon, but that's only for people who know."
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "I could bring a rope.",
+       "to": 2
+      },
+      {
+       "text": "Who listens for it?",
+       "to": 3
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "who": "aava_chapel",
+       "text": "It doesn't have to be a loud rope."
+      }
+     ],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "who": "aava_chapel",
+       "text": "Would you? Two, if you can. It's higher than one thinks, and I'd like to stand on the floor."
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "aava_chapel",
+       "text": "Sune puts his kettle on by it. He's been having his tea at all hours. He hasn't complained. He's just been a little early to everything."
+      }
+     ],
+     "next": 1
+    }
+   ]
+  },
+  {
+   "id": "bell_2",
+   "npc": "gunnar_boards",
+   "at": "quest",
+   "src": "life/a-skerries.txt:175",
+   "item": "bell:2",
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "gunnar_boards",
+       "text": "She's sent you about the beam."
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "She only said rope.",
+       "to": 2
+      },
+      {
+       "text": "What beam?",
+       "to": 3
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "who": "",
+       "text": "He has drawn it, on the back of a plank. The drawing's the right size. It's the plank."
+      },
+      {
+       "who": "gunnar_boards",
+       "text": "Four planks. I'll lay them together and peg them. Then it's not four planks, it's a beam."
+      },
+      {
+       "who": "gunnar_boards",
+       "text": "Don't tell her about the cake."
+      }
+     ],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "who": "gunnar_boards",
+       "text": "She would. Rope's no good on that beam. I put my knife in it. It went in like cake."
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "gunnar_boards",
+       "text": "The one that the bell hangs on. It's four hundred kilos, over her head, on *cake*."
+      }
+     ],
+     "next": 1
+    }
+   ]
+  },
+  {
+   "id": "bell_3",
+   "npc": "gunnar_boards",
+   "at": "quest",
+   "src": "life/a-skerries.txt:185",
+   "item": "bell:3",
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "",
+       "text": "He lays the planks on each other, and turns two of them round. He looks at the ends. He turns one back."
+      },
+      {
+       "who": "gunnar_boards",
+       "text": "The rings have to look away from each other. They all want to bend. So you let them want it in different directions."
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "Does that work with people?",
+       "to": 2
+      },
+      {
+       "text": "I'd have just nailed them.",
+       "to": 3
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "who": "",
+       "text": "You carry it up between you. He goes backwards. He doesn't look round once."
+      },
+      {
+       "who": "gunnar_boards",
+       "text": "Fits. …Go and tell her that she can pull."
+      }
+     ],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "who": "gunnar_boards",
+       "text": "On a rock this size, it's the only thing that does."
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "gunnar_boards",
+       "text": "Most would."
+      }
+     ],
+     "next": 1
+    }
+   ]
+  },
+  {
+   "id": "bell_4",
+   "npc": "aava_chapel",
+   "at": "quest",
+   "src": "life/a-skerries.txt:195",
+   "item": "bell:4",
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "aava_chapel",
+       "text": "He says that I can pull. He didn't say why I couldn't."
+      },
+      {
+       "who": "",
+       "text": "She gives you the end of the rope. It's *your* rope. She has sewn a bit of blue cloth round it, where the hands go."
+      },
+      {
+       "who": "aava_chapel",
+       "text": "Don't pull it down. Let it go up. It does the ringing. We just remind it."
+      },
+      {
+       "cue": {
+        "c": "sound",
+        "id": "bell"
+       }
+      },
+      {
+       "who": "",
+       "text": "It goes out over the water, all the way, and it takes its time about coming back."
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "Was that right?",
+       "to": 2
+      },
+      {
+       "text": "I felt that in my feet.",
+       "to": 3
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "who": "aava_chapel",
+       "text": "I want to give you something that nobody else has asked for. It isn't worth anything. It only rings."
+      }
+     ],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "who": "aava_chapel",
+       "text": "Somebody's just put a kettle on."
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "aava_chapel",
+       "text": "That's where I hear it, too."
+      }
+     ],
+     "next": 1
+    }
+   ]
+  },
+  {
+   "id": "smoke_1",
+   "npc": "odd_smoke",
+   "at": "quest",
+   "src": "life/a-skerries.txt:208",
+   "item": "smoke:1",
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "odd_smoke",
+       "text": "IN! Come in! Sit! Not there, that's a fish! Have you eaten? You haven't eaten!"
+      },
+      {
+       "who": "",
+       "text": "Something is put into your hand. It's hot, and it's gone before you know what it was."
+      },
+      {
+       "who": "odd_smoke",
+       "text": "GOOD? Good! That's the last one! That's the *last* one, and I'll tell you why, I've no juniper! Not a twig! What's a fire without juniper? It's a FIRE!"
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "What does juniper do?",
+       "to": 2
+      },
+      {
+       "text": "Doesn't it grow here?",
+       "to": 3
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "who": "odd_smoke",
+       "text": "Four good bunches, and two bags of salt. The salt's for the fish. The juniper's for the SOUL!"
+      }
+     ],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "who": "odd_smoke",
+       "text": "What does it DO? It's like a song with the words in! You can have it without! You can have a WEDDING without!"
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "odd_smoke",
+       "text": "It did! I was very keen, when I was young!"
+      }
+     ],
+     "next": 1
+    }
+   ]
+  },
+  {
+   "id": "smoke_2",
+   "npc": "odd_smoke",
+   "at": "quest",
+   "src": "life/a-skerries.txt:218",
+   "item": "smoke:2",
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "odd_smoke",
+       "text": "Smell that! SMELL it! No, not so close, that's your eyebrows!"
+      },
+      {
+       "who": "",
+       "text": "He hangs the fish up in rows, like washing. Then he closes the door very gently, as if they were children."
+      },
+      {
+       "who": "odd_smoke",
+       "text": "Now we do nothing. That's the hard part! Everybody can make a fire. It takes a big man to sit down and let it be small!"
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "How long do we do nothing?",
+       "to": 2
+      },
+      {
+       "text": "Can I look?",
+       "to": 3
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "who": "",
+       "text": "He cries a little. It's the smoke, he says. He's standing upwind."
+      },
+      {
+       "who": "odd_smoke",
+       "text": "These are yours! And these! And take one to Brynja, she won't say thank you, she'll say \"hm\"! That's a big hm, from her!"
+      }
+     ],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "who": "odd_smoke",
+       "text": "Till it's gold! If you look, it takes longer! I've proved it! I always look!"
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "odd_smoke",
+       "text": "NO! …All right. Quick! …Ohh. Look at that one."
+      }
+     ],
+     "next": 1
+    }
+   ]
+  },
+  {
+   "id": "school_1",
+   "npc": "pia_school",
+   "at": "quest",
+   "src": "life/a-skerries.txt:230",
+   "item": "school:1",
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "pia_school",
+       "text": "A visitor! Sit down, everybody. Hands down, Nils. Now: who can tell our visitor how many stars there are?"
+      },
+      {
+       "who": "",
+       "text": "There are five of them. The smallest says that it's nine. Nobody laughs. It was cloudy."
+      },
+      {
+       "who": "pia_school",
+       "text": "Nine is what you've *seen*. That's a good answer. That's how one starts. And how could we find out if there are more?"
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "Stay up late?",
+       "to": 2
+      },
+      {
+       "text": "Draw them?",
+       "to": 3
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "who": "pia_school",
+       "text": "Six sheets, and a pot of paint, any light colour. And then we shall need somewhere dark. I've got an idea about that, but it's got a door that shuts."
+      }
+     ],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "who": "pia_school",
+       "text": "Stay up late! Write that down, Nils. No, don't write that down. Your mother reads your book."
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "pia_school",
+       "text": "Draw them! And what do we need for that? Paper! And have we got paper? We've got the backs of the *arithmetic*."
+      }
+     ],
+     "next": 1
+    }
+   ]
+  },
+  {
+   "id": "school_2",
+   "npc": "pia_school",
+   "at": "quest",
+   "src": "life/a-skerries.txt:240",
+   "item": "school:2",
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "pia_school",
+       "text": "Six! One each, and one for me! And who can tell me what colour a star is? …White, says Elin. Yellow, says Nils. Red, says Olle, who's teasing."
+      },
+      {
+       "who": "pia_school",
+       "text": "And Olle's right. Some are red. Those are the *cooler* ones. Close your mouth, Olle, it happens to all of us."
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "What about the dark?",
+       "to": 2
+      },
+      {
+       "text": "What about their mothers?",
+       "to": 3
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "who": "pia_school",
+       "text": "Would you ask her? If *I* ask, I'll begin with \"who can tell me\", and then she'll shut the door."
+      }
+     ],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "who": "pia_school",
+       "text": "Yes. There's one roof that's high enough. It's Ilse's. She's a wonderful person. She's never had five children in her."
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "pia_school",
+       "text": "They've signed. I said it was geography."
+      }
+     ],
+     "next": 1
+    }
+   ]
+  },
+  {
+   "id": "school_3",
+   "npc": "ilse_keeper",
+   "at": "quest",
+   "src": "life/a-skerries.txt:249",
+   "item": "school:3",
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "ilse_keeper",
+       "text": "Five. *Children*. In the lamp room."
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "On the roof. For the stars.",
+       "to": 2
+      },
+      {
+       "text": "They've got paper and one pot of paint.",
+       "to": 3
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "who": "",
+       "text": "She looks at the glass for a long time. All eleven of her look back."
+      },
+      {
+       "who": "ilse_keeper",
+       "text": "When I was seven, my father let me turn the lamp off. For one minute. I've never told anybody. There were so many that I sat down."
+      },
+      {
+       "who": "ilse_keeper",
+       "text": "At ten. For one minute. They're to hold on to each other. And nobody's to breathe on anything."
+      }
+     ],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "who": "ilse_keeper",
+       "text": "On the roof. Above the lamp room. With their feet."
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "ilse_keeper",
+       "text": "*Paint*."
+      }
+     ],
+     "next": 1
+    }
+   ]
+  },
+  {
+   "id": "school_4",
+   "npc": "pia_school",
+   "at": "quest",
+   "src": "life/a-skerries.txt:259",
+   "item": "school:4",
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "pia_school",
+       "text": "And who can tell our visitor what happened on Ilse's roof?"
+      },
+      {
+       "who": "",
+       "text": "They all can. They all do. It takes some time before there's a word in it."
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "How many were there?",
+       "to": 2
+      },
+      {
+       "text": "What did Ilse say?",
+       "to": 3
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "who": "pia_school",
+       "text": "They've made one for you. You can see whose hand was where. That's not a cloud, that's Olle."
+      }
+     ],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "who": "pia_school",
+       "text": "Nils stopped at four hundred. Then he said that he didn't want to count any more, he just wanted to look. I've been a teacher for eleven years, waiting for that."
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "pia_school",
+       "text": "She said, \"That one's a planet, actually.\" And then she said it all again, for an hour, with her arms. She's coming on Thursdays."
+      }
+     ],
+     "next": 1
+    }
+   ]
+  },
+  {
+   "id": "learn_tide_1",
+   "npc": "brynja_ferry",
+   "at": "lesson",
+   "src": "life/a-skerries.txt:269",
+   "item": "tide:1",
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "brynja_ferry",
+       "text": "See that weed? This morning, it was under water. You'd have rowed over it."
+      },
+      {
+       "cue": {
+        "c": "show",
+        "what": "tideglobe"
+       }
+      },
+      {
+       "who": "brynja_ferry",
+       "text": "That's the moon, pulling. The sea's got a lump on the side where the moon is. And there's another one, on the far side. The world turns round underneath."
+      },
+      {
+       "who": "brynja_ferry",
+       "text": "So how many times a day do I get high water?"
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "Twice.",
+       "to": 2
+      },
+      {
+       "text": "Once, when the moon's up.",
+       "to": 3
+      },
+      {
+       "text": "Whenever you like.",
+       "to": 4
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "who": "brynja_ferry",
+       "text": "And it's fifty minutes later every day, because the moon's moved on a bit. You can't be on time out here. You can only be *right*."
+      },
+      {
+       "who": "brynja_ferry",
+       "text": "When it goes out, it leaves things. Nobody's written down what. I have. Here, copy that."
+      }
+     ],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "who": "brynja_ferry",
+       "text": "Twice. Two lumps, one turn. People forget the one at the back."
+      },
+      {
+       "do": {
+        "k": "right"
+       }
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "brynja_ferry",
+       "text": "That's what everybody says. There's a lump on the far side, too. So it's twice."
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "brynja_ferry",
+       "text": "I wish. Twice. There's one lump under the moon, and one at the back."
+      }
+     ],
+     "next": 1
+    }
+   ]
+  },
+  {
+   "id": "learn_tide_2",
+   "npc": "brynja_ferry",
+   "at": "lesson",
+   "src": "life/a-skerries.txt:284",
+   "item": "tide:2",
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "brynja_ferry",
+       "text": "There's one way in here that doesn't have a rock in it. It's as wide as this boat, and a bit. How do I find it in the dark?"
+      },
+      {
+       "cue": {
+        "c": "show",
+        "what": "leadmarks"
+       }
+      },
+      {
+       "who": "brynja_ferry",
+       "text": "Two lights. The one in front's low, and the one at the back's high. If I see one on the left and one on the right, I'm wrong."
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "You steer until one's on top of the other.",
+       "to": 2
+      },
+      {
+       "text": "You steer between them.",
+       "to": 3
+      },
+      {
+       "text": "You steer for the brighter one.",
+       "to": 4
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "who": "brynja_ferry",
+       "text": "If the top one slides left, you go left. My mother said it's the same with people. Look for two things that agree."
+      },
+      {
+       "who": "brynja_ferry",
+       "text": "You can make one that tells you the water. It only needs one hand. It goes round with the moon, not with the sun."
+      }
+     ],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "who": "brynja_ferry",
+       "text": "And then I keep them there. That's all of it. Two lamps, and a child could come in."
+      },
+      {
+       "do": {
+        "k": "right"
+       }
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "brynja_ferry",
+       "text": "Then you'd be on the Sow. That's a rock. No: one on *top* of the other. Then you're on the line."
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "brynja_ferry",
+       "text": "You'd hit it. You want them one on top of the other. Then you're on the line, and the line's got no rocks."
+      }
+     ],
+     "next": 1
+    }
+   ]
+  },
+  {
+   "id": "learn_light_1",
+   "npc": "ilse_keeper",
+   "at": "lesson",
+   "src": "life/a-skerries.txt:299",
+   "item": "light:1",
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "ilse_keeper",
+       "text": "One lamp. It isn't a large one. One could read by it. And yet it's seen from thirty kilometres. You might ask me how."
+      },
+      {
+       "cue": {
+        "c": "show",
+        "what": "lens"
+       }
+      },
+      {
+       "who": "ilse_keeper",
+       "text": "A lamp shines in all directions. It lights up the ceiling, and my shoes. That's wasted. So one bends it, until it all goes *out*."
+      },
+      {
+       "who": "ilse_keeper",
+       "text": "A thick round glass would do it. But for this room it would weigh as much as a house. In 1822 a Frenchman, Fresnel, left most of it out. Which part?"
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "The inside. It's only the surface that bends the light.",
+       "to": 2
+      },
+      {
+       "text": "The edges.",
+       "to": 3
+      },
+      {
+       "text": "The French part.",
+       "to": 4
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "who": "ilse_keeper",
+       "text": "So he cut it into rings, like stairs, and threw the middle away. It's the most beautiful thing that anybody ever made by leaving something out."
+      },
+      {
+       "who": "ilse_keeper",
+       "text": "You could make a lantern. A small one. Do keep your thumbs off it."
+      }
+     ],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "who": "ilse_keeper",
+       "text": "Precisely. It bends where it goes in, and where it goes out. What's between is only heavy."
+      },
+      {
+       "do": {
+        "k": "right"
+       }
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "ilse_keeper",
+       "text": "The edges do the most work. No, it's the inside. The light only bends at the surface. The rest is only heavy."
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "ilse_keeper",
+       "text": "He'd have been hurt. No, it's the inside. Light only bends at the surface. The middle of a lens is only heavy."
+      }
+     ],
+     "next": 1
+    }
+   ]
+  },
+  {
+   "id": "learn_light_2",
+   "npc": "ilse_keeper",
+   "at": "lesson",
+   "src": "life/a-skerries.txt:314",
+   "item": "light:2",
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "ilse_keeper",
+       "text": "There are four lighthouses that one can see from the sea out there. In the dark, they're all the same: a light. How does a ship know which is which?"
+      },
+      {
+       "cue": {
+        "c": "show",
+        "what": "flashes"
+       }
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "Each one blinks in its own way.",
+       "to": 2
+      },
+      {
+       "text": "They're different colours.",
+       "to": 3
+      },
+      {
+       "text": "They ask.",
+       "to": 4
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "who": "ilse_keeper",
+       "text": "People think that it's the light which tells them. It's the *dark*. Anybody can be bright. One is recognised by one's pauses."
+      },
+      {
+       "who": "",
+       "text": "She says nothing for nine seconds. You count."
+      },
+      {
+       "who": "ilse_keeper",
+       "text": "You see."
+      },
+      {
+       "who": "ilse_keeper",
+       "text": "If you put a ring of glass round a candle, the moths and the fireflies come from the whole canal. I don't do it here. It would confuse the shipping."
+      }
+     ],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "who": "ilse_keeper",
+       "text": "Each has its own rhythm, and it's printed in a book. Mine is two short, and nine seconds of nothing."
+      },
+      {
+       "do": {
+        "k": "right"
+       }
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "ilse_keeper",
+       "text": "A few are. But red doesn't carry as far. No, it's the rhythm. Each has its own. Mine is two short, and nine seconds of nothing."
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "ilse_keeper",
+       "text": "One did, once, with a horn. No. Each has its own rhythm, and it's printed in a book. Mine is two short, and nine seconds of nothing."
+      }
+     ],
+     "next": 1
+    }
+   ]
+  },
+  {
+   "id": "learn_stars_1",
+   "npc": "pia_school",
+   "at": "lesson",
+   "src": "life/a-skerries.txt:330",
+   "item": "stars:1",
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "pia_school",
+       "text": "Now, who can find north without a compass? Not you, Nils, you had it last week."
+      },
+      {
+       "cue": {
+        "c": "show",
+        "what": "plough"
+       }
+      },
+      {
+       "who": "pia_school",
+       "text": "Here's the Plough. Seven stars. It turns round all night, and it's upside down by the morning. But these two at the end always point at the same one."
+      },
+      {
+       "who": "pia_school",
+       "text": "That's the Pole Star. It isn't very bright. Everybody's disappointed. So what's so special about it?"
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "It stays where it is.",
+       "to": 2
+      },
+      {
+       "text": "It's the brightest one.",
+       "to": 3
+      },
+      {
+       "text": "It's the nearest one.",
+       "to": 4
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "who": "pia_school",
+       "text": "And the higher it stands, the further north you are. At the Pole, it's right over your hat. At the equator, it's lying on the sea. A sailor could read that like a house number."
+      },
+      {
+       "who": "pia_school",
+       "text": "You can draw your own. Start with those seven. They're the ones who'll show you the rest."
+      }
+     ],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "who": "pia_school",
+       "text": "It stays! Everything else goes round it, once a day. Really it's *we* who turn, and it's straight above the end of the axle."
+      },
+      {
+       "do": {
+        "k": "right"
+       }
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "pia_school",
+       "text": "That's what I was told at school! It's about the fiftieth. No: it *stays*. All the others go round it, because it's straight above the North Pole."
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "pia_school",
+       "text": "It's ever so far away. No: it *stays*. All the others go round it, because it's straight above the North Pole."
+      }
+     ],
+     "next": 1
+    }
+   ]
+  },
+  {
+   "id": "learn_stars_2",
+   "npc": "pia_school",
+   "at": "lesson",
+   "src": "life/a-skerries.txt:345",
+   "item": "stars:2",
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "pia_school",
+       "text": "I'm going to clap, and Olle's going to stand at the far end of the beach. Who can tell me what he'll see?"
+      },
+      {
+       "who": "",
+       "text": "She claps. Olle waves. The sound gets there after her hands do."
+      },
+      {
+       "who": "pia_school",
+       "text": "He saw it first, and *then* he heard it. Light's quick. But it isn't there at once! From the moon, it takes about a second. From the sun, eight minutes."
+      },
+      {
+       "cue": {
+        "c": "show",
+        "what": "lightway"
+       }
+      },
+      {
+       "who": "pia_school",
+       "text": "And from the Pole Star, it's more than four hundred years. So if I look at it tonight, what do I see?"
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "What it looked like more than four hundred years ago.",
+       "to": 2
+      },
+      {
+       "text": "A star that isn't there any more.",
+       "to": 3
+      },
+      {
+       "text": "The Pole Star.",
+       "to": 4
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "who": "pia_school",
+       "text": "So a sky's not a picture. It's a lot of letters that all came on the same night, and were posted in different centuries."
+      },
+      {
+       "who": "pia_school",
+       "text": "You'd like that one, I thought. Here's how you make one that turns. Then you'll know who's up before you go out."
+      }
+     ],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "who": "pia_school",
+       "text": "Yes! There weren't any lighthouses out here when that light set off. It's old post. It's just been delivered."
+      },
+      {
+       "do": {
+        "k": "right"
+       }
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "pia_school",
+       "text": "It's almost certainly still there. Stars live for *ages*. But what we see is old: it set off more than four hundred years ago."
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "pia_school",
+       "text": "Nils says that, too. Yes, but *when*? It set off more than four hundred years ago. We see it as it was."
+      }
+     ],
+     "next": 1
     }
    ]
   },
@@ -12553,7 +14704,7 @@
    "text": [
     "And in the morning there is mail."
    ],
-   "src": "life/0-life.txt:80"
+   "src": "life/0-life.txt:89"
   }
  ],
  "life": {
@@ -15219,6 +17370,173 @@
     "about": "Two hundred and thirty strings, pulling as hard as three elephants weigh. It stands there as if nothing were the matter.",
     "place": "floor",
     "cosy": 12
+   },
+   {
+    "id": "tide_table",
+    "name": "Tide table",
+    "icon": "📋",
+    "kind": "gear",
+    "about": "High water, low water, and in the last column what Brynja thinks of it.",
+    "from": {
+     "paper": 2,
+     "ink": 1
+    },
+    "group": "gear",
+    "need": [
+     "tide",
+     1
+    ],
+    "gear": {
+     "text": "You know when the water goes out: three more finds every day.",
+     "perks": {
+      "finds": 3
+     }
+    }
+   },
+   {
+    "id": "tide_clock",
+    "name": "Tide clock",
+    "icon": "🕰️",
+    "kind": "thing",
+    "about": "It has only one hand. It goes round with the moon, and is fifty minutes late every day, on purpose.",
+    "from": {
+     "plank": 1,
+     "cog": 1,
+     "paint": 1
+    },
+    "place": "wall",
+    "group": "home",
+    "cosy": 4,
+    "price": 74,
+    "need": [
+     "tide",
+     2
+    ]
+   },
+   {
+    "id": "storm_lantern",
+    "name": "Storm lantern",
+    "icon": "🏮",
+    "kind": "thing",
+    "about": "One small flame, and a glass that sends it all the same way. Thumbs off.",
+    "from": {
+     "jar": 1,
+     "wire": 2,
+     "sea_glass": 2
+    },
+    "place": "shelf",
+    "group": "home",
+    "cosy": 4,
+    "price": 52,
+    "need": [
+     "light",
+     1
+    ]
+   },
+   {
+    "id": "lens_ring",
+    "name": "Ring of glass",
+    "icon": "🔆",
+    "kind": "gear",
+    "about": "Stairs of glass, round a candle. It weighs nearly nothing, because most of it isn't there.",
+    "from": {
+     "sea_glass": 4,
+     "wire": 1,
+     "candle": 1
+    },
+    "group": "gear",
+    "need": [
+     "light",
+     2
+    ],
+    "gear": {
+     "text": "The fireflies come from the whole canal: more of them, every night.",
+     "perks": {
+      "flies": 5
+     }
+    }
+   },
+   {
+    "id": "star_map",
+    "name": "Star chart",
+    "icon": "🌌",
+    "kind": "gift",
+    "about": "It begins with seven. They show you the rest.",
+    "from": {
+     "paper": 1,
+     "paint": 1
+    },
+    "place": "wall",
+    "group": "home",
+    "cosy": 4,
+    "price": 46,
+    "need": [
+     "stars",
+     1
+    ]
+   },
+   {
+    "id": "planisphere",
+    "name": "A sky that turns",
+    "icon": "💫",
+    "kind": "gear",
+    "about": "Two rounds of card and a pin. Turn it to tonight, and you know who is up.",
+    "from": {
+     "paper": 2,
+     "paint": 1,
+     "wire": 1
+    },
+    "group": "gear",
+    "need": [
+     "stars",
+     2
+    ],
+    "gear": {
+     "text": "After supper you go out and look, all of you. Suppers count for more.",
+     "perks": {
+      "supper": 15
+     }
+    }
+   },
+   {
+    "id": "souwester",
+    "name": "Brynja's old sou'wester",
+    "icon": "🎩",
+    "kind": "gear",
+    "about": "It is too big for you. It was too big for her, too.",
+    "gear": {
+     "text": "Everybody on the water knows that hat: a chat counts for more.",
+     "perks": {
+      "talk": 4
+     }
+    }
+   },
+   {
+    "id": "spare_lens",
+    "name": "Ilse's spare lens",
+    "icon": "🔍",
+    "kind": "thing",
+    "about": "It makes a small, very straight patch of sun, and moves it across your wall.",
+    "place": "shelf",
+    "cosy": 5
+   },
+   {
+    "id": "hand_bell",
+    "name": "Hand bell from the chapel",
+    "icon": "🔔",
+    "kind": "thing",
+    "about": "It isn't worth anything. It only rings.",
+    "place": "shelf",
+    "cosy": 5
+   },
+   {
+    "id": "star_picture",
+    "name": "The sky, by five people",
+    "icon": "🖼️",
+    "kind": "thing",
+    "about": "You can see whose hand was where. That's not a cloud, that's Olle.",
+    "place": "wall",
+    "cosy": 6
    }
   ],
   "dishes": [
@@ -15475,6 +17793,13 @@
     "perks": {
      "pay": 0.1
     }
+   },
+   {
+    "id": "ferry_line",
+    "name": "The ferry to the Skerries",
+    "icon": "⛴️",
+    "about": "Post for eight people and a school.",
+    "text": "Brynja sails again. From every bus stop."
    }
   ],
   "sunk": [],
@@ -17571,6 +19896,72 @@
        ]
       }
      ]
+    },
+    {
+     "id": "tide",
+     "name": "The tide",
+     "icon": "🌊",
+     "teacher": "brynja_ferry",
+     "how": "Make things for the water with Brynja.",
+     "levels": [
+      {
+       "gives": "When the water goes out, and what it leaves: a tide table to make",
+       "practice": 0,
+       "hearts": 0,
+       "lesson": "learn_tide_1"
+      },
+      {
+       "gives": "The way in between the rocks, and a clock for the tide",
+       "practice": 30,
+       "hearts": 1,
+       "lesson": "learn_tide_2",
+       "perks": {
+        "finds": 2
+       }
+      }
+     ]
+    },
+    {
+     "id": "light",
+     "name": "Lamps and lenses",
+     "icon": "🔦",
+     "teacher": "ilse_keeper",
+     "how": "Make lanterns, and keep your thumbs off the glass.",
+     "levels": [
+      {
+       "gives": "How a small lamp shines a long way: a storm lantern to make",
+       "practice": 0,
+       "hearts": 0,
+       "lesson": "learn_light_1"
+      },
+      {
+       "gives": "What a light says by going out, and a ring of glass for the fireflies",
+       "practice": 30,
+       "hearts": 1,
+       "lesson": "learn_light_2"
+      }
+     ]
+    },
+    {
+     "id": "stars",
+     "name": "The stars",
+     "icon": "⭐",
+     "teacher": "pia_school",
+     "how": "Draw the sky with Pia, and make things that turn like it.",
+     "levels": [
+      {
+       "gives": "How to find north by night, and a star chart to make",
+       "practice": 0,
+       "hearts": 0,
+       "lesson": "learn_stars_1"
+      },
+      {
+       "gives": "How old the light is, and a sky that you can turn",
+       "practice": 30,
+       "hearts": 1,
+       "lesson": "learn_stars_2"
+      }
+     ]
     }
    ],
    "fish": [
@@ -18856,6 +21247,36 @@
      "id": "paper",
      "npc": "marta_post",
      "price": 5
+    },
+    {
+     "id": "salt",
+     "npc": "odd_smoke",
+     "price": 4
+    },
+    {
+     "id": "rope",
+     "npc": "brynja_ferry",
+     "price": 17
+    },
+    {
+     "id": "plank",
+     "npc": "gunnar_boards",
+     "price": 8
+    },
+    {
+     "id": "twine",
+     "npc": "sune_nets",
+     "price": 5
+    },
+    {
+     "id": "candle",
+     "npc": "tuva_lamps",
+     "price": 10
+    },
+    {
+     "id": "paper",
+     "npc": "pia_school",
+     "price": 5
     }
    ],
    "folk": {
@@ -19332,6 +21753,114 @@
      ],
      "birthday": 27,
      "far": "Chinatown"
+    },
+    "brynja_ferry": {
+     "likes": [
+      "rope",
+      "coffee",
+      "rye_loaf"
+     ],
+     "loves": [
+      "tar",
+      "mittens",
+      "fish_soup"
+     ],
+     "birthday": 7,
+     "far": "the Skerries"
+    },
+    "sune_nets": {
+     "likes": [
+      "twine",
+      "herring",
+      "black_tea"
+     ],
+     "loves": [
+      "net_bag",
+      "honey_cake"
+     ],
+     "birthday": 36,
+     "far": "the Skerries"
+    },
+    "ilse_keeper": {
+     "likes": [
+      "felt",
+      "lavender_tea",
+      "candle"
+     ],
+     "loves": [
+      "lavender",
+      "glass_bell",
+      "oolong"
+     ],
+     "birthday": 37,
+     "far": "the Skerries"
+    },
+    "aava_chapel": {
+     "likes": [
+      "flower",
+      "mint_tea",
+      "candle"
+     ],
+     "loves": [
+      "wind_chime",
+      "sweet_peas"
+     ],
+     "birthday": 38,
+     "far": "the Skerries"
+    },
+    "odd_smoke": {
+     "likes": [
+      "juniper",
+      "salt",
+      "cod"
+     ],
+     "loves": [
+      "potato_bread",
+      "strawberry_jam",
+      "salmon"
+     ],
+     "birthday": 39,
+     "far": "the Skerries"
+    },
+    "pia_school": {
+     "likes": [
+      "paper",
+      "apple",
+      "ink"
+     ],
+     "loves": [
+      "kite",
+      "postcard",
+      "sea_picture"
+     ],
+     "birthday": 40,
+     "far": "the Skerries"
+    },
+    "gunnar_boards": {
+     "likes": [
+      "plank",
+      "coffee",
+      "rye_loaf"
+     ],
+     "loves": [
+      "toy_boat",
+      "fish_pie"
+     ],
+     "birthday": 41,
+     "far": "the Skerries"
+    },
+    "tuva_lamps": {
+     "likes": [
+      "candle",
+      "rolls",
+      "radish"
+     ],
+     "loves": [
+      "paper_lantern",
+      "berry_tart"
+     ],
+     "birthday": 42,
+     "far": "the Skerries"
     }
    },
    "events": [
@@ -20175,6 +22704,86 @@
      "item": "flower",
      "n": 4,
      "text": "They won't last till evening. That's rather the point of them."
+    },
+    {
+     "id": "brynja_tar",
+     "npc": "brynja_ferry",
+     "item": "tar",
+     "n": 2,
+     "level": [
+      "boats",
+      1
+     ],
+     "text": "She's opening at the seams again. The boat."
+    },
+    {
+     "id": "sune_twine",
+     "npc": "sune_nets",
+     "item": "twine",
+     "n": 3,
+     "level": [
+      "make",
+      1
+     ],
+     "text": "Hm. I've not run out. I'm nearly not run out."
+    },
+    {
+     "id": "ilse_tea",
+     "npc": "ilse_keeper",
+     "item": "lavender_tea",
+     "n": 1,
+     "level": [
+      "brew",
+      3
+     ],
+     "text": "To sleep. By day. One has to do it some time."
+    },
+    {
+     "id": "aava_flower",
+     "npc": "aava_chapel",
+     "item": "flower",
+     "n": 3,
+     "text": "For the sill. Nothing grows here but lichen, and it doesn't like to be picked."
+    },
+    {
+     "id": "odd_jam",
+     "npc": "odd_smoke",
+     "item": "strawberry_jam",
+     "n": 1,
+     "level": [
+      "garden",
+      1
+     ],
+     "text": "With HERRING! Don't look at me like that! TRY it!"
+    },
+    {
+     "id": "pia_shell",
+     "npc": "pia_school",
+     "item": "shell",
+     "n": 5,
+     "text": "One each. They have to be different, and they have to be the *same*. It's for sums."
+    },
+    {
+     "id": "gunnar_plank",
+     "npc": "gunnar_boards",
+     "item": "plank",
+     "n": 3,
+     "level": [
+      "make",
+      1
+     ],
+     "text": "Board two hundred and six. It's thinking about it."
+    },
+    {
+     "id": "tuva_candle",
+     "npc": "tuva_lamps",
+     "item": "candle",
+     "n": 2,
+     "level": [
+      "make",
+      1
+     ],
+     "text": "For when the wind takes number eleven. It's *always* eleven!"
     }
    ],
    "mail": [
@@ -20934,6 +23543,54 @@
      ]
     },
     {
+     "id": "skerries",
+     "name": "From the Skerries",
+     "icon": "⛴️",
+     "reward": 500,
+     "items": [
+      {
+       "id": "souwester",
+       "hint": "For whoever brings the first bag of post."
+      },
+      {
+       "id": "spare_lens",
+       "hint": "Ilse has one light too many."
+      },
+      {
+       "id": "hand_bell",
+       "hint": "From the chapel, for something that took two people to carry."
+      },
+      {
+       "id": "star_picture",
+       "hint": "Something came of a question in Pia's school."
+      },
+      {
+       "id": "tide_table",
+       "hint": "Brynja knows when the water goes out."
+      },
+      {
+       "id": "tide_clock",
+       "hint": "It has one hand. The tide, level 2."
+      },
+      {
+       "id": "storm_lantern",
+       "hint": "Ilse on lamps. Mind your thumbs."
+      },
+      {
+       "id": "lens_ring",
+       "hint": "Lamps and lenses, level 2."
+      },
+      {
+       "id": "star_map",
+       "hint": "Pia begins with seven stars."
+      },
+      {
+       "id": "planisphere",
+       "hint": "The stars, level 2."
+      }
+     ]
+    },
+    {
      "id": "reads",
      "name": "Read at the school",
      "icon": "📖",
@@ -21066,6 +23723,10 @@
       {
        "id": "bandstand",
        "hint": "On Halla's list, in the post office."
+      },
+      {
+       "id": "ferry_line",
+       "hint": "There is a full shelf behind Halla's counter."
       }
      ]
     }
@@ -21201,7 +23862,13 @@
     "cups": "Four cups in the wind",
     "mailcrane": "The mail, waiting for the train",
     "lanemap": "Every lane once",
-    "swing": "A cork on a string"
+    "swing": "A cork on a string",
+    "tideglobe": "The moon, and two lumps of sea",
+    "leadmarks": "Two lamps, one on top of the other",
+    "lens": "A lens with the middle left out",
+    "flashes": "Two short, and nine seconds of nothing",
+    "plough": "The Plough, and the star that stays",
+    "lightway": "More than four hundred years of light"
    },
    "places": [
     {
@@ -21418,6 +24085,93 @@
        }
       }
      ]
+    },
+    {
+     "id": "lamp_room",
+     "name": "The lamp room",
+     "icon": "🔦",
+     "door": [
+      28,
+      0,
+      182.2
+     ],
+     "keeper": "ilse_keeper",
+     "art": "lamp",
+     "out": "Ilse is out on the rock, looking at the sky. There is a sign: Do not touch.",
+     "about": "Everything is very clean, and there are eleven of you.",
+     "menu": [
+      {
+       "id": "lamp_watch",
+       "icon": "🔦",
+       "name": "A quarter of an hour at the lamp",
+       "price": 6,
+       "text": "You know what to look for in the dark now: more fireflies come tonight.",
+       "perks": {
+        "flies": 4
+       }
+      },
+      {
+       "id": "lamp_glass",
+       "icon": "💠",
+       "name": "Chips from an old lens",
+       "price": 9,
+       "text": "Three pieces, with round corners.",
+       "gives": {
+        "sea_glass": 3
+       }
+      }
+     ]
+    },
+    {
+     "id": "smokehouse",
+     "name": "Odd's smokehouse",
+     "icon": "🐟",
+     "door": [
+      -22,
+      0,
+      255
+     ],
+     "keeper": "odd_smoke",
+     "art": "smoke",
+     "out": "Odd is outside, telling somebody about it. The fire is small, and is to stay small.",
+     "about": "It is warm, and dark, and golden, and your coat will tell everybody where you were.",
+     "menu": [
+      {
+       "id": "smoke_plate",
+       "icon": "🍽️",
+       "name": "Whatever is ready, on a plate",
+       "price": 12,
+       "text": "You smell of it all day, and the fish have noticed. One more bite everywhere.",
+       "perks": {
+        "bites": 1
+       }
+      },
+      {
+       "id": "smoke_box",
+       "icon": "🐟",
+       "name": "One to take with you",
+       "price": 17,
+       "text": "A smoked herring, in yesterday's paper.",
+       "gives": {
+        "smoked_herring": 1
+       }
+      }
+     ]
+    },
+    {
+     "id": "island_school",
+     "name": "The island school",
+     "icon": "⭐",
+     "door": [
+      22,
+      0,
+      256
+     ],
+     "keeper": "pia_school",
+     "art": "school",
+     "out": "They are all out on the rocks, looking for something beginning with B.",
+     "about": "Four desks for five people, one stove, and a window with the whole sea in it.",
+     "reads": true
     }
    ],
    "chat": {
@@ -21525,6 +24279,46 @@
      "Two hundred and six steps to the top door. I've delivered to it eleven thousand times. They've never once had a stamp of their own.",
      "You lean to the left. That's the bag. Swap shoulders at noon, or you'll walk in circles when you're seventy.",
      "I still wake at five. I lie there and sort the birds."
+    ],
+    "brynja_ferry": [
+     "Wind's going round. Don't ask me where. It hasn't told *me*.",
+     "Feet dry? Good. That's the whole job.",
+     "A seal's been sitting in my boat. He looked at me as if I was late."
+    ],
+    "sune_nets": [
+     "Hm. You again. …Sit, if you like. I'm not using the box.",
+     "I know every hole in this net. I've mended them all twice. We're on speaking terms.",
+     "The kettle's on by the bell. Hm. It's a good bell."
+    ],
+    "ilse_keeper": [
+     "One moon, one lamp, one keeper. I've checked twice.",
+     "A ship said good night to me yesterday. Two short, one long. I was quite red in the face.",
+     "There's a gull on the rail who thinks it's *his* lamp. We take turns."
+    ],
+    "aava_chapel": [
+     "Listen. …No, it's gone. You'd have liked it.",
+     "Somebody has left one shoe in the front row. I've put it straight.",
+     "When the wind's in the east, the bell hums before I touch it. I say good morning to it."
+    ],
+    "odd_smoke": [
+     "COME IN! Mind the door! Mind the FISH! Mind the other door!",
+     "I've hugged the ferry-woman! Once! I got a splash of tar for it! WORTH IT!",
+     "My hat's been smoked! It's a very good hat now! You could keep it for a YEAR!"
+    ],
+    "pia_school": [
+     "Who can tell me what our visitor has got on their shoes? Seaweed! Which kind? Anybody?",
+     "Nils has asked why the sea is salty but the rain isn't. It took us until lunch. It was a *lovely* morning.",
+     "I found a word yesterday that I've never used. I'm saving it for Thursday."
+    ],
+    "gunnar_boards": [
+     "There's four hundred and twelve boards out here. I know which one you came over.",
+     "Measured it twice. It was the same both times. That's a good day.",
+     "Bruno's my nephew. He'd carry the whole chapel, if you asked. Don't ask."
+    ],
+    "tuva_lamps": [
+     "Can't stop! Nineteen lamps! …All right. *One* minute. Walk with me.",
+     "I lit one with my eyes shut. The lamp's all right. We don't talk about the sleeve.",
+     "You know what's under a lamp post? The best bit of the evening."
     ]
    },
    "reads": [
@@ -21682,6 +24476,14 @@
      "icon": "🗼",
      "far": "the Lighthouse Cliffs",
      "walk": true
+    },
+    {
+     "id": "skerries",
+     "name": "The Skerries",
+     "icon": "⛴️",
+     "far": "the Skerries",
+     "behind": "ferry_line",
+     "about": "Over the water with Brynja."
     }
    ],
    "waters": [
@@ -22016,6 +24818,260 @@
      "perks": {
       "supper": 20
      }
+    }
+   ],
+   "quests": [
+    {
+     "id": "ferry",
+     "name": "A boat to the Skerries",
+     "icon": "⛴️",
+     "day": 6,
+     "done": "The ferry sails tomorrow morning, from every bus stop.",
+     "steps": [
+      {
+       "with": "halla_post",
+       "text": "Halla's full shelf",
+       "how": "There is a shelf of post behind Halla's counter that never gets any emptier. Ask her about it."
+      },
+      {
+       "with": "ole_boats",
+       "text": "The boat in Ole's shed",
+       "how": "Halla has mentioned it. Go and see Ole."
+      },
+      {
+       "with": "ole_boats",
+       "text": "Planks and tar for the ferry",
+       "how": "Ole sells planks. Tar is made of bark, once he has shown you how.",
+       "needs": {
+        "plank": 4,
+        "tar": 2
+       },
+       "coins": 40
+      },
+      {
+       "with": "henrik_ropes",
+       "text": "A rope for the landing",
+       "how": "Henrik splices it, out of three. He sells them, too, and he can show you how to make them.",
+       "needs": {
+        "rope": 3
+       },
+       "coins": 40
+      },
+      {
+       "with": "arvo_weather",
+       "text": "When to cross",
+       "how": "Arvo has it written down. He will have had it written down for some time."
+      },
+      {
+       "with": "halla_post",
+       "text": "Everything in order",
+       "how": "Take it all back to Halla.",
+       "coins": 80,
+       "lays": "ferry_line"
+      }
+     ]
+    },
+    {
+     "id": "bag",
+     "name": "The first bag",
+     "icon": "✉️",
+     "after": {
+      "quest": "ferry",
+      "built": "ferry_line"
+     },
+     "done": "The Skerries have their post again.",
+     "steps": [
+      {
+       "with": "brynja_ferry",
+       "text": "The first crossing",
+       "how": "Get on at any bus stop: ⛴️ The Skerries. Brynja is at the landing."
+      },
+      {
+       "with": "sune_nets",
+       "text": "A letter for Sune",
+       "how": "On the net rock, to the west. It has been two years."
+      },
+      {
+       "with": "gunnar_boards",
+       "text": "A parcel for Gunnar",
+       "how": "Beside the chapel, on the boards. It is heavy."
+      },
+      {
+       "with": "aava_chapel",
+       "text": "A letter for Aava",
+       "how": "In front of the chapel. It has a black edge."
+      },
+      {
+       "with": "brynja_ferry",
+       "text": "Back to Brynja",
+       "how": "She wants to know how it went. She will say that she doesn't.",
+       "coins": 90,
+       "gives": {
+        "souwester": 1
+       }
+      }
+     ]
+    },
+    {
+     "id": "lamp",
+     "name": "The glass",
+     "icon": "🔦",
+     "after": {
+      "quest": "bag"
+     },
+     "done": "The lamp can be seen from thirty kilometres again.",
+     "steps": [
+      {
+       "with": "ilse_keeper",
+       "text": "Ilse's lamp is dim",
+       "how": "She won't say so. She keeps the lamp on the eastern skerry."
+      },
+      {
+       "with": "ilse_keeper",
+       "text": "Felt for the lens",
+       "how": "Kaisu can show you how to make it out of wool.",
+       "needs": {
+        "felt": 2
+       },
+       "coins": 60
+      },
+      {
+       "with": "tuva_lamps",
+       "text": "Tell Tuva that the glass is clean",
+       "how": "The lamplighter, east of the chapel. She will know what it means."
+      },
+      {
+       "with": "ilse_keeper",
+       "text": "What Tuva said",
+       "how": "Ilse is not waiting on the stairs.",
+       "gives": {
+        "spare_lens": 1
+       },
+       "hearts": {
+        "tuva_lamps": 60
+       }
+      }
+     ]
+    },
+    {
+     "id": "bell",
+     "name": "The bell",
+     "icon": "🔔",
+     "after": {
+      "quest": "bag"
+     },
+     "done": "It rings at ten, and everybody's kettle goes on.",
+     "steps": [
+      {
+       "with": "aava_chapel",
+       "text": "The bell that nobody hears",
+       "how": "Ask Aava, in front of the chapel."
+      },
+      {
+       "with": "gunnar_boards",
+       "text": "Rope for the bell",
+       "how": "Take it to Gunnar. It is his beam.",
+       "needs": {
+        "rope": 2
+       },
+       "coins": 30
+      },
+      {
+       "with": "gunnar_boards",
+       "text": "A new beam",
+       "how": "Four planks, laid together.",
+       "needs": {
+        "plank": 4
+       },
+       "coins": 50
+      },
+      {
+       "with": "aava_chapel",
+       "text": "Aava can pull",
+       "how": "Go and tell her.",
+       "gives": {
+        "hand_bell": 1
+       },
+       "hearts": {
+        "gunnar_boards": 40,
+        "sune_nets": 40
+       }
+      }
+     ]
+    },
+    {
+     "id": "smoke",
+     "name": "Odd's fire",
+     "icon": "🐟",
+     "after": {
+      "quest": "bag"
+     },
+     "done": "There is smoke over the big island again, the good kind.",
+     "steps": [
+      {
+       "with": "odd_smoke",
+       "text": "Odd has no juniper",
+       "how": "The smokehouse, on the big island in the south. You can hear him from the bridge."
+      },
+      {
+       "with": "odd_smoke",
+       "text": "Juniper and salt for Odd",
+       "how": "Juniper lies about in town. Greta sells salt.",
+       "needs": {
+        "juniper": 4,
+        "salt": 2
+       },
+       "coins": 60,
+       "gives": {
+        "smoked_mackerel": 2,
+        "smoked_herring": 2
+       }
+      }
+     ]
+    },
+    {
+     "id": "school",
+     "name": "Night school",
+     "icon": "⭐",
+     "after": {
+      "quest": "lamp"
+     },
+     "done": "Five children have seen all of it, for one minute.",
+     "steps": [
+      {
+       "with": "pia_school",
+       "text": "A question from the school",
+       "how": "Pia's school is on the big island in the south."
+      },
+      {
+       "with": "pia_school",
+       "text": "Paper and paint for the school",
+       "how": "Six sheets, and one pot of a light colour.",
+       "needs": {
+        "paper": 6,
+        "paint": 1
+       },
+       "coins": 60
+      },
+      {
+       "with": "ilse_keeper",
+       "text": "Ask Ilse about the roof",
+       "how": "Somebody has to. Pia thinks that it should be you."
+      },
+      {
+       "with": "pia_school",
+       "text": "What the children saw",
+       "how": "They went up last night.",
+       "later": true,
+       "coins": 80,
+       "gives": {
+        "star_picture": 1
+       },
+       "hearts": {
+        "ilse_keeper": 60
+       }
+      }
+     ]
     }
    ]
   }
