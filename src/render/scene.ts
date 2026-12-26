@@ -487,6 +487,8 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
   const forcedTod = (import.meta.env.DEV || import.meta.env.VITE_E2E) && todParam > 0 ? Math.min(1, todParam) : null;
   return {
     follow,
+    /** Town life: how many rockets have burst. */
+    get fireworks() { return townLife.bursts; },
     /** A world point on screen, in CSS pixels (the delivery list's edge arrows). */
     project(x: number, y: number, z: number) {
       const v = projV.set(x, y, z).project(follow.camera);
@@ -544,12 +546,12 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
       });
     },
     /** M27: the Home screen's room on the canvas given, with the courier's pets in their usual coats and collar. */
-    homeRoom(canvas: HTMLCanvasElement, slots: readonly RoomSlot[], pets: readonly { kind: PetKind; courier: string; slot: number }[], lived?: { you: Look; courier: string }) {
+    homeRoom(canvas: HTMLCanvasElement, slots: readonly RoomSlot[], pets: readonly { kind: PetKind; courier: string; slot: number }[], lived?: { you: Look; courier: string; works?: readonly string[] }) {
       return createHomeRoom(canvas, kit, slots, pets.map((p) => {
         const variants = getPetDef(p.kind).variants ?? [];
         const coat = variants.length ? variants[hashStr(`${p.courier}|0|${p.slot}|${p.kind}`) % variants.length]!.colors : {};
         return { kind: p.kind, coat, collar: courierDefs.find((d) => d.id === p.courier)?.color };
-      }), lived ? (id) => new Character(kit, opts.assets, id === 'you' ? lookOutfit(0, lived.you, lived.courier) : npcOutfit(id)) : undefined);
+      }), lived ? (id) => new Character(kit, opts.assets, id === 'you' ? lookOutfit(0, lived.you, lived.courier) : npcOutfit(id)) : undefined, lived?.works);
     },
     /** Town life: inside one of the houses (`you` as you look now). */
     interior(canvas: HTMLCanvasElement, art: string, keeper: string, lived: { you: Look; courier: string }) {
@@ -803,6 +805,7 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
       finds.update(state.plan?.finds, state.found, time);
       hooks.update(state.players, positions, me, time, follow.camera);
       townLife.update(state.plan, positions[me] ?? state.players[me]?.pos, follow.camera, Math.max(0, Math.min(1, (dayFraction(state.tick, state.day.dayLength) - 0.62) / 0.15)), dt, time);
+      follow.skyward = townLife.skyward;
       // M23c Road Works: a striped speed strip where a Ram broke something.
       {
         const live = new Set<string>();

@@ -10,13 +10,14 @@ import type { PetKind } from '../sim/content';
 import { atTable, dayOf, penFriends } from '../sim/story';
 import type { StoryContent } from '../sim/story';
 import type { StoryPlay } from '../sim/storyworld';
-import { affords, answerText, canInvite, dishes, dishOf, has, INVITE, mattersFor, opened, recipes, thingOf, type Drawer, type LifePlan, type Thing } from '../sim/town';
+import { affords, answerText, canInvite, slotsNow, dishes, dishOf, has, INVITE, mattersFor, opened, recipes, thingOf, type Drawer, type LifePlan, type Thing } from '../sim/town';
 import type { Answer, Life } from '../sim/storyslot';
 import { keyIs } from '../input/keymap';
 import type { World } from '../sim/world';
 import type { Look } from '../sim/content';
+import { bindHouse, catalogueHtml, pagesHtml, rankHtml, workHtml, type HousePage } from './house';
 import { crateHtml, kitchenHtml, openStove } from './living';
-import { bakesNow, brewsNow, cosiness, sellable, shutRecipes, skillPlan } from '../sim/living';
+import { bakesNow, brewsNow, sellable, shutRecipes, skillPlan } from '../sim/living';
 import { createViewer, lifePictures, modelFor, type Viewer } from '../render/lifemodels';
 
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
@@ -90,23 +91,27 @@ export function openHouse(o: HouseOptions): { close: () => void } {
   const canvas = document.createElement('canvas');
   canvas.id = 'home-room';
   root.appendChild(canvas);
-  const room: HomeRoomUi | null = livedInRoom(canvas, p.slots as never, o.pet ? [{ kind: o.pet as PetKind, courier: o.content.courier, slot: 0 }] : [], { you: o.look, courier: o.content.courier });
+  const slots = slotsNow(p, l);
+  const room: HomeRoomUi | null = livedInRoom(canvas, slots as never, o.pet ? [{ kind: o.pet as PetKind, courier: o.content.courier, slot: 0 }] : [], { you: o.look, courier: o.content.courier, works: living ? living.works : [] });
   if (room) root.classList.add('hm-3d'); else canvas.remove();
   const ui = document.createElement('div');
   ui.className = 'hm-ui';
   root.appendChild(ui);
-  let tab: Tab = 'room', note = '', sure = false, drawer: Drawer = 'mat', result: { id: string; n: number; fresh: boolean } | null = null, turning: Viewer | null = null;
+  const painted = () => { const c = living && living.works.includes('paint') && p.living!.paints.find((x) => x.id === living.paint); if (c) room?.paint(c.wall, c.low); };
+  painted();
+  let tab: Tab = 'room', page: HousePage = 'now', note = '', sure = false, drawer: Drawer = 'mat', result: { id: string; n: number; fresh: boolean } | null = null, turning: Viewer | null = null;
   /** The letter as it lies on the desk. */
   const draft: { to?: string; about?: string; paper: string; with?: string } = { paper: 'plain' };
 
   const cost = (from: Readonly<Partial<Record<string, number>>>) => Object.entries(from).map(([id, n]) => { const t = nameThing(p, id); return `<span class="hm-cost${has(l, id, n!) ? '' : ' short'}" title="${esc(t.name)}">${t.icon} ${l.bag[id] ?? 0}<small>/${n}</small></span>`; }).join(' ');
   const model = (id: string) => { const m = thingOf(p, id)?.model ?? id; return m === 'chime' ? 'mobile' : m; };
   const roomPane = () => {
-    const here = p.slots.map((s) => ({ s, id: l.room[s.id] })), loose = Object.keys(l.bag).filter((id) => thingOf(p, id)?.place);
-    const free = (id: string) => p.slots.some((s) => s.kind === thingOf(p, id)!.place && !l.room[s.id]);
-    return `${here.some((x) => x.id) ? `<h3>In the room</h3><div class="tw-list">${here.filter((x) => x.id).map(({ s, id }) => { const t = nameThing(p, id!); return `<div class="tw-row"><span class="tw-ico">${t.icon}</span><b>${esc(t.name)}</b><button class="btn tiny secondary" id="take-${s.id}">Into the bag</button></div>`; }).join('')}</div>` : '<p class="muted">A bed, a stove, a table and two stools. The rest is up to you.</p>'}
+    if (living && page !== 'now') return pagesHtml(l, page) + (page === 'work' ? workHtml(p, l) : catalogueHtml(p, l, o.play.run.state.n));
+    const here = slots.map((s) => ({ s, id: l.room[s.id] })), loose = Object.keys(l.bag).filter((id) => thingOf(p, id)?.place);
+    const free = (id: string) => slots.some((s) => s.kind === thingOf(p, id)!.place && !l.room[s.id]);
+    return `${living ? pagesHtml(l, page) + rankHtml(p, l) : ''}${here.some((x) => x.id) ? `<h3>In the room</h3><div class="tw-list">${here.filter((x) => x.id).map(({ s, id }) => { const t = nameThing(p, id!); return `<div class="tw-row"><span class="tw-ico">${t.icon}</span><b>${esc(t.name)}</b><button class="btn tiny secondary" id="take-${s.id}">Into the bag</button></div>`; }).join('')}</div>` : '<p class="muted">A bed, a stove, a table and two stools. The rest is up to you.</p>'}
       ${loose.length ? `<h3>You could put up</h3><div class="tw-list">${loose.map((id) => { const t = nameThing(p, id); return `<div class="tw-row"><span class="tw-ico">${t.icon}</span><b>${esc(t.name)}</b><button class="btn tiny" id="put-${id}" ${free(id) ? '' : 'disabled'}>${free(id) ? { shelf: 'On a shelf', wall: 'On the wall', floor: 'On the floor' }[thingOf(p, id)!.place!] : 'No space left'}</button></div>`; }).join('')}</div>` : ''}
-      <p class="muted">Whoever comes to supper will look at what you keep.${living ? ` Your room is ${cosiness(p, l)} 🏠 cosy: ${2 * cosiness(p, l)} more towards a ♥ at every supper.` : ''}</p>`;
+      <p class="muted">Whoever comes to supper will look at what you keep.</p>`;
   };
   const benchPane = () => `<div class="hm-grid">${recipes(p, l).map((t) => { const ok = affords(l, t.from!); return `<div class="hm-card"><div class="hm-big">${t.icon}</div><b>${esc(t.name)}</b><div class="muted">${esc(t.about ?? '')}</div><div>${cost(t.from!)}</div>${l.bag[t.id] ? `<div class="muted">${l.bag[t.id]} in your bag</div>` : ''}<div><button class="btn tiny" id="make-${t.id}" ${ok ? '' : 'disabled'}>${t.after ? 'Mend' : 'Make'}</button></div></div>`; }).join('')}</div>`;
   /** Life without an end: the bench has drawers, and what your hands have just made turns about on top. */
@@ -177,7 +182,7 @@ export function openHouse(o: HouseOptions): { close: () => void } {
     const pane = ui.querySelector<HTMLElement>('.hm-pane');
     if (room && pane) room.inset(Math.max(0, window.innerWidth - pane.getBoundingClientRect().left));
     const on = (id: string, f: () => void) => ui.querySelector(`#${CSS.escape(id)}`)?.addEventListener('click', keepFocus(() => { if (id !== 'bed') sure = false; f(); if (alive) render(); }));
-    for (const [id] of tabs) on(`tab-${id}`, () => { tab = id; note = ''; result = null; });
+    for (const [id] of tabs) on(`tab-${id}`, () => { tab = id; page = 'now'; note = ''; result = null; });
     for (const [g] of DRAWERS) on(`dr-${g}`, () => { drawer = g; note = ''; result = null; });
     for (const t of p.things) {
       on(`make-${t.id}`, () => {
@@ -191,9 +196,11 @@ export function openHouse(o: HouseOptions): { close: () => void } {
       on(`use-${t.id}`, () => { if (home.use(t.id)) note = `${t.icon} ${esc(t.use!.text)}`; });
       on(`put-${t.id}`, () => { if (home.put(t.id)) note = `${t.icon} There. It looks as if it had always been there.`; });
     }
-    for (const s of p.slots) on(`take-${s.id}`, () => { home.pickUp(s.id); note = ''; });
+    for (const s of slots) on(`take-${s.id}`, () => { home.pickUp(s.id); note = ''; });
     for (const d of p.dishes) on(`cook-${d.id}`, () => { if (home.cook(d.id)) note = `${d.icon} ${esc(dishOf(p, d.id)!.name)}, for two.`; });
     if (living) {
+      for (const id of ['now', 'work', 'cat'] as const) on(`hp-${id}`, () => { page = id; note = ''; });
+      bindHouse(p, l, home, on, (x) => { note = x; painted(); pickupBlip(); });
       for (const b of [...bakesNow(p, l), ...brewsNow(p, l)]) on(`bake-${b.id}`, () => { note = ''; at = openStove({ content: o.content, play: o.play, id: b.id, onClose: () => { at = null; if (alive) render(); } }); });
       for (const t of sellable(p, l)) {
         on(`one-${t.id}`, () => { home.pack(t.id); });

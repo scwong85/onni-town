@@ -63,8 +63,10 @@ export interface Living {
   today: { talked: string[]; lessons: string[]; did: Record<string, number>; earned: Record<string, number>; /** Drunk today. */ cup?: string; /** Used up today, or bought at a counter: good until tonight. */ used?: string[] };
   /** What has been put towards the town's projects: `<project>:<thing>`, or `<project>:coins`. */
   gave: Record<string, number>;
+  /** v35. Work done on your home, what is ordered for tomorrow (work or furniture), the colour of the walls, and the treats for the town: the day each was last on (or will be tomorrow). */
+  works: string[]; ordered: string[]; paint?: string; treats: Record<string, number>;
   /** The day that was woken up to, and what the last one brought in. */
-  day?: number; last?: { earned: Record<string, number>; sold: Record<string, number>; /** What was in the parcel you ordered for yourself. */ sent?: Record<string, number> };
+  day?: number; last?: { earned: Record<string, number>; sold: Record<string, number>; /** What was in the parcel you ordered for yourself. */ sent?: Record<string, number>; /** What was ordered, and is here now. */ came?: string[] };
 }
 export interface Pot { plant: string; /** Nights it has grown. */ grown: number; wet: boolean }
 export interface OwnLetter { to: string; about: string; paper: string; /** Something in the envelope. */ with?: string }
@@ -131,8 +133,9 @@ function readLiving(x: Raw): Living {
     asks: Array.isArray(x.asks) ? x.asks.slice(0, 20).flatMap((a) => (isObj(a) && text(a.id) && whole(a.until) ? [{ id: a.id as string, until: a.until }] : [])) : [], asked: only(x.asked, count),
     heard: strings(x.heard), week: only(x.week, count),
     today: { talked: strings(today.talked), lessons: strings(today.lessons), did: only(today.did, count), earned: only(today.earned, count), ...(cup ? { cup } : {}), ...(strings(today.used).length ? { used: strings(today.used) } : {}) },
-    gave: only(x.gave, count),
-    ...(day ? { day } : {}), ...(last ? { last: { earned: only(last.earned, count), sold: only(last.sold, count), ...(last.sent ? { sent: only(last.sent, count) } : {}) } } : {}),
+    gave: only(x.gave, count), works: strings(x.works), ordered: strings(x.ordered), ...(text(x.paint) ? { paint: x.paint as string } : {}),
+    treats: only(x.treats, count),
+    ...(day ? { day } : {}), ...(last ? { last: { earned: only(last.earned, count), sold: only(last.sold, count), ...(last.sent ? { sent: only(last.sent, count) } : {}), ...(strings(last.came).length ? { came: strings(last.came) } : {}) } } : {}),
   };
 }
 

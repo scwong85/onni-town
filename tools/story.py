@@ -129,6 +129,12 @@ class Story:
             there("the skill", x, [s["id"] for s in v["skills"]])
         helps = [(t["id"], h) for t in self.life["things"] for h in (t.get("gear"), t.get("use")) if h] + [(b["id"], b) for b in self.life["builds"]]
         helps += [(g["id"], g["tool"]) for g in v["shop"] if "tool" in g] + [(m["id"], m) for q in v.get("places", []) for m in q.get("menu", [])]
+        helps += [(q.get("id", q["name"]), q) for k in ("works", "treats", "ranks") for q in v.get(k, [])]
+        works = [q["id"] for q in v.get("works", [])]
+        for x in [q["after"] for q in v.get("works", []) if "after" in q] + [q["work"] for q in self.life["slots"] if "work" in q]:
+            there("the work on the house", x, works)
+        for x in [f["npc"] for q in v.get("treats", []) for f in q.get("folk", [])]:
+            there("the townsperson", x, self.known["npcs"])
         for who, h in helps:
             for x in h.get("perks", {}):
                 if x not in PERKS:
@@ -141,7 +147,7 @@ class Story:
                     if not any(x["at"] == "lesson" and x["item"] == f"{s['id']}:{i}" and x["id"] == q["lesson"] for x in self.out["scenes"]):
                         self.errors.append(f"{at}: `{s['id']}` level {i} has no `scene {q['lesson']} with … at lesson {s['id']} {i}`")
         self.late.append(lessons)
-        used = [(b["id"], x) for b in v["bakes"] + v["brews"] for x in [b["id"], *b["from"]]] + [(g["id"], g["id"]) for g in v["shop"] if "tool" not in g]
+        used = [(b["id"], x) for b in v["bakes"] + v["brews"] for x in [b["id"], *b["from"]]] + [(g["id"], g["id"]) for g in v["shop"] if "tool" not in g] + [(g["id"], g["id"]) for g in v.get("catalogue", [])]
         used += [(f["id"], f["id"]) for f in v["fish"] if not f.get("back")] + [(a["id"], a["item"]) for a in v["asks"]]
         used += [(who, x) for who, h in helps for x in [*h.get("daily", {}), *h.get("gives", {}), *h.get("parcel", {}).get("from", {})]] + [(b["id"], x) for b in self.life["builds"] for x in b.get("cost", {})]
         return used + [(who, x) for who, q in v["folk"].items() for x in q["likes"] + q["loves"]]

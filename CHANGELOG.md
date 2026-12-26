@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-12-26 — Town life: something to spend your coins on
+
+- **Work on your home** (at home: *Room → Work on it*). Six jobs from 900 to 16,000 coins: fresh paint in a colour you can change whenever you like, shelves to the ceiling, a proper range, through to the attic (the room gets half as big again), a copper bath, a tiled stove. Done overnight, one at a time, and there to be seen in the room. Each also does something for you.
+- **The catalogue** (*Room → The catalogue*). Eighteen pieces of furniture, each with a model of its own, from a hat rack to a piano. Six a week, another page every Monday. They come with the morning boat, and have a page in the book.
+- **How cosy your room is** now has names, and each of the four does something for you.
+- **A treat for the whole town**, at the counter in Noora's café: a long table on the square, the band for a day, or fireworks over the harbour. It is on the next day, you see and hear it, and everybody is fonder of you. Once a week each.
+- When you can afford the next job on your home, the list on the left says so.
+- Changed: only the first 40 points of cosiness count at supper; before, there was no limit.
+- For developers: `works`, `paints`, `catalogue`, `treats` and `ranks` in `story/life/living.json`, `work` on a slot in `life.json`; `ui/house.ts`, `render/homemodels.ts`, fireworks in `render/townlife.ts`. **Save v35.** No protocol change. Plan: `docs/plans/L6-what-a-coin-is-for.md`.
+
 ## 2026-12-26 — Town life: beyond the canal, seven more teachers, and rooms you walk about in
 
 - **The other districts are open**, from the first morning: the Hill and the Cliffs on foot, the Island on foot or by bus, Fog Point and Chinatown by bus. Press Interact at a stop for the timetable: where it goes, who lives there, and who has something to show you. A ride is free. The five café guests are at home on their other days, and teach there too.

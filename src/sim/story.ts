@@ -10,7 +10,7 @@ import { hashSeed, MAX_RANK } from './stamps';
 import type { LetterPlace, LetterState, StoryState } from './storyslot';
 import { newLife, type Life } from './storyslot';
 import { dayFinds, fitLife, give, has, INVITE, inRoom, newToday, nightLife, openUp, showable, take, thingOf, type LifePlan, type Opening, type Try } from './town';
-import { bonus, eventOf, feasted, levelUp, livingDay, livingKit, newLiving, parcelBy, PRACTICE, practise, readyWith, restLiving, wake, chooseWay, type Lesson } from './living';
+import { bonus, treatOn, eventOf, feasted, levelUp, livingDay, livingKit, newLiving, parcelBy, PRACTICE, practise, readyWith, restLiving, wake, chooseWay, type Lesson } from './living';
 import { learnSkill, moreTime, rankOf, skillBlock, skillKit, skillTree, XP } from './storyskills';
 
 export * from './storyskills';
@@ -914,10 +914,13 @@ export function planStoryDay(c: StoryContent, s: StoryState): DayPlan {
     for (const id of here) if (!day.places?.[id]) schedule[id] = plan.schedule?.[id] ?? schedule[id]!;
     for (const [id, stops] of Object.entries(day.routes ?? {})) schedule[id] = stops.map((q) => ({ at: q.at, haunt: q.haunt, doing: q.doing ?? routineDefs[id]?.find((r) => r.haunt === q.haunt)?.doing ?? 'taking a moment' }));
   }
-  const blocks = [...(c.scenery ?? []), ...(day.blocks ?? [])].filter((b) => holds(b.if, s, CALM)).map(({ if: _, ...b }) => b);
+  // What you treat the town to today: tables or a band on the square, who comes to it, and what is in the sky at dusk.
+  const treat = life?.living && s.life?.living ? treatOn(life, s.life) : undefined;
+  for (const { npc, haunt } of treat?.folk ?? []) if (schedule[npc]) schedule[npc] = [...schedule[npc]!.filter((q) => q.at < TREAT[0]), { at: TREAT[0], haunt, doing: 'having a wonderful time' }, { at: TREAT[1], haunt: 'home', doing: 'humming' }];
+  const blocks: StoryBlock[] = [...(treat?.blocks ?? []), ...(c.scenery ?? []), ...(day.blocks ?? [])].filter((b) => holds((b as { if?: Cond }).if, s, CALM)).map((b) => { const { if: _, ...rest } = b as StoryBlock & { if?: Cond }; return rest; });
   const at = day.start !== undefined ? c.stands?.[day.start] : undefined, district = at ? districtAt(at.pos[0], at.pos[2]) : day.start;
   return {
-    ...plan, drafts: false, schedule, story: { clock: shape.clock, ...(day.away ? { place: day.away.name } : {}), ...(blocks.length ? { blocks } : {}), ...(day.rain ? { rain: true } : {}), ...(life?.living ? { bus: life.living.bus.filter((q) => !q.walk).map((q) => q.id) } : {}) },
+    ...plan, drafts: false, schedule, story: { clock: shape.clock, ...(day.away ? { place: day.away.name } : {}), ...(blocks.length ? { blocks } : {}), ...(day.rain ? { rain: true } : {}), ...(treat?.fest ? { fest: treat.fest } : {}), ...(life?.living ? { bus: life.living.bus.filter((q) => !q.walk).map((q) => q.id) } : {}) },
     ...(shape.mail ? {} : { parcels: plan.parcels.filter((p) => p.task), stream: [], mailTarget: 0 }),
     ...(life ? {
       parcels: mailOf(c, s).map((m) => ({ defId: m.def, recipientId: m.to, spawn: POST_OFFICE, senderId: 'halla_post', post: m.id })), giftGivers: [],
@@ -927,4 +930,6 @@ export function planStoryDay(c: StoryContent, s: StoryState): DayPlan {
     ...(district ? { start: { district, pos: at ? [at.pos[0], at.pos[1] + 1, at.pos[2]] : districtStart(district, baseLevel.busStops) } } : {}),
   };
 }
+/** From when to when people stand about on the square on a day like that. */
+const TREAT = [0.35, 0.86] as const;
 export const storyDayLength = (c: StoryContent, s: StoryState): number => (SHAPES[dayOf(c, s).shape].bed ? STORY_DAY.town : SHAPES[dayOf(c, s).shape].clock ? STORY_DAY.clock : STORY_DAY.calm);

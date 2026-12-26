@@ -129,18 +129,63 @@ export function createTownLife(scene: THREE.Scene, kit: Kit) {
     return { g, body, halo, k: 0 };
   };
 
+  // Fireworks over the harbour: a spark goes up, and then it is a flower that falls. Eight at a time, each its own colour.
+  const SPARKS = 70, rockets: { p: THREE.Points; tail: THREE.Mesh; dirs: Float32Array; n: number; from: number; x: number; z: number }[] = [], HUES = ['#ff6b6b', '#ffd166', '#7fd1ff', '#b58fff', '#8affc1', '#ff9ae0'];
+  const odd = (n: number) => { const x = Math.sin(n * 127.1 + 11.7) * 43758.5453; return x - Math.floor(x); };
+  const dotTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 32; const g = c.getContext('2d')!, q = g.createRadialGradient(16, 16, 0, 16, 16, 16); q.addColorStop(0, '#fff'); q.addColorStop(0.35, 'rgba(255,255,255,.85)'); q.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = q; g.fillRect(0, 0, 32, 32); return new THREE.CanvasTexture(c); })();
+  /** How many have burst (the sound is made elsewhere), and how long somebody has stood still under them. */
+  let bursts = 0, still = 0;
+  const stood = new THREE.Vector3(), ahead = new THREE.Vector3();
+  const rocket = () => {
+    const dirs = new Float32Array(SPARKS * 3);
+    for (let i = 0; i < SPARKS; i++) { const y = 1 - (2 * (i + 0.5)) / SPARKS, r = Math.sqrt(1 - y * y), a = i * 2.39996, k = 0.86 + odd(i) * 0.2; dirs.set([Math.cos(a) * r * k, y * k, Math.sin(a) * r * k], i * 3); }
+    const geo = new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(new Float32Array(SPARKS * 3), 3));
+    const p = new THREE.Points(geo, new THREE.PointsMaterial({ map: dotTex, size: 1.5, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }));
+    p.frustumCulled = false;
+    const tail = new THREE.Mesh(new THREE.ConeGeometry(0.14, 2.6, 6).rotateX(Math.PI), new THREE.MeshBasicMaterial({ color: '#ffe9b0', transparent: true, opacity: 0.9, depthWrite: false, fog: false }));
+    root.add(p, tail);
+    return { p, tail, dirs, n: -1, from: -1, x: 0, z: 0 };
+  };
+  /** `on`: 0 by day, 1 at dusk. */
+  const fireworks = (on: boolean, time: number, near: THREE.Vector3) => {
+    if (on && !rockets.length) for (let i = 0; i < 8; i++) rockets.push(rocket());
+    rockets.forEach((q, i) => {
+      const LIFE = 5.2, t = time / LIFE + i / 8, n = Math.floor(t), s = (t - n) * LIFE, up = 1.3, id = n * 8 + i;
+      q.p.visible = on && s > up; q.tail.visible = on && s <= up;
+      if (!on) return;
+      // Out over the roofs, wherever you happen to be looking when it goes up.
+      if (q.from !== id) { q.from = id; const side = (odd(id) - 0.5) * 60, far = 44 + odd(id + 0.5) * 22; q.x = near.x + ahead.x * far - ahead.z * side; q.z = near.z + ahead.z * far + ahead.x * side; }
+      const { x, z } = q, top = 24 + odd(id + 0.25) * 14;
+      if (s <= up) { const f = s / up; q.tail.position.set(x, 2 + (top - 2) * (1 - (1 - f) ** 2), z); return; }
+      const f = (s - up) / (LIFE - up), size = (7 + odd(id + 0.75) * 5) * (1 - (1 - f) ** 3), pos = q.p.geometry.getAttribute('position') as THREE.BufferAttribute, m = q.p.material as THREE.PointsMaterial;
+      if (q.n !== id) { q.n = id; bursts++; m.color.set(HUES[Math.floor(odd(id + 0.1) * HUES.length)]!); }
+      for (let k = 0; k < SPARKS; k++) pos.setXYZ(k, x + q.dirs[k * 3]! * size, top + q.dirs[k * 3 + 1]! * size - f * f * 7, z + q.dirs[k * 3 + 2]! * size);
+      pos.needsUpdate = true;
+      m.opacity = Math.min(1, (1 - f) * 1.8); m.size = 1.7 - f * 0.8;
+    });
+  };
+
   let animal: PetView | null = null;
   const at = new THREE.Vector3();
   return {
     /** Where the stray is on screen, for tests. */
+    get bursts() { return bursts; },
+    /** Somebody stands still under the fireworks. */
+    get skyward() { return still > 1.2; },
     get stray() { return animal?.group.visible ? animal.group.position : null; },
     update(plan: DayPlan | null | undefined, hand: { x: number; y: number; z: number } | undefined, camera: THREE.Camera, evening: number, dt: number, time: number) {
       const s = plan?.story;
       root.visible = Boolean(s?.door) && !s?.stage?.film;
       if (animal) animal.group.visible = false;
-      if (!root.visible || !s?.door) return;
+      if (!root.visible || !s?.door) { still = 0; return; }
       door.position.set(s.door[0], s.door[1], s.door[2]);
       lampMat.color.lerpColors(unlit, lit, evening);
+      camera.getWorldPosition(at);
+      camera.getWorldDirection(ahead).setY(0).normalize();
+      const show = s.fest === 'fireworks' && evening > 0.75;
+      still = show && !s.line && hand && Math.hypot(hand.x - stood.x, hand.z - stood.z) < 0.03 ? still + dt : 0;
+      if (hand) stood.set(hand.x, 0, hand.z);
+      fireworks(show, time, at);
       const l = s.line;
       float.visible = cord.visible = Boolean(l);
       bang.visible = Boolean(l?.bite);

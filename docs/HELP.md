@@ -1061,6 +1061,10 @@ At level 5 you choose one of two ways, and keep it. A lesson has a question in i
 - **A game in time** (milking, rowing, drums): press when the mark meets the ring. Drums play something first, and you play it back.
 - **A parcel for further away** comes each morning from post level 2, and pays more than twice as much.
 - **The town's list** hangs in the post office: ten things to build. Give materials and coins in bits. What is complete stands the next morning, and is of use to you every day.
+- **Work on your home** (at home, *Room → Work on it*): pay, sleep, and it is done. Paint (900 🪙), shelves to the ceiling (1,800), a proper range (3,500: one more tray and pot a day), through to the attic (7,500: more space on the floor and the walls), and once you have the attic, a copper bath (10,000: you walk a little faster) and a tiled stove (16,000: suppers count for more). One job a night.
+- **The catalogue** (*Room → The catalogue*): furniture, 350 to 5,200 🪙. Six pieces a week, another page every Monday, all of them again after three weeks. It comes the next morning; put it up under *Room → As it is*. It can't be sold or given away.
+- **How cosy your room is**: from 15 chats count for more, from 40 presents do, from 75 suppers do, and from 120 there is something on your step every morning. At supper itself, the first 40 points count.
+- **A treat for the town**: at the counter in Noora's café. A long table (600 🪙), the band (1,800) or fireworks (4,500), on the next day, each once a week. Everybody grows fonder of you. For the fireworks, stand still from dusk on and you look up.
 - **A parcel for yourself**: order it at the post office. It is there in the morning, and has four surprises in it.
 - **People**: the first talk of a day is a chat. Talk again (or press Drop) for the rest: a present (one a day, two a week), what they asked you for, what they sell, an hour's work, an invitation to supper. At two hearts you know what they like, at four what they love. Hearts never fall. A birthday counts four times, and comes every four weeks.
 - **The book** (in the notebook): everything there is to find, with a shadow and a hint for what is still missing. Tap a thing to look at it. A full page pays coins, once.
@@ -1097,7 +1101,7 @@ The title's *Free play* button opens it (or `?mode=endless` in the URL). Free pl
 
 ## 16. Saves, options and URL switches
 
-- Progress is saved in the browser (`localStorage`) with a **version number** (34 now); older saves are migrated automatically (`src/save/migrate.ts`).
+- Progress is saved in the browser (`localStorage`) with a **version number** (35 now); older saves are migrated automatically (`src/save/migrate.ts`).
 - **Quit to title**: during a round, Settings → Game has *Quit to title* (tap twice). The run is kept from its last dawn or shop visit.
 - **How to play**: the quick-start card on first launch, and the full guide, from the title screen or Settings → Game. It shows your own key bindings. The words are in `src/data/tutorial.json`; its viewer and the one-time tips are in `src/ui/tutorial.ts`. It is remembered in the browser (`onni.tutorial`, `onni.tips`), not in the save, and is off in the e2e build unless the URL has `?tutorial=1`.
 - **Settings**: controls, camera, see-through, volumes, music (including *Custom music*), art style, reduce motion.

@@ -27,6 +27,7 @@ export interface HomeRoomUi {
   setSpots(show: boolean, picking: string | null): void;
   onPick(f: (slot: string) => void): void;
   table(guests: readonly string[], laid: boolean): void;
+  paint(wall: string, low: string): void;
   react(pet: number, mood: 'feed' | 'brush' | 'play'): void;
   greet(pet: number): void;
   petScreen(pet: number): { x: number; y: number } | null;
@@ -35,7 +36,7 @@ export interface HomeRoomUi {
   info(): unknown;
   dispose(): void;
 }
-type RoomFactory = (canvas: HTMLCanvasElement, slots: typeof SLOTS, pets: { kind: PetKind; courier: string; slot: number }[], lived?: { you: Look; courier: string }) => HomeRoomUi;
+type RoomFactory = (canvas: HTMLCanvasElement, slots: typeof SLOTS, pets: { kind: PetKind; courier: string; slot: number }[], lived?: { you: Look; courier: string; works?: readonly string[] }) => HomeRoomUi;
 let homeRoomFactory: RoomFactory | null = null;
 export function setHomeRoom(f: RoomFactory | null): void { homeRoomFactory = f; }
 /** Town life: the same room with your bed, stove and table in it (null: this machine can't draw it). */

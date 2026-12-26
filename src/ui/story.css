@@ -255,3 +255,10 @@ body:has(#home, #tw-place) #tw-catch { background:rgba(47,42,54,.86); border-rad
 .tw-lane u { position:absolute; left:16%; top:50%; width:62px; height:62px; margin:-35px 0 0 -35px; border:4px solid #4a3826; border-radius:50%; } .tw-lane u.hit { background:#ffd166; transform:scale(1.12); } .tw-lane u.listen { border-style:dashed; opacity:.6; }
 .tw-lane i { position:absolute; top:50%; transform:translate(-50%, -50%); font-size:36px; font-style:normal; line-height:1; } .tw-lane i.heard { font-size:26px; opacity:.55; } .tw-lane i.lost { opacity:.25; }
 @media (max-height:520px) { .tw-lane { height:76px; } .lv-bus .lv-row { padding:4px 10px; } }
+/* L6: what your coins can do at home. */
+.hs-purse { margin-left:auto; align-self:center; }
+.hs-rank { padding:10px 12px; margin:0 0 10px; border-radius:14px; background:#fff3d6; display:flex; flex-direction:column; gap:4px; } .hs-rank .st-bar { width:100%; flex:0 0 9px; } .hs-rank small { font-size:14px; line-height:1.3; }
+body .hm-pane .hs-shop { grid-template-columns:repeat(auto-fill, minmax(136px, 1fr)); }
+.hs-shop .tw-pic { max-width:100%; width:128px; height:92px; }
+.hs-paints { display:grid; grid-template-columns:repeat(3, 1fr); gap:8px; margin:4px 0 12px; }
+.hs-paint { min-height:44px; padding:6px; border:0; border-radius:12px; background:var(--paper, #fff); color:var(--ink); font:inherit; font-size:14px; cursor:pointer; } .hs-paint i { display:block; height:30px; margin-bottom:4px; border-radius:8px; background:linear-gradient(var(--w) 66%, var(--l) 66%); } .hs-paint.on { outline:3px solid var(--accent); }

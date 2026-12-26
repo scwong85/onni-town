@@ -46,7 +46,7 @@ import { animalDef, pageFull } from './sim/animals';
 import type { DeliveryRecord } from './sim/world';
 import { breakables, createWorld, letterboxOf, perksOf, smashAhead, teleportPlayer, TICK_DT, TICK_RATE, openShops, townNow, type WorldEvent } from './sim/world';
 import { bottleStories, FIND_CHIME, findsLying, nearestFind } from './sim/finds';
-import { Music, boing, chime, findChime, hookZip, deliverJingle, dropBlip, pickupBlip, reactionSound, stepUp, sunsetTone, setSfxVolume, unlockAudio, type ReactionSound, type Situation } from './ui/audio';
+import { Music, boing, fireworkPop, chime, findChime, hookZip, deliverJingle, dropBlip, pickupBlip, reactionSound, stepUp, sunsetTone, setSfxVolume, unlockAudio, type ReactionSound, type Situation } from './ui/audio';
 import { Handoff } from './ui/handoff';
 import { reactionFor } from './ui/reactions';
 import { Hud, pressButton } from './ui/hud';
@@ -499,6 +499,7 @@ async function boot() {
       petStage: (cv: HTMLCanvasElement, kind: PetKind, courier = 'wilma', slot = 0) => renderer.petStage(cv, kind, courier, slot),
       /** M27: the open Home screen's room (models placed, pets), or null. */
       homeRoom: () => homeRoomInfo(),
+      sky: () => ({ bursts: renderer.fireworks, up: renderer.follow.skyward }),
       /** Town life: the house you are in (who is there, what is on show), or null. */
       interior: () => interiorInfo(),
       /** M27: open Home on its own with a made-up room (screenshots): pets by kind, pieces by slot. */
@@ -545,6 +546,7 @@ async function boot() {
   }
 
   /** Which music fits now (M16): the morning screen, night, the shop, Fog Point, golden hour, a festival, snow, the afternoon, town. */
+  let popped = 0;
   const situationOf = (state: ViewState): Situation => {
     if (!session.started) return 'title';
     if (roundScreen === 'shop') return 'shop';
@@ -555,6 +557,9 @@ async function boot() {
     const me = state.players.find((p) => p.id === session.localId);
     const music = me ? regionMusic(me.pos.x, me.pos.z) : null; // R0: a region's own tune (regions.json)
     if (music) return music as Situation;
+    // Town life: the band that you paid for, as far as it can be heard.
+    const band = me && state.plan?.story?.blocks?.find((b) => b.kind === 'band');
+    if (band && Math.hypot(me.pos.x - band.pos[0], me.pos.z - band.pos[2]) < 24) return 'festival';
     const f = dayFraction(state.tick, state.day.dayLength);
     if (isGoldenHour(f, state.plan?.goldenFraction)) return 'golden';
     if (state.plan?.event === 'market' || state.plan?.event === 'lantern_market') return 'festival';
@@ -1013,6 +1018,7 @@ async function boot() {
       passMark.update(moveMark(state, me, k), (x, y, z) => renderer.project(x, y, z), input.lastDevice);
       trackBlind(state, session.localId, Boolean(k?.blindPost), townNow(baseLevel, state.plan, state.tick / TICK_RATE, state.day.dayLength).posOf);
     }
+    if (renderer.fireworks !== popped) { popped = renderer.fireworks; if (state.day.phase === 'playing') fireworkPop(popped); }
     music.setSwell(hud.chainFull && state.day.phase === 'playing');
     music.setHush(Boolean(story?.slow));
     music.update(state, dt, situationOf(state));

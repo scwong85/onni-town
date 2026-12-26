@@ -1,4 +1,5 @@
 import {
+  cataloguePage, cosiness, orderPiece, orderTreat, orderWork, ownsPiece, worksOpen,
   chipIn, craft, order, visitorOn, projects, readPage, stillNeeds, useUp,
   askOf, bakesNow, bite, bitesLeft, bookOf, brewsNow, buy, canMake, claim, costOf, delivered, feasted, foundOn, fulfil, gathered, giftsLeft, giveTo, goodsOf, greet, heartsOf, helpAt, helped, chooseWay,
   landed, lessonsReady, levelIn, levelUp, made, note, pack, practise, PRACTICE, sellable, tasteOf, type Area, type Hour,
@@ -6,7 +7,7 @@ import {
 import { mulberry32 } from './rng';
 import { hashSeed } from './stamps';
 import { beginDay, dayOf, mailOf, newStory, nextMorning, type StoryContent, type StoryState } from './story';
-import { give, pick, plant, recipes, ripe, water } from './town';
+import { give, pick, plant, put, slotFor, thingOf, recipes, ripe, water } from './town';
 import type { Score } from './townwork';
 
 /**
@@ -21,7 +22,7 @@ export const STYLES: Record<string, Style> = {
   post: { mail: 1, talks: 3, casts: 0, garden: false, kitchen: false, help: false, gifts: false, supper: false, hands: false, score: 1 },
   fisher: { mail: 0.5, talks: 2, casts: 14, garden: false, kitchen: false, help: false, gifts: false, supper: false, hands: false, score: 2 },
 };
-export interface DayLog { n: number; coins: number; earned: number; lessons: string[]; bought: string[]; fresh: number; hearts: number; found: number; crafted: string[]; built: number }
+export interface DayLog { n: number; coins: number; earned: number; lessons: string[]; bought: string[]; fresh: number; hearts: number; found: number; crafted: string[]; built: number; cosy: number }
 
 export function live(c: StoryContent, seed: number, days: number, style: Style): { log: DayLog[]; state: StoryState } {
   const p = c.life!;
@@ -88,11 +89,19 @@ export function live(c: StoryContent, seed: number, days: number, style: Style):
     for (const t of sellable(p, l)) if (t.kind !== 'mat') pack(p, l, t.id, true);
     learn();
     for (const npc of folk) for (const g of goodsOf(p, l, npc)) if (g.tool && v.coins >= costOf(p, g, seed, n) + 30 && buy(p, l, g.id, npc, seed, n)) bought.push(g.id);
+    // What is left over: the house, the catalogue, and something for everybody.
+    if (style.hands) {
+      for (const id of Object.keys(l.bag)) if (thingOf(p, id)?.cosy && slotFor(p, l, id)) put(p, l, id);
+      const job = worksOpen(p, l)[0], piece = cataloguePage(p, n).items.filter((x) => !ownsPiece(l, x.id)).sort((a, b) => a.price - b.price)[0];
+      if (job && v.coins > job.price + 200 && orderWork(p, l, job.id)) bought.push(job.id);
+      if (piece && v.coins > piece.price + 300 && orderPiece(p, l, piece.id, n)) bought.push(piece.id);
+      for (const t of p.living!.treats) if (v.coins > 3 * t.price && orderTreat(p, l, t.id)) bought.push(t.id);
+    }
     claim(p, l);
     const lessons = v.today.lessons.map((id) => `${id}${levelIn(l, id)}`);
     s = beginDay(c, nextMorning(c, { state: s, facts: new Set() } as never));
     const now = s.life!.living!;
-    log.push({ n, crafted, built: s.life!.built.length, coins: now.coins, earned: Object.values(now.last?.earned ?? {}).reduce((a, b) => a + b, 0), lessons, bought, fresh: Object.keys(now.book).length - was, hearts: Object.values(now.hearts).reduce((a, b) => a + Math.floor(b / 100), 0), found: bookOf(p).reduce((a, q) => a + foundOn(s.life!, q), 0) });
+    log.push({ n, cosy: cosiness(p, s.life!), crafted, built: s.life!.built.length, coins: now.coins, earned: Object.values(now.last?.earned ?? {}).reduce((a, b) => a + b, 0), lessons, bought, fresh: Object.keys(now.book).length - was, hearts: Object.values(now.hearts).reduce((a, b) => a + Math.floor(b / 100), 0), found: bookOf(p).reduce((a, q) => a + foundOn(s.life!, q), 0) });
   }
   return { log, state: s };
 }

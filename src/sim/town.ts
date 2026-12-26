@@ -77,7 +77,7 @@ export interface LifePlan {
   water: Record<string, number>;
   /** The way in at home, and the places in the room in the order they fill. */
   door: [number, number, number];
-  slots: { id: string; kind: Place; at: [number, number, number]; face: number }[];
+  slots: { id: string; kind: Place; at: [number, number, number]; face: number; /** Only once this work on the house is done (sim/living.ts). */ work?: string }[];
   stray?: StrayPlan;
   /** What lies about town each morning: how many, and thing id to how likely. */
   finds: { count: number; kinds: Record<string, number> };
@@ -160,9 +160,11 @@ export function writeInvite(l: Life): boolean {
 
 // ---- The room -------------------------------------------------------------------------------------------
 
+/** The places there are in the room as it is now. */
+export const slotsNow = (p: LifePlan, l: Life): LifePlan['slots'] => p.slots.filter((s) => !s.work || l.living?.works.includes(s.work));
 export const slotFor = (p: LifePlan, l: Life, id: string): string | undefined => {
   const t = thingOf(p, id);
-  return t?.place && p.slots.find((s) => s.kind === t.place && !l.room[s.id])?.id;
+  return t?.place && slotsNow(p, l).find((s) => s.kind === t.place && !l.room[s.id])?.id;
 };
 export function put(p: LifePlan, l: Life, id: string): boolean {
   const slot = has(l, id) ? slotFor(p, l, id) : undefined;

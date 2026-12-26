@@ -4,6 +4,7 @@ import { MODELS, modelFor } from '../src/render/lifemodels';
 import { TICK_RATE } from '../src/sim/constants';
 import { Button } from '../src/sim/input';
 import {
+  cataloguePage, orderPiece, orderTreat, orderWork, paintWalls, ranksOf, sellable, treatOn, treatWait, worksOpen,
   birthdayOn, bonus, chipIn, craft, gossip, order, visitorOn, farMail, busNow, forecast, areaAt, paidFor, projects, readPage, restLiving, useUp, bite, bitesLeft, bookOf, buy, canMake, claim, delivered, earn, feasted, fitLiving, FOND, fonder, foundOn, fulfil, GIFTS, giftsLeft, giveTo, goodsOf, greet, HEART, heartsOf, hintsNow, isReady, landed,
   skyOf, lessonsReady, levelIn, levelUp, made, mailFor, missingFor, newAsks, newLiving, nextLevel, pack, parcelBy, practise, priceOf, ROUND, shoal, unpack, type Area, type Hour,
 } from '../src/sim/living';
@@ -14,7 +15,7 @@ import { checkText } from '../src/sim/storycheck';
 import { newLife, readSlot, type Life } from '../src/sim/storyslot';
 import { playStory, type StoryPlay } from '../src/sim/storyworld';
 import { nameThing } from '../src/ui/town';
-import { DUSK, give, has, recipes, thingOf } from '../src/sim/town';
+import { DUSK, give, has, put, recipes, slotsNow, thingOf } from '../src/sim/town';
 import { mendRounds, newTune, pickScore, quizRounds, tuneOver, tunePress, tuneScore, tuneStep, type BeatKind, serveRounds, sortRounds, brewOver, brewPress, brewScore, brewStep, fightHand, fightOver, fightScore, fightStep, heatAt, newBrew, newFight, steepAt } from '../src/sim/townwork';
 import { createWorld, openStops, setCourier, teleportPlayer, townNow, type World } from '../src/sim/world';
 import { frame, run as go } from './helpers';
@@ -548,5 +549,109 @@ describe('in town', () => {
     expect(DUSK).toBeLessThan(1);
     expect(play.run.state.ended).toBeUndefined();
     expect(w.state.day.phase).toBe('playing');
+  });
+});
+
+describe('what a coin is for', () => {
+  const rich = (): Life => { const l = fresh(); l.living!.coins = 99999; l.living!.day = 1; return l; };
+  const night = (l: Life, n: number): Life => { let s = beginDay(c, newStory(c, 3)); s.n = n; s.life = l; l.living!.day = n; s = beginDay(c, nextMorning(c, newRun(s))); return s.life!; };
+  it('work on the house is paid for at once, done overnight, one job at a time and in its order', () => {
+    let l = rich();
+    expect(orderWork(p, l, 'bath'), 'there is no room for it yet').toBe(false);
+    expect(orderWork(p, l, 'attic')).toBe(true);
+    expect(l.living!.coins).toBe(99999 - 7500);
+    expect(orderWork(p, l, 'paint')).toBe(false);
+    expect(slotsNow(p, l).some((s) => s.work === 'attic')).toBe(false);
+    l = night(l, 1);
+    expect(l.living).toMatchObject({ works: ['attic'], ordered: [], last: { came: ['attic'] } });
+    expect(slotsNow(p, l).filter((s) => s.work === 'attic')).toHaveLength(4);
+    const walk = () => kitOf(c, { ...beginDay(c, newStory(c, 3)), life: l }), was = JSON.stringify(walk());
+    expect(orderWork(p, l, 'bath')).toBe(true);
+    l = night(l, 2);
+    expect(JSON.stringify(walk())).not.toBe(was);
+    expect(orderWork(p, l, 'attic'), 'once is enough').toBe(false);
+    l.living!.coins = 0;
+    expect(orderWork(p, l, 'paint')).toBe(false);
+  });
+  it('paint is a colour of your own, as often as you like', () => {
+    const l = rich();
+    expect(paintWalls(p, l, 'sage')).toBe(false);
+    l.living!.works.push('paint');
+    expect(paintWalls(p, l, 'sage')).toBe(true);
+    expect(paintWalls(p, l, 'tartan')).toBe(false);
+    expect(l.living!.paint).toBe('sage');
+  });
+  it('the catalogue has another page every week and shows every piece in three; each comes once, goes into the book, and is not for sale', () => {
+    const ids = [1, 8, 15].flatMap((n) => cataloguePage(p, n).items.map((x) => x.id));
+    expect(new Set(ids).size).toBe(q.catalogue.length);
+    expect(cataloguePage(p, 22).items).toEqual(cataloguePage(p, 7).items);
+    expect(cataloguePage(p, 7).turns).toBe(1);
+    let l = rich();
+    expect(orderPiece(p, l, cataloguePage(p, 8).items[0]!.id, 1), 'not on this page').toBe(false);
+    const { id, price } = cataloguePage(p, 1).items[0]!;
+    expect(orderPiece(p, l, id, 1)).toBe(true);
+    expect(orderPiece(p, l, id, 1)).toBe(false);
+    expect(l.living!.coins).toBe(99999 - price);
+    expect(has(l, id)).toBe(false);
+    l = night(l, 1);
+    expect(has(l, id)).toBe(true);
+    expect(l.living!.book[id]).toBeTruthy();
+    expect(sellable(p, l).map((t) => t.id)).not.toContain(id);
+    expect(put(p, l, id)).toBe(true);
+    expect(orderPiece(p, l, id, 1), 'it is up on the wall already').toBe(false);
+    for (const x of q.catalogue) { expect(thingOf(p, x.id), x.id).toMatchObject({ place: expect.any(String), cosy: expect.any(Number) }); expect(MODELS).toContain(modelFor(x.id)); }
+  });
+  it('a room is called something, and what that does stays when it gets a better name', () => {
+    const l = rich();
+    expect(ranksOf(p, l)).toEqual([]);
+    l.living!.works = q.works.map((w) => w.id);
+    for (const s of slotsNow(p, l)) { const t = p.things.filter((x) => x.place === s.kind && !Object.values(l.room).includes(x.id)).sort((a, b) => (b.cosy ?? 0) - (a.cosy ?? 0))[0]!; l.room[s.id] = t.id; }
+    expect(ranksOf(p, l), 'all of them can be reached').toHaveLength(q.ranks.length);
+    expect(bonus(p, l, 'talk')).toBeGreaterThanOrEqual(2);
+    // However cosy: supper is still supper.
+    const was = l.living!.hearts.aino_baker ?? 0;
+    feasted(p, l, 'aino_baker');
+    expect((l.living!.hearts.aino_baker ?? 0) - was).toBeLessThan(260);
+  });
+  it('a treat for the town is on tomorrow, everybody is fonder of you for it, and it is a week until the next of its kind', () => {
+    let l = rich();
+    const near = 'noora_barista', far = Object.keys(q.folk).find((id) => q.folk[id]!.far)!, h = (id: string) => l.living!.hearts[id] ?? 0;
+    expect(orderTreat(p, l, 'band')).toBe(true);
+    expect(orderTreat(p, l, 'table'), 'one a day').toBe(false);
+    expect(treatOn(p, l)).toBeUndefined();
+    l = night(l, 1);
+    expect(treatOn(p, l)!.id).toBe('band');
+    expect([h(near) > 0, h(far)]).toEqual([true, 0]);
+    expect(bonus(p, l, 'pay')).toBeGreaterThan(0.1);
+    expect(treatWait(l, 'band')).toBe(6);
+    expect(orderTreat(p, l, 'band')).toBe(false);
+    expect(orderTreat(p, l, 'fireworks')).toBe(true);
+    l = night(l, 2);
+    expect(h(far)).toBeGreaterThan(0);
+    const s = { ...beginDay(c, newStory(c, 3)), n: 3, life: l }, story = planStoryDay(c, s).story!;
+    expect(story.fest).toBe('fireworks');
+    for (let n = 3; n < 8; n++) l = night(l, n);
+    expect(orderTreat(p, l, 'band'), 'the same day next week').toBe(true);
+  });
+  it('the long table and the band are really on the square, with people at them, and gone the day after', () => {
+    for (const [id, kind] of [['table', 'feast'], ['band', 'band']] as const) {
+      const s = beginDay(c, newStory(c, 3)); s.life!.living!.coins = 9999;
+      orderTreat(p, s.life!, id);
+      const has = (x: StoryState) => Boolean(planStoryDay(c, x).story!.blocks?.some((b) => b.kind === kind));
+      const next = beginDay(c, nextMorning(c, newRun(s))), after = beginDay(c, nextMorning(c, newRun(next)));
+      expect([has(s), has(next), has(after)]).toEqual([false, true, false]);
+      for (const f of q.treats.find((t) => t.id === id)!.folk!) expect(planStoryDay(c, next).schedule![f.npc]!.some((x) => x.haunt === f.haunt)).toBe(true);
+    }
+  });
+  it('is saved, and what is not known here is left out', () => {
+    const l = rich();
+    Object.assign(l.living!, { works: ['paint', 'moat'], ordered: ['piano', 'yacht'], paint: 'rose', treats: { band: 4, circus: 2 } });
+    expect(fitLiving(p, readSlot(JSON.parse(JSON.stringify({ ...beginDay(c, newStory(c, 3)), life: l })))!.life!.living!)).toMatchObject({ works: ['paint'], ordered: ['piano'], paint: 'rose', treats: { band: 4 } });
+  });
+  it('somebody busy still has something to save for after seven weeks, and has bought something in nearly every one of them', () => {
+    const { log, state } = live(c, 1, 49, STYLES.busy!), l = state.life!;
+    for (let w = 2; w < 7; w++) expect(log.slice(w * 7, w * 7 + 7).flatMap((d) => d.bought).length, `week ${w + 1}`).toBeGreaterThan(1);
+    expect(worksOpen(p, l).length).toBeGreaterThan(0);
+    expect(l.living!.coins).toBeLessThan(20000);
   });
 });

@@ -14,7 +14,7 @@ import { actorPose, arrived, cueStage, isProp, newStage, readTime, sayTime, type
 import type { StoryHook } from './storyhook';
 import type { Vec3 } from './types';
 import { biting, castAt, cook, drift, DUSK, EVENING, FLY, flyAt, flyNear, give, has, haul, HOUR, jobOf, make, newFlies, newLine, newStray, opened, paid, pick, pickUp, plant, plantOf, put, ripe, STRAY, strayStep, sunkNear, sunkNow, water as waterPots, writeInvite, writeLetter, type Fly, type Line as Cast, type Stray } from './town';
-import { areaAt, bite, bonus, buy, chatOf, busNow, chipIn, craft, order, placeBy, readPage, useUp, visitorOn, type PlaceDef, delivered as thanked, drink, eventOf, fulfil, gathered, giveTo, greet, helpAt, helped, hourAt, landed, made, note, pack, PRACTICE, practise, unpack, type Bite, type Taste, type Waters } from './living';
+import { areaAt, bite, bonus, buy, chatOf, busNow, chipIn, craft, order, placeBy, readPage, useUp, visitorOn, type PlaceDef, delivered as thanked, drink, eventOf, fulfil, gathered, giveTo, greet, helpAt, helped, hourAt, landed, made, note, orderPiece, orderTreat, orderWork, paintWalls, pack, PRACTICE, practise, unpack, type Bite, type Taste, type Waters } from './living';
 import type { Score } from './townwork';
 import { giveLetter, openStops, refreshPerks, ride, startTalk, syncPets, teleportPlayer, townNow, type World } from './world';
 
@@ -81,6 +81,8 @@ export interface PlacePlay {
   order(id: string): boolean;
   read(): ReturnType<typeof readPage>;
   chip(id: string, what: 'things' | 'coins'): Record<string, number>;
+  /** Something for the whole town, tomorrow. */
+  treat(id: string): boolean;
   /** An hour's work, from in here. */
   help(world: World, npc: string): boolean;
 }
@@ -122,6 +124,10 @@ export interface HomePlay {
   unpack(id: string): boolean;
   made(id: string, score: Score): number;
   drink(id: string): boolean;
+  /** Coins at home: work on the house (done overnight), another colour on the walls, a piece out of the catalogue. */
+  work(id: string): boolean;
+  paint(id: string): boolean;
+  piece(id: string): boolean;
   /** To bed: the day is over. Not while somebody is still expected. */
   sleep(world: World): boolean;
 }
@@ -358,6 +364,7 @@ export function playStory(content: StoryContent, state: StoryState): StoryPlay {
     unpack: (id) => Boolean(living && unpack(life!, id)),
     made: (id, n) => (plan && living ? made(plan, life!, id, n) : 0),
     drink: (id) => Boolean(plan && living && drink(life!, id)),
+    work: (id) => Boolean(living && orderWork(plan!, life!, id)), paint: (id) => Boolean(living && paintWalls(plan!, life!, id)), piece: (id) => Boolean(living && orderPiece(plan!, life!, id, state.n)),
     cook: (id) => Boolean(plan && life && !run.supped && cook(plan, life, id)),
     invite: () => Boolean(life && writeInvite(life)),
     put: (id) => Boolean(plan && life && put(plan, life, id)),
@@ -435,6 +442,7 @@ export function playStory(content: StoryContent, state: StoryState): StoryPlay {
     order: (id) => Boolean(living && order(plan!, life!, id)),
     read: () => (living ? readPage(plan!, life!, state.seed, state.n) : undefined),
     chip: (id, what) => (living ? chipIn(plan!, life!, id, what) : {}),
+    treat: (id) => Boolean(living && orderTreat(plan!, life!, id)),
     help: (w, npc) => { if (!place.who(w).includes(npc)) return false; run.person = npc; return person.help(); },
   };
   const person: PersonPlay = {

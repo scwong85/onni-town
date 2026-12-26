@@ -3776,6 +3776,86 @@
    ]
   },
   {
+   "id": "house",
+   "name": "From the catalogue",
+   "icon": "🛋️",
+   "reward": 1000,
+   "items": [
+    {
+     "id": "snow_globe",
+     "hint": "In the catalogue at home. It has another page every Monday."
+    },
+    {
+     "id": "floor_lamp",
+     "hint": "In the catalogue at home. It has another page every Monday."
+    },
+    {
+     "id": "mirror",
+     "hint": "In the catalogue at home. It has another page every Monday."
+    },
+    {
+     "id": "radio",
+     "hint": "In the catalogue at home. It has another page every Monday."
+    },
+    {
+     "id": "paint_chest",
+     "hint": "In the catalogue at home. It has another page every Monday."
+    },
+    {
+     "id": "stained_glass",
+     "hint": "In the catalogue at home. It has another page every Monday."
+    },
+    {
+     "id": "hat_rack",
+     "hint": "In the catalogue at home. It has another page every Monday."
+    },
+    {
+     "id": "palm",
+     "hint": "In the catalogue at home. It has another page every Monday."
+    },
+    {
+     "id": "globe",
+     "hint": "In the catalogue at home. It has another page every Monday."
+    },
+    {
+     "id": "ship_wheel",
+     "hint": "In the catalogue at home. It has another page every Monday."
+    },
+    {
+     "id": "gramophone",
+     "hint": "In the catalogue at home. It has another page every Monday."
+    },
+    {
+     "id": "tall_clock",
+     "hint": "In the catalogue at home. It has another page every Monday."
+    },
+    {
+     "id": "tea_set",
+     "hint": "In the catalogue at home. It has another page every Monday."
+    },
+    {
+     "id": "rocking_chair",
+     "hint": "In the catalogue at home. It has another page every Monday."
+    },
+    {
+     "id": "sea_map",
+     "hint": "In the catalogue at home. It has another page every Monday."
+    },
+    {
+     "id": "writing_desk",
+     "hint": "In the catalogue at home. It has another page every Monday."
+    },
+    {
+     "id": "telescope",
+     "hint": "In the catalogue at home. It has another page every Monday."
+    },
+    {
+     "id": "piano",
+     "hint": "In the catalogue at home. It has another page every Monday."
+    }
+   ]
+  },
+  {
    "id": "gear",
    "name": "Tools, wear and things for the day",
    "icon": "🧰",
@@ -4695,6 +4775,325 @@
     0.1,
     90
    ]
+  }
+ ],
+ "works": [
+  {
+   "id": "paint",
+   "icon": "🎨",
+   "name": "Fresh paint",
+   "price": 900,
+   "about": "The walls were last painted for a king's visit. He went to the next town.",
+   "text": "Your own colour on the walls, and another one whenever you like.",
+   "cosy": 4
+  },
+  {
+   "id": "shelves",
+   "icon": "🪜",
+   "name": "Shelves to the ceiling",
+   "price": 1800,
+   "about": "Veikko has measured the wall with his arms. He says his arms are very exact.",
+   "text": "Room for three more things.",
+   "cosy": 3
+  },
+  {
+   "id": "range",
+   "icon": "♨️",
+   "name": "A proper range",
+   "price": 3500,
+   "about": "Cream enamel, brass rail, and an oven door that shuts by itself. Aino has asked to come and look at it.",
+   "text": "One more tray and one more pot every day.",
+   "cosy": 4,
+   "perks": {
+    "tray": 1,
+    "pot": 1
+   }
+  },
+  {
+   "id": "attic",
+   "icon": "🏠",
+   "name": "Through to the attic",
+   "price": 7500,
+   "about": "Behind that wall there is as much room again, and forty years of somebody else's boxes.",
+   "text": "The room is half as big again: two more places on the floor, and two on the wall.",
+   "cosy": 6
+  },
+  {
+   "id": "bath",
+   "icon": "🛁",
+   "name": "A copper bath",
+   "price": 10000,
+   "after": "attic",
+   "about": "Copper takes the warmth of the water at once, and then hands it back slowly. Four people have to carry it up the stairs.",
+   "text": "Warm feet every morning: you walk a little faster.",
+   "cosy": 8,
+   "effects": [
+    {
+     "stat": "walk",
+     "op": "mul",
+     "value": 1.05
+    }
+   ]
+  },
+  {
+   "id": "tiles",
+   "icon": "🔥",
+   "name": "A tiled stove",
+   "price": 16000,
+   "after": "attic",
+   "about": "The smoke goes up, down, and up again inside it before it is let out. One armful of wood in the morning, and it is warm until night.",
+   "text": "Nobody wants to go home: suppers count for more.",
+   "cosy": 12,
+   "perks": {
+    "supper": 30
+   }
+  }
+ ],
+ "paints": [
+  {
+   "id": "cream",
+   "name": "Cream",
+   "wall": "#f1e3c8",
+   "low": "#c9a07a"
+  },
+  {
+   "id": "sage",
+   "name": "Sage",
+   "wall": "#b9d59c",
+   "low": "#5f8a58"
+  },
+  {
+   "id": "sea",
+   "name": "Sea blue",
+   "wall": "#9fd0ee",
+   "low": "#3f7fae"
+  },
+  {
+   "id": "rose",
+   "name": "Old rose",
+   "wall": "#f3b9b0",
+   "low": "#bf5f62"
+  },
+  {
+   "id": "honey",
+   "name": "Honey",
+   "wall": "#ffd673",
+   "low": "#d08a2c"
+  },
+  {
+   "id": "plum",
+   "name": "Plum",
+   "wall": "#cdaee0",
+   "low": "#7450a0"
+  }
+ ],
+ "catalogue": [
+  {
+   "id": "snow_globe",
+   "price": 350
+  },
+  {
+   "id": "floor_lamp",
+   "price": 1100
+  },
+  {
+   "id": "mirror",
+   "price": 800
+  },
+  {
+   "id": "radio",
+   "price": 1600
+  },
+  {
+   "id": "paint_chest",
+   "price": 1400
+  },
+  {
+   "id": "stained_glass",
+   "price": 2600
+  },
+  {
+   "id": "hat_rack",
+   "price": 450
+  },
+  {
+   "id": "palm",
+   "price": 700
+  },
+  {
+   "id": "globe",
+   "price": 1200
+  },
+  {
+   "id": "ship_wheel",
+   "price": 1200
+  },
+  {
+   "id": "gramophone",
+   "price": 2200
+  },
+  {
+   "id": "tall_clock",
+   "price": 3200
+  },
+  {
+   "id": "tea_set",
+   "price": 600
+  },
+  {
+   "id": "rocking_chair",
+   "price": 900
+  },
+  {
+   "id": "sea_map",
+   "price": 1000
+  },
+  {
+   "id": "writing_desk",
+   "price": 1800
+  },
+  {
+   "id": "telescope",
+   "price": 2400
+  },
+  {
+   "id": "piano",
+   "price": 5200
+  }
+ ],
+ "ranks": [
+  {
+   "from": 15,
+   "name": "A room",
+   "text": "A chat counts for a little more: you have something to tell.",
+   "perks": {
+    "talk": 2
+   }
+  },
+  {
+   "from": 40,
+   "name": "A home",
+   "text": "A present counts for more. People know where it comes from.",
+   "perks": {
+    "gift": 5
+   }
+  },
+  {
+   "from": 75,
+   "name": "A home that people talk about",
+   "text": "Suppers count for more.",
+   "perks": {
+    "supper": 25
+   }
+  },
+  {
+   "from": 120,
+   "name": "The loveliest room in the harbour",
+   "text": "Every morning somebody has left a jar of honey and an apple on the step.",
+   "daily": {
+    "honey": 1,
+    "apple": 1
+   }
+  }
+ ],
+ "treats": [
+  {
+   "id": "table",
+   "icon": "🍲",
+   "name": "A long table on the square",
+   "price": 600,
+   "text": "Soup and bread for everybody, and everybody brings a chair. Every chat counts for more all day.",
+   "fond": 15,
+   "perks": {
+    "talk": 10
+   },
+   "blocks": [
+    {
+     "kind": "feast",
+     "pos": [
+      -8,
+      0.8,
+      25.2
+     ],
+     "size": [
+      5.4,
+      0.8,
+      1.0
+     ]
+    }
+   ],
+   "folk": [
+    {
+     "npc": "kaisu_knit",
+     "haunt": "market_w"
+    },
+    {
+     "npc": "vesa_teacher",
+     "haunt": "market_e"
+    }
+   ]
+  },
+  {
+   "id": "band",
+   "icon": "🎺",
+   "name": "The band for a day",
+   "price": 1800,
+   "text": "Tuba, fiddle, and Aino's cousin on the drum. People buy more when their feet are tapping: a sixth more for whatever is in your crate.",
+   "fond": 25,
+   "perks": {
+    "pay": 0.17
+   },
+   "blocks": [
+    {
+     "kind": "band",
+     "pos": [
+      8.4,
+      0.18,
+      25.4
+     ],
+     "size": [
+      4.6,
+      0.18,
+      2.6
+     ]
+    },
+    {
+     "kind": "lanterns",
+     "pos": [
+      8.4,
+      3.6,
+      24
+     ],
+     "size": [
+      7,
+      0.6,
+      0.1
+     ]
+    }
+   ],
+   "folk": [
+    {
+     "npc": "marit_books",
+     "haunt": "market_e"
+    },
+    {
+     "npc": "juho_net",
+     "haunt": "market_w"
+    }
+   ]
+  },
+  {
+   "id": "fireworks",
+   "icon": "🎆",
+   "name": "Fireworks over the harbour",
+   "price": 4500,
+   "text": "As soon as it is dusk, for as long as anybody can stand and look up. They talk about it on the Island, too: everybody everywhere is fonder of you.",
+   "fond": 45,
+   "all": true,
+   "fest": "fireworks",
+   "perks": {
+    "supper": 20
+   }
   }
  ]
 }

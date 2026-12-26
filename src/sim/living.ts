@@ -1,6 +1,7 @@
 import { mulberry32 } from './rng';
 import { hashSeed, type StampEffect } from './stamps';
 import type { Ask, Life, Living } from './storyslot';
+import type { StoryBlock } from './dayplan';
 import type { StoryDay } from './story';
 import { give, has, make, take, thingOf, type Build, type Help, type LifePlan, type Thing } from './town';
 import type { Score } from './townwork';
@@ -39,7 +40,14 @@ export interface PlaceDef {
 export interface EventDef { id: string; icon: string; name: string; text: string; /** A kind of thing sells for more. */ pays?: { kind: string; by: number }; bites?: string; finds?: number; cheap?: number; hearts?: number }
 export interface AskDef { id: string; npc: string; item: string; n: number; level?: [string, number]; text: string }
 export interface BookPage { id: string; name: string; icon: string; reward: number; items: { id: string; hint: string }[] }
+/** Work on your own home: done overnight, one job at a time, and there to be seen from then on. */
+export interface Work extends Help { id: string; icon: string; name: string; about: string; price: number; after?: string; cosy: number }
+/** Something you pay for, for the whole town, once a week: it is on the next day. `fond`: what everybody (`all`: beyond the canal too) thinks of you for it. */
+export interface Treat extends Help { id: string; icon: string; name: string; price: number; fond: number; all?: true; fest?: 'fireworks'; blocks?: StoryBlock[]; folk?: { npc: string; haunt: string }[] }
+/** How cosy a room has to be to be called that, and what it does then. */
+export interface Rank extends Help { from: number; name: string }
 export interface LivingPlan {
+  works: Work[]; paints: { id: string; name: string; wall: string; low: string }[]; catalogue: { id: string; price: number }[]; treats: Treat[]; ranks: Rank[];
   skills: SkillPlan[]; fish: FishDef[]; bakes: BakeDef[]; brews: BrewDef[]; shop: Good[];
   folk: Record<string, Friend>; events: EventDef[]; asks: AskDef[]; mail: string[]; book: BookPage[];
   /** What the morning says, by weather. */
@@ -174,6 +182,7 @@ export const helps = (p: LifePlan, l: Life): { perks?: Record<string, number> | 
   ...l.living!.tools.flatMap((id) => of(p).shop.find((g) => g.id === id && g.tool)?.tool ?? thingOf(p, id)?.gear ?? []),
   ...of(p).skills.flatMap((s) => s.levels.slice(0, levelIn(l, s.id)).flatMap((q) => (q.perks || q.daily ? [{ perks: q.perks, daily: q.daily }] : []))),
   ...l.built.flatMap((id) => { const b = p.builds.find((x) => x.id === id); return b ? [{ perks: b.perks, daily: b.daily }] : []; }),
+  ...worksDone(p, l), ...ranksOf(p, l), ...(treatOn(p, l) ? [treatOn(p, l)!] : []),
   ...(l.living!.today.used ?? []).flatMap((id) => thingOf(p, id)?.use ?? menuItem(p, id) ?? []),
 ];
 /** All perks of a kind added up: the one place where a tool, a coat or a jetty makes a difference. */
@@ -187,7 +196,57 @@ export function useUp(p: LifePlan, l: Life, id: string): boolean {
   return true;
 }
 /** How cosy your room is, and what that is worth at supper. */
-export const cosiness = (p: LifePlan, l: Life): number => Object.values(l.room).reduce((n, id) => n + (thingOf(p, id!)?.cosy ?? 0), 0);
+export const cosiness = (p: LifePlan, l: Life): number => Object.values(l.room).reduce((n, id) => n + (thingOf(p, id!)?.cosy ?? 0), 0) + (l.living ? worksDone(p, l).reduce((n, w) => n + w.cosy, 0) : 0);
+
+// ---- Your home, the catalogue, and a treat for the town ------------------------------------------------------------------
+
+export const worksDone = (p: LifePlan, l: Life): Work[] => of(p).works.filter((w) => l.living!.works.includes(w.id));
+/** What your room is called by now (and what it was called before: what that did, it still does). */
+export const ranksOf = (p: LifePlan, l: Life): Rank[] => { const n = cosiness(p, l); return of(p).ranks.filter((r) => r.from <= n); };
+export const nextRank = (p: LifePlan, l: Life): Rank | undefined => { const n = cosiness(p, l); return of(p).ranks.find((r) => r.from > n); };
+/** The jobs that could be done, in order: not what waits for another one. */
+export const worksOpen = (p: LifePlan, l: Life): Work[] => of(p).works.filter((w) => !l.living!.works.includes(w.id) && (!w.after || l.living!.works.includes(w.after)));
+/** The one that is being done tonight. */
+export const workTonight = (p: LifePlan, l: Life): Work | undefined => of(p).works.find((w) => l.living!.ordered.includes(w.id));
+const pays = (l: Life, price: number): boolean => { if (l.living!.coins < price) return false; l.living!.coins -= price; return true; };
+export function orderWork(p: LifePlan, l: Life, id: string): boolean {
+  const w = worksOpen(p, l).find((x) => x.id === id);
+  if (!w || workTonight(p, l) || !pays(l, w.price)) return false;
+  l.living!.ordered.push(id);
+  return true;
+}
+/** The colour of the walls, once they have been painted. */
+export function paintWalls(p: LifePlan, l: Life, id: string): boolean {
+  if (!l.living!.works.includes('paint') || !of(p).paints.some((x) => x.id === id)) return false;
+  l.living!.paint = id;
+  return true;
+}
+/** Six pieces a week, and another page every Monday. */
+export const PAGE = 6;
+export const cataloguePage = (p: LifePlan, n: number): { at: number; of: number; items: { id: string; price: number }[]; /** Days until it is turned. */ turns: number } => {
+  const all = of(p).catalogue, pages = Math.ceil(all.length / PAGE), at = Math.floor((n - 1) / WEEK) % pages;
+  return { at, of: pages, items: all.slice(at * PAGE, (at + 1) * PAGE), turns: WEEK - ((n - 1) % WEEK) };
+};
+/** It is yours, or on its way. */
+export const ownsPiece = (l: Life, id: string): boolean => l.living!.ordered.includes(id) || l.had.includes(id);
+export function orderPiece(p: LifePlan, l: Life, id: string, n: number): boolean {
+  const g = cataloguePage(p, n).items.find((x) => x.id === id);
+  if (!g || ownsPiece(l, id) || !pays(l, g.price)) return false;
+  l.living!.ordered.push(id);
+  return true;
+}
+export const isPiece = (p: LifePlan, id: string): boolean => of(p).catalogue.some((x) => x.id === id);
+/** What is on in town today because you paid for it, and what will be tomorrow. */
+export const treatOn = (p: LifePlan, l: Life, n = l.living!.day ?? 0): Treat | undefined => of(p).treats.find((t) => l.living!.treats[t.id] === n);
+export const treatNext = (p: LifePlan, l: Life): Treat | undefined => treatOn(p, l, (l.living!.day ?? 0) + 1);
+/** Days until the town could have this one again: once a week is plenty. */
+export const treatWait = (l: Life, id: string): number => Math.max(0, (l.living!.treats[id] ?? -WEEK) + WEEK - (l.living!.day ?? 0) - 1);
+export function orderTreat(p: LifePlan, l: Life, id: string): boolean {
+  const t = of(p).treats.find((x) => x.id === id);
+  if (!t || treatNext(p, l) || treatWait(l, id) || !pays(l, t.price)) return false;
+  l.living!.treats[id] = (l.living!.day ?? 0) + 1;
+  return true;
+}
 
 // ---- Making things ----------------------------------------------------------------------------------------------------
 
@@ -288,11 +347,13 @@ export function giveTo(p: LifePlan, l: Life, npc: string, item: string, n: numbe
   const taste = tasteOf(p, npc, item), points = fonder(l, npc, (FOND[taste] + bonus(p, l, 'gift')) * (birthdayOn(p, n) === npc ? 4 : 1));
   return { taste, points };
 }
+/** So much of it can be felt at supper. The rest is for looking at, and for what people call it. */
+export const COSY = 40;
 /** Supper is over: once a week it makes a real difference. */
 export function feasted(p: LifePlan, l: Life, npc: string): number {
   if (l.living!.week[`supper:${npc}`]) return 0;
   l.living!.week[`supper:${npc}`] = 1;
-  return fonder(l, npc, Math.round((FOND.supper + bonus(p, l, 'supper') + 2 * cosiness(p, l)) * (wayOf(l, 'bake') === 'host' ? 1.5 : 1)));
+  return fonder(l, npc, Math.round((FOND.supper + bonus(p, l, 'supper') + 2 * Math.min(COSY, cosiness(p, l))) * (wayOf(l, 'bake') === 'host' ? 1.5 : 1)));
 }
 
 // ---- Coins -----------------------------------------------------------------------------------------------------
@@ -490,7 +551,7 @@ export function delivered(p: LifePlan, l: Life, npc: string, late: boolean, frac
 
 // ---- Night -------------------------------------------------------------------------------------------------------------
 
-export const newLiving = (): Living => ({ coins: 50, skills: {}, hearts: {}, book: {}, best: {}, tools: [], crate: {}, asks: [], asked: {}, heard: [], pages: [], week: {}, gave: {}, today: { talked: [], lessons: [], did: {}, earned: {} } });
+export const newLiving = (): Living => ({ coins: 50, skills: {}, hearts: {}, book: {}, best: {}, tools: [], crate: {}, asks: [], asked: {}, heard: [], pages: [], week: {}, gave: {}, works: [], ordered: [], treats: {}, today: { talked: [], lessons: [], did: {}, earned: {} } });
 /** A morning: what was asked for overnight is up on the board. */
 export function wake(p: LifePlan, l: Life, seed: number, n: number): void {
   const v = (l.living ??= newLiving());
@@ -505,6 +566,8 @@ export function wake(p: LifePlan, l: Life, seed: number, n: number): void {
   morePots(p, l);
   if (bonus(p, l, 'soak')) l.garden = l.garden.map((q) => q && { ...q, wet: true });
   for (const id of l.built) note(l, id);
+  const treat = treatOn(p, l);
+  if (treat) for (const npc of Object.keys(of(p).folk)) if (treat.all || !of(p).folk[npc]!.far) fonder(l, npc, treat.fond);
   // What a pot, a table or a friend has put by for you overnight.
   for (const h of helps(p, l)) for (const [id, k] of Object.entries(h.daily ?? {})) { give(l, id, k); if (inBook(p, id)) note(l, id, k); }
 }
@@ -526,7 +589,11 @@ export function restLiving(p: LifePlan, l: Life, seed: number, n: number): boole
     const [id] = all.find(([, k]) => (at -= k) < 0) ?? all[0]!;
     sent[id] = 1; give(l, id); note(l, id);
   }
-  v.last = { earned: v.today.earned, sold, ...(Object.keys(sent).length ? { sent } : {}) };
+  // Work on the house is done by the morning, and furniture is carried up.
+  const came = v.ordered;
+  for (const id of came) if (isPiece(p, id)) { give(l, id); note(l, id); } else v.works.push(id);
+  v.ordered = [];
+  v.last = { earned: v.today.earned, sold, ...(Object.keys(sent).length ? { sent } : {}), ...(came.length ? { came } : {}) };
   v.crate = {};
   v.today = { talked: [], lessons: [], did: {}, earned: {} };
   v.asks = v.asks.filter((a) => a.until > n + 1);
@@ -549,6 +616,7 @@ export function fitLiving(p: LifePlan, v: Living): Living {
     ...v, skills: Object.fromEntries(Object.entries(v.skills).flatMap(([id, s]) => { const d = q.skills.find((x) => x.id === id); return d ? [[id, { ...s, level: Math.min(s.level, d.levels.length) }]] : []; })),
     hearts: keep(v.hearts, folk), book: keep(v.book, (id) => thing(id) || pages.some((x) => x.items.some((y) => y.id === id))), best: keep(v.best, (id) => q.fish.some((f) => f.id === id)),
     tools: v.tools.filter((id) => q.shop.some((g) => g.tool && g.id === id) || thingOf(p, id)?.gear), gave: keep(v.gave, (id) => { const [b, what] = id.split(':'), x = p.builds.find((y) => y.id === b); return Boolean(x?.cost && (what === 'coins' || what! in x.cost)); }), crate: keep(v.crate, thing), asks: v.asks.filter((a) => askBy(p, a.id)), asked: keep(v.asked, (id) => Boolean(askBy(p, id))),
+    works: v.works.filter((id) => q.works.some((w) => w.id === id)), ordered: v.ordered.filter((id) => q.works.some((w) => w.id === id) || q.catalogue.some((x) => x.id === id)), treats: keep(v.treats, (id) => q.treats.some((t) => t.id === id)),
     pages: v.pages.filter((id) => pages.some((x) => x.id === id)),
   };
 }
@@ -566,6 +634,9 @@ export function hintsNow(p: LifePlan, l: Life, n: number, name: (npc: string) =>
   const out: Hint[] = [];
   const cafe = of(p).places.find((x) => x.visitors), guest = visitorOn(p, n);
   const inside = cafe ? { at: [cafe.door[0], cafe.door[2]] as [number, number] } : {};
+  // What you are treating the town to.
+  const treat = treatOn(p, l);
+  if (treat) out.push({ id: `treat_${treat.id}`, icon: treat.icon, text: treat.name, how: treat.fest ? 'From dusk on. Stand still, and you look up.' : 'On the square, all day. It is on you.', ...(treat.blocks ? { at: [treat.blocks[0]!.pos[0], treat.blocks[0]!.pos[2]] as [number, number] } : {}) });
   const ready = lessonsReady(p, l, n), away = ready.filter((s) => of(p).folk[s.teacher]?.far && s.teacher !== guest);
   // (Those a bus ride away come after those in town, and two of them are enough for one day.)
   for (const s of [...ready.filter((x) => !away.includes(x)), ...away.slice(0, 2)]) if (s.teacher === guest) out.push({ ...inside, id: `learn_${s.id}`, icon: '🎓', text: `${name(s.teacher)} is at Noora's today`, how: `In the café. ${s.name}: ${nextLevel(p, l, s.id)!.gives}` });
@@ -579,6 +650,9 @@ export function hintsNow(p: LifePlan, l: Life, n: number, name: (npc: string) =>
   if (post && ripe) out.push({ at: [post.door[0], post.door[2]], id: `build_${ripe.id}`, icon: ripe.icon ?? '🏘️', text: ripe.name, how: 'You have something that it takes. Halla keeps the list, in the post office.' });
   const bench = p.things.find((t) => t.gear && t.need && levelIn(l, t.need[0]) >= t.need[1] && !l.living!.tools.includes(t.id) && Object.entries(t.from!).every(([id, k]) => has(l, id, k)));
   if (bench) out.push({ id: `craft_${bench.id}`, icon: bench.icon, text: `You could make ${bench.name.toLowerCase()}`, how: `At your bench at home. ${bench.gear!.text}` });
+  // Coins lying about: what they could do.
+  const job = !workTonight(p, l) ? worksOpen(p, l).find((w) => w.price <= l.living!.coins) : undefined;
+  if (job) out.push({ id: `work_${job.id}`, icon: job.icon, text: `For your room: ${job.name.toLowerCase()}`, how: `You have the 🪙 ${job.price} for it. At home, under Room.` });
   const crate = sellable(p, l).filter((t) => t.kind !== 'mat');
   if (crate.length) out.push({ id: 'crate', icon: '📦', text: 'You could sell something', how: 'Your crate at home goes with the night boat.' });
   if ([...bakesNow(p, l), ...brewsNow(p, l)].some((x) => canMake(p, l, x.id)) && !l.living!.today.did.tray && !l.living!.today.did.cup) out.push({ id: 'kitchen', icon: '🔥', text: 'The stove at home is free', how: 'You have all you need for something.' });

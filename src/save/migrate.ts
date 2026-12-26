@@ -198,6 +198,8 @@ export function migrate(raw: unknown): PlayerSave {
   if (r.version === 32) r = { ...r, version: 33 };
   // v33 -> v34 (L4): what was put towards the town's projects is counted (`gave`), and what was used up today. Read as none.
   if (r.version === 33) r = { ...r, version: 34 };
+  // v34 -> v35 (L6): work on your home, orders, the colour of the walls and a treat for the town. Read as none.
+  if (r.version === 34) r = { ...r, version: 35 };
   if (r.version !== SAVE_VERSION) return freshSave(); // from a newer build: do not guess
   const f = freshSave();
   const town = (r.town ?? {}) as Raw;
@@ -243,7 +245,7 @@ export function migrate(raw: unknown): PlayerSave {
   for (const [k, v] of Object.entries((album.badges ?? {}) as Raw)) if (getBadge(k) && typeof v === 'number' && v > 0) badges[k] = Math.round(v);
   const free = sanitizeFree(r.free);
   return {
-    version: 34,
+    version: 35,
     story: readSlots(r.story),
     postmarks: strs(r.postmarks).filter((id) => Boolean(taskDef(id)?.challenge)),
     animals: bookOf(r.animals, ownedPets),

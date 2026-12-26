@@ -346,6 +346,23 @@ export function storyBlock(kit: Kit, b: StoryBlock): THREE.Group {
       part(box(w / n + 0.04, 0.03, 0.03).rotateZ(Math.atan(8 * h * x / (w * w))), '#6a5a4a', x, y, 0);
       part(new THREE.ConeGeometry(0.26, 0.5, 3).rotateX(Math.PI).scale(1, 1, 0.12), hues[i % 5]!, x, y - 0.27, 0);
     }
+  } else if (b.kind === 'feast') {
+    // A long table for the whole town: a cloth, soup, loaves, cups, and a bench on either side.
+    part(box(w, 0.08, d), '#8a6239', 0, h - 0.04 - h, 0); part(box(w * 0.98, 0.03, d + 0.12), '#fff6e4', 0, 0.02, 0); for (const s of [-1, 1]) { part(box(w * 0.98, 0.26, 0.03), '#fff6e4', 0, -0.1, s * (d / 2 + 0.05)); part(box(w * 0.98, 0.05, 0.035), '#d9506a', 0, -0.18, s * (d / 2 + 0.052)); }
+    for (const x of [-w * 0.42, 0, w * 0.42]) for (const s of [-1, 1]) part(box(0.09, h * 1.9, 0.09), '#8a6239', x, -h, s * d * 0.36);
+    for (const s of [-1, 1]) { part(box(w * 0.92, 0.07, 0.3), '#b98f5e', 0, -h * 0.85, s * (d / 2 + 0.55)); for (const x of [-w * 0.38, w * 0.38]) part(box(0.08, h * 1.1, 0.24), '#8a6239', x, -h * 1.45, s * (d / 2 + 0.55)); }
+    for (const x of [-w * 0.27, w * 0.2]) { part(new THREE.CylinderGeometry(0.24, 0.2, 0.26, 22), '#4a5270', x, 0.16, 0); part(new THREE.CylinderGeometry(0.21, 0.21, 0.02, 22), '#f0a24a', x, 0.29, 0); }
+    for (let i = 0; i < 5; i++) part(new THREE.SphereGeometry(0.15, 16, 10).scale(1.5, 0.75, 0.9), i % 2 ? '#c98a4a' : '#a9683a', -w * 0.42 + i * w * 0.21, 0.12, (i % 2 ? 1 : -1) * 0.2);
+    for (let i = 0; i < 12; i++) { const x = -w * 0.44 + Math.floor(i / 2) * w * 0.176, z = (i % 2 ? 1 : -1) * d * 0.38; part(new THREE.CylinderGeometry(0.11, 0.07, 0.06, 16), ['#7fb0d8', '#ffd166', '#e8788a'][i % 3]!, x, 0.07, z); }
+    part(new THREE.CylinderGeometry(0.07, 0.09, 0.2, 14), '#7fb0d8', w * 0.02, 0.13, 0.1); for (let k = 0; k < 6; k++) part(new THREE.IcosahedronGeometry(0.06, 1), ['#ffd166', '#f28fb0', '#ffffff'][k % 3]!, w * 0.02 + Math.cos(k) * 0.09, 0.3 + (k % 2) * 0.05, 0.1 + Math.sin(k) * 0.09);
+  } else if (b.kind === 'band') {
+    // A low stage, a drum, a tuba on its stand, a fiddle on a chair, and a stand with the notes.
+    part(box(w, h * 2, d), '#b98f5e', 0, -h, 0); for (let i = 0; i < 9; i++) part(box(w / 9 - 0.03, 0.03, d - 0.04), i % 2 ? '#c9a06a' : '#d3ac78', -w / 2 + (i + 0.5) * (w / 9), 0.01, 0);
+    part(new THREE.CylinderGeometry(0.42, 0.42, 0.4, 30).rotateX(Math.PI / 2), '#d9506a', -w * 0.32, 0.45, -0.3); for (const s of [-1, 1]) { part(new THREE.CylinderGeometry(0.4, 0.4, 0.02, 30).rotateX(Math.PI / 2), '#fff6e4', -w * 0.32, 0.45, -0.3 + s * 0.205); part(new THREE.TorusGeometry(0.42, 0.03, 8, 30), '#e2b44a', -w * 0.32, 0.45, -0.3 + s * 0.2); }
+    part(new THREE.LatheGeometry([[0.05, 0], [0.09, 0.4], [0.16, 0.65], [0.36, 0.86], [0.34, 0.88], [0.13, 0.67], [0.04, 0.4]].map(([x, y]) => new THREE.Vector2(x, y)), 26), '#e2b44a', 0.12, 0.45, -0.5); part(new THREE.TorusGeometry(0.24, 0.05, 10, 26), '#e2b44a', 0.02, 0.42, -0.46); part(new THREE.TorusGeometry(0.15, 0.035, 10, 22), '#c8962e', 0.2, 0.36, -0.42);
+    part(box(0.42, 0.05, 0.4), '#8a6239', w * 0.32, 0.45, -0.2); for (const x of [-0.17, 0.17]) for (const z of [-0.16, 0.16]) part(box(0.05, 0.44, 0.05), '#8a6239', w * 0.32 + x, 0.23, -0.2 + z); part(box(0.42, 0.5, 0.05), '#8a6239', w * 0.32, 0.72, -0.4);
+    part(new THREE.SphereGeometry(0.12, 18, 12).scale(1, 1.1, 0.35), '#b5632c', w * 0.32, 0.6, -0.26); part(new THREE.SphereGeometry(0.095, 18, 12).scale(1, 1.1, 0.35), '#b5632c', w * 0.32, 0.75, -0.29); part(box(0.03, 0.34, 0.03), '#2a2019', w * 0.32, 0.95, -0.33);
+    part(new THREE.CylinderGeometry(0.02, 0.03, 0.9, 8), '#3a3f4c', 0.05, 0.46, 0.7); part(box(0.5, 0.34, 0.03).rotateX(-0.4), '#3a3f4c', 0.05, 1.0, 0.7); part(box(0.4, 0.26, 0.012).rotateX(-0.4), '#fff6e4', 0.05, 1.005, 0.677);
   } else if (b.kind === 'nestbox') {
     // On a post of its own, with a hole of forty-five millimetres (a little more, so that you can see it).
     part(new THREE.CylinderGeometry(0.05, 0.07, b.pos[1] - h, 10), '#8a6239', 0, -h - (b.pos[1] - h) / 2, 0);

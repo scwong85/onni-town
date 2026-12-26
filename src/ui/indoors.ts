@@ -6,7 +6,7 @@
 import type { Look } from '../sim/content';
 import { getNpcDef } from '../sim/content';
 import {
-  askBy, chatOf, gaveTo, gossip, hadToday, heartsOf, placeBy, projects, readPage, rewardOf, stillNeeds, visitorOn, type MenuItem,
+  askBy, chatOf, gaveTo, gossip, hadToday, heartsOf, placeBy, projects, readPage, rewardOf, stillNeeds, treatNext, treatWait, visitorOn, type MenuItem,
 } from '../sim/living';
 import { lessonWith, type StoryContent } from '../sim/story';
 import type { StoryPlay } from '../sim/storyworld';
@@ -68,6 +68,8 @@ export function openPlace(o: PlaceOptions): Sheet {
     return `<div class="lv-row${ready ? ' lv-ask' : ''}"><span class="tw-ico">${ready ? '🎓' : guest ? '☕' : '💬'}</span><p><b>${esc(o.name(id))} <span class="pl-hearts">${'♥'.repeat(heartsOf(l, id))}</span></b><span>${ready ? 'Can show you something new.' : `${esc(getNpcDef(id).title)}${guest ? '. At the café today.' : '.'}`}</span></p><button class="btn small${ready ? '' : ' secondary'}" id="tk-${id}">${ready ? 'Learn' : 'Talk'}</button></div>`;
   };
   const menuRow = (m: MenuItem) => { const had = hadToday(l, m); return `<div class="tw-row"><span class="tw-ico">${m.icon}</span><p><b>${esc(m.name)}</b><span>${esc(m.text)}</span></p><button class="btn tiny" id="mn-${m.id}" ${had || v.coins < m.price ? 'disabled' : ''}>${had ? (m.parcel ? 'On its way' : 'Had today') : `🪙 ${m.price}`}</button></div>`; };
+  /** What a coin can do for everybody, on the next day. */
+  const treats = () => { const next = treatNext(p, l); return `<h3>For the whole town</h3><p class="muted">Noora knows whom to ask. It is on tomorrow, and it is on you.</p><div class="tw-list">${p.living!.treats.map((t) => { const wait = treatWait(l, t.id); return `<div class="tw-row"><span class="tw-ico">${t.icon}</span><p><b>${esc(t.name)}</b><span>${esc(t.text)}</span></p><button class="btn tiny" id="tr-${t.id}" ${next || wait || v.coins < t.price ? 'disabled' : ''}>${next === t ? 'Tomorrow' : wait ? `In ${wait} day${wait > 1 ? 's' : ''}` : `🪙 ${t.price}`}</button></div>`; }).join('')}</div>`; };
   const hall: Hall = { art: x.art, keeper: x.keeper, folk: who }, spots = spotsIn(x.art, x.keeper, who, { counter: Boolean(x.menu?.length), shelves: Boolean(x.reads), list: Boolean(x.ledger), board: Boolean(x.board) });
   /** `only`: what belongs to one spot of the room. Without a room to walk in, all of it. */
   const pane = (only?: SpotKind | null) => {
@@ -76,7 +78,7 @@ export function openPlace(o: PlaceOptions): Sheet {
     const read = Object.keys(v.book).filter((id) => p.living!.reads.some((r) => r.id === id)).length;
     return `${only ? '' : who.map(personRow).join('')}${!on('counter') || who.includes(x.keeper) ? '' : `<p class="muted">${esc(x.out)}</p>`}
       ${g && on('counter') ? `<p class="pl-heard">👂 At the next table: “What ${esc(o.name(g.npc))} would love? ${nameThing(p, g.item).icon} ${esc(nameThing(p, g.item).name)}. You don't have that from me.”</p>` : ''}
-      ${x.menu?.length && on('counter') ? `<h3>At the counter</h3><div class="tw-list">${x.menu.map(menuRow).join('')}</div>` : ''}
+      ${x.menu?.length && on('counter') ? `<h3>At the counter</h3><div class="tw-list">${x.menu.map(menuRow).join('')}</div>${x.art === 'cafe' ? treats() : ''}` : ''}
       ${x.reads && on('shelves') ? `<h3>The shelves <small class="muted">${read} of ${p.living!.reads.length} pages read</small></h3>${page ? `<div class="pl-page"><b>${esc(page.name)}</b><p>${esc(page.text)}</p>${page.skill ? `<small>It makes you think of something: a little practice in ${esc(page.skill.toLowerCase())}.</small>` : ''}</div>` : ''}<p><button class="btn small" id="pl-read" ${v.today.did.read ? 'disabled' : ''}>${v.today.did.read ? 'The bell rang. More tomorrow' : '📖 Read for a while'}</button></p>` : ''}
       ${x.ledger && on('list') ? `<h3>What the town is saving up for <small class="muted">${l.built.filter((id) => p.builds.some((b) => b.cost && b.id === id)).length} of ${p.builds.filter((b) => b.cost).length} built</small></h3><p class="muted">Bring it in bits. What is complete stands the next morning.</p>${[...plans].sort((a, b) => Number(l.built.includes(a.id)) - Number(l.built.includes(b.id))).map((b) => project(p, l, b)).join('')}${later ? `<p class="muted">${later} more on the next page. Halla turns it when some of these are built.</p>` : ''}` : ''}
       ${x.board && only === 'board' && !v.asks.length ? '<h3>On the board</h3><p class="muted">Nobody is asking for anything today.</p>' : ''}${x.board && v.asks.length && on('board') ? `<h3>On the board</h3><div class="tw-list">${v.asks.map((q) => { const a = askBy(p, q.id)!, t = nameThing(p, a.item); return `<div class="tw-row"><span class="tw-ico">${t.icon}</span><p><b>${esc(o.name(a.npc))}: ${a.n > 1 ? `${a.n} × ` : ''}${esc(t.name.toLowerCase())}</b><span>“${esc(a.text)}”</span></p><span class="chip">🪙 ${rewardOf(p, a)} · ${l.bag[a.item] ?? 0}/${a.n}</span></div>`; }).join('')}</div>` : ''}`;
@@ -97,6 +99,7 @@ export function openPlace(o: PlaceOptions): Sheet {
     for (const id of who) on(`tk-${id}`, () => speak(id));
     on('pl-back', () => { shown = null; note = ''; });
     for (const m of x.menu ?? []) on(`mn-${m.id}`, () => { if (act.order(m.id)) { note = `${m.icon} ${esc(m.text)}`; room?.serve(m.cup ? 'espresso' : m.gives ? Object.keys(m.gives)[0] : { cinnamon: 'bun', hot_roll: 'loaf', mead: 'jam' }[m.id]); pickupBlip(); } });
+    for (const t of p.living!.treats) on(`tr-${t.id}`, () => { if (act.treat(t.id)) { note = `${t.icon} ${esc(t.name)}: tomorrow. Noora has already told four people.`; o.flash(`<div class="ray"></div><div class="big">${t.icon}</div><small>Tomorrow</small><b>${esc(t.name)}</b><span>For everybody, from you.</span>`); chime(); } });
     on('pl-read', () => { page = act.read(); pageTurn(); });
     for (const b of p.builds) for (const what of ['things', 'coins'] as const) on(`${what === 'things' ? 'gt' : 'gc'}-${b.id}`, () => {
       const got = act.chip(b.id, what), said = Object.entries(got).map(([id, n]) => (id === 'coins' ? `🪙 ${n}` : `${nameThing(p, id).icon} ${n}`)).join(' · ');
