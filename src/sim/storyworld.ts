@@ -576,12 +576,14 @@ export function playStory(content: StoryContent, state: StoryState): StoryPlay {
       if (living) { if (!heard) { heard = true; p.heard = [...living.heard]; } else if (p.heard.length !== living.heard.length) living.heard = [...p.heard]; }
       outdoors(w, p, did, e);
       if (run.busy === 'fight') { sync(w, p); return true; }
+      const free = !did.act || did.act === 'talk';
       if (run.talk) { /* the stray came, or there was a letter in it */ }
       else if (run.work) { run.busy = 'work'; return true; }
-      else if (did.next && atDoor(w)) { run.indoors = true; line = null; return true; }
-      else if (did.next && (!did.act || did.act === 'talk') && doorstep(w)) { run.place = doorstep(w)!.id; line = null; return true; }
+      // A parcel in reach comes first; a door or the pots come before a chat. (The prompt says the same: `storyHint` in ui/story.ts.)
+      else if (did.next && free && atDoor(w)) { run.indoors = true; line = null; return true; }
+      else if (did.next && free && doorstep(w)) { run.place = doorstep(w)!.id; line = null; return true; }
       else if (living && did.next && did.act === 'travel') { run.busy = 'bus'; line = null; return true; }
-      else if (did.next && atPots(w)) { run.busy = 'garden'; line = null; return true; }
+      else if (did.next && free && atPots(w)) { run.busy = 'garden'; line = null; return true; }
       else if (!run.dawned) {
         run.dawned = true;
         const dawn = sceneAt(content, run, e, 'dawn');

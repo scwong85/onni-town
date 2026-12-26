@@ -5,6 +5,7 @@
 - **Town life takes free play's place.** The title no longer shows *Free play*, *Start free play over*, *Home*, *Field book* and *Challenges*: all of them belong to free play. *Town life* stands next to *Story* now.
 - **Nothing is removed**, and saves keep it all. `?mode=endless` plays it, a co-op link still opens it, and `?free=1` puts the buttons back.
 - For developers: `freeDoors` in `src/main.ts`.
+- **Fixed in Town life:** with Halla sorting mail beside your pots, the prompt said *Talk to Halla* while the key opened the pots; at the pots and at your own door the key could also take the place of handing over a parcel. Now the prompt and the key agree: a parcel comes first, then the door or the pots, then a chat.
 
 ## 2026-12-26 — Town life: something to spend your coins on
 

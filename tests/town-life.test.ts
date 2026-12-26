@@ -454,6 +454,18 @@ describe('five things that open through the week', () => {
     }
   });
 
+  it('the pots and your door come before a chat with whoever stands there, and after a parcel in reach', async () => {
+    const at = plan.garden!.at, door = plan.door!;
+    for (const [x, z, opens] of [[at[0], at[2] + 0.9, (p: StoryPlay) => p.run.busy === 'garden'], [door[0], door[2], (p: StoryPlay) => Boolean(p.run.indoors)]] as const) for (const act of ['talk', 'deliver', undefined]) {
+      const { w, play } = await start(on('thu'));
+      run(w, 2, frame());
+      read(w, play);
+      stand(w, x, z);
+      play.step(w, w.state.players[0]!, { act, next: true, drop: false, picked: -1, callIt: false, hook: false });
+      expect(opens(play), `${x} ${act}`).toBe(act !== 'deliver');
+    }
+  });
+
   it('in town: the pots open and the town waits; a bottle has a letter in it', async () => {
     const { w, play } = await start(on('thu'));
     run(w, 2, frame());

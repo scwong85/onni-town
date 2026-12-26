@@ -4653,8 +4653,9 @@ describe('Town life (a test)', () => {
     const life = <T>(f: string) => page.evaluate((q) => new Function('l', `return ${q}`)((window as any).__onni.world.story.run.state.life), f) as Promise<T>;
     await page.waitForFunction(() => Boolean((window as any).__onni.world.story?.run.talk), undefined, { timeout: 20_000 });
     await read();
-    // The pots.
+    // The pots. (Halla sorts her mail next to them: she must not take their prompt away.)
     await teleport(page, 11, 0.95, -12.3);
+    await page.waitForTimeout(1500);
     await page.waitForFunction(() => document.querySelector('#prompt')?.textContent?.includes('See to your pots'), undefined, { timeout: 15_000 });
     await page.keyboard.press('KeyE', { delay: 60 });
     await page.waitForSelector('#tw-garden');

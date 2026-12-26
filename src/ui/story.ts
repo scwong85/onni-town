@@ -257,11 +257,13 @@ export function openStory(o: StoryOptions): StoryMode {
       const at = plan && !levelIn(play.run.state.life!, 'fish') ? null : play.water(w), key = `<b>${device === 'touch' ? 'Hook' : first('hook', device)}</b>`;
       if (at === 'bite') return `${key} <b>Now! Pull!</b>`;
       if (at === 'line') return `Wait for the tug… <span class="muted">(walk off to let it be)</span>`;
-      const step = act && act !== 'talk' ? undefined : play.place.near(w); // (a parcel in your hand comes first)
-      if (step) return `<b>${glyph(device, 'interact')}</b> Go in <span class="muted">${esc(step.name)}</span>`;
+      if (!act || act === 'talk') { // a parcel in reach comes first; these come before a chat (as in `step`, sim/storyworld.ts)
+        const step = play.place.near(w);
+        if (play.home.near(w)) return `<b>${glyph(device, 'interact')}</b> Go in <span class="muted">home, above the post office</span>`;
+        if (step) return `<b>${glyph(device, 'interact')}</b> Go in <span class="muted">${esc(step.name)}</span>`;
+        if (play.garden.near(w)) { const g = play.run.state.life!.garden; return `<b>${glyph(device, 'interact')}</b> See to your pots <span class="muted">${g.some((q) => q) ? 'by your door' : 'nothing is planted yet'}</span>`; }
+      }
       if (busy) return at === 'cast' ? `+${key} Throw the Hook in the water` : null;
-      if (play.home.near(w)) return `<b>${glyph(device, 'interact')}</b> Go in <span class="muted">home, above the post office</span>`;
-      if (play.garden.near(w)) { const g = play.run.state.life!.garden; return `<b>${glyph(device, 'interact')}</b> See to your pots <span class="muted">${g.some((q) => q) ? 'by your door' : 'nothing is planted yet'}</span>`; }
       const fly = play.fly(w);
       if (fly) return fly === 'lit' ? `<b>${glyph(device, 'interact')}</b> <b>Now! Catch it!</b>` : 'A firefly. <span class="muted">Wait until it glows…</span>';
       if (at === 'cast' && plan) { const left = bitesLeft(plan, play.run.state.life!, areaAt(plan, w.state.players[0]!.pos.x, w.state.players[0]!.pos.z)); return `${key} Throw the Hook in the water <span class="muted">${left > 0 ? `${left} more will bite here today` : 'they have gone quiet here today'}</span>`; }
