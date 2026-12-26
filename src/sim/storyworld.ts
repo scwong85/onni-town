@@ -14,9 +14,9 @@ import { actorPose, arrived, cueStage, isProp, newStage, readTime, sayTime, type
 import type { StoryHook } from './storyhook';
 import type { Vec3 } from './types';
 import { biting, castAt, cook, drift, DUSK, EVENING, FLY, flyAt, flyNear, give, has, haul, HOUR, jobOf, make, newFlies, newLine, newStray, opened, paid, pick, pickUp, plant, plantOf, put, ripe, STRAY, strayStep, sunkNear, sunkNow, water as waterPots, writeInvite, writeLetter, type Fly, type Line as Cast, type Stray } from './town';
-import { areaAt, bite, bonus, buy, chatOf, chipIn, craft, isAbout, order, placeBy, readPage, useUp, visitorOn, type PlaceDef, delivered as thanked, drink, eventOf, fulfil, gathered, giveTo, greet, helpAt, helped, hourAt, landed, made, note, pack, PRACTICE, practise, unpack, type Bite, type Taste, type Waters } from './living';
+import { areaAt, bite, bonus, buy, chatOf, busNow, chipIn, craft, order, placeBy, readPage, useUp, visitorOn, type PlaceDef, delivered as thanked, drink, eventOf, fulfil, gathered, giveTo, greet, helpAt, helped, hourAt, landed, made, note, pack, PRACTICE, practise, unpack, type Bite, type Taste, type Waters } from './living';
 import type { Score } from './townwork';
-import { giveLetter, refreshPerks, startTalk, syncPets, teleportPlayer, townNow, type World } from './world';
+import { giveLetter, openStops, refreshPerks, ride, startTalk, syncPets, teleportPlayer, townNow, type World } from './world';
 
 /** How close (m) the courier walks to a spot for its scene to begin. */
 export const SPOT_REACH = 1.8;
@@ -53,6 +53,8 @@ export interface StoryPlay extends StoryHook {
   readonly person: PersonPlay;
   /** Life without an end: the houses you can go into. */
   readonly place: PlacePlay;
+  /** Life without an end: the post bus. Where it goes from here, and getting on. */
+  readonly bus: BusPlay;
   /** The fish is on land (or has got away: 0). */
   fought(world: World, score: Score | 0): { fresh: boolean; best: boolean } | undefined;
 }
@@ -66,6 +68,7 @@ export interface PersonPlay {
   invite(): boolean;
   help(): boolean;
 }
+export interface BusPlay { stops(world: World): ReturnType<typeof busNow>; ride(world: World, to: string): void; leave(): void }
 /** Inside a house of the town. The town waits meanwhile. */
 export interface PlacePlay {
   /** Whose step you are standing on. */
@@ -283,7 +286,7 @@ export function playStory(content: StoryContent, state: StoryState): StoryPlay {
   const atDoor = (w: World): boolean => { const p = w.state.players[0]!, d = plan?.door; return Boolean(bed && d && p.grounded && Math.hypot(p.pos.x - d[0], p.pos.z - d[2]) <= DOOR && Math.abs(p.pos.y - CAPSULE_CENTER_Y - d[1]) < 1); };
   const speedOf = (p: PlayerState) => Math.hypot(p.vel.x, p.vel.z);
   const landing = (w: World, p: PlayerState, walking = false) => {
-    const q = w.level.water;
+    const sea = plan?.living?.waters.find((q) => Math.abs(p.pos.x - q.pos[0]) < q.size[0] / 2 + 6 && Math.abs(p.pos.z - q.pos[2]) < q.size[2] / 2 + 6), q = sea ?? w.level.water;
     if (!bed || !q || !p.grounded || (!walking && speedOf(p) > 0.6) || p.scene || p.perks.canHook < 1) return undefined;
     const dry = (x: number, z: number) => w.level.boxes.some((b) => b !== q && Math.abs(x - b.pos[0]) < b.size[0] / 2 + 0.4 && Math.abs(z - b.pos[2]) < b.size[2] / 2 + 0.4 && b.pos[1] + b.size[1] / 2 > q.pos[1] && b.pos[1] - b.size[1] / 2 < 1);
     return castAt({ x0: q.pos[0] - q.size[0] / 2, x1: q.pos[0] + q.size[0] / 2, z0: q.pos[2] - q.size[2] / 2, z1: q.pos[2] + q.size[2] / 2, y: q.pos[1], dry }, p.pos, p.facing, p.pos.y - CAPSULE_CENTER_Y);
@@ -334,10 +337,10 @@ export function playStory(content: StoryContent, state: StoryState): StoryPlay {
     };
   };
   /** What the water is like where the line went in. */
-  const waters = (w: World, x: number): Waters => ({ area: areaAt(x), hour: hourAt(dayFraction(w.state.tick, w.state.day.dayLength), Boolean(run.night)), rain: Boolean(dayOf(content, state).rain), ...(eventOf(plan!, state.seed, state.n)?.bites ? { bites: eventOf(plan!, state.seed, state.n)!.bites } : {}) });
+  const waters = (w: World, at: Cast): Waters => ({ area: areaAt(plan!, at.x, at.z), hour: hourAt(dayFraction(w.state.tick, w.state.day.dayLength), Boolean(run.night)), rain: Boolean(dayOf(content, state).rain), ...(eventOf(plan!, state.seed, state.n)?.bites ? { bites: eventOf(plan!, state.seed, state.n)!.bites } : {}) });
   /** Something answered: a thing comes up at once, a fish has to be brought in first. */
   const hooked = (w: World, p: PlayerState, at: Cast): void => {
-    const q = waters(w, at.x), got: Bite = bite(plan!, life!, q, seed), did = living!.today.did;
+    const q = waters(w, at), got: Bite = bite(plan!, life!, q, seed), did = living!.today.did;
     life!.casts++;
     if ('fish' in got) { did[`cast:${q.area}`] = (did[`cast:${q.area}`] ?? 0) + 1; run.fight = got; run.busy = 'fight'; return; }
     give(life!, got.thing);
@@ -422,7 +425,7 @@ export function playStory(content: StoryContent, state: StoryState): StoryPlay {
       return [...(by.includes(x.keeper) ? [x.keeper] : []), ...(guest ? [guest] : []), ...by.filter((id) => id !== x.keeper)].slice(0, 4);
     },
     talk: (w, npc) => {
-      if (!living || !run.place || run.talk || !isAbout(plan!, npc, state.n)) return undefined;
+      if (!living || !run.place || run.talk) return undefined;
       const lesson = lessonWith(content, run, npc);
       const first = greet(plan!, life!, npc, state.seed, state.n);
       if (lesson) { openScene(content, run, env(w), lesson.id); run.cues = []; return 'lesson'; }
@@ -447,8 +450,13 @@ export function playStory(content: StoryContent, state: StoryState): StoryPlay {
     invite: () => { if (!living || !run.person || life!.guest || run.supped || run.night) return false; life!.guest = run.person; return true; },
     help: () => { const kind = living && run.person ? helpAt(life!, run.person) : undefined; if (!kind || run.night) return false; run.work = kind; run.busy = 'work'; delete run.person; return true; },
   };
+  const bus: BusPlay = {
+    stops: (w) => { const p = w.state.players[0]!, at = openStops(w.state.plan, w.level).sort((a, b) => Math.hypot(a.x - p.pos.x, a.z - p.pos.z) - Math.hypot(b.x - p.pos.x, b.z - p.pos.z))[0]; return living && at ? busNow(plan!, life!, state.n, at.id) : []; },
+    ride: (w, to) => { if (run.busy !== 'bus' || !bus.stops(w).some((s) => s.id === to && !s.walk)) return; delete run.busy; ride(w, w.state.players[0]!, to); },
+    leave: () => { if (run.busy === 'bus') delete run.busy; },
+  };
   return {
-    content, run, env, home, garden, person, place,
+    content, run, env, home, garden, person, place, bus,
     fought(_w, n) {
       const q = run.fight;
       delete run.fight;
@@ -564,6 +572,7 @@ export function playStory(content: StoryContent, state: StoryState): StoryPlay {
       else if (run.work) { run.busy = 'work'; return true; }
       else if (did.next && atDoor(w)) { run.indoors = true; line = null; return true; }
       else if (did.next && (!did.act || did.act === 'talk') && doorstep(w)) { run.place = doorstep(w)!.id; line = null; return true; }
+      else if (living && did.next && did.act === 'travel') { run.busy = 'bus'; line = null; return true; }
       else if (did.next && atPots(w)) { run.busy = 'garden'; line = null; return true; }
       else if (!run.dawned) {
         run.dawned = true;

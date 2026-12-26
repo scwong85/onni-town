@@ -4,7 +4,7 @@ import { mulberry32 } from './rng';
  * Town life: an hour's work for somebody, as three small games. Pure rules: ticks (or presses) in, state out; the
  * screens are in `ui/townwork.ts`. Each comes to 1, 2 or 3: nobody fails, some are thanked more.
  */
-export type WorkKind = 'dough' | 'bouquet' | 'hive' | 'sort' | 'serve' | 'mend';
+export type WorkKind = 'dough' | 'bouquet' | 'hive' | 'sort' | 'serve' | 'mend' | 'milk' | 'row' | 'drum' | 'taste' | 'signs' | 'rig';
 export type Score = 1 | 2 | 3;
 
 // ---- Dough: fold it each time it has risen ---------------------------------------------------------------
@@ -158,4 +158,51 @@ export function mendRounds(seed: number): PickRound[] {
   const middle = (): PickRound => { const t = int(4, 6) * 2; return { ask: `${t} teeth, then ${t * 3}, then ${t} again. The first turns ${times(2)}. And the last?`, big: `⚙️${t} → ⚙️${t * 3} → ⚙️${t}`, ...nums(2, [6, 3, 1]), so: 'Whatever is in the middle only passes the teeth on. The last is like the first.' }; };
   return shuffled([slow(), fast(), way(), rng() < 0.5 ? ring() : way(), middle()], rng);
 }
+/** A question as it is written in life.json. */
+export interface Quiz { big: string; ask: string; right: string; others: string[]; so: string }
+/** Five of what somebody could ask you. */
+export function quizRounds(all: readonly Quiz[], seed: number): PickRound[] {
+  const rng = mulberry32(seed);
+  return shuffled(all, rng).slice(0, 5).map((q) => ({ ask: q.ask, big: q.big, ...round(q.right, q.others, rng), so: q.so }));
+}
 export const pickScore = (hits: number, of: number): Score => (hits >= of * 0.85 ? 3 : hits >= of * 0.5 ? 2 : 1);
+
+// ---- In time: a mark comes along, and you press when it is in the ring ---------------------------------------------
+
+/** Seconds off the beat that still count for all, and for half; and how long a mark is in sight before it is there. */
+export const BEAT = { good: 0.13, fair: 0.26, ahead: 1.6 } as const;
+export type BeatKind = 'milk' | 'row' | 'drum';
+/** One mark. `side`: which hand (only to look at). `heard`: played to you first; you only listen. */
+export interface Beat { t: number; side: 0 | 1; heard?: true }
+export interface Tune { beats: Beat[]; /** What you get for each: 2, 1 or 0, and undefined while it is still to come. */ marks: (0 | 1 | 2 | undefined)[]; t: number }
+/** What a drum can say, in quarters of a beat: Ning plays one, and you play it back. */
+const PHRASES = [[0, 4, 8, 12], [0, 4, 6, 8], [0, 2, 4, 8], [0, 4, 8, 10, 12], [0, 3, 6, 8, 12], [0, 2, 4, 6, 8, 12]];
+export function newTune(kind: BeatKind, seed: number): Tune {
+  const rng = mulberry32(seed), beats: Beat[] = [];
+  let t = BEAT.ahead + 0.4;
+  // Milking: left, right, and quicker as the pail fills. Rowing: long pulls, with a swell now and then that makes you wait.
+  if (kind === 'milk') for (let i = 0; i < 22; i++) { beats.push({ t, side: (i % 2) as 0 | 1 }); t += 0.82 - i * 0.017; }
+  else if (kind === 'row') for (let i = 0; i < 12; i++) { beats.push({ t, side: 0 }); t += 1.7 + (rng() < 0.3 ? 0.8 : 0); }
+  else {
+    const q = 0.155, all = shuffled(PHRASES.slice(0, 4), rng).slice(0, 2).concat(shuffled(PHRASES.slice(3), rng).slice(0, 2));
+    for (const [k, phrase] of all.entries()) for (const heard of [true, false]) {
+      phrase.forEach((at, i) => beats.push({ t: t + at * q, side: ((i + k) % 2) as 0 | 1, ...(heard ? { heard: true as const } : {}) }));
+      t += 16 * q + (heard ? 0.2 : 0.7);
+    }
+  }
+  return { beats, marks: beats.map(() => undefined), t: 0 };
+}
+/** Is it still to come, and yours to play? */
+const due = (n: Tune, i: number): boolean => n.marks[i] === undefined && !n.beats[i]!.heard;
+export const tuneOver = (n: Tune): boolean => n.t > n.beats[n.beats.length - 1]!.t + BEAT.fair + 0.3;
+/** Time goes by: what was let go past is gone. */
+export const tuneStep = (n: Tune, dt: number): Tune => { const t = n.t + dt; return { ...n, t, marks: n.marks.map((m, i) => (due(n, i) && t > n.beats[i]!.t + BEAT.fair ? 0 : m)) }; };
+/** A press belongs to the nearest mark within reach. One that is near nothing costs nothing. */
+export function tunePress(n: Tune): { tune: Tune; hit?: 1 | 2 } {
+  let at = -1, off: number = BEAT.fair;
+  n.beats.forEach((b, i) => { const d = Math.abs(b.t - n.t); if (due(n, i) && d <= off) { at = i; off = d; } });
+  if (at < 0) return { tune: n };
+  const hit = off <= BEAT.good ? 2 : 1;
+  return { tune: { ...n, marks: n.marks.map((m, i) => (i === at ? hit : m)) }, hit };
+}
+export const tuneScore = (n: Tune): Score => { const mine = n.beats.flatMap((b, i) => (b.heard ? [] : [n.marks[i] ?? 0])), k = mine.reduce<number>((a, b) => a + b, 0) / (mine.length * 2); return k >= 0.72 ? 3 : k >= 0.4 ? 2 : 1; };

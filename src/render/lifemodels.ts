@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { FAR } from './farmodels';
 import { CRAFTS } from './craftmodels';
 import { bent, box, lathe, leafShape, sphere, tube, type Kit, type V3 } from './propkit';
 
@@ -152,6 +153,19 @@ const FISH: Record<string, FishLook> = {
       for (let i = 0; i < 7; i++) { const t = 0.24 + i * 0.075; add(new THREE.SphereGeometry(0.018, 8, 6).translate(0.5 - t * 0.8, lerpLine(look.line, t)[0], 0), '#a9cfca'); }
       add(new THREE.TorusGeometry(0.06, 0.018, 8, 18).rotateX(Math.PI / 2).translate(0.2, -0.155, 0), '#f3b08a');
     } },
+  // The sea at Fog Point's pier.
+  haddock: { back: '#5d5a63', side: '#c3c7ca', belly: '#fbfbfa', line: [[0, 0.016, 0.018, 0.018], [0.2, 0.105, 0.09, 0.07], [0.4, 0.125, 0.11, 0.078], [0.76, 0.05, 0.05, 0.032], [1, 0.024, 0.024, 0.012]], fin: '#6c6a73', tail: { kind: 'fork', h: 0.11, l: 0.15 }, dorsal: [{ x: [0.27, 0.41], h: 0.15 }, { x: [0.45, 0.65], h: 0.08 }, { x: [0.69, 0.86], h: 0.06 }], anal: [{ x: [0.5, 0.67], h: 0.065 }, { x: [0.7, 0.86], h: 0.055 }], pelvic: 0.27, eye: { x: 0.115, y: 0.04, r: 0.028 }, lip: [0.01, -0.03, 0.05],
+    // A dark line along the side, and the thumb mark over the fin.
+    paint: (c, x, k) => mix(mix(c, rgb('#2a2830'), (1 - step(0.006, 0.02, Math.abs(k - 0.41))) * step(0.2, 0.25, x)), rgb('#2a2830'), 1 - step(0.7, 1.15, Math.hypot((x - 0.32) / 0.045, (k - 0.47) / 0.075))) },
+  eelpout: { back: '#7a6a44', side: '#a8925e', belly: '#ecdfae', body: 0.95, line: [[0, 0.02, 0.022, 0.022], [0.12, 0.06, 0.055, 0.05], [0.3, 0.062, 0.062, 0.045], [0.7, 0.038, 0.038, 0.022], [1, 0.012, 0.012, 0.005]], paint: (c, x, k) => bars(11, '#4d4128', 0.16, 0.98, 0.6)(c, x, k), fin: '#94804f', tail: { kind: 'point', h: 0.018, l: 0.04 }, dorsal: [{ x: [0.2, 1], h: 0.035, shape: 'low', lean: 0.01 }], anal: [{ x: [0.42, 1], h: 0.03, shape: 'low', lean: 0.01 }], pelvic: 0.18, pectoral: 0.1, eye: { x: 0.07, y: 0.03, r: 0.016 }, lip: [0.004, -0.014, 0.06] },
+  ling: { back: '#6b6a45', side: '#a59a6a', belly: '#f0ead2', body: 0.92, line: [[0, 0.014, 0.018, 0.018], [0.14, 0.062, 0.062, 0.05], [0.35, 0.068, 0.07, 0.052], [0.75, 0.044, 0.044, 0.028], [1, 0.018, 0.018, 0.009]], fin: '#7d7650', tail: { kind: 'round', h: 0.055, l: 0.08 }, dorsal: [{ x: [0.24, 0.33], h: 0.055 }, { x: [0.36, 0.96], h: 0.045, shape: 'low' }], anal: [{ x: [0.5, 0.96], h: 0.042, shape: 'low' }], pelvic: 0.2, eye: { x: 0.08, y: 0.026, r: 0.017 }, lip: [0.006, -0.014, 0.065], paint: (c, x, k, a) => mix(c, rgb('#4a4a2c'), spots(x, a, 16, 12, 0.45, 0.6) * (1 - step(0.4, 0.6, k)) * 0.6),
+    more: (add) => add(new THREE.ConeGeometry(0.007, 0.095, 6).rotateZ(Math.PI - 0.45).translate(0.448, -0.075, 0), '#cfc592') },
+  wolffish: { back: '#56616b', side: '#8a959c', belly: '#c9cdc6', body: 0.93, line: [[0, 0.06, 0.055, 0.05], [0.1, 0.12, 0.115, 0.1], [0.25, 0.125, 0.12, 0.09], [0.7, 0.065, 0.065, 0.036], [1, 0.02, 0.02, 0.009]], paint: bars(10, '#2f383f', 0.18, 0.96, 0.7), fin: '#5f6b74', tail: { kind: 'round', h: 0.05, l: 0.07 }, dorsal: [{ x: [0.16, 0.97], h: 0.075, shape: 'low', lean: 0.01 }], anal: [{ x: [0.46, 0.96], h: 0.05, shape: 'low', lean: 0.01 }], pelvic: false, pectoral: 0.18, eye: { x: 0.075, y: 0.062, r: 0.02 }, lip: [0.0, -0.03, 0.09],
+    // The teeth it cracks mussels with.
+    more: (add) => { for (const s of [-1, 1]) for (let i = 0; i < 3; i++) { add(new THREE.ConeGeometry(0.009, 0.036, 7).rotateZ(Math.PI).translate(0.503 - i * 0.017, -0.012, s * (0.012 + i * 0.012)), '#f7f2de'); add(new THREE.ConeGeometry(0.008, 0.03, 7).translate(0.498 - i * 0.017, -0.045, s * (0.018 + i * 0.012)), '#f7f2de'); } } },
+  halibut: { back: '#54573f', side: '#5f6248', belly: '#f7f4ea', line: [[0, 0.03, 0.03, 0.012], [0.2, 0.13, 0.13, 0.036], [0.45, 0.19, 0.19, 0.046], [0.8, 0.075, 0.075, 0.026], [1, 0.035, 0.035, 0.014]], body: 0.84, fin: '#4b4e38', tail: { kind: 'fork', h: 0.14, l: 0.14 }, dorsal: [{ x: [0.14, 0.94], h: 0.075, shape: 'lobe', lean: 0.02 }], anal: [{ x: [0.24, 0.94], h: 0.075, shape: 'lobe', lean: 0.02 }], pelvic: false, pectoral: 0.09, eye: { x: 0.2, y: 0.3, r: 0.001 }, lip: [0.004, 0, 0.07],
+    paint: (_, x, k, a) => (a > 0.5 ? rgb('#f7f4ea') : mix(mix(rgb('#5f6248'), rgb('#3d402d'), spots(x, a, 11, 12, 0.46) * 0.75), rgb('#b9b894'), spots(x + 0.2, a, 17, 15, 0.22, 0.5) * 0.7)),
+    more: (add) => { for (const [x, y] of [[0.385, 0.05], [0.405, -0.01]] as const) { add(new THREE.SphereGeometry(0.024, 14, 10).translate(x, y, 0.028), '#8f8a62'); add(new THREE.SphereGeometry(0.013, 12, 8).translate(x, y, 0.046), '#15181a'); } } },
 };
 
 /** A swimmer's body bends more towards the tail: done on the graphics card, one clock for all of them. */
@@ -235,9 +249,10 @@ const PROPS: Record<string, (add: Kit, g: THREE.Group) => void> = {
   spring: (add) => { const pts: V3[] = []; for (let i = 0; i <= 96; i++) { const a = (i / 96) * Math.PI * 2 * 6; pts.push([Math.cos(a) * 0.2, i / 96 * 0.72, Math.sin(a) * 0.2]); } add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map((p) => new THREE.Vector3(...p))), 260, 0.026, 8), '#a9b6be'); add(tube(0.27, 0.27, 0.05), '#b3372c', [0, -0.03, 0]); add(tube(0.27, 0.27, 0.05), '#b3372c', [0, 0.75, 0]); },
   sail: (add) => { add(tube(0.02, 0.026, 1.2), '#6b4226', [0, 0.1, 0]); add(tube(0.016, 0.016, 0.62), '#8a5a34', [0.29, -0.32, 0], [0, 0, Math.PI / 2]); const g = new THREE.PlaneGeometry(1, 1, 12, 14), p = g.getAttribute('position'); for (let i = 0; i < p.count; i++) { const v = p.getY(i) + 0.5, u = p.getX(i) + 0.5, w = 0.6 * (1 - v * 0.95); p.setXYZ(i, 0.02 + u * w, -0.3 + v * 0.95, Math.sin(u * Math.PI) * 0.2 * (1 - v * 0.6)); } g.computeVertexNormals(); add(g, '#f4ecd8'); add(flat([[0, 0], [0.18, 0.05], [0, 0.1]], 0.01), '#b3372c', [0.01, 0.6, 0]); },
 };
-Object.assign(PROPS, CRAFTS);
+Object.assign(PROPS, CRAFTS, FAR);
 /** Things in the book that look like something above. */
 const SAME: Record<string, string> = {
+  brown_cheese: 'browncheese', wind_vane: 'windvane', hand_drum: 'handdrum', rowboat: 'clinker', jasmine: 'jasmineflower', small_cups: 'gaiwan', dried_haddock: 'smokedfish',
   jar: 'emptyjar', wire: 'wirecoil', cog: 'cogwheel', sugar: 'sugarbag', salt: 'saltheap', pigment: 'pigmentjar', paper: 'papersheets', paint: 'paintbox', ink: 'inkbottle', paper_lantern: 'paperlantern', nettleleaf: 'nettle',
   glass_bell: 'glassbell', reading_lamp: 'readinglamp', wind_chime: 'windchime', scarf: 'longscarf', cat_bed: 'softbed', rag_rug: 'roundrug', flower_jar: 'jarflowers',
   smoked_herring: 'smokedfish', smoked_mackerel: 'smokedfish', smoked_salmon: 'salmonside', strawberry_jam: 'jam', pickled_radish: 'pickles', mint_bundle: 'herbbunch', cordial: 'cordial',
@@ -251,8 +266,8 @@ const surface = (hex: string, soft?: number) => { const k = `${hex}:${soft ?? 1}
 export function lifeModel(id: string): THREE.Group {
   const g = new THREE.Group(), f = FISH[id];
   if (f) {
-    const m = new THREE.Mesh(fishGeometry(f), skin(id === 'eel' ? 0.12 : id === 'flounder' || id === 'lumpfish' ? 0.045 : 0.085, id === 'eel' ? 1.7 : 1));
-    if (id === 'flounder') m.rotation.x = -0.95; // from above, where its face is
+    const m = new THREE.Mesh(fishGeometry(f), skin(id === 'eel' || id === 'eelpout' ? 0.12 : id === 'flounder' || id === 'halibut' || id === 'lumpfish' ? 0.045 : 0.085, id === 'eel' ? 1.7 : 1));
+    if (id === 'flounder' || id === 'halibut') m.rotation.x = -0.95; // from above, where its face is
     g.add(m);
     return g;
   }

@@ -179,7 +179,7 @@ export class MapPanel {
       g.font = '700 24px Nunito, sans-serif';
       g.fillStyle = '#ffffff';
     }
-    this.drawLandmarks(g, open);
+    this.drawLandmarks(g, open, state.plan?.story?.bus);
   }
 
   /** Region tabs: the town and every region that is open in this mode (free play by rank and story, rounds by the day). */
@@ -192,7 +192,7 @@ export class MapPanel {
   }
 
   /** Where the way in and the rides are: the post bus, the ferry and the lift, and the gate of each closed district. */
-  private drawLandmarks(g: CanvasRenderingContext2D, open: readonly string[]): void {
+  private drawLandmarks(g: CanvasRenderingContext2D, open: readonly string[], bus?: readonly string[]): void {
     const inView = (x: number, z: number) => x >= VIEWS[view][0] && x <= VIEWS[view][2] && z >= VIEWS[view][1] && z <= VIEWS[view][3];
     const icon = (x: number, z: number, glyph: string, label: string) => {
       if (!inView(x, z)) return;
@@ -203,7 +203,8 @@ export class MapPanel {
     };
     const stops = level.busStops ?? {};
     const lines = level.busLines ?? [];
-    for (const [a, b] of lines) {
+    if (bus) for (const id of bus) { const st = stops[id]; if (st) icon(st[0], st[2], '🚌', 'Post bus'); }
+    else for (const [a, b] of lines) {
       const kind = a === 'island' || b === 'island' ? ['⛴', 'Ferry'] : a === 'fell_high' || b === 'fell_high' ? ['🚡', 'Lift'] : ['🚌', 'Post bus'];
       // A ride is drawn once a region at one end is open (as in the game).
       const far = open.includes(b!) || open.includes(a!);

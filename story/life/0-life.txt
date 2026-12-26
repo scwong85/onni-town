@@ -2,7 +2,7 @@
 # events and requests are made from the seed (src/sim/lifeday in living.ts). No plot: lessons, suppers and small talk.
 story: Town life
 courier: self
-town: cafe
+town: cafe, coast_road, pass_road
 
 cast halla = halla_post
 cast saga = saga_florist
@@ -21,12 +21,20 @@ cast rasmus = rasmus_clerk
 cast pip = mrs_pip
 cast kaisu = kaisu_knit
 cast hilda = hilda_sorter
-# From other districts: one each weekday at Noora's, in the café only.
+# From other districts: at home there, and one of them each weekday at Noora's café instead.
 cast veikko = veikko_carver
 cast greta = greta_smoke
 cast kerttu = kerttu_herbs
 cast wei = aslak_saw
 cast meri = meri_painter
+# ...and those who never come over: you go to them.
+cast liisa = liisa_hill
+cast ole = ole_boats
+cast arvo = arvo_weather
+cast lin = lin_teahouse
+cast henrik = henrik_ropes
+cast rolf = rolf_angler
+cast ning = ning_drum
 
 stand lamp_bench -3.2 0 29 90: the bench under the lamp
 stand crate -7.4 0 36.4 180: Marit's crate
@@ -45,11 +53,15 @@ scenery lanterns: 0 3.6 -37 18 0.8 0.1 if built lantern_line
 scenery glasshouse: 17.5 2.3 -11.6 3 2.3 2.2 if built glasshouse
 scenery bandstand: -17 0.4 0 5.2 0.4 5.2 if built bandstand
 
+# Half steps up to Arvo's weather station, for somebody with a bag (and no wings).
+scenery crate: -69.4 1.25 -52 1.2 1.25 3
+scenery crate: -72.4 3.75 -52 1.2 1.25 3
+scenery crate: -75.4 6.25 -52 1.2 1.25 3
+
 flag cat
 
 day spring town: Spring
   goal: Take the post round, and then do as you like.
-  absent: veikko, greta, kerttu, wei, meri
   evening: Go to bed
   route halla: 0 home sorting the mail, 0.45 fountain_lunch_b having lunch, 0.55 home sorting the mail
   route saga: 0 home talking to the seedlings, 0.55 flowerbeds counting Geralds, 0.7 home talking to the seedlings

@@ -240,3 +240,10 @@ body.tw-lesson .tw-talk { bottom:calc(6vh + 10px); }
 /* Over a light panel, what you have just learned or finished needs a ground of its own; and nothing hides behind the wheel. */
 body:has(#home, #tw-place) #tw-catch { background:rgba(47,42,54,.86); border-radius:22px; padding:14px 26px; width:max-content; max-width:min(520px, 86vw); box-sizing:border-box; }
 #tw-place .hm-pane { padding-bottom:64px; } #tw-place .hm-note { max-width:40vw; }
+
+/* Beyond the canal: the timetable, the days ahead, and a game in time. */
+.lv-bus { max-height:92vh; overflow:auto; } .lv-sky { display:flex; flex-wrap:wrap; gap:8px; } .lv-sky div { min-width:62px; max-width:104px; padding:6px 8px; border-radius:10px; background:var(--paper, #fff); text-align:center; } .lv-sky b { display:block; font-size:24px; line-height:1.2; } .lv-sky small { display:block; font-size:12px; line-height:1.2; }
+.tw-lane { position:relative; height:96px; max-width:600px; margin:8px auto; border-radius:14px; background:linear-gradient(#e9dcc0, #d9c79f); overflow:hidden; } .tw-lane::before { content:''; position:absolute; left:0; right:0; top:50%; height:3px; background:rgba(74,56,38,.25); }
+.tw-lane u { position:absolute; left:16%; top:50%; width:62px; height:62px; margin:-35px 0 0 -35px; border:4px solid #4a3826; border-radius:50%; } .tw-lane u.hit { background:#ffd166; transform:scale(1.12); } .tw-lane u.listen { border-style:dashed; opacity:.6; }
+.tw-lane i { position:absolute; top:50%; transform:translate(-50%, -50%); font-size:36px; font-style:normal; line-height:1; } .tw-lane i.heard { font-size:26px; opacity:.55; } .tw-lane i.lost { opacity:.25; }
+@media (max-height:520px) { .tw-lane { height:76px; } .lv-bus .lv-row { padding:4px 10px; } }

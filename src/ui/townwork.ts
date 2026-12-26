@@ -2,7 +2,7 @@
  * Town life: the pots by your door, and an hour's work for somebody (dough, bouquets, bees). Sheets over the town,
  * which waits meanwhile. The rules are in sim/town.ts and sim/townwork.ts; here is how they look and which key does it.
  */
-import { pickupBlip, uiBack, uiTap, findChime } from './audio';
+import { drumTap, pickupBlip, uiBack, uiTap, findChime } from './audio';
 import { keepFocus, leave } from './feel';
 import { nameThing } from './town';
 import { keyIs } from '../input/keymap';
@@ -15,7 +15,7 @@ import { seasonDay, WAGE } from '../sim/living';
 import {
   bouquetHits, bouquets, bouquetScore, DOUGH, doughHeight, doughOver, doughPush, doughScore, doughStep, hiveHand, hiveOver, hiveScore, hiveStep, humming, newDough, newHive,
   BREW, brewOver, brewPress, brewScore, brewStep, fightHand, fightOver, fightScore, fightStep, heatAt, newBrew, newFight, steepAt,
-  mendRounds, pickScore, serveRounds, sortRounds,
+  BEAT, mendRounds, newTune, pickScore, quizRounds, serveRounds, sortRounds, tuneOver, tunePress, tuneScore, tuneStep,
   type PickRound, type Score, type WorkKind,
 } from '../sim/townwork';
 import type { World } from '../sim/world';
@@ -89,7 +89,7 @@ export function openWork(o: { content: StoryContent; play: StoryPlay; world: Wor
   const p = o.content.life!, kind = o.play.run.work as WorkKind, job = jobOf(p, kind)!, s = o.play.run.state;
   let score: Score = 1;
   return openGame({
-    kind, plan: p, ...(kind === 'sort' ? { rounds: sortRounds(Object.entries(p.living?.folk ?? {}).filter(([, f]) => !f.visits).map(([id]) => getNpcDef(id).name), hashSeed(s.seed, s.n, 0x50f)) } : kind === 'serve' ? { rounds: serveRounds(GUESTS, [...(p.living?.brews ?? []), ...(p.living?.bakes ?? [])].slice(0, 11).map((b) => `${b.icon} ${b.name}`), hashSeed(s.seed, s.n, 0x5e7)) } : kind === 'mend' ? { rounds: mendRounds(hashSeed(s.seed, s.n, 0x3e2)) } : {}), name: job.name, how: job.how, seed: hashSeed(s.seed, s.n, 0x40b), bye: 'Show how it went',
+    kind, plan: p, ...(kind === 'sort' ? { rounds: sortRounds(Object.entries(p.living?.folk ?? {}).filter(([, f]) => !f.far).map(([id]) => getNpcDef(id).name), hashSeed(s.seed, s.n, 0x50f)) } : kind === 'serve' ? { rounds: serveRounds(GUESTS, [...(p.living?.brews ?? []), ...(p.living?.bakes ?? [])].slice(0, 11).map((b) => `${b.icon} ${b.name}`), hashSeed(s.seed, s.n, 0x5e7)) } : kind === 'mend' ? { rounds: mendRounds(hashSeed(s.seed, s.n, 0x3e2)) } : p.work?.quiz?.[kind] ? { rounds: quizRounds(p.work.quiz[kind]!, hashSeed(s.seed, s.n, 0x9a2)) } : {}), name: job.name, how: job.how, seed: hashSeed(s.seed, s.n, 0x40b), bye: 'Show how it went',
     over: (n) => {
       score = n || 1;
       const got = Object.entries(job.gives[score]).map(([id, k]) => { const t = nameThing(p, id); return `${t.icon} ${esc(t.name)}${k > 1 ? ` ×${k}` : ''}`; }).join(' · ');
@@ -223,6 +223,32 @@ export function openGame(o: GameOptions): Sheet {
       if (h.out > out) { out = h.out; said = 'One frame out, heavy and gold.'; hold = 1.4; pickupBlip(); }
       if (hold > 0 && (hold -= dt) <= 0) said = '';
       if (hiveOver(h)) finish(hiveScore(h)); else draw();
+    });
+  } else if (kind === 'milk' || kind === 'row' || kind === 'drum') {
+    // Marks come along the lane, and count in the ring.
+    const LOOK = { milk: { ico: ['🫲', '🫱'], word: 'Pull', say: ['Gustav looks round at you.', 'It goes in, mostly.', 'Straight into the pail.'] }, row: { ico: ['🌊', '🌊'], word: 'Pull', say: ['You hit the air. The boat turns a little.', 'Nearly.', 'She runs!'] }, drum: { ico: ['🥁', '🥁'], word: 'Tok!', say: ['Not there!', 'Nearly there!', 'Yes! That!'] } }[kind];
+    let n = newTune(kind, seed), said = kind === 'drum' ? 'Listen first…' : 'Wait for the ring.', heard = 0, lost = 0, flash = 0, wait = 0;
+    frame(`<div class="tw-lane"><u></u>${n.beats.map((b, i) => `<i data-i="${i}" class="${b.heard ? 'heard' : ''}">${LOOK.ico[b.side]}</i>`).join('')}</div><p class="tw-said"></p><div class="tw-cross calm"><i></i></div>`, `${stop}<button class="btn tw-big" id="wk-act" data-pad-start>${LOOK.word}</button>`);
+    const marks = [...root.querySelectorAll<HTMLElement>('.tw-lane i')], ring = $('.tw-lane u');
+    const draw = () => {
+      n.beats.forEach((b, i) => { const x = (b.t - n.t) / BEAT.ahead, el = marks[i]!, m = n.marks[i]; el.style.display = x > 1.1 || x < -0.12 || m ? 'none' : ''; el.style.left = `${16 + x * 84}%`; el.classList.toggle('lost', m === 0); });
+      ring.classList.toggle('hit', flash > 0);
+      $('.tw-said').textContent = said;
+      $('.tw-cross i').style.width = `${Math.min(100, (n.t / n.beats[n.beats.length - 1]!.t) * 100)}%`;
+      const next = n.beats.findIndex((b, i) => !b.heard && n.marks[i] === undefined);
+      root.dataset.due = next < 0 ? '' : (n.beats[next]!.t - n.t).toFixed(3);
+      const listen = kind === 'drum' && n.beats.some((b) => b.heard && b.t > n.t - 0.1 && b.t < n.t + 0.9);
+      ring.classList.toggle('listen', listen);
+      if (kind === 'drum' && wait <= 0) said = listen ? 'Listen…' : 'Your turn!';
+    };
+    bind($('#wk-act'), () => { const r = tunePress(n); if (!r.hit) return; n = r.tune; said = LOOK.say[r.hit]!; wait = 0.5; flash = 0.12; if (kind === 'drum') drumTap(); else if (r.hit === 2) uiTap(); draw(); });
+    $('#wk-stop').addEventListener('click', () => finish(tuneScore(n)));
+    run((dt) => {
+      n = tuneStep(n, dt); flash -= dt; wait -= dt;
+      const h = n.beats.filter((b) => b.heard && b.t <= n.t).length, gone = n.marks.filter((m) => m === 0).length;
+      if (h > heard) { heard = h; flash = 0.1; drumTap(); }
+      if (gone > lost) { lost = gone; said = LOOK.say[0]!; wait = 0.5; }
+      if (tuneOver(n)) finish(tuneScore(n)); else draw();
     });
   } else if (kind === 'fight') {
     let f = newFight(seed, o.pull ?? 1, o.good), ran = false;

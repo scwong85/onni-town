@@ -475,6 +475,176 @@
    ]
   },
   {
+   "id": "dairy",
+   "name": "Goats and cheese",
+   "icon": "🐐",
+   "teacher": "liisa_hill",
+   "how": "Milk Liisa's goats, and make something of it.",
+   "levels": [
+    {
+     "gives": "Fresh cheese, a goat bell, cheese pie",
+     "practice": 0,
+     "hearts": 0,
+     "day": 6,
+     "lesson": "learn_dairy_1"
+    },
+    {
+     "gives": "Brown cheese, cheese in herbs, and a can of milk on your step every morning",
+     "practice": 34,
+     "hearts": 1,
+     "lesson": "learn_dairy_2",
+     "daily": {
+      "goat_milk": 1
+     }
+    }
+   ]
+  },
+  {
+   "id": "boats",
+   "name": "Boats",
+   "icon": "🛶",
+   "teacher": "ole_boats",
+   "how": "Row out with Ole, and make things for boats.",
+   "levels": [
+    {
+     "gives": "Pine tar, and a boat hook",
+     "practice": 0,
+     "hearts": 0,
+     "day": 7,
+     "lesson": "learn_boats_1"
+    },
+    {
+     "gives": "A small boat of your own",
+     "practice": 34,
+     "hearts": 1,
+     "lesson": "learn_boats_2"
+    }
+   ]
+  },
+  {
+   "id": "sky",
+   "name": "The sky",
+   "icon": "🌤️",
+   "teacher": "arvo_weather",
+   "how": "Read the signs with Arvo, and build your own weather station.",
+   "levels": [
+    {
+     "gives": "The next two days' weather in your notebook, a wind vane, a rain gauge",
+     "practice": 0,
+     "hearts": 0,
+     "day": 8,
+     "lesson": "learn_sky_1"
+    },
+    {
+     "gives": "The weather for a whole week, and a cloud chart",
+     "practice": 34,
+     "hearts": 1,
+     "lesson": "learn_sky_2"
+    }
+   ]
+  },
+  {
+   "id": "tea",
+   "name": "Tea, the long way",
+   "icon": "🍵",
+   "teacher": "lin_teahouse",
+   "how": "Taste with Lin, and brew it the long way.",
+   "levels": [
+    {
+     "gives": "Oolong in small cups, a tea tray, and one more pot a day",
+     "practice": 0,
+     "hearts": 0,
+     "day": 9,
+     "lesson": "learn_tea_1",
+     "perks": {
+      "pot": 1
+     }
+    },
+    {
+     "gives": "Jasmine tea, and pressed tea",
+     "practice": 34,
+     "hearts": 1,
+     "lesson": "learn_tea_2"
+    }
+   ]
+  },
+  {
+   "id": "knots",
+   "name": "Knots",
+   "icon": "🪢",
+   "teacher": "henrik_ropes",
+   "how": "Tie things for Henrik, and make things out of rope.",
+   "levels": [
+    {
+     "gives": "Rope, a doormat, a net bag, a monkey's fist",
+     "practice": 0,
+     "hearts": 0,
+     "day": 10,
+     "lesson": "learn_knots_1"
+    },
+    {
+     "gives": "A hammock, and nothing slips off your line",
+     "practice": 34,
+     "hearts": 1,
+     "lesson": "learn_knots_2",
+     "perks": {
+      "rare": 0.2
+     }
+    }
+   ]
+  },
+  {
+   "id": "sea",
+   "name": "Sea angling",
+   "icon": "🌊",
+   "teacher": "rolf_angler",
+   "how": "Fish from the pier at Fog Point.",
+   "levels": [
+    {
+     "gives": "The sea fish at Fog Point's pier, a pirk, fish soup",
+     "practice": 0,
+     "hearts": 0,
+     "day": 11,
+     "lesson": "learn_sea_1",
+     "effects": [
+      {
+       "stat": "canHook",
+       "op": "flag",
+       "value": 1
+      }
+     ]
+    },
+    {
+     "gives": "Wolffish and halibut",
+     "practice": 34,
+     "hearts": 1,
+     "lesson": "learn_sea_2"
+    }
+   ]
+  },
+  {
+   "id": "drum",
+   "name": "Drums",
+   "icon": "🥁",
+   "teacher": "ning_drum",
+   "how": "Play with Ning, and build something to play on.",
+   "levels": [
+    {
+     "gives": "A hand drum, and clappers",
+     "practice": 0,
+     "hearts": 0,
+     "day": 12,
+     "lesson": "learn_drum_1"
+    },
+    {
+     "gives": "A drum for the table, and a lion's head",
+     "practice": 34,
+     "hearts": 1,
+     "lesson": "learn_drum_2"
+    }
+   ]
+  },
+  {
    "id": "glide",
    "name": "Gliding",
    "icon": "🪂",
@@ -859,6 +1029,110 @@
    "back": true,
    "about": "It holds on to a rock with its belly. The father guards the eggs for weeks, and fans fresh water over them. So he goes back.",
    "hint": "By the stones at the harbour mouth. You put him back where he was."
+  },
+  {
+   "id": "haddock",
+   "name": "Haddock",
+   "icon": "🐟",
+   "area": [
+    "pier"
+   ],
+   "skill": "sea",
+   "level": 1,
+   "weight": 10,
+   "cm": [
+    30,
+    70
+   ],
+   "price": 24,
+   "pull": 2,
+   "about": "The dark spot on its shoulder is called the devil's thumbprint. In other places it is Saint Peter's.",
+   "hint": "At the pier, at any time."
+  },
+  {
+   "id": "eelpout",
+   "name": "Eelpout",
+   "icon": "🐟",
+   "area": [
+    "pier"
+   ],
+   "skill": "sea",
+   "hour": [
+    "dusk",
+    "night"
+   ],
+   "level": 1,
+   "weight": 6,
+   "cm": [
+    18,
+    42
+   ],
+   "price": 30,
+   "pull": 2,
+   "about": "Its young are born alive, up to several hundred of them, in the middle of winter. The bones are green, and quite harmless.",
+   "hint": "At the pier. More when it is dark."
+  },
+  {
+   "id": "ling",
+   "name": "Ling",
+   "icon": "🐟",
+   "area": [
+    "pier"
+   ],
+   "skill": "sea",
+   "rain": 1.8,
+   "level": 1,
+   "weight": 4,
+   "cm": [
+    60,
+    140
+   ],
+   "price": 48,
+   "pull": 4,
+   "about": "A long cousin of the cod. It lives deep, among wrecks and stones, and feels about with the whisker on its chin.",
+   "hint": "At the pier, and better in the rain."
+  },
+  {
+   "id": "wolffish",
+   "name": "Wolffish",
+   "icon": "🐟",
+   "area": [
+    "pier"
+   ],
+   "skill": "sea",
+   "level": 2,
+   "weight": 4,
+   "cm": [
+    50,
+    115
+   ],
+   "price": 66,
+   "pull": 5,
+   "about": "It cracks mussels and sea urchins with its teeth. They wear down, and every year it gets new ones.",
+   "hint": "At the pier. Sea angling, level 2."
+  },
+  {
+   "id": "halibut",
+   "name": "Halibut",
+   "icon": "🐟",
+   "area": [
+    "pier"
+   ],
+   "skill": "sea",
+   "hour": [
+    "day",
+    "dusk"
+   ],
+   "level": 2,
+   "weight": 2,
+   "cm": [
+    70,
+    190
+   ],
+   "price": 105,
+   "pull": 5,
+   "about": "It starts out upright, like any fish. Then one eye wanders over to the other side, and it lies down for good.",
+   "hint": "At the pier, by day. Sea angling, level 2."
   }
  ],
  "bakes": [
@@ -950,6 +1224,23 @@
    "makes": 2,
    "price": 105,
    "about": "A whole lunch, baked for hours in a tin made of bread. Even the bones are soft."
+  },
+  {
+   "id": "cheese_pie",
+   "name": "Cheese pie",
+   "icon": "🥧",
+   "level": 2,
+   "need": [
+    "dairy",
+    1
+   ],
+   "from": {
+    "flour": 2,
+    "fresh_cheese": 1
+   },
+   "makes": 3,
+   "price": 26,
+   "about": "It goes up in the oven like a hat, and comes down on the way to the table."
   }
  ],
  "brews": [
@@ -1094,6 +1385,55 @@
     6
    ],
    "about": "With the lid on, or the smell goes out to the neighbours."
+  },
+  {
+   "id": "small_cups",
+   "name": "Oolong in small cups",
+   "icon": "🍵",
+   "level": 1,
+   "need": [
+    "tea",
+    1
+   ],
+   "from": {
+    "half_leaf": 1
+   },
+   "makes": 3,
+   "price": 22,
+   "heat": [
+    93,
+    100
+   ],
+   "steep": [
+    0.3,
+    1.1
+   ],
+   "about": "Much leaf, little water, and out again before you have sat down. And then again, seven times."
+  },
+  {
+   "id": "jasmine_tea",
+   "name": "Jasmine tea",
+   "icon": "🌼",
+   "level": 1,
+   "need": [
+    "tea",
+    2
+   ],
+   "from": {
+    "green_leaf": 1,
+    "jasmine": 2
+   },
+   "makes": 3,
+   "price": 34,
+   "heat": [
+    75,
+    86
+   ],
+   "steep": [
+    2,
+    3.2
+   ],
+   "about": "There is no flower in it any more. It was only there overnight."
   }
  ],
  "shop": [
@@ -1517,6 +1857,139 @@
    "id": "salt",
    "npc": "greta_smoke",
    "price": 3
+  },
+  {
+   "id": "goat_milk",
+   "npc": "liisa_hill",
+   "price": 9,
+   "level": [
+    "dairy",
+    1
+   ]
+  },
+  {
+   "id": "wool",
+   "npc": "liisa_hill",
+   "price": 4
+  },
+  {
+   "id": "nettle",
+   "npc": "liisa_hill",
+   "price": 3,
+   "level": [
+    "dairy",
+    1
+   ]
+  },
+  {
+   "id": "half_leaf",
+   "npc": "lin_teahouse",
+   "price": 14,
+   "level": [
+    "tea",
+    1
+   ]
+  },
+  {
+   "id": "green_leaf",
+   "npc": "lin_teahouse",
+   "price": 8
+  },
+  {
+   "id": "jasmine",
+   "npc": "lin_teahouse",
+   "price": 9,
+   "level": [
+    "tea",
+    2
+   ]
+  },
+  {
+   "id": "gaiwan",
+   "npc": "lin_teahouse",
+   "price": 380,
+   "level": [
+    "tea",
+    1
+   ],
+   "tool": {
+    "name": "A lidded bowl",
+    "icon": "🍵",
+    "text": "For small cups: one more out of every pot.",
+    "perks": {
+     "cup": 1
+    }
+   }
+  },
+  {
+   "id": "tar",
+   "npc": "ole_boats",
+   "price": 9,
+   "level": [
+    "boats",
+    1
+   ]
+  },
+  {
+   "id": "plank",
+   "npc": "ole_boats",
+   "price": 8
+  },
+  {
+   "id": "rope",
+   "npc": "henrik_ropes",
+   "price": 17
+  },
+  {
+   "id": "twine",
+   "npc": "henrik_ropes",
+   "price": 5
+  },
+  {
+   "id": "feather",
+   "npc": "arvo_weather",
+   "price": 3
+  },
+  {
+   "id": "jar",
+   "npc": "arvo_weather",
+   "price": 5
+  },
+  {
+   "id": "bait",
+   "npc": "rolf_angler",
+   "price": 9,
+   "level": [
+    "sea",
+    1
+   ]
+  },
+  {
+   "id": "sea_rod",
+   "npc": "rolf_angler",
+   "price": 520,
+   "level": [
+    "sea",
+    1
+   ],
+   "tool": {
+    "name": "Rolf's other rod",
+    "icon": "🎣",
+    "text": "Two more bites in every water.",
+    "perks": {
+     "bites": 2
+    }
+   }
+  },
+  {
+   "id": "sailcloth",
+   "npc": "ning_drum",
+   "price": 8
+  },
+  {
+   "id": "dye",
+   "npc": "ning_drum",
+   "price": 9
   }
  ],
  "folk": {
@@ -1809,7 +2282,8 @@
     "scarf"
    ],
    "birthday": 15,
-   "visits": 1
+   "visits": 1,
+   "far": "the Hill"
   },
   "greta_smoke": {
    "likes": [
@@ -1823,7 +2297,8 @@
     "hat"
    ],
    "birthday": 23,
-   "visits": 2
+   "visits": 2,
+   "far": "Fog Point"
   },
   "kerttu_herbs": {
    "likes": [
@@ -1837,7 +2312,8 @@
     "bowl"
    ],
    "birthday": 10,
-   "visits": 3
+   "visits": 3,
+   "far": "the Lighthouse Cliffs"
   },
   "aslak_saw": {
    "likes": [
@@ -1851,7 +2327,8 @@
     "kite"
    ],
    "birthday": 18,
-   "visits": 4
+   "visits": 4,
+   "far": "Chinatown"
   },
   "meri_painter": {
    "likes": [
@@ -1865,7 +2342,106 @@
     "amber"
    ],
    "birthday": 5,
-   "visits": 5
+   "visits": 5,
+   "far": "the Lighthouse Cliffs"
+  },
+  "liisa_hill": {
+   "likes": [
+    "apple",
+    "wool",
+    "honey",
+    "cress"
+   ],
+   "loves": [
+    "rye_loaf",
+    "scarf"
+   ],
+   "birthday": 29,
+   "far": "the Hill"
+  },
+  "lin_teahouse": {
+   "likes": [
+    "stone",
+    "paper",
+    "honey_cake",
+    "jasmine"
+   ],
+   "loves": [
+    "bowl",
+    "lily"
+   ],
+   "birthday": 30,
+   "far": "Chinatown"
+  },
+  "ole_boats": {
+   "likes": [
+    "driftwood",
+    "coffee",
+    "bark",
+    "smoked_herring"
+   ],
+   "loves": [
+    "toy_boat",
+    "ship_bottle"
+   ],
+   "birthday": 31,
+   "far": "the Island"
+  },
+  "henrik_ropes": {
+   "likes": [
+    "twine",
+    "black_tea",
+    "potato_bread",
+    "nettle"
+   ],
+   "loves": [
+    "hat",
+    "brown_cheese"
+   ],
+   "birthday": 32,
+   "far": "the Lighthouse Cliffs"
+  },
+  "arvo_weather": {
+   "likes": [
+    "feather",
+    "black_tea",
+    "candle",
+    "jar"
+   ],
+   "loves": [
+    "barometer",
+    "kite"
+   ],
+   "birthday": 33,
+   "far": "the Lighthouse Cliffs"
+  },
+  "rolf_angler": {
+   "likes": [
+    "bait",
+    "coffee",
+    "honey_drops",
+    "rolls"
+   ],
+   "loves": [
+    "fish_pie",
+    "fish_soup"
+   ],
+   "birthday": 34,
+   "far": "Fog Point"
+  },
+  "ning_drum": {
+   "likes": [
+    "shell",
+    "rolls",
+    "dye",
+    "apple"
+   ],
+   "loves": [
+    "honey_cake",
+    "koi_lantern"
+   ],
+   "birthday": 35,
+   "far": "Chinatown"
   }
  },
  "events": [
@@ -2485,6 +3061,230 @@
     1
    ],
    "text": "I look at one wall for most of the day. It is always ten past four on it."
+  },
+  {
+   "id": "liisa_apple",
+   "npc": "liisa_hill",
+   "item": "apple",
+   "n": 2,
+   "text": "One for Gustav and one for Gustav. They count."
+  },
+  {
+   "id": "liisa_cress",
+   "npc": "liisa_hill",
+   "item": "cress",
+   "n": 3,
+   "level": [
+    "garden",
+    1
+   ],
+   "text": "The goats have never had any. I've told them about it, that was a mistake."
+  },
+  {
+   "id": "lin_stone",
+   "npc": "lin_teahouse",
+   "item": "stone",
+   "n": 2,
+   "text": "To sit the kettle on. It wants to be flat, and it wants to be quiet."
+  },
+  {
+   "id": "lin_honeycake",
+   "npc": "lin_teahouse",
+   "item": "honey_cake",
+   "n": 1,
+   "level": [
+    "bake",
+    4
+   ],
+   "text": "A guest is coming who doesn't care for tea. One has to be prepared."
+  },
+  {
+   "id": "ole_drift",
+   "npc": "ole_boats",
+   "item": "driftwood",
+   "n": 4,
+   "text": "Not for the boat! For the fire that I look at the boat by."
+  },
+  {
+   "id": "ole_tar",
+   "npc": "ole_boats",
+   "item": "tar",
+   "n": 2,
+   "level": [
+    "boats",
+    1
+   ],
+   "text": "Mine's gone hard. I stood a spoon in it and it's still standing."
+  },
+  {
+   "id": "henrik_twine",
+   "npc": "henrik_ropes",
+   "item": "twine",
+   "n": 3,
+   "level": [
+    "make",
+    1
+   ],
+   "text": "I have run out. A rope-maker. I'd be glad if it stayed between us."
+  },
+  {
+   "id": "henrik_nettle",
+   "npc": "henrik_ropes",
+   "item": "nettle",
+   "n": 4,
+   "text": "The old way of making a line. I would like to see if I still can."
+  },
+  {
+   "id": "arvo_feather",
+   "npc": "arvo_weather",
+   "item": "feather",
+   "n": 3,
+   "text": "For the wind experiment. The last one has left."
+  },
+  {
+   "id": "arvo_candle",
+   "npc": "arvo_weather",
+   "item": "candle",
+   "n": 1,
+   "level": [
+    "make",
+    2
+   ],
+   "text": "The lamp went out at 02.10. I have written that down in the dark."
+  },
+  {
+   "id": "rolf_herring",
+   "npc": "rolf_angler",
+   "item": "herring",
+   "n": 3,
+   "level": [
+    "fish",
+    1
+   ],
+   "text": "For the hook. Don't tell them they were bought."
+  },
+  {
+   "id": "rolf_coffee",
+   "npc": "rolf_angler",
+   "item": "coffee",
+   "n": 1,
+   "level": [
+    "brew",
+    1
+   ],
+   "text": "The flask leaks. It's been leaking since Easter."
+  },
+  {
+   "id": "ning_shell",
+   "npc": "ning_drum",
+   "item": "shell",
+   "n": 4,
+   "text": "For the rattle! It has to sound like the sea running *away*!"
+  },
+  {
+   "id": "ning_rolls",
+   "npc": "ning_drum",
+   "item": "rolls",
+   "n": 3,
+   "level": [
+    "bake",
+    1
+   ],
+   "text": "Rehearsal! Nine people! Eight of them can't count, and they're all hungry!"
+  },
+  {
+   "id": "veikko_stool",
+   "npc": "veikko_carver",
+   "item": "plank",
+   "n": 3,
+   "level": [
+    "make",
+    1
+   ],
+   "text": "I've trees all round me. They're using them."
+  },
+  {
+   "id": "veikko_rye",
+   "npc": "veikko_carver",
+   "item": "rye_loaf",
+   "n": 1,
+   "level": [
+    "bake",
+    3
+   ],
+   "text": "The kind that you need a saw for. I have a saw."
+  },
+  {
+   "id": "greta_mackerel",
+   "npc": "greta_smoke",
+   "item": "mackerel",
+   "n": 2,
+   "level": [
+    "fish",
+    4
+   ],
+   "text": "Fat ones! The thin ones just go to leather!"
+  },
+  {
+   "id": "greta_juniper",
+   "npc": "greta_smoke",
+   "item": "juniper",
+   "n": 4,
+   "text": "For the smoke! A handful at the end! That's the secret, and now it isn't one!"
+  },
+  {
+   "id": "kerttu_mint",
+   "npc": "kerttu_herbs",
+   "item": "mint",
+   "n": 2,
+   "level": [
+    "garden",
+    2
+   ],
+   "text": "Mine has gone for a walk again. It does, mint."
+  },
+  {
+   "id": "kerttu_honey",
+   "npc": "kerttu_herbs",
+   "item": "honey",
+   "n": 1,
+   "text": "For a throat. It isn't mine, and it won't stop singing."
+  },
+  {
+   "id": "wei_paper",
+   "npc": "aslak_saw",
+   "item": "paper",
+   "n": 3,
+   "level": [
+    "paper",
+    1
+   ],
+   "text": "White, please. The cat has walked over the last of it. She has a good hand."
+  },
+  {
+   "id": "wei_greentea",
+   "npc": "aslak_saw",
+   "item": "green_tea",
+   "n": 1,
+   "level": [
+    "brew",
+    2
+   ],
+   "text": "My daughter makes it too strong. I can't say so. I can only ask you."
+  },
+  {
+   "id": "meri_glass",
+   "npc": "meri_painter",
+   "item": "sea_glass",
+   "n": 3,
+   "text": "The green. Not that green. You'll know it."
+  },
+  {
+   "id": "meri_flower",
+   "npc": "meri_painter",
+   "item": "flower",
+   "n": 4,
+   "text": "They won't last till evening. That's rather the point of them."
   }
  ],
  "mail": [
@@ -2588,6 +3388,34 @@
    ]
   },
   {
+   "id": "pier",
+   "name": "From the pier",
+   "icon": "🌊",
+   "reward": 500,
+   "items": [
+    {
+     "id": "haddock",
+     "hint": "At the pier, at any time."
+    },
+    {
+     "id": "eelpout",
+     "hint": "At the pier. More when it is dark."
+    },
+    {
+     "id": "ling",
+     "hint": "At the pier, and better in the rain."
+    },
+    {
+     "id": "wolffish",
+     "hint": "At the pier. Sea angling, level 2."
+    },
+    {
+     "id": "halibut",
+     "hint": "At the pier, by day. Sea angling, level 2."
+    }
+   ]
+  },
+  {
    "id": "garden",
    "name": "From the pots",
    "icon": "🌱",
@@ -2664,6 +3492,10 @@
     {
      "id": "fish_pie",
      "hint": "Baking, level 6."
+    },
+    {
+     "id": "cheese_pie",
+     "hint": "Baking, level 2, and Goats and cheese, level 1."
     }
    ]
   },
@@ -2700,6 +3532,14 @@
     {
      "id": "lavender_tea",
      "hint": "Coffee and tea, level 6."
+    },
+    {
+     "id": "small_cups",
+     "hint": "Tea, the long way, level 1."
+    },
+    {
+     "id": "jasmine_tea",
+     "hint": "Tea, the long way, level 2."
     }
    ]
   },
@@ -2888,6 +3728,50 @@
     {
      "id": "brooch",
      "hint": "Making, level 3."
+    },
+    {
+     "id": "goat_bell",
+     "hint": "Goats and cheese, level 1."
+    },
+    {
+     "id": "tea_tray",
+     "hint": "Tea, the long way, level 1."
+    },
+    {
+     "id": "tea_brick",
+     "hint": "Tea, the long way, level 2."
+    },
+    {
+     "id": "half_model",
+     "hint": "Boats, level 2."
+    },
+    {
+     "id": "doormat",
+     "hint": "Knots, level 1."
+    },
+    {
+     "id": "monkeys_fist",
+     "hint": "Knots, level 1."
+    },
+    {
+     "id": "hammock",
+     "hint": "Knots, level 2."
+    },
+    {
+     "id": "rain_gauge",
+     "hint": "The sky, level 1."
+    },
+    {
+     "id": "cloud_chart",
+     "hint": "The sky, level 2."
+    },
+    {
+     "id": "clappers",
+     "hint": "Drums, level 1."
+    },
+    {
+     "id": "lion_mask",
+     "hint": "Drums, level 2."
     }
    ]
   },
@@ -2992,6 +3876,38 @@
     {
      "id": "wrapping",
      "hint": "Paper, level 1."
+    },
+    {
+     "id": "fish_soup",
+     "hint": "Sea angling, level 1."
+    },
+    {
+     "id": "boat_hook",
+     "hint": "Boats, level 1."
+    },
+    {
+     "id": "rowboat",
+     "hint": "Boats, level 2."
+    },
+    {
+     "id": "net_bag",
+     "hint": "Knots, level 1."
+    },
+    {
+     "id": "wind_vane",
+     "hint": "The sky, level 1."
+    },
+    {
+     "id": "pirk",
+     "hint": "Sea angling, level 1."
+    },
+    {
+     "id": "hand_drum",
+     "hint": "Drums, level 1."
+    },
+    {
+     "id": "supper_drum",
+     "hint": "Drums, level 2."
     }
    ]
   },
@@ -3028,6 +3944,22 @@
     {
      "id": "cordial",
      "hint": "Herbs, level 2."
+    },
+    {
+     "id": "fresh_cheese",
+     "hint": "Goats and cheese, level 1."
+    },
+    {
+     "id": "herb_cheese",
+     "hint": "Goats and cheese, level 2."
+    },
+    {
+     "id": "brown_cheese",
+     "hint": "Goats and cheese, level 2."
+    },
+    {
+     "id": "dried_haddock",
+     "hint": "Sea angling, level 1."
     }
    ]
   },
@@ -3270,7 +4202,25 @@
   "paperlantern": "A paper lantern",
   "pleats": "The same sheet, twice",
   "pigments": "Blues",
-  "shadow": "A white cup"
+  "shadow": "A white cup",
+  "goateye": "A goat's eye",
+  "browncheese": "Brown cheese",
+  "clinker": "Planks, one over the other",
+  "floatboat": "What a boat pushes away",
+  "windvane": "A cockerel facing the wind",
+  "moonhalo": "A ring round the moon",
+  "gaiwan": "A lidded bowl, and small cups",
+  "jasmineflower": "Jasmine, in the evening",
+  "bowline": "A bowline",
+  "bollard": "Three turns round a post",
+  "redlure": "The same red, going down",
+  "eelpout": "Eelpout",
+  "handdrum": "A hand drum",
+  "foghorn": "A foghorn",
+  "haddock": "Haddock",
+  "ling": "Ling",
+  "wolffish": "Wolffish",
+  "halibut": "Halibut"
  },
  "places": [
   {
@@ -3538,6 +4488,41 @@
    "Stand there. No. There. Now you've got an edge.",
    "That cup isn't white. Look at it. It's four colours, and none of them is white.",
    "They've painted that wall cream. Cream! In this light!"
+  ],
+  "liisa_hill": [
+   "That's Gustav. That's Gustav, too. The one on the roof is Gustav, but he only answers to Gustav.",
+   "You came up the hill! Nobody comes up the hill. Gustav, look, somebody came up the hill.",
+   "They've eaten the sign that says not to feed them. I've put up another one. It was hay."
+  ],
+  "lin_teahouse": [
+   "You are out of breath. Sit until you aren't. Then you may have an opinion.",
+   "The kettle and I have been together for thirty years. It has never once hurried me.",
+   "A gentleman asked for sugar on Tuesday. He's quite well again."
+  ],
+  "ole_boats": [
+   "Mind the wet paint! …That's all right, it wanted a hand on it anyway.",
+   "She's not leaking! She's *drinking*. There's a difference, and I'll tell you when I've found the bucket.",
+   "My father built forty boats, and thirty-nine floated. Ask me about the other one! Go on!"
+  ],
+  "henrik_ropes": [
+   "I have made forty metres today. Thirty of them I'd stand behind. I wouldn't stand under the others.",
+   "People say they are at the end of their rope. They never ask me for more of it.",
+   "You've tied your shoe with a granny knot. I wasn't going to say anything."
+  ],
+  "arvo_weather": [
+   "Eight o'clock: wind south-west, four metres a second. Five past: one visitor. That's you.",
+   "I said that it would be fine today. It's fine. Nobody has written to say so.",
+   "The barometer is falling. Not the pressure. The barometer. I've put a nail in."
+  ],
+  "rolf_angler": [
+   "Nothing.",
+   "There was one. It thought better of it.",
+   "You're standing on my sandwich."
+  ],
+  "ning_drum": [
+   "One, two, three and *you're here*! Four! You came in on the four, it's perfect!",
+   "The neighbours asked me to play something quieter! So I played it further away!",
+   "Listen to that gutter! Tak, tak, tiki-tak! It's better than my nephew!"
   ]
  },
  "reads": [
@@ -3640,6 +4625,76 @@
    "id": "read_20",
    "name": "The first map",
    "text": "People drew maps before they could write. There is one on a mammoth's tusk, from about twenty-five thousand years ago, that may show a river and some hills."
+  }
+ ],
+ "open": [
+  "harbour",
+  "oldtown",
+  "hill",
+  "cliffs",
+  "island",
+  "fell",
+  "fogpoint"
+ ],
+ "bus": [
+  {
+   "id": "town",
+   "name": "Town",
+   "icon": "🏘️",
+   "about": "The canal, the harbour, and your own bed."
+  },
+  {
+   "id": "island",
+   "name": "The Island",
+   "icon": "🌳",
+   "far": "the Island"
+  },
+  {
+   "id": "fogpoint",
+   "name": "Fog Point",
+   "icon": "🌫️",
+   "far": "Fog Point"
+  },
+  {
+   "id": "fell",
+   "name": "Chinatown",
+   "icon": "🏮",
+   "far": "Chinatown"
+  },
+  {
+   "id": "fell_high",
+   "name": "The high tea garden",
+   "icon": "🚡",
+   "about": "Up by the lift: the whole valley, and the tea on the slopes."
+  },
+  {
+   "id": "hill",
+   "name": "The Hill",
+   "icon": "⛰️",
+   "far": "the Hill",
+   "walk": true
+  },
+  {
+   "id": "cliffs",
+   "name": "The Lighthouse Cliffs",
+   "icon": "🗼",
+   "far": "the Lighthouse Cliffs",
+   "walk": true
+  }
+ ],
+ "waters": [
+  {
+   "area": "pier",
+   "pos": [
+    22,
+    -0.45,
+    -312
+   ],
+   "size": [
+    70,
+    0.1,
+    90
+   ]
   }
  ]
 }

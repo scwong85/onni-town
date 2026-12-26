@@ -17,7 +17,7 @@ import { has, thingOf, type LifePlan } from '../sim/town';
 import type { Life } from '../sim/storyslot';
 import {
   askBy, askOf, bakesNow, birthdayIn, birthdayOn, bookOf, brewsNow, canMake, costOf, cupsLeft, eventOf, fishBy, foundOn, giftsLeft, goodsOf, HEART, HEARTS, heartsOf, helpAt, lessonsReady, levelIn, missingFor,
-  isAbout, nextLevel, paidFor, priceOf, visitorOn, rewardOf, SEASON, sellable, skillPlan, skyOf, traysLeft, WAGE, wayOf, dayName, type BakeDef, type BrewDef, type Lesson, type Sky, type Taste,
+  busNow, forecast, livesAt, nextLevel, paidFor, priceOf, visitorOn, rewardOf, SEASON, sellable, skillPlan, skyOf, traysLeft, WAGE, wayOf, dayName, type BakeDef, type BrewDef, type Lesson, type Sky, type Taste,
 } from '../sim/living';
 
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
@@ -44,8 +44,8 @@ export function nextText(p: LifePlan, l: Life, id: string, n: number, name: (npc
   const q = nextLevel(p, l, id), m = missingFor(p, l, id, n), s = skillPlan(p, id);
   if (!q || !m) return 'You know all there is to it.';
   const need = [m.day ? `from day ${n + m.day}` : '', m.practice ? `${m.practice} more practice` : '', m.hearts ? `${m.hearts} more ♥ with ${name(s.teacher)}` : ''].filter(Boolean);
-  const at = p.living!.folk[s.teacher]!.visits;
-  return need.length ? `Next lesson: ${need.join(', ')}.` : at && !isAbout(p, s.teacher, n) ? `🎓 ${name(s.teacher)} can show you more: at Noora's café, on a ${dayName(p, at)}.` : `🎓 ${name(s.teacher)} can show you more now${at ? ", in Noora's café" : ''}.`;
+  const f = p.living!.folk[s.teacher]!, here = visitorOn(p, n) === s.teacher;
+  return need.length ? `Next lesson: ${need.join(', ')}.` : `🎓 ${name(s.teacher)} can show you more now${here ? ", in Noora's café" : f.far ? `, ${livesAt(f.far)}` : ''}.`;
 }
 
 // ---- Somebody ----------------------------------------------------------------------------------------------------
@@ -66,7 +66,7 @@ export function openPerson(o: { content: StoryContent; play: StoryPlay; name: (n
       <div class="lv-row"><span class="tw-ico">🎁</span><p><b>A present</b><span>${gifts > 0 ? knows : l.living!.today.did[`gift:${npc}`] ? 'One a day is plenty.' : 'They have had two this week.'}</span></p><button class="btn small secondary" id="pn-gift" ${gifts > 0 && give.length ? '' : 'disabled'}>Look in your bag</button></div>
       ${shop.length ? `<div class="lv-row"><span class="tw-ico">🪙</span><p><b>Has things to sell</b><span>${shop.slice(0, 4).map((g) => (g.tool ? g.tool.icon : nameThing(p, g.id).icon)).join(' ')}</span></p><button class="btn small secondary" id="pn-shop">See</button></div>` : ''}
       ${help ? `<div class="lv-row"><span class="tw-ico">🤝</span><p><b>Could use an hour's help</b><span>Up to 🪙 ${WAGE[3]}, and practice.</span></p><button class="btn small secondary" id="pn-help" ${o.play.run.night ? 'disabled' : ''}>Help</button></div>` : ''}
-      ${f.visits ? `<p class="muted">Goes home with the last boat. At Noora's every ${esc(dayName(p, f.visits))}.</p>` : `<div class="lv-row"><span class="tw-ico">🍲</span><p><b>Supper at yours</b><span>${v.week[`supper:${npc}`] ? 'They were at yours this week.' : l.guest ? `${esc(o.name(l.guest))} is coming tonight.` : 'Nothing makes people fonder of you.'}</span></p><button class="btn small secondary" id="pn-supper" ${l.guest || o.play.run.supped || o.play.run.night || v.week[`supper:${npc}`] ? 'disabled' : ''}>Ask them</button></div>`}`;
+      ${f.far ? `<p class="muted">Lives ${esc(livesAt(f.far))}, too far to come to supper.${f.visits ? ` At Noora's every ${esc(dayName(p, f.visits))}.` : ''}</p>` : `<div class="lv-row"><span class="tw-ico">🍲</span><p><b>Supper at yours</b><span>${v.week[`supper:${npc}`] ? 'They were at yours this week.' : l.guest ? `${esc(o.name(l.guest))} is coming tonight.` : 'Nothing makes people fonder of you.'}</span></p><button class="btn small secondary" id="pn-supper" ${l.guest || o.play.run.supped || o.play.run.night || v.week[`supper:${npc}`] ? 'disabled' : ''}>Ask them</button></div>`}`;
     const gift = `<div class="lv-grid">${give.map((id) => { const t = nameThing(p, id); return `<button class="btn secondary" id="gv-${id}"><span class="tw-ico">${t.icon}</span> ${esc(t.name)}${l.bag[id]! > 1 ? ` ×${l.bag[id]}` : ''}</button>`; }).join('')}</div>`;
     const sale = `<div class="tw-list">${shop.map((g) => { const t = g.tool ?? nameThing(p, g.id), c = costOf(p, g, s.seed, s.n); return `<div class="tw-row"><span class="tw-ico">${t.icon}</span><p><b>${esc(t.name)}</b><span>${esc(g.tool ? g.tool.text : nameThing(p, g.id).about)}${l.bag[g.id] ? ` You have ${l.bag[g.id]}.` : ''}</span></p><button class="btn tiny" id="by-${g.id}" ${v.coins >= c ? '' : 'disabled'}>🪙 ${c}</button></div>`; }).join('')}</div>`;
     root.innerHTML = `<div class="card wide st-card lv-person"><div class="lv-head"><div><h2>${esc(who)}</h2><span class="muted">${esc(getNpcDef(npc).title)}</span></div><div class="lv-side">${heartRow(h)}<span class="chip">${coins(v.coins)}</span></div></div>
@@ -83,6 +83,20 @@ export function openPerson(o: { content: StoryContent; play: StoryPlay; name: (n
     root.querySelector('#pn-bye')!.addEventListener('click', () => { if (tab === 'main') shut(); else { tab = 'main'; note = ''; render(); } });
   };
   render();
+  return { close: shut };
+}
+
+// ---- The post bus ------------------------------------------------------------------------------------------------------
+
+/** The timetable at every stop: where it goes, who is at home there, and who has something to show you. */
+export function openBus(o: { content: StoryContent; play: StoryPlay; world: World; name: (npc: string) => string; onClose: () => void }): Sheet {
+  const root = pages('tw-bus'), all = o.play.bus.stops(o.world);
+  let alive = true;
+  const shut = () => { if (!alive) return; alive = false; o.play.bus.leave(); leave(root); o.onClose(); };
+  root.innerHTML = `<div class="card wide st-card lv-bus"><h2>🚌 The post bus</h2><p class="muted">It takes the post for nothing, and whoever brings it.</p>${all.map((q, i) => `<div class="lv-row${q.folk.some((x) => x.ready) ? ' lv-ask' : ''}"><span class="tw-ico">${q.icon}</span><p><b>${esc(q.name)}</b><span>${q.folk.map((x) => `${x.ready ? '🎓 ' : ''}${esc(o.name(x.npc))}`).join(' · ') || esc(q.about ?? 'Nobody is at home today.')}</span></p>${q.walk ? '<small class="muted">On foot, from town</small>' : `<button class="btn small" id="bus-${q.id}" ${i ? '' : 'data-pad-start'}>Get on</button>`}</div>`).join('')}
+    <div class="sticky-foot st-foot"><button class="btn secondary" id="bus-stay" data-back>Stay here</button></div></div>`;
+  for (const q of all) if (!q.walk) root.querySelector(`#bus-${q.id}`)!.addEventListener('click', () => { if (!alive) return; o.play.bus.ride(o.world, q.id); shut(); });
+  root.querySelector('#bus-stay')!.addEventListener('click', shut);
   return { close: shut };
 }
 
@@ -187,13 +201,19 @@ export function bookHtml(p: LifePlan, l: Life, at: string, sel: string | null): 
     <div class="lv-book${page.id === 'lessons' ? ' words' : ''}">${page.items.map((x) => { const got = Boolean(v.book[x.id]), e = entry(p, x.id), pic = pics.get(x.id); return `<button class="lv-item${got ? ' got' : ''}${x.id === sel ? ' on' : ''}" id="it-${x.id}" data-nav>${pic ? `<img src="${pic}" alt="">` : `<span class="hm-big">${got ? e.icon : page.id === 'lessons' ? '🎓' : e.icon}</span>`}<b>${got ? esc(e.name) : page.id === 'lessons' ? esc(x.hint) : '???'}</b>${got && v.best[x.id] ? `<small>${v.best[x.id]} cm</small>` : ''}</button>`; }).join('')}</div>`;
 }
 
+/** The sky to come, as far as Arvo has taught you to see. */
+export function forecastHtml(p: LifePlan, s: StoryState): string {
+  const all = forecast(p, s.life!, s.seed, s.n);
+  return all.length ? `<section><h3>What Arvo says</h3><div class="lv-sky">${all.map((d) => `<div><small>${esc(d.day.slice(0, 3))}</small><b title="${SKY[d.sky][1]}">${SKY[d.sky][0]}</b><small>${d.event ? `${d.event.icon} ${esc(d.event.name)}` : SKY[d.sky][1]}</small></div>`).join('')}</div></section>` : '';
+}
+
 // ---- Morning and evening ----------------------------------------------------------------------------------------------------
 
 export function morningHtml(p: LifePlan, s: StoryState, mail: readonly { to: string }[], name: (npc: string) => string): string {
   const l = s.life!, v = l.living!, sky = skyOf(s.seed, s.n), ev = eventOf(p, s.seed, s.n), party = birthdayOn(p, s.n), ready = lessonsReady(p, l, s.n);
   const row = (icon: string, title: string, text: string, kind = '') => `<div class="lv-row ${kind}"><span class="tw-ico">${icon}</span><p><b>${title}</b><span>${text}</span></p></div>`;
   return `<div class="lv-morning">${ev ? row(ev.icon, esc(ev.name), esc(ev.text), 'lv-ask') : ''}${party ? row('🎂', `${esc(name(party))} has a birthday`, 'A present counts four times today.', 'lv-ask') : ''}
-    ${ready.map((q) => row('🎓', `${esc(name(q.teacher))} can show you something${p.living!.folk[q.teacher]!.visits ? ", in Noora's café" : ''}`, esc(`${q.name}: ${nextLevel(p, l, q.id)!.gives}.`), 'lv-ask')).join('')}
+    ${ready.map((q) => row('🎓', `${esc(name(q.teacher))} can show you something${visitorOn(p, s.n) === q.teacher ? ", in Noora's café" : p.living!.folk[q.teacher]!.far ? `, ${esc(livesAt(p.living!.folk[q.teacher]!.far!))}` : ''}`, esc(`${q.name}: ${nextLevel(p, l, q.id)!.gives}.`), 'lv-ask')).join('')}
     ${visitorOn(p, s.n) ? row('☕', `${esc(name(visitorOn(p, s.n)!))} is at Noora's today`, `${esc(getNpcDef(visitorOn(p, s.n)!).title)}. In the café, until the last boat.`) : ''}
     ${v.last?.sent ? row('📦', 'There is a parcel for you', Object.keys(v.last.sent).map((id) => `${nameThing(p, id).icon} ${esc(nameThing(p, id).name)}`).join(' · '), 'lv-ask') : ''}
     ${row('📮', `${mail.length} parcels`, `For ${[...new Set(mail.map((m) => name(m.to)))].map(esc).join(', ')}.`)}

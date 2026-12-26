@@ -4,8 +4,8 @@ import { MODELS, modelFor } from '../src/render/lifemodels';
 import { TICK_RATE } from '../src/sim/constants';
 import { Button } from '../src/sim/input';
 import {
-  birthdayOn, bonus, chipIn, craft, gossip, isAbout, order, paidFor, projects, readPage, restLiving, useUp, bite, bitesLeft, bookOf, buy, canMake, claim, delivered, earn, feasted, fitLiving, FOND, fonder, foundOn, fulfil, GIFTS, giftsLeft, giveTo, goodsOf, greet, HEART, heartsOf, hintsNow, isReady, landed,
-  lessonsReady, levelIn, levelUp, made, mailFor, missingFor, newAsks, newLiving, nextLevel, pack, parcelBy, practise, priceOf, ROUND, shoal, unpack, type Area, type Hour,
+  birthdayOn, bonus, chipIn, craft, gossip, order, visitorOn, farMail, busNow, forecast, areaAt, paidFor, projects, readPage, restLiving, useUp, bite, bitesLeft, bookOf, buy, canMake, claim, delivered, earn, feasted, fitLiving, FOND, fonder, foundOn, fulfil, GIFTS, giftsLeft, giveTo, goodsOf, greet, HEART, heartsOf, hintsNow, isReady, landed,
+  skyOf, lessonsReady, levelIn, levelUp, made, mailFor, missingFor, newAsks, newLiving, nextLevel, pack, parcelBy, practise, priceOf, ROUND, shoal, unpack, type Area, type Hour,
 } from '../src/sim/living';
 import { live, STYLES } from '../src/sim/livingcheck';
 import { CAPSULE_CENTER_Y, initPhysics } from '../src/sim/physics';
@@ -15,14 +15,14 @@ import { newLife, readSlot, type Life } from '../src/sim/storyslot';
 import { playStory, type StoryPlay } from '../src/sim/storyworld';
 import { nameThing } from '../src/ui/town';
 import { DUSK, give, has, recipes, thingOf } from '../src/sim/town';
-import { mendRounds, pickScore, serveRounds, sortRounds, brewOver, brewPress, brewScore, brewStep, fightHand, fightOver, fightScore, fightStep, heatAt, newBrew, newFight, steepAt } from '../src/sim/townwork';
-import { createWorld, setCourier, teleportPlayer, townNow, type World } from '../src/sim/world';
+import { mendRounds, newTune, pickScore, quizRounds, tuneOver, tunePress, tuneScore, tuneStep, type BeatKind, serveRounds, sortRounds, brewOver, brewPress, brewScore, brewStep, fightHand, fightOver, fightScore, fightStep, heatAt, newBrew, newFight, steepAt } from '../src/sim/townwork';
+import { createWorld, openStops, setCourier, teleportPlayer, townNow, type World } from '../src/sim/world';
 import { frame, run as go } from './helpers';
 
 const c = lifeData as unknown as StoryContent, p = c.life!, q = p.living!;
 beforeAll(async () => { openBook(c); await initPhysics(); });
 const fresh = (): Life => ({ ...newLife(), living: newLiving() });
-const AREAS: Area[] = ['reeds', 'bridge', 'mouth'], HOURS: Hour[] = ['day', 'dusk', 'night'];
+const AREAS: Area[] = ['reeds', 'bridge', 'mouth', 'pier'], HOURS: Hour[] = ['day', 'dusk', 'night'];
 const top = (l: Life) => { for (const s of q.skills) l.living!.skills[s.id] = { level: s.levels.length, practice: 0 }; return l; };
 
 describe('what is written for the life in town', () => {
@@ -64,7 +64,7 @@ describe('what is written for the life in town', () => {
     // The book shows a model, or else the thing's own picture.
     for (const page of q.book) for (const x of page.items) expect(modelFor(x.id) ?? nameThing(p, x.id).icon, x.id).toBeTruthy();
   });
-  it('everybody has one birthday every four weeks, and nobody shares it', () => {
+  it('everybody has one birthday every five weeks, and nobody shares it', () => {
     const days = Array.from({ length: ROUND }, (_, i) => birthdayOn(p, i + 1)).filter(Boolean);
     expect([...days].sort()).toEqual(Object.keys(q.folk).sort());
     expect(birthdayOn(p, 4 + ROUND)).toBe(birthdayOn(p, 4));
@@ -319,14 +319,35 @@ describe('the town', () => {
     l.built = all.slice(0, 7).map((b) => b.id);
     expect(projects(p, l).length).toBe(10);
   });
-  it('visitors come on their own weekday only, and never write or send anything on another', () => {
-    const guests = Object.entries(q.folk).filter(([, f]) => f.visits);
-    expect(guests.length).toBeGreaterThanOrEqual(5);
-    for (const [id, f] of guests) for (let n = 1; n <= 14; n++) {
-      expect(isAbout(p, id, n)).toBe((n - 1) % 7 === f.visits! - 1);
-      expect(mailFor(p, 3, n).some((m) => m.to === id)).toBe(false);
+  it('people from other districts come over on their own weekday, and only the mail for beyond the canal is for them', () => {
+    const guests = Object.entries(q.folk).filter(([, f]) => f.visits), far = Object.keys(q.folk).filter((id) => q.folk[id]!.far);
+    expect(guests.length).toBe(5);
+    expect(far.length).toBe(12);
+    for (const [id, f] of guests) expect(f.far).toBeTruthy();
+    for (let n = 1; n <= 28; n++) {
+      expect(mailFor(p, 3, n).some((m) => q.folk[m.to]!.far)).toBe(false);
+      const m = farMail(p, 3, n);
+      expect(q.folk[m.to]!.far).toBeTruthy();
+      expect(m.to).not.toBe(visitorOn(p, n));
+      expect(parcelBy(p, 3, m.id)).toEqual(m);
     }
   });
+  it('the timetable says who is at home at every other stop, and who has something to show you', () => {
+    const l = fresh(), at = (n: number) => busNow(p, l, n, 'town'), all = (n: number) => at(n).flatMap((s) => s.folk.map((x) => x.npc));
+    expect(at(1).some((s) => s.id === 'town')).toBe(false);
+    for (let n = 1; n <= 7; n++) { const v = visitorOn(p, n), here = all(n); expect(new Set(here).size).toBe(here.length); expect(here.length).toBe(v ? 11 : 12); if (v) expect(here).not.toContain(v); }
+    expect(at(1).flatMap((s) => s.folk).some((x) => x.npc === 'liisa_hill' && x.ready)).toBe(false);
+    expect(at(6).flatMap((s) => s.folk).some((x) => x.npc === 'liisa_hill' && x.ready)).toBe(true);
+  });
+  it('the sky that Arvo sees coming is the sky that comes', () => {
+    const l = fresh();
+    expect(forecast(p, l, 5, 8)).toEqual([]);
+    l.living!.skills.sky = { level: 1, practice: 0 };
+    expect(forecast(p, l, 5, 8).map((d) => d.sky)).toEqual([skyOf(5, 9), skyOf(5, 10)]);
+    l.living!.skills.sky.level = 2;
+    expect(forecast(p, l, 5, 8)).toHaveLength(7);
+  });
+  it('the sea at the pier is water of its own', () => { expect(areaAt(p, 4, -305)).toBe('pier'); expect(areaAt(p, 0, -29)).toBe('bridge'); });
   it('a counter serves each thing once a day, and nothing on credit', () => {
     const l = fresh();
     l.living!.coins = 20;
@@ -377,7 +398,36 @@ describe('three jobs with questions', () => {
   it('a wet address fits one name only', () => {
     for (const s of seeds) for (const r of sortRounds(names, s)) expect(r.options.filter((n) => n.length === r.big!.length && [...r.big!].every((ch, i) => ch === '·' || ch === n[i]))).toEqual([r.options[r.right]]);
   });
+  it('what Lin, Arvo and Henrik ask has one right answer, five questions a time', () => {
+    for (const all of Object.values(p.work!.quiz!)) for (const seed of seeds) {
+      const got = quizRounds(all, seed);
+      expect(got).toHaveLength(5);
+      for (const r of got) { expect(new Set(r.options).size).toBe(3); expect(all.find((x) => x.ask === r.ask && x.big === r.big)!.right).toBe(r.options[r.right]); }
+    }
+  });
   it('is scored by how many were right', () => { expect([pickScore(8, 8), pickScore(5, 8), pickScore(1, 8)]).toEqual([3, 2, 1]); });
+});
+
+describe('in time', () => {
+  /** Presses `off` seconds late at every mark of its own; `only`: at each so-manieth. */
+  const play = (kind: BeatKind, seed: number, off: number, only = 1): number => {
+    let n = newTune(kind, seed);
+    const mine = n.beats.flatMap((b, i) => (b.heard || i % only ? [] : [b.t + off])), dt = 1 / 60;
+    while (!tuneOver(n)) { const t = n.t; n = tuneStep(n, dt); if (mine.some((x) => x > t && x <= n.t)) n = tunePress(n).tune; }
+    return tuneScore(n);
+  };
+  for (const kind of ['milk', 'row', 'drum'] as const) it(`${kind}: on the beat brings three stars, a little late still two, every third one`, () => {
+    for (const seed of [1, 2, 3, 4]) { expect(play(kind, seed, 0)).toBe(3); expect(play(kind, seed, 0.18)).toBe(2); expect(play(kind, seed, 0, 3)).toBe(1); }
+  });
+  it('a press at nothing costs nothing, and what you only hear is not yours to play', () => {
+    const n = newTune('drum', 3);
+    expect(n.beats[0]!.heard).toBe(true);
+    expect(tunePress(n).hit).toBeUndefined();
+    let k = n;
+    while (k.t < n.beats[0]!.t) k = tuneStep(k, 1 / 60);
+    expect(tunePress(k).hit).toBeUndefined();
+  });
+  it('no two marks of yours are so close that one press could mean either', () => { for (const kind of ['milk', 'row', 'drum'] as const) { const b = newTune(kind, 5).beats; for (let i = 1; i < b.length; i++) expect(b[i]!.t - b[i - 1]!.t).toBeGreaterThan(0.29); } });
 });
 
 // ---- In the world --------------------------------------------------------------------------------------
@@ -443,6 +493,52 @@ describe('in town', () => {
     expect(play.home.use('foot_salve')).toBe(true);
     go(w, 2, frame());
     expect(me.perks.walk).toBeGreaterThan(quick);
+  });
+  it('the post bus asks where to, and takes you there; whoever lives there is at home', async () => {
+    const { w, play } = await start(beginDay(c, newStory(c, 3)));
+    read(w, play);
+    const me = w.state.players[0]!, ride = (from: string, to: string) => {
+      const s = openStops(w.state.plan, w.level).find((x) => x.id === from)!;
+      teleportPlayer(w, 0, { x: s.x, y: s.y + CAPSULE_CENTER_Y + 0.02, z: s.z });
+      go(w, 5, frame());
+      press(w, Button.INTERACT);
+      expect(play.run.busy).toBe('bus');
+      const t = w.state.tick;
+      play.bus.ride(w, to);
+      expect(play.run.busy).toBeUndefined();
+      go(w, 5, frame());
+      const there = w.level.busStops![to]!;
+      expect(Math.hypot(me.pos.x - there[0], me.pos.z - there[2])).toBeLessThan(8);
+      expect(w.state.tick).toBeGreaterThanOrEqual(t);
+    };
+    ride('town', 'fogpoint');
+    ride('fogpoint', 'fell');
+    ride('fell', 'island');
+    ride('island', 'town');
+    // Nobody beyond the canal is missing, except whoever sits at Noora's.
+    const now = townNow(w.level, w.state.plan, 60, w.state.day.dayLength);
+    for (const [id, f] of Object.entries(q.folk)) if (f.far && id !== visitorOn(p, 1)) expect(now.posOf(id), id).toBeTruthy();
+  });
+  it('without wings, you still get up to the weather station', async () => {
+    const { w, play } = await start(beginDay(c, newStory(c, 3))), me = w.state.players[0]!;
+    read(w, play);
+    teleportPlayer(w, 0, { x: -66, y: CAPSULE_CENTER_Y + 0.05, z: -52 });
+    go(w, 5, frame());
+    for (let i = 0; i < 30 * 12 && me.pos.x > -80; i++) go(w, 1, frame({ moveX: -1, moveZ: 0, buttons: i % 24 < 10 ? Button.JUMP : 0 }));
+    expect(me.pos.y).toBeGreaterThan(7.5);
+  });
+  it('the line goes into the sea from the pier, and never into the land beside it', async () => {
+    const s = beginDay(c, newStory(c, 3)), l = s.life!;
+    l.living!.skills.fish = { level: 1, practice: 0 }; l.living!.skills.sea = { level: 1, practice: 0 };
+    const { w, play } = await start(s);
+    read(w, play);
+    const at = (x: number, z: number) => { teleportPlayer(w, 0, { x, y: CAPSULE_CENTER_Y + 0.05, z }); go(w, 30, frame()); return play.shore(w); };
+    for (const x of [-6, 0, 6]) expect(at(x, -309.2), `pier ${x}`).toBeTruthy();
+    for (const x of [-40, -30, -22]) expect(at(x, -300), `land ${x}`).toBeFalsy();
+    at(0, -309.2);
+    press(w, Button.HOOK);
+    expect(w.state.plan.story!.line).toBeTruthy();
+    expect(areaAt(p, w.state.plan.story!.line!.x, w.state.plan.story!.line!.z)).toBe('pier');
   });
   it('the day waits at dusk until you go to bed', async () => {
     const { w, play } = await start(beginDay(c, newStory(c, 3)));

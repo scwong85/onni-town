@@ -12,7 +12,7 @@
    "id": "spring",
    "shape": "town",
    "title": "Spring",
-   "src": "life/0-life.txt:50",
+   "src": "life/0-life.txt:63",
    "goal": "Take the post round, and then do as you like.",
    "evening": "Go to bed",
    "routes": {
@@ -164,14 +164,7 @@
      "haunt": "flowerbeds",
      "doing": "listening for owls"
     }
-   },
-   "absent": [
-    "veikko_carver",
-    "greta_smoke",
-    "kerttu_herbs",
-    "aslak_saw",
-    "meri_painter"
-   ]
+   }
   }
  ],
  "scenes": [
@@ -179,7 +172,7 @@
    "id": "first_morning",
    "npc": "",
    "at": "dawn",
-   "src": "life/0-life.txt:70",
+   "src": "life/0-life.txt:82",
    "if": {
     "k": "not",
     "c": {
@@ -252,7 +245,7 @@
    "id": "cat_near",
    "npc": "",
    "at": "call",
-   "src": "life/0-life.txt:83",
+   "src": "life/0-life.txt:95",
    "repeat": true,
    "body": [
     {
@@ -341,7 +334,7 @@
    "id": "aino_worked",
    "npc": "",
    "at": "call",
-   "src": "life/0-life.txt:96",
+   "src": "life/0-life.txt:108",
    "repeat": true,
    "body": [
     {
@@ -374,7 +367,7 @@
    "id": "saga_worked",
    "npc": "",
    "at": "call",
-   "src": "life/0-life.txt:101",
+   "src": "life/0-life.txt:113",
    "repeat": true,
    "body": [
     {
@@ -407,7 +400,7 @@
    "id": "elsa_worked",
    "npc": "",
    "at": "call",
-   "src": "life/0-life.txt:106",
+   "src": "life/0-life.txt:118",
    "repeat": true,
    "body": [
     {
@@ -8584,6 +8577,2100 @@
      "next": -1
     }
    ]
+  },
+  {
+   "id": "learn_dairy_1",
+   "npc": "liisa_hill",
+   "at": "lesson",
+   "src": "life/9-beyond.txt:5",
+   "item": "dairy:1",
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "liisa_hill",
+       "text": "Stand still. Stiller. There. Now Gustav's looking at you. You wouldn't know, because he's looking at everything else, too."
+      },
+      {
+       "cue": {
+        "c": "show",
+        "what": "goateye"
+       }
+      },
+      {
+       "who": "liisa_hill",
+       "text": "See that? Lying down, like a letter box. Yours are round. You can see one thing at a time, poor you."
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "It's a bit eerie.",
+       "to": 2
+      },
+      {
+       "text": "He's got lovely eyes.",
+       "to": 3
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "who": "liisa_hill",
+       "text": "He gets all of the hill with it, nearly the whole way round. And when he puts his head down, the eyes *turn*, so that they stay level. I've crept up on him for nine years."
+      },
+      {
+       "who": "liisa_hill",
+       "text": "So he's eating, with his nose in the clover. Can I get him from the side?"
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "No. He sees you the whole time.",
+       "to": 5
+      },
+      {
+       "text": "Yes, he's busy.",
+       "to": 6
+      },
+      {
+       "text": "Only if he's asleep.",
+       "to": 7
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "who": "liisa_hill",
+       "text": "That's what the bishop said. Gustav ate his hat."
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "liisa_hill",
+       "text": "Did you hear that, Gustav? He heard that."
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "do": {
+        "k": "give",
+        "id": "goat_milk",
+        "n": 2
+       }
+      },
+      {
+       "do": {
+        "k": "give",
+        "id": "nettle",
+        "n": 1
+       }
+      },
+      {
+       "who": "liisa_hill",
+       "text": "Take this. Nettles make it set, you'd never think so. Warm the milk, put them in, and don't stir it like a boat."
+      }
+     ],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "who": "liisa_hill",
+       "text": "The whole time! With his mouth full! It's for wolves, but it does for me as well."
+      },
+      {
+       "do": {
+        "k": "right"
+       }
+      }
+     ],
+     "next": 4
+    },
+    {
+     "steps": [
+      {
+       "who": "liisa_hill",
+       "text": "He's *never* busy. The eyes turn while he eats, so he's still got the whole hill in them."
+      }
+     ],
+     "next": 4
+    },
+    {
+     "steps": [
+      {
+       "who": "liisa_hill",
+       "text": "I tried that. He was only pretending. No, they can eat and keep watch at once. That's what the lying-down eye is for."
+      }
+     ],
+     "next": 4
+    }
+   ]
+  },
+  {
+   "id": "learn_dairy_2",
+   "npc": "liisa_hill",
+   "at": "lesson",
+   "src": "life/9-beyond.txt:26",
+   "item": "dairy:2",
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "liisa_hill",
+       "text": "Shh. It's been on since six, and it's just about to do it."
+      },
+      {
+       "who": "",
+       "text": "There's a pan on the stove, as big as a cartwheel. What is in it was white this morning. It's the colour of a violin now."
+      },
+      {
+       "cue": {
+        "c": "show",
+        "what": "browncheese"
+       }
+      },
+      {
+       "who": "liisa_hill",
+       "text": "That's the water that ran off the cheese. The whey. Other people pour it away! I know. Gustav had to sit down."
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "What did you put in it?",
+       "to": 2
+      },
+      {
+       "text": "It smells of toffee.",
+       "to": 3
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "who": "liisa_hill",
+       "text": "You boil it, for hours, and stir it, and nearly all of it goes out of the window. And then what's left turns brown. So who's brought the toffee?"
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "The milk. There was sugar in it all along.",
+       "to": 5
+      },
+      {
+       "text": "It's burnt.",
+       "to": 6
+      },
+      {
+       "text": "Gustav.",
+       "to": 7
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "who": "liisa_hill",
+       "text": "Nothing! That's what's so good. It's only had to wait."
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "liisa_hill",
+       "text": "It does! And there's no sugar in the house. I've had it on my pancakes since April."
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "do": {
+        "k": "give",
+        "id": "goat_milk",
+        "n": 3
+       }
+      },
+      {
+       "who": "liisa_hill",
+       "text": "I'll leave a can on your step in the mornings. If it's empty, that was Gustav. If the step's gone, that was Gustav, too."
+      }
+     ],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "who": "liisa_hill",
+       "text": "All along! Milk's sweet, it's only that there's such a lot of water in the way. Then the heat browns it, like in a pan."
+      },
+      {
+       "do": {
+        "k": "right"
+       }
+      }
+     ],
+     "next": 4
+    },
+    {
+     "steps": [
+      {
+       "who": "liisa_hill",
+       "text": "It is *not*. Well, once it was. No, milk has got its own sugar, and the heat browns that. You've only got to boil the water away."
+      }
+     ],
+     "next": 4
+    },
+    {
+     "steps": [
+      {
+       "who": "liisa_hill",
+       "text": "In a way! Milk has got its own sugar. Boil the water away and it browns. So yes. Well done, Gustav."
+      }
+     ],
+     "next": 4
+    }
+   ]
+  },
+  {
+   "id": "learn_boats_1",
+   "npc": "ole_boats",
+   "at": "lesson",
+   "src": "life/9-beyond.txt:47",
+   "item": "boats:1",
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "ole_boats",
+       "text": "Ha! Just in time to get your feet wet! Put her in, she's been in the shed since autumn, and look at that! Look at her go!"
+      },
+      {
+       "who": "",
+       "text": "The boat is in the water. A good deal of the water is in the boat. Ole couldn't be happier."
+      },
+      {
+       "cue": {
+        "c": "show",
+        "what": "clinker"
+       }
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "She's sinking!",
+       "to": 2
+      },
+      {
+       "text": "Shall I get the bucket?",
+       "to": 3
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "who": "ole_boats",
+       "text": "Planks, one over the other, see, like tiles. All winter they dry, and dry wood shrinks. So now you can post a letter between them. You could! You're the post!"
+      },
+      {
+       "who": "ole_boats",
+       "text": "She'll be tight by Thursday, and I won't have touched her with a hammer. How's she do that?"
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "The wood drinks, and swells, and shuts the gaps.",
+       "to": 5
+      },
+      {
+       "text": "You've got tar.",
+       "to": 6
+      },
+      {
+       "text": "The fish hold it shut.",
+       "to": 7
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "who": "ole_boats",
+       "text": "She's *thirsty*! It's not the same!"
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "ole_boats",
+       "text": "You can get the bucket and turn it over, and we'll sit on it!"
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "do": {
+        "k": "give",
+        "id": "tar",
+        "n": 2
+       }
+      },
+      {
+       "who": "ole_boats",
+       "text": "So when something leaks, you don't always hit it. Sometimes you wait! I've told my wife that about the roof. Here, tar. Don't sit down until August."
+      }
+     ],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "who": "ole_boats",
+       "text": "That's it! That's my *boat*! You leave her in the water, and she mends herself!"
+      },
+      {
+       "do": {
+        "k": "right"
+       }
+      }
+     ],
+     "next": 4
+    },
+    {
+     "steps": [
+      {
+       "who": "ole_boats",
+       "text": "I've got tar for looks! And for rot. It's the water that does it. Wood drinks, it swells, and the gaps close up."
+      }
+     ],
+     "next": 4
+    },
+    {
+     "steps": [
+      {
+       "who": "ole_boats",
+       "text": "I'm going to tell people that! No, wood swells when it's wet. The leak shuts itself, if you give it the time."
+      }
+     ],
+     "next": 4
+    }
+   ]
+  },
+  {
+   "id": "learn_boats_2",
+   "npc": "ole_boats",
+   "at": "lesson",
+   "src": "life/9-beyond.txt:67",
+   "item": "boats:2",
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "ole_boats",
+       "text": "Sit in the middle! No, that's the *front*. That's better. Now, I'll ask you something that lost me a whole ham once."
+      },
+      {
+       "who": "",
+       "text": "You are out by the buoy. There are three big stones in the bottom of the boat. Ole pats them, like dogs."
+      },
+      {
+       "cue": {
+        "c": "show",
+        "what": "floatboat"
+       }
+      },
+      {
+       "who": "ole_boats",
+       "text": "A boat shoves the water out of her way. Just as much as she weighs, not a drop more. That's floating! That's the whole of it. My father drew it on the wall, with jam."
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "So a heavy boat sits deeper.",
+       "to": 2
+      },
+      {
+       "text": "And an iron ship?",
+       "to": 3
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "who": "ole_boats",
+       "text": "Now then. Say it's a small pond. I take these stones, and throw them all over the side, *plosh*. They go to the bottom. Does the pond go up, or down?"
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "Down.",
+       "to": 5
+      },
+      {
+       "text": "Up. You've put stones in it.",
+       "to": 6
+      },
+      {
+       "text": "It stays the same.",
+       "to": 7
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "who": "ole_boats",
+       "text": "Deeper, until she's shoved away enough! And if she can't, you swim!"
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "ole_boats",
+       "text": "Same thing! It's mostly *air*, with a bit of iron round it. Weigh the lot, and it's still less than the hole that it makes."
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "do": {
+        "k": "give",
+        "id": "tar",
+        "n": 1
+       }
+      },
+      {
+       "do": {
+        "k": "give",
+        "id": "plank",
+        "n": 2
+       }
+      },
+      {
+       "who": "ole_boats",
+       "text": "You should have one of your own. I mean it! Six planks, some tar, some rope, and a sail. I'll come and look at it. She'll sink the first time. They all do! It's lovely!"
+      }
+     ],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "who": "ole_boats",
+       "text": "*Down!* Who told you? In the boat they shove off their weight. On the bottom, only their own size, and that's not much!"
+      },
+      {
+       "do": {
+        "k": "right"
+       }
+      }
+     ],
+     "next": 4
+    },
+    {
+     "steps": [
+      {
+       "who": "ole_boats",
+       "text": "That's what I said! That was the ham! No. In the boat, they shove away their whole *weight* in water. Down there, only their size. So it goes down."
+      }
+     ],
+     "next": 4
+    },
+    {
+     "steps": [
+      {
+       "who": "ole_boats",
+       "text": "You'd think so! But a stone weighs more than the water it takes the place of. In the boat, the weight counts. On the bottom, only its size. Down it goes!"
+      }
+     ],
+     "next": 4
+    }
+   ]
+  },
+  {
+   "id": "learn_sky_1",
+   "npc": "arvo_weather",
+   "at": "lesson",
+   "src": "life/9-beyond.txt:89",
+   "item": "sky:1",
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "arvo_weather",
+       "text": "Fourteen minutes past. One visitor, from the west. Out of breath. I'll put you down as *gusty*."
+      },
+      {
+       "cue": {
+        "c": "show",
+        "what": "windvane"
+       }
+      },
+      {
+       "who": "arvo_weather",
+       "text": "The cockerel is pointing at the sea. In a moment, you'll tell me that the wind is blowing towards the sea. Everybody does. I keep a list."
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "Isn't it?",
+       "to": 2
+      },
+      {
+       "text": "I wasn't going to say anything.",
+       "to": 3
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "who": "arvo_weather",
+       "text": "A wind is named after where it comes *from*. So is a visitor. The cockerel looks it in the face. A north wind has been in the north, and that's why it's cold."
+      },
+      {
+       "who": "arvo_weather",
+       "text": "Our weather mostly comes in from the west. In the evening, the sun is low in the west, and the sky is red. That's light through a long way of dry, clear air. Well?"
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "Then it's fine in the west. So it'll be fine here tomorrow.",
+       "to": 5
+      },
+      {
+       "text": "Then it's going to storm.",
+       "to": 6
+      },
+      {
+       "text": "Then the sun is tired.",
+       "to": 7
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "who": "arvo_weather",
+       "text": "Twenty-three."
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "arvo_weather",
+       "text": "That has happened once before. It was a very cold day."
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "do": {
+        "k": "give",
+        "id": "wire",
+        "n": 2
+       }
+      },
+      {
+       "do": {
+        "k": "give",
+        "id": "jar",
+        "n": 1
+       }
+      },
+      {
+       "who": "arvo_weather",
+       "text": "From today I'll send you two days at a time. It'll be in your notebook. If it's wrong, you needn't write. I will already know."
+      }
+     ],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "who": "arvo_weather",
+       "text": "That is what I would have written. Usually. I'd underline *usually*."
+      },
+      {
+       "do": {
+        "k": "right"
+       }
+      }
+     ],
+     "next": 4
+    },
+    {
+     "steps": [
+      {
+       "who": "arvo_weather",
+       "text": "That's red in the *morning*. Then the fine weather is in the east, and has already gone by. In the evening it's still on its way to us."
+      }
+     ],
+     "next": 4
+    },
+    {
+     "steps": [
+      {
+       "who": "arvo_weather",
+       "text": "I'll write it down under *other*. No. It's clear out there in the west, and that is where our weather comes from. So tomorrow is usually fine."
+      }
+     ],
+     "next": 4
+    }
+   ]
+  },
+  {
+   "id": "learn_sky_2",
+   "npc": "arvo_weather",
+   "at": "lesson",
+   "src": "life/9-beyond.txt:110",
+   "item": "sky:2",
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "arvo_weather",
+       "text": "You should have come last night. Nobody did. At 22.40 there was a ring round the moon. I've drawn it. I had to use a plate."
+      },
+      {
+       "cue": {
+        "c": "show",
+        "what": "moonhalo"
+       }
+      },
+      {
+       "who": "arvo_weather",
+       "text": "It's always the same size. Hold out your arm and spread your hand. The moon at your thumb, and the ring at your little finger. Every time, since there have been moons."
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "What is it made of?",
+       "to": 2
+      },
+      {
+       "text": "That's beautiful.",
+       "to": 3
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "who": "arvo_weather",
+       "text": "A thin high veil like that often goes ahead of a warm front. First the ring. Then the moon looks as if it were behind a bathroom window. What do I write for tomorrow?"
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "Rain, probably.",
+       "to": 5
+      },
+      {
+       "text": "Frost. There's ice up there.",
+       "to": 6
+      },
+      {
+       "text": "Good luck.",
+       "to": 7
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "who": "arvo_weather",
+       "text": "Ice. That's a thin cloud, five miles up. Each crystal has six sides, and they all bend the light by the same amount."
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "arvo_weather",
+       "text": "I've got it down as *distinct*. But yes. I stayed out for longer than I had to."
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "do": {
+        "k": "give",
+        "id": "paint",
+        "n": 1
+       }
+      },
+      {
+       "who": "arvo_weather",
+       "text": "A whole week, from now on. I've never sent anybody a whole week. Don't tell me if you find it useful. …You can tell me a little."
+      }
+     ],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "who": "arvo_weather",
+       "text": "*Probably.* You've put the right word in it. It isn't a promise. If the cloud gets thicker, I bring the washing in."
+      },
+      {
+       "do": {
+        "k": "right"
+       }
+      }
+     ],
+     "next": 4
+    },
+    {
+     "steps": [
+      {
+       "who": "arvo_weather",
+       "text": "There's ice up there in July. It's five miles up. It tells you what's coming behind it: thicker cloud, and then probably rain."
+      }
+     ],
+     "next": 4
+    },
+    {
+     "steps": [
+      {
+       "who": "arvo_weather",
+       "text": "For the frogs. A veil like that often goes ahead of a front. So: thicker cloud, and then probably rain."
+      }
+     ],
+     "next": 4
+    }
+   ]
+  },
+  {
+   "id": "learn_tea_1",
+   "npc": "lin_teahouse",
+   "at": "lesson",
+   "src": "life/9-beyond.txt:130",
+   "item": "tea:1",
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "",
+       "text": "There is a very small pot on the table, and it is nearly full of leaves. Lin looks at your hands, and waits until you have put them down."
+      },
+      {
+       "who": "lin_teahouse",
+       "text": "You make tea in a big pot, with few leaves and five minutes. I don't say anything about it."
+      },
+      {
+       "cue": {
+        "c": "show",
+        "what": "gaiwan"
+       }
+      },
+      {
+       "who": "lin_teahouse",
+       "text": "Here there are many leaves, and little water. I count to ten, and pour. That is the first cup. Drink it."
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "It smells of flowers.",
+       "to": 2
+      },
+      {
+       "text": "It's gone already.",
+       "to": 3
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "who": "",
+       "text": "The second one is like toast. The third is like the inside of a plum. It is still the same leaves."
+      },
+      {
+       "who": "lin_teahouse",
+       "text": "That is eight teas, for somebody who sits still. But the leaves are getting tired. What do I do for the sixth cup?"
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "Leave it in for a little longer.",
+       "to": 5
+      },
+      {
+       "text": "Put in new leaves.",
+       "to": 6
+      },
+      {
+       "text": "Pour it faster.",
+       "to": 7
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "who": "lin_teahouse",
+       "text": "It does. It won't, in a moment. Remember it."
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "lin_teahouse",
+       "text": "It's a small cup, so that you notice."
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "do": {
+        "k": "give",
+        "id": "half_leaf",
+        "n": 2
+       }
+      },
+      {
+       "who": "lin_teahouse",
+       "text": "One more pot a day will fit in, if you stop looking at the clock. It's behind you. I saw you look."
+      }
+     ],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "who": "lin_teahouse",
+       "text": "A little longer each time. You've been listening. It suits you."
+      },
+      {
+       "do": {
+        "k": "right"
+       }
+      }
+     ],
+     "next": 4
+    },
+    {
+     "steps": [
+      {
+       "who": "lin_teahouse",
+       "text": "You would throw them out in the middle of a sentence. No. A little longer each time, and they go on talking."
+      }
+     ],
+     "next": 4
+    },
+    {
+     "steps": [
+      {
+       "who": "lin_teahouse",
+       "text": "Then you'd have hot water with a memory. The leaves have less to give. So you give them a little longer."
+      }
+     ],
+     "next": 4
+    }
+   ]
+  },
+  {
+   "id": "learn_tea_2",
+   "npc": "lin_teahouse",
+   "at": "lesson",
+   "src": "life/9-beyond.txt:151",
+   "item": "tea:2",
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "lin_teahouse",
+       "text": "Smell this. Don't tell me what it is. You'll only say \"jasmine\", and then you'll stop smelling it."
+      },
+      {
+       "cue": {
+        "c": "show",
+        "what": "jasmineflower"
+       }
+      },
+      {
+       "who": "",
+       "text": "It's tea. You look in the pot. There isn't a flower in it anywhere."
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "Where are they?",
+       "to": 2
+      },
+      {
+       "text": "Is it perfume?",
+       "to": 3
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "who": "lin_teahouse",
+       "text": "You pick them in the afternoon, when they're shut. In the evening you lay them in with the dry tea, and turn it over by hand. In the morning you take them out."
+      },
+      {
+       "who": "lin_teahouse",
+       "text": "For a good one, you do it all again, with new flowers. Four nights. Seven."
+      },
+      {
+       "who": "lin_teahouse",
+       "text": "Tea takes on the smell of whatever it lies next to. I've had some that lay next to a cheese. So why do I sit up at night with it?"
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "They open at night. That's when the scent comes out.",
+       "to": 5
+      },
+      {
+       "text": "It's cooler then.",
+       "to": 6
+      },
+      {
+       "text": "You can't sleep.",
+       "to": 7
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "who": "lin_teahouse",
+       "text": "Gone. They have been here for one night. They were very good guests."
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "lin_teahouse",
+       "text": "I'll pretend that the kettle was too loud, and I didn't hear that."
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "do": {
+        "k": "give",
+        "id": "jasmine",
+        "n": 2
+       }
+      },
+      {
+       "do": {
+        "k": "give",
+        "id": "green_leaf",
+        "n": 1
+       }
+      },
+      {
+       "who": "lin_teahouse",
+       "text": "Don't keep it next to the coffee. I won't say that twice. I have in fact never had to say anything twice."
+      }
+     ],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "who": "lin_teahouse",
+       "text": "They open at night, for nobody. We have merely put the tea in the way."
+      },
+      {
+       "do": {
+        "k": "right"
+       }
+      }
+     ],
+     "next": 4
+    },
+    {
+     "steps": [
+      {
+       "who": "lin_teahouse",
+       "text": "That's pleasant for me. The flowers have their own reason. They open at night, and that's when they give away their scent."
+      }
+     ],
+     "next": 4
+    },
+    {
+     "steps": [
+      {
+       "who": "lin_teahouse",
+       "text": "I sleep very well. In the daytime, during jasmine. They open at night. The scent only comes out then."
+      }
+     ],
+     "next": 4
+    }
+   ]
+  },
+  {
+   "id": "learn_knots_1",
+   "npc": "henrik_ropes",
+   "at": "lesson",
+   "src": "life/9-beyond.txt:174",
+   "item": "knots:1",
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "henrik_ropes",
+       "text": "You'll want to see a knot. People do. They come up here and say, show me a knot. And I think: which of us is going to be disappointed?"
+      },
+      {
+       "who": "",
+       "text": "His hands have already done it while he was talking. There is a loop, as big as a bucket. He hangs his whole weight on it. That's quite a lot of weight."
+      },
+      {
+       "cue": {
+        "c": "show",
+        "what": "bowline"
+       }
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "It isn't slipping at all.",
+       "to": 2
+      },
+      {
+       "text": "Can you get it open again?",
+       "to": 3
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "who": "henrik_ropes",
+       "text": "Now the sad part. A rope with a knot in it isn't as strong as it was. A good third of it's gone, near enough. So. I hang something much too heavy on it. Where does it break?"
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "At the knot.",
+       "to": 5
+      },
+      {
+       "text": "In the middle.",
+       "to": 6
+      },
+      {
+       "text": "It doesn't. You made it.",
+       "to": 7
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "who": "henrik_ropes",
+       "text": "No. It has every reason to. I've wondered if it's just being polite."
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "henrik_ropes",
+       "text": "Push here with your thumb. There. That's what makes it a good one. Anybody can tie a thing that never comes undone."
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "do": {
+        "k": "give",
+        "id": "twine",
+        "n": 3
+       }
+      },
+      {
+       "who": "henrik_ropes",
+       "text": "So use as few as you can, and make them good. I'd say the same about relatives."
+      }
+     ],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "who": "henrik_ropes",
+       "text": "At the knot. That's where it has to bend the most, and the outside of the bend does all the work. I feel for it. You see it too, then."
+      },
+      {
+       "do": {
+        "k": "right"
+       }
+      }
+     ],
+     "next": 4
+    },
+    {
+     "steps": [
+      {
+       "who": "henrik_ropes",
+       "text": "The middle's having a quiet day. It goes at the knot. There it's bent sharply, and the few strands on the outside carry everything."
+      }
+     ],
+     "next": 4
+    },
+    {
+     "steps": [
+      {
+       "who": "henrik_ropes",
+       "text": "That's kind. It's wrong, but I'll think of it tonight. It goes at the knot: there it's bent, and only a few strands do the work."
+      }
+     ],
+     "next": 4
+    }
+   ]
+  },
+  {
+   "id": "learn_knots_2",
+   "npc": "henrik_ropes",
+   "at": "lesson",
+   "src": "life/9-beyond.txt:193",
+   "item": "knots:2",
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "",
+       "text": "There is a post by the ropewalk, polished by a hundred years of rope. Henrik puts one turn round it, and gives you the end."
+      },
+      {
+       "who": "henrik_ropes",
+       "text": "I'm going to pull now. I'll be honest with you, I was once stopped from pulling at a fair."
+      },
+      {
+       "cue": {
+        "c": "show",
+        "what": "bollard"
+       }
+      },
+      {
+       "who": "",
+       "text": "He pulls. You hold him, with one hand. He leans back. You could be drinking a cup of tea."
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "I'm holding you!",
+       "to": 2
+      },
+      {
+       "text": "Are you really pulling?",
+       "to": 3
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "who": "henrik_ropes",
+       "text": "It's the rubbing. All the way round, the rope rubs on the post, and each bit takes a share. It isn't you that is strong. I'm sorry. It isn't me, either."
+      },
+      {
+       "who": "henrik_ropes",
+       "text": "One turn, and you're holding ten of you. There's a ship coming in, and that's a thousand of you. What do you do?"
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "Put on another turn or two.",
+       "to": 5
+      },
+      {
+       "text": "Get a thicker post.",
+       "to": 6
+      },
+      {
+       "text": "Get nine hundred and ninety friends.",
+       "to": 7
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "who": "henrik_ropes",
+       "text": "You are. I'd thought I would mind more."
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "henrik_ropes",
+       "text": "Ask the post. There's smoke coming off it."
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "do": {
+        "k": "give",
+        "id": "rope",
+        "n": 2
+       }
+      },
+      {
+       "who": "henrik_ropes",
+       "text": "Make a hammock. It's nothing but knots and doing nothing. I made one in the spring. I've been meaning to lie in it."
+      }
+     ],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "who": "henrik_ropes",
+       "text": "Each turn multiplies by the same again. Ten, a hundred, a thousand. Three turns, and a child holds a ship. It doesn't seem right. But I've seen it."
+      },
+      {
+       "do": {
+        "k": "right"
+       }
+      }
+     ],
+     "next": 4
+    },
+    {
+     "steps": [
+      {
+       "who": "henrik_ropes",
+       "text": "You'd think so. The thickness makes no difference at all. It's the turns: each one multiplies by the same again. Three, and a child can hold a ship."
+      }
+     ],
+     "next": 4
+    },
+    {
+     "steps": [
+      {
+       "who": "henrik_ropes",
+       "text": "If you have them. Or put on two more turns. Each one multiplies by the same again. I don't have to tell you which I've always done."
+      }
+     ],
+     "next": 4
+    }
+   ]
+  },
+  {
+   "id": "learn_sea_1",
+   "npc": "rolf_angler",
+   "at": "lesson",
+   "src": "life/9-beyond.txt:215",
+   "item": "sea:1",
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "rolf_angler",
+       "text": "Quiet."
+      },
+      {
+       "who": "",
+       "text": "You're quiet. The sea is quiet, too. It goes on for some time."
+      },
+      {
+       "who": "rolf_angler",
+       "text": "That was for me. The fish don't care."
+      },
+      {
+       "who": "",
+       "text": "He opens his tin. There are forty hooks in it with feathers on, and most of them are red."
+      },
+      {
+       "cue": {
+        "c": "show",
+        "what": "redlure"
+       }
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "Do they like red?",
+       "to": 2
+      },
+      {
+       "text": "They're pretty.",
+       "to": 3
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "who": "rolf_angler",
+       "text": "Water eats the red. It takes that first, before the other colours. Down there it's gone."
+      },
+      {
+       "who": "rolf_angler",
+       "text": "You've got a red one on, twenty metres down. What does the haddock see?"
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "Something dark. Nearly black.",
+       "to": 5
+      },
+      {
+       "text": "Something red.",
+       "to": 6
+      },
+      {
+       "text": "You.",
+       "to": 7
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "who": "rolf_angler",
+       "text": "They've never seen it."
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "rolf_angler",
+       "text": "The angler bites first. That's what red's for."
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "do": {
+        "k": "give",
+        "id": "haddock",
+        "n": 1
+       }
+      },
+      {
+       "who": "rolf_angler",
+       "text": "You can stand there. By the third post. It's a bad place. The good one's mine, and that's no better."
+      }
+     ],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "who": "rolf_angler",
+       "text": "Aye. A small black thing with a bad conscience. That works, mind."
+      },
+      {
+       "do": {
+        "k": "right"
+       }
+      }
+     ],
+     "next": 4
+    },
+    {
+     "steps": [
+      {
+       "who": "rolf_angler",
+       "text": "It's red up here. Down there there's no red light left to be red in. So it's black."
+      }
+     ],
+     "next": 4
+    },
+    {
+     "steps": [
+      {
+       "who": "rolf_angler",
+       "text": "Wouldn't surprise me. No: black. The red light doesn't get that far down."
+      }
+     ],
+     "next": 4
+    }
+   ]
+  },
+  {
+   "id": "learn_sea_2",
+   "npc": "rolf_angler",
+   "at": "lesson",
+   "src": "life/9-beyond.txt:237",
+   "item": "sea:2",
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "",
+       "text": "Rolf has a bucket between his feet. He's been looking into it for a while, the way that others look into a fire."
+      },
+      {
+       "who": "rolf_angler",
+       "text": "Had her up at four. She's going back in."
+      },
+      {
+       "cue": {
+        "c": "show",
+        "what": "eelpout"
+       }
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "What is it?",
+       "to": 2
+      },
+      {
+       "text": "Why is she going back?",
+       "to": 3
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "who": "rolf_angler",
+       "text": "A cod lays a few million eggs, and swims off. She doesn't. She has them inside. They come out swimming, in the middle of winter. Two hundred, some years."
+      },
+      {
+       "who": "rolf_angler",
+       "text": "And she's got green bones. You cook her, and they stay green. People see that on the plate and go home. What do you do?"
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "Eat it. It's only a colour.",
+       "to": 5
+      },
+      {
+       "text": "Throw it away. It's gone off.",
+       "to": 6
+      },
+      {
+       "text": "Ask the cat.",
+       "to": 7
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "who": "rolf_angler",
+       "text": "Eelpout. Not much to look at. Same as me."
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "rolf_angler",
+       "text": "She's full."
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "do": {
+        "k": "give",
+        "id": "bait",
+        "n": 2
+       }
+      },
+      {
+       "who": "rolf_angler",
+       "text": "There's bigger ones out past the last post. Wolffish. Halibut. I had a halibut on once. In '89."
+      },
+      {
+       "who": "",
+       "text": "He puts her back in with both hands. He waits until he can't see her any more."
+      },
+      {
+       "who": "rolf_angler",
+       "text": "You can have the third post *and* the fourth."
+      }
+     ],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "who": "rolf_angler",
+       "text": "It is. Does nobody any harm. That's how I get to eat in peace."
+      },
+      {
+       "do": {
+        "k": "right"
+       }
+      }
+     ],
+     "next": 4
+    },
+    {
+     "steps": [
+      {
+       "who": "rolf_angler",
+       "text": "That's what they all think. It's not poison, and it's not gone off. She's simply green in there. More for me."
+      }
+     ],
+     "next": 4
+    },
+    {
+     "steps": [
+      {
+       "who": "rolf_angler",
+       "text": "The cat's got sense. She eats it. It's a harmless green, it's in the bone from the start. Not poison."
+      }
+     ],
+     "next": 4
+    }
+   ]
+  },
+  {
+   "id": "learn_drum_1",
+   "npc": "ning_drum",
+   "at": "lesson",
+   "src": "life/9-beyond.txt:260",
+   "item": "drum:1",
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "ning_drum",
+       "text": "Hold this! Not like a tray, it isn't soup! Like that! Now hit it! …Did you hear that? It said *pfff*!"
+      },
+      {
+       "cue": {
+        "c": "show",
+        "what": "handdrum"
+       }
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "Is it broken?",
+       "to": 2
+      },
+      {
+       "text": "I'll hit it harder.",
+       "to": 3
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "who": "ning_drum",
+       "text": "It's a skin! It drinks up the damp, just like you do! And then it gets longer, and it hangs there like a wet sock! And when it's tight, it goes *TOK*!"
+      },
+      {
+       "who": "ning_drum",
+       "text": "Four hundred people in the street! The lion's got its head on! And the drum says pfff! What do you do?"
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "Warm it up, near the stove.",
+       "to": 5
+      },
+      {
+       "text": "Pour water on it.",
+       "to": 6
+      },
+      {
+       "text": "Sing instead.",
+       "to": 7
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "who": "ning_drum",
+       "text": "It's *sulking*! It's been out in the fog all night!"
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "ning_drum",
+       "text": "That's what my nephew does! Now it says pfff, but *louder*!"
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "do": {
+        "k": "give",
+        "id": "sailcloth",
+        "n": 1
+       }
+      },
+      {
+       "do": {
+        "k": "give",
+        "id": "plank",
+        "n": 1
+       }
+      },
+      {
+       "who": "ning_drum",
+       "text": "Build one! With a painted cloth, that's not so moody! And then you come back, and we play! And one, and two, and off you go!"
+      }
+     ],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "who": "ning_drum",
+       "text": "Near! Not *in*! It dries, it pulls itself tight, and up goes the note! Tok! Tok! *TAK!*"
+      },
+      {
+       "do": {
+        "k": "right"
+       }
+      }
+     ],
+     "next": 4
+    },
+    {
+     "steps": [
+      {
+       "who": "ning_drum",
+       "text": "Then it lies down and goes to sleep! It's the *damp* that makes it slack! It wants drying: near the stove, till it's tight again!"
+      }
+     ],
+     "next": 4
+    },
+    {
+     "steps": [
+      {
+       "who": "ning_drum",
+       "text": "I've done that! They asked for their money back, and it was free! No: it's damp, so you dry it, near the stove. Then it's tight, and it sings by itself!"
+      }
+     ],
+     "next": 4
+    }
+   ]
+  },
+  {
+   "id": "learn_drum_2",
+   "npc": "ning_drum",
+   "at": "lesson",
+   "src": "life/9-beyond.txt:280",
+   "item": "drum:2",
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "",
+       "text": "It's foggy over the valley. From very far away, there's a long, low note. It has come all the way over the hills, from Fog Point."
+      },
+      {
+       "who": "ning_drum",
+       "text": "*There!* Do you hear him? That's the best drum in the country, and it's a horn!"
+      },
+      {
+       "cue": {
+        "c": "show",
+        "what": "foghorn"
+       }
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "It's very deep.",
+       "to": 2
+      },
+      {
+       "text": "It's so far away.",
+       "to": 3
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "who": "ning_drum",
+       "text": "It isn't because he's loud! I've got a whistle, that's loud too, and it's gone at the corner! The air *eats* the high notes! It eats them up on the way!"
+      },
+      {
+       "who": "ning_drum",
+       "text": "So! The festival! I want them to hear it down in the valley, right at the back! Which one do I send up to the top?"
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "The biggest one, with the lowest note.",
+       "to": 5
+      },
+      {
+       "text": "The little one that goes tak.",
+       "to": 6
+      },
+      {
+       "text": "All of them!",
+       "to": 7
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "who": "ning_drum",
+       "text": "It's as deep as a cow in a cellar! I love him!"
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "ning_drum",
+       "text": "Fourteen miles! And I can't hear my own sister from the kitchen!"
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "do": {
+        "k": "give",
+        "id": "paper",
+        "n": 2
+       }
+      },
+      {
+       "do": {
+        "k": "give",
+        "id": "wool",
+        "n": 1
+       }
+      },
+      {
+       "who": "ning_drum",
+       "text": "Take a drum to supper! Put it next to the potatoes! In a quarter of an hour, somebody's playing it who has never dared to! It's *always* like that!"
+      }
+     ],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "who": "ning_drum",
+       "text": "The big belly! *DOOOM!* It's all that gets there! When a band's a long way off, what do you hear? Only the drum! That's why!"
+      },
+      {
+       "do": {
+        "k": "right"
+       }
+      }
+     ],
+     "next": 4
+    },
+    {
+     "steps": [
+      {
+       "who": "ning_drum",
+       "text": "You'll hear that *here*, all right! In your teeth! But the air eats the high notes. Down there, only the big low one's left!"
+      }
+     ],
+     "next": 4
+    },
+    {
+     "steps": [
+      {
+       "who": "ning_drum",
+       "text": "Yes! *Yes!* I like you! But down there, you'll only hear the big one. The air eats the high notes on the way, and leaves the low ones."
+      }
+     ],
+     "next": 4
+    }
+   ]
+  },
+  {
+   "id": "liisa_worked",
+   "npc": "",
+   "at": "call",
+   "src": "life/9-beyond.txt:302",
+   "repeat": true,
+   "body": [
+    {
+     "steps": [
+      {
+       "if": {
+        "k": "work",
+        "min": 3
+       },
+       "who": "liisa_hill",
+       "text": "You did all eleven, and nobody kicked you. Gustav's *leaning* on you. He doesn't do that."
+      },
+      {
+       "if": {
+        "k": "not",
+        "c": {
+         "k": "work",
+         "min": 3
+        }
+       },
+       "who": "liisa_hill",
+       "text": "You've got some in the pail, and some in your boot. That's how I started. Gustav liked it."
+      }
+     ],
+     "next": -1
+    }
+   ]
+  },
+  {
+   "id": "ole_worked",
+   "npc": "",
+   "at": "call",
+   "src": "life/9-beyond.txt:307",
+   "repeat": true,
+   "body": [
+    {
+     "steps": [
+      {
+       "if": {
+        "k": "work",
+        "min": 3
+       },
+       "who": "ole_boats",
+       "text": "Did you feel that? She was *flying*! I didn't have to do a thing, I just sat there and was fat!"
+      },
+      {
+       "if": {
+        "k": "not",
+        "c": {
+         "k": "work",
+         "min": 3
+        }
+       },
+       "who": "ole_boats",
+       "text": "We went round the buoy *twice*! Nobody's done that before! I'm not complaining, it's a lovely buoy!"
+      }
+     ],
+     "next": -1
+    }
+   ]
+  },
+  {
+   "id": "arvo_worked",
+   "npc": "",
+   "at": "call",
+   "src": "life/9-beyond.txt:312",
+   "repeat": true,
+   "body": [
+    {
+     "steps": [
+      {
+       "if": {
+        "k": "work",
+        "min": 3
+       },
+       "who": "arvo_weather",
+       "text": "All correct. I've signed it, and under that I've left a line for you. You can sign, too. Nobody has, before."
+      },
+      {
+       "if": {
+        "k": "not",
+        "c": {
+         "k": "work",
+         "min": 3
+        }
+       },
+       "who": "arvo_weather",
+       "text": "Some of it was right. That makes you about as good as the newspaper."
+      }
+     ],
+     "next": -1
+    }
+   ]
+  },
+  {
+   "id": "lin_worked",
+   "npc": "",
+   "at": "call",
+   "src": "life/9-beyond.txt:317",
+   "repeat": true,
+   "body": [
+    {
+     "steps": [
+      {
+       "if": {
+        "k": "work",
+        "min": 3
+       },
+       "who": "lin_teahouse",
+       "text": "You may come again."
+      },
+      {
+       "who": "",
+       "text": "One of the guests turns round and looks at you with respect."
+      },
+      {
+       "if": {
+        "k": "not",
+        "c": {
+         "k": "work",
+         "min": 3
+        }
+       },
+       "who": "lin_teahouse",
+       "text": "You were guessing. You guess with great courage. Come again when you have had less breakfast."
+      }
+     ],
+     "next": -1
+    }
+   ]
+  },
+  {
+   "id": "henrik_worked",
+   "npc": "",
+   "at": "call",
+   "src": "life/9-beyond.txt:323",
+   "repeat": true,
+   "body": [
+    {
+     "steps": [
+      {
+       "if": {
+        "k": "work",
+        "min": 3
+       },
+       "who": "henrik_ropes",
+       "text": "I can't find anything wrong with it. I've looked twice. It's rather lonely."
+      },
+      {
+       "if": {
+        "k": "not",
+        "c": {
+         "k": "work",
+         "min": 3
+        }
+       },
+       "who": "henrik_ropes",
+       "text": "One of them came undone while I was admiring it. That's all right. It's happened to better people. It's happened to me."
+      }
+     ],
+     "next": -1
+    }
+   ]
+  },
+  {
+   "id": "ning_worked",
+   "npc": "",
+   "at": "call",
+   "src": "life/9-beyond.txt:328",
+   "repeat": true,
+   "body": [
+    {
+     "steps": [
+      {
+       "if": {
+        "k": "work",
+        "min": 3
+       },
+       "who": "ning_drum",
+       "text": "You *listened*! You listened first, and *then* you hit it! Do you know how many can do that? Two! And the other one's a dog!"
+      },
+      {
+       "if": {
+        "k": "not",
+        "c": {
+         "k": "work",
+         "min": 3
+        }
+       },
+       "who": "ning_drum",
+       "text": "That wasn't what I played! But it was *good*! What was that? Do it again! …No, now it's gone!"
+      }
+     ],
+     "next": -1
+    }
+   ]
   }
  ],
  "letters": [],
@@ -8594,7 +10681,7 @@
    "text": [
     "And in the morning there is mail."
    ],
-   "src": "life/0-life.txt:66"
+   "src": "life/0-life.txt:78"
   }
  ],
  "life": {
@@ -10524,6 +12611,580 @@
     ],
     "price": 28,
     "makes": 2
+   },
+   {
+    "id": "goat_milk",
+    "name": "Goat's milk",
+    "icon": "🥛",
+    "kind": "mat",
+    "about": "Whiter than a cow's. Gustav looked away while it was given.",
+    "price": 6
+   },
+   {
+    "id": "jasmine",
+    "name": "Jasmine buds",
+    "icon": "🌼",
+    "kind": "mat",
+    "about": "Shut tight. They open at night, whether anybody is up or not.",
+    "price": 8
+   },
+   {
+    "id": "tar",
+    "name": "Pine tar",
+    "icon": "🛢️",
+    "kind": "mat",
+    "about": "It smells of smoke, boats and grandfathers.",
+    "from": {
+     "bark": 3
+    },
+    "group": "mat",
+    "price": 9,
+    "need": [
+     "boats",
+     1
+    ]
+   },
+   {
+    "id": "rope",
+    "name": "Rope",
+    "icon": "🪢",
+    "kind": "mat",
+    "about": "Three strands that lean on each other. Cut one, and the other two hear of it.",
+    "from": {
+     "twine": 3
+    },
+    "group": "mat",
+    "price": 16,
+    "need": [
+     "knots",
+     1
+    ]
+   },
+   {
+    "id": "haddock",
+    "name": "Haddock",
+    "icon": "🐟",
+    "kind": "fish",
+    "about": "It has a black thumbprint on its shoulder. Nobody has ever owned up.",
+    "price": 24
+   },
+   {
+    "id": "eelpout",
+    "name": "Eelpout",
+    "icon": "🐟",
+    "kind": "fish",
+    "about": "Its bones are green, and stay green when you cook it.",
+    "price": 30
+   },
+   {
+    "id": "ling",
+    "name": "Ling",
+    "icon": "🐟",
+    "kind": "fish",
+    "about": "As long as a child, and with one whisker to feel its way with.",
+    "price": 48
+   },
+   {
+    "id": "wolffish",
+    "name": "Wolffish",
+    "icon": "🐟",
+    "kind": "fish",
+    "about": "It eats sea urchins, shell and all. Don't point at it.",
+    "price": 66
+   },
+   {
+    "id": "halibut",
+    "name": "Halibut",
+    "icon": "🐟",
+    "kind": "fish",
+    "about": "The biggest flat thing in the sea that isn't a door.",
+    "price": 105
+   },
+   {
+    "id": "fresh_cheese",
+    "name": "Fresh cheese",
+    "icon": "🧀",
+    "kind": "jar",
+    "about": "White and soft, and it squeaks a little. It was milk this morning.",
+    "from": {
+     "goat_milk": 2,
+     "nettle": 1
+    },
+    "group": "larder",
+    "price": 26,
+    "need": [
+     "dairy",
+     1
+    ]
+   },
+   {
+    "id": "herb_cheese",
+    "name": "Cheese in herbs",
+    "icon": "🌿",
+    "kind": "jar",
+    "about": "Rolled in mint and juniper. The goats ate the rest of the meadow themselves.",
+    "from": {
+     "fresh_cheese": 1,
+     "mint": 1,
+     "juniper": 1
+    },
+    "group": "larder",
+    "price": 50,
+    "need": [
+     "dairy",
+     2
+    ]
+   },
+   {
+    "id": "brown_cheese",
+    "name": "Brown cheese",
+    "icon": "🟫",
+    "kind": "jar",
+    "about": "Boiled for hours, until it tastes of toffee and of goat. You cut it as thin as a stamp.",
+    "from": {
+     "goat_milk": 3
+    },
+    "group": "larder",
+    "price": 21,
+    "makes": 2,
+    "need": [
+     "dairy",
+     2
+    ]
+   },
+   {
+    "id": "dried_haddock",
+    "name": "Dried haddock",
+    "icon": "🎏",
+    "kind": "jar",
+    "about": "Hung up by the tail in the wind. It keeps for a year, and you can knock on doors with it.",
+    "from": {
+     "haddock": 1,
+     "twine": 1
+    },
+    "group": "larder",
+    "price": 42,
+    "need": [
+     "sea",
+     1
+    ]
+   },
+   {
+    "id": "fish_soup",
+    "name": "A pot of fish soup",
+    "icon": "🍲",
+    "kind": "use",
+    "about": "Haddock, potato and goat's milk. One spoon isn't enough, and one pot isn't either.",
+    "from": {
+     "haddock": 1,
+     "potato": 1,
+     "goat_milk": 1
+    },
+    "group": "day",
+    "price": 62,
+    "makes": 2,
+    "need": [
+     "sea",
+     1
+    ],
+    "use": {
+     "text": "You are in such a good mood that every chat counts for more.",
+     "perks": {
+      "talk": 10
+     }
+    }
+   },
+   {
+    "id": "goat_bell",
+    "name": "Goat bell",
+    "icon": "🔔",
+    "kind": "gift",
+    "about": "So that you always know where your shelf is.",
+    "from": {
+     "wire": 2,
+     "cog": 1
+    },
+    "place": "shelf",
+    "group": "home",
+    "cosy": 2,
+    "price": 44,
+    "need": [
+     "dairy",
+     1
+    ]
+   },
+   {
+    "id": "tea_tray",
+    "name": "Tea tray",
+    "icon": "🍵",
+    "kind": "thing",
+    "about": "With slats, so that what you spill has somewhere to go. You will spill. Everybody does.",
+    "from": {
+     "plank": 2,
+     "twine": 1
+    },
+    "place": "shelf",
+    "group": "home",
+    "cosy": 3,
+    "price": 32,
+    "need": [
+     "tea",
+     1
+    ]
+   },
+   {
+    "id": "tea_brick",
+    "name": "Pressed tea",
+    "icon": "🧱",
+    "kind": "gift",
+    "about": "It used to be money, in some places. You could drink your wages.",
+    "from": {
+     "half_leaf": 1,
+     "paper": 1
+    },
+    "group": "gift",
+    "price": 38,
+    "need": [
+     "tea",
+     2
+    ]
+   },
+   {
+    "id": "boat_hook",
+    "name": "Boat hook",
+    "icon": "🪝",
+    "kind": "gear",
+    "about": "For whatever floats past just too far out.",
+    "from": {
+     "plank": 1,
+     "wire": 1
+    },
+    "group": "gear",
+    "need": [
+     "boats",
+     1
+    ],
+    "gear": {
+     "text": "You find two more things about town every day.",
+     "perks": {
+      "finds": 2
+     }
+    }
+   },
+   {
+    "id": "rowboat",
+    "name": "A small boat of your own",
+    "icon": "🛶",
+    "kind": "gear",
+    "about": "Green, with one white plank. She pulls a little to the left, as if she had seen something.",
+    "from": {
+     "plank": 6,
+     "tar": 3,
+     "rope": 2,
+     "sailcloth": 1
+    },
+    "group": "gear",
+    "need": [
+     "boats",
+     2
+    ],
+    "gear": {
+     "text": "She catches something under her bows every night: driftwood and sea glass in the morning. And one more bite everywhere.",
+     "perks": {
+      "bites": 1
+     },
+     "daily": {
+      "driftwood": 2,
+      "sea_glass": 1
+     }
+    }
+   },
+   {
+    "id": "half_model",
+    "name": "Half a boat",
+    "icon": "⛵",
+    "kind": "gift",
+    "about": "Boatbuilders carve only one side. The other side is the same, Ole says, or ought to be.",
+    "from": {
+     "plank": 2,
+     "paint": 1
+    },
+    "place": "wall",
+    "group": "home",
+    "cosy": 3,
+    "price": 58,
+    "need": [
+     "boats",
+     2
+    ]
+   },
+   {
+    "id": "doormat",
+    "name": "Rope doormat",
+    "icon": "🟫",
+    "kind": "thing",
+    "about": "One rope, over and under itself. It can hold a whole harbour's worth of mud.",
+    "from": {
+     "rope": 2
+    },
+    "place": "floor",
+    "group": "home",
+    "cosy": 2,
+    "price": 36,
+    "need": [
+     "knots",
+     1
+    ]
+   },
+   {
+    "id": "monkeys_fist",
+    "name": "Monkey's fist",
+    "icon": "🥎",
+    "kind": "gift",
+    "about": "A knot round a stone. You throw it ashore, and the rope comes after.",
+    "from": {
+     "rope": 1,
+     "stone": 1
+    },
+    "group": "gift",
+    "price": 28,
+    "need": [
+     "knots",
+     1
+    ]
+   },
+   {
+    "id": "net_bag",
+    "name": "Net bag",
+    "icon": "🎒",
+    "kind": "gear",
+    "about": "It is nearly all holes, and holds nearly everything.",
+    "from": {
+     "rope": 1,
+     "twine": 3
+    },
+    "group": "gear",
+    "need": [
+     "knots",
+     1
+    ],
+    "gear": {
+     "text": "You can carry two more things.",
+     "effects": [
+      {
+       "stat": "satchel",
+       "op": "add",
+       "value": 2
+      }
+     ]
+    }
+   },
+   {
+    "id": "hammock",
+    "name": "Hammock",
+    "icon": "🛏️",
+    "kind": "thing",
+    "about": "You get in backwards. You will find out why.",
+    "from": {
+     "rope": 3,
+     "sailcloth": 2
+    },
+    "place": "floor",
+    "group": "home",
+    "cosy": 5,
+    "price": 96,
+    "need": [
+     "knots",
+     2
+    ]
+   },
+   {
+    "id": "wind_vane",
+    "name": "Wind vane",
+    "icon": "🐓",
+    "kind": "gear",
+    "about": "An iron cockerel that looks the wind in the face.",
+    "from": {
+     "wire": 2,
+     "plank": 1
+    },
+    "group": "gear",
+    "need": [
+     "sky",
+     1
+    ],
+    "gear": {
+     "text": "You know where the wind has put things: two more finds every day.",
+     "perks": {
+      "finds": 2
+     }
+    }
+   },
+   {
+    "id": "rain_gauge",
+    "name": "Rain gauge",
+    "icon": "🧪",
+    "kind": "thing",
+    "about": "A jar with lines on it. Arvo would like to hear about it, at eight.",
+    "from": {
+     "jar": 1,
+     "wire": 1
+    },
+    "place": "shelf",
+    "group": "home",
+    "cosy": 2,
+    "price": 26,
+    "need": [
+     "sky",
+     1
+    ]
+   },
+   {
+    "id": "cloud_chart",
+    "name": "Cloud chart",
+    "icon": "☁️",
+    "kind": "gift",
+    "about": "Ten kinds, painted. The sky doesn't always keep to it.",
+    "from": {
+     "paper": 1,
+     "paint": 1
+    },
+    "place": "wall",
+    "group": "home",
+    "cosy": 3,
+    "price": 46,
+    "need": [
+     "sky",
+     2
+    ]
+   },
+   {
+    "id": "pirk",
+    "name": "Pirk",
+    "icon": "🎣",
+    "kind": "gear",
+    "about": "A bright bit of metal that dances. Under water it says: I am a small, silly fish.",
+    "from": {
+     "wire": 2,
+     "sea_glass": 1
+    },
+    "group": "gear",
+    "need": [
+     "sea",
+     1
+    ],
+    "gear": {
+     "text": "The rarer fish bite more often.",
+     "perks": {
+      "rare": 0.35
+     }
+    }
+   },
+   {
+    "id": "hand_drum",
+    "name": "Hand drum",
+    "icon": "🪘",
+    "kind": "gear",
+    "about": "Painted sailcloth on a round frame. It is shy in the rain.",
+    "from": {
+     "plank": 2,
+     "sailcloth": 1,
+     "twine": 1
+    },
+    "group": "gear",
+    "need": [
+     "drum",
+     1
+    ],
+    "gear": {
+     "text": "People hear you coming, and look forward to it: a chat counts for more.",
+     "perks": {
+      "talk": 4
+     }
+    }
+   },
+   {
+    "id": "clappers",
+    "name": "Clappers",
+    "icon": "🥢",
+    "kind": "gift",
+    "about": "Two bits of wood that agree with each other, loudly.",
+    "from": {
+     "plank": 2
+    },
+    "group": "gift",
+    "price": 24,
+    "need": [
+     "drum",
+     1
+    ]
+   },
+   {
+    "id": "supper_drum",
+    "name": "Drum for the table",
+    "icon": "🥁",
+    "kind": "gear",
+    "about": "For after the soup. Everybody can play it, and somebody always turns out to be good.",
+    "from": {
+     "plank": 4,
+     "sailcloth": 2,
+     "rope": 1
+    },
+    "group": "gear",
+    "need": [
+     "drum",
+     2
+    ],
+    "gear": {
+     "text": "Suppers at yours earn more ♥.",
+     "perks": {
+      "supper": 20
+     }
+    }
+   },
+   {
+    "id": "lion_mask",
+    "name": "Lion's head",
+    "icon": "🦁",
+    "kind": "gift",
+    "about": "It blinks, if you pull the string. The one in the wall is less sure of itself now.",
+    "from": {
+     "paper": 3,
+     "paint": 1,
+     "wool": 2
+    },
+    "place": "wall",
+    "group": "home",
+    "cosy": 4,
+    "price": 88,
+    "need": [
+     "drum",
+     2
+    ]
+   },
+   {
+    "id": "cheese_pie",
+    "name": "Cheese pie",
+    "icon": "🥧",
+    "kind": "bake",
+    "about": "It was twice as high a moment ago.",
+    "price": 26
+   },
+   {
+    "id": "small_cups",
+    "name": "Oolong in small cups",
+    "icon": "🍵",
+    "kind": "drink",
+    "about": "Three sips, and then the next one is a different tea.",
+    "price": 22
+   },
+   {
+    "id": "jasmine_tea",
+    "name": "Jasmine tea",
+    "icon": "🌼",
+    "kind": "drink",
+    "about": "It smells of a garden at night.",
+    "price": 34
    }
   ],
   "dishes": [
@@ -11153,6 +13814,324 @@
    ]
   },
   "work": {
+   "quiz": {
+    "taste": [
+     {
+      "big": "🍵 pale green, like grass",
+      "ask": "What is in the cup?",
+      "right": "Green tea",
+      "others": [
+       "Black tea",
+       "Oolong"
+      ],
+      "so": "Green tea is heated soon after it is picked, so the leaf stays green."
+     },
+     {
+      "big": "🍵 dark red, and strong",
+      "ask": "What is in the cup?",
+      "right": "Black tea",
+      "others": [
+       "Green tea",
+       "Jasmine tea"
+      ],
+      "so": "For black tea the leaves are left to brown all the way through."
+     },
+     {
+      "big": "🍵 gold, and different each time",
+      "ask": "What is in the cup?",
+      "right": "Oolong",
+      "others": [
+       "Black tea",
+       "Mint"
+      ],
+      "so": "Oolong is stopped half-way between green and black."
+     },
+     {
+      "big": "🍵 smells of a garden, and no flower in it",
+      "ask": "What is in the cup?",
+      "right": "Jasmine tea",
+      "others": [
+       "Oolong",
+       "Black tea"
+      ],
+      "so": "The flowers lay in the tea overnight, and were taken out again."
+     },
+     {
+      "big": "🍃 mint, picked this morning",
+      "ask": "Is it tea?",
+      "right": "Not really: another plant",
+      "others": [
+       "Yes, a green one",
+       "Yes, a young one"
+      ],
+      "so": "All real tea comes from one plant, Camellia sinensis. Mint is only good company."
+     },
+     {
+      "big": "🌡️ the kettle is at 100°",
+      "ask": "You want green tea. What now?",
+      "right": "Let it cool a little",
+      "others": [
+       "Pour at once",
+       "Boil it again"
+      ],
+      "so": "Boiling water makes green tea bitter. About 75° is right."
+     },
+     {
+      "big": "🌡️ the kettle is at 80°",
+      "ask": "You want black tea. What now?",
+      "right": "Heat it some more",
+      "others": [
+       "Pour at once",
+       "Add milk to the pot"
+      ],
+      "so": "Black tea wants water that is just off the boil."
+     },
+     {
+      "big": "🍵 the sixth cup from the same leaves",
+      "ask": "How long do you leave it?",
+      "right": "Longer than the fifth",
+      "others": [
+       "As long as the first",
+       "Shorter than the first"
+      ],
+      "so": "The leaves have less to give, so they get a little longer."
+     },
+     {
+      "big": "🍵 bitter, and it pulls your mouth together",
+      "ask": "What went wrong?",
+      "right": "It stood for too long",
+      "others": [
+       "It stood too short a time",
+       "The cup was too small"
+      ],
+      "so": "The longer the leaves stand, the more of the bitter part comes out."
+     },
+     {
+      "big": "🧀 next to the tea tin",
+      "ask": "What will the tea be like?",
+      "right": "It will smell of cheese",
+      "others": [
+       "It will keep better",
+       "Nothing will happen"
+      ],
+      "so": "Dry tea takes on the smell of whatever lies next to it."
+     }
+    ],
+    "signs": [
+     {
+      "big": "🌇 red sky in the evening",
+      "ask": "And tomorrow?",
+      "right": "Probably fine",
+      "others": [
+       "Probably rain",
+       "Snow"
+      ],
+      "so": "The red comes through clear air in the west, and our weather mostly comes from there."
+     },
+     {
+      "big": "🌅 red sky in the morning",
+      "ask": "And today?",
+      "right": "It may well turn wet",
+      "others": [
+       "It stays fine all week",
+       "It gets foggy"
+      ],
+      "so": "The clear air is in the east by now. It has gone past us."
+     },
+     {
+      "big": "🌕 a ring round the moon",
+      "ask": "And then?",
+      "right": "Rain is quite likely",
+      "others": [
+       "Frost is certain",
+       "A warm night"
+      ],
+      "so": "The ring is ice in a thin, high veil. That often goes ahead of a front."
+     },
+     {
+      "big": "🐓 the cockerel points west",
+      "ask": "What sort of wind is it?",
+      "right": "A west wind",
+      "others": [
+       "An east wind",
+       "No wind at all"
+      ],
+      "so": "The vane looks into the wind, and a wind is named after where it comes from."
+     },
+     {
+      "big": "📉 the barometer is falling fast",
+      "ask": "What do you write?",
+      "right": "Wind and rain on the way",
+      "others": [
+       "Fine and calm",
+       "Fog all day"
+      ],
+      "so": "Low pressure lets air rise, and rising air makes cloud."
+     },
+     {
+      "big": "📈 the barometer climbs slowly",
+      "ask": "What do you write?",
+      "right": "It is settling, and getting fine",
+      "others": [
+       "A storm by tonight",
+       "Thunder"
+      ],
+      "so": "High pressure means that the air is sinking, and the clouds dry up."
+     },
+     {
+      "big": "⚡ … one, two, three, four, five, six … 💥",
+      "ask": "How far away was it?",
+      "right": "About two kilometres",
+      "others": [
+       "About six kilometres",
+       "Right above us"
+      ],
+      "so": "Sound takes about three seconds for each kilometre."
+     },
+     {
+      "big": "☁️ flat below, like a cauliflower on top",
+      "ask": "What kind of cloud is that?",
+      "right": "Cumulus",
+      "others": [
+       "Cirrus",
+       "Fog"
+      ],
+      "so": "Cumulus: warm air that has risen in a heap. Small ones mean a fine day."
+     },
+     {
+      "big": "🪶 thin white threads, very high up",
+      "ask": "What are they made of?",
+      "right": "Ice",
+      "others": [
+       "Rain",
+       "Smoke"
+      ],
+      "so": "Cirrus is all ice. It is far below freezing up there."
+     },
+     {
+      "big": "🌫️ a clear, still night by the water",
+      "ask": "What do you expect in the morning?",
+      "right": "Fog",
+      "others": [
+       "Hail",
+       "A gale"
+      ],
+      "so": "The ground cools, and the damp air over it turns to cloud, down here."
+     },
+     {
+      "big": "🧪 the gauge says 4 millimetres",
+      "ask": "How much is that on one square metre?",
+      "right": "Four litres",
+      "others": [
+       "Four drops",
+       "Forty litres"
+      ],
+      "so": "One millimetre on one square metre is one litre."
+     }
+    ],
+    "rig": [
+     {
+      "big": "🚣 a loop that must not slip or jam",
+      "ask": "Which knot?",
+      "right": "A bowline",
+      "others": [
+       "A reef knot",
+       "A granny knot"
+      ],
+      "so": "A bowline holds, and still comes undone when you want it to."
+     },
+     {
+      "big": "🎁 two ends round a parcel",
+      "ask": "Which knot?",
+      "right": "A reef knot",
+      "others": [
+       "A bowline",
+       "A clove hitch"
+      ],
+      "so": "Right over left, and left over right. It lies flat."
+     },
+     {
+      "big": "🪵 a line to a post, just for now",
+      "ask": "Which knot?",
+      "right": "A clove hitch",
+      "others": [
+       "A figure of eight",
+       "A reef knot"
+      ],
+      "so": "Two turns that cross. Quick to put on, and quick to take off."
+     },
+     {
+      "big": "🪢 two ropes, one thick and one thin",
+      "ask": "Which knot?",
+      "right": "A sheet bend",
+      "others": [
+       "A reef knot",
+       "A granny knot"
+      ],
+      "so": "A sheet bend is made for two ropes that aren't alike."
+     },
+     {
+      "big": "🧵 the end must not run out through a hole",
+      "ask": "Which knot?",
+      "right": "A figure of eight",
+      "others": [
+       "A clove hitch",
+       "A bowline"
+      ],
+      "so": "A figure of eight makes a good fat stop, and doesn't jam much."
+     },
+     {
+      "big": "🧗 a rope with a knot in it, much too heavy a load",
+      "ask": "Where does it break?",
+      "right": "At the knot",
+      "others": [
+       "In the middle",
+       "At the top"
+      ],
+      "so": "There it is bent the most, and only a few strands carry."
+     },
+     {
+      "big": "⚓ a ship on one post, and a child at the end",
+      "ask": "How does the child hold it?",
+      "right": "With more turns round the post",
+      "others": [
+       "With a thicker post",
+       "With a longer rope"
+      ],
+      "so": "Each turn multiplies what you can hold. The thickness makes no difference."
+     },
+     {
+      "big": "🪢 left over right, and left over right again",
+      "ask": "What have you got?",
+      "right": "A granny knot",
+      "others": [
+       "A reef knot",
+       "A bowline"
+      ],
+      "so": "It slips, or it jams. The second half has to go the other way."
+     },
+     {
+      "big": "🌊 to get a heavy rope over to the quay",
+      "ask": "What do you throw?",
+      "right": "A thin line with a weight",
+      "others": [
+       "The heavy rope",
+       "The anchor"
+      ],
+      "so": "The thin line pulls the thick one after it. The weight is a monkey's fist."
+     },
+     {
+      "big": "🧶 three strands, all twisted the same way",
+      "ask": "What happens when you let go?",
+      "right": "It untwists",
+      "others": [
+       "It holds",
+       "It gets shorter"
+      ],
+      "so": "The strands have to be twisted one way, and laid together the other."
+     }
+    ]
+   },
    "jobs": [
     {
      "kind": "dough",
@@ -11253,6 +14232,108 @@
       },
       "3": {
        "cog": 2
+      }
+     }
+    },
+    {
+     "kind": "milk",
+     "name": "Eleven goats",
+     "how": "Press when the drop is in the ring. Left, right, left, right.",
+     "then": "liisa_worked",
+     "gives": {
+      "1": {
+       "goat_milk": 1
+      },
+      "2": {
+       "goat_milk": 2
+      },
+      "3": {
+       "goat_milk": 3
+      }
+     }
+    },
+    {
+     "kind": "row",
+     "name": "Out to the buoy and back",
+     "how": "A long pull each time the mark is in the ring. Don't hurry. She doesn't like it.",
+     "then": "ole_worked",
+     "gives": {
+      "1": {
+       "driftwood": 1
+      },
+      "2": {
+       "driftwood": 2
+      },
+      "3": {
+       "driftwood": 3
+      }
+     }
+    },
+    {
+     "kind": "signs",
+     "name": "The eight o'clock report",
+     "how": "Look up, and say what it means.",
+     "then": "arvo_worked",
+     "gives": {
+      "1": {
+       "feather": 1
+      },
+      "2": {
+       "feather": 2
+      },
+      "3": {
+       "feather": 3
+      }
+     }
+    },
+    {
+     "kind": "taste",
+     "name": "Five small cups",
+     "how": "Lin pours. You say what it is.",
+     "then": "lin_worked",
+     "gives": {
+      "1": {
+       "half_leaf": 1
+      },
+      "2": {
+       "half_leaf": 1
+      },
+      "3": {
+       "half_leaf": 2
+      }
+     }
+    },
+    {
+     "kind": "rig",
+     "name": "What will hold it?",
+     "how": "The right knot for each job.",
+     "then": "henrik_worked",
+     "gives": {
+      "1": {
+       "twine": 1
+      },
+      "2": {
+       "twine": 2
+      },
+      "3": {
+       "twine": 3
+      }
+     }
+    },
+    {
+     "kind": "drum",
+     "name": "Your turn",
+     "how": "Listen first. Then play it back.",
+     "then": "ning_worked",
+     "gives": {
+      "1": {
+       "dye": 1
+      },
+      "2": {
+       "dye": 1
+      },
+      "3": {
+       "dye": 2
       }
      }
     }
@@ -11855,6 +14936,176 @@
      ]
     },
     {
+     "id": "dairy",
+     "name": "Goats and cheese",
+     "icon": "🐐",
+     "teacher": "liisa_hill",
+     "how": "Milk Liisa's goats, and make something of it.",
+     "levels": [
+      {
+       "gives": "Fresh cheese, a goat bell, cheese pie",
+       "practice": 0,
+       "hearts": 0,
+       "day": 6,
+       "lesson": "learn_dairy_1"
+      },
+      {
+       "gives": "Brown cheese, cheese in herbs, and a can of milk on your step every morning",
+       "practice": 34,
+       "hearts": 1,
+       "lesson": "learn_dairy_2",
+       "daily": {
+        "goat_milk": 1
+       }
+      }
+     ]
+    },
+    {
+     "id": "boats",
+     "name": "Boats",
+     "icon": "🛶",
+     "teacher": "ole_boats",
+     "how": "Row out with Ole, and make things for boats.",
+     "levels": [
+      {
+       "gives": "Pine tar, and a boat hook",
+       "practice": 0,
+       "hearts": 0,
+       "day": 7,
+       "lesson": "learn_boats_1"
+      },
+      {
+       "gives": "A small boat of your own",
+       "practice": 34,
+       "hearts": 1,
+       "lesson": "learn_boats_2"
+      }
+     ]
+    },
+    {
+     "id": "sky",
+     "name": "The sky",
+     "icon": "🌤️",
+     "teacher": "arvo_weather",
+     "how": "Read the signs with Arvo, and build your own weather station.",
+     "levels": [
+      {
+       "gives": "The next two days' weather in your notebook, a wind vane, a rain gauge",
+       "practice": 0,
+       "hearts": 0,
+       "day": 8,
+       "lesson": "learn_sky_1"
+      },
+      {
+       "gives": "The weather for a whole week, and a cloud chart",
+       "practice": 34,
+       "hearts": 1,
+       "lesson": "learn_sky_2"
+      }
+     ]
+    },
+    {
+     "id": "tea",
+     "name": "Tea, the long way",
+     "icon": "🍵",
+     "teacher": "lin_teahouse",
+     "how": "Taste with Lin, and brew it the long way.",
+     "levels": [
+      {
+       "gives": "Oolong in small cups, a tea tray, and one more pot a day",
+       "practice": 0,
+       "hearts": 0,
+       "day": 9,
+       "lesson": "learn_tea_1",
+       "perks": {
+        "pot": 1
+       }
+      },
+      {
+       "gives": "Jasmine tea, and pressed tea",
+       "practice": 34,
+       "hearts": 1,
+       "lesson": "learn_tea_2"
+      }
+     ]
+    },
+    {
+     "id": "knots",
+     "name": "Knots",
+     "icon": "🪢",
+     "teacher": "henrik_ropes",
+     "how": "Tie things for Henrik, and make things out of rope.",
+     "levels": [
+      {
+       "gives": "Rope, a doormat, a net bag, a monkey's fist",
+       "practice": 0,
+       "hearts": 0,
+       "day": 10,
+       "lesson": "learn_knots_1"
+      },
+      {
+       "gives": "A hammock, and nothing slips off your line",
+       "practice": 34,
+       "hearts": 1,
+       "lesson": "learn_knots_2",
+       "perks": {
+        "rare": 0.2
+       }
+      }
+     ]
+    },
+    {
+     "id": "sea",
+     "name": "Sea angling",
+     "icon": "🌊",
+     "teacher": "rolf_angler",
+     "how": "Fish from the pier at Fog Point.",
+     "levels": [
+      {
+       "gives": "The sea fish at Fog Point's pier, a pirk, fish soup",
+       "practice": 0,
+       "hearts": 0,
+       "day": 11,
+       "lesson": "learn_sea_1",
+       "effects": [
+        {
+         "stat": "canHook",
+         "op": "flag",
+         "value": 1
+        }
+       ]
+      },
+      {
+       "gives": "Wolffish and halibut",
+       "practice": 34,
+       "hearts": 1,
+       "lesson": "learn_sea_2"
+      }
+     ]
+    },
+    {
+     "id": "drum",
+     "name": "Drums",
+     "icon": "🥁",
+     "teacher": "ning_drum",
+     "how": "Play with Ning, and build something to play on.",
+     "levels": [
+      {
+       "gives": "A hand drum, and clappers",
+       "practice": 0,
+       "hearts": 0,
+       "day": 12,
+       "lesson": "learn_drum_1"
+      },
+      {
+       "gives": "A drum for the table, and a lion's head",
+       "practice": 34,
+       "hearts": 1,
+       "lesson": "learn_drum_2"
+      }
+     ]
+    },
+    {
      "id": "glide",
      "name": "Gliding",
      "icon": "🪂",
@@ -12239,6 +15490,110 @@
      "back": true,
      "about": "It holds on to a rock with its belly. The father guards the eggs for weeks, and fans fresh water over them. So he goes back.",
      "hint": "By the stones at the harbour mouth. You put him back where he was."
+    },
+    {
+     "id": "haddock",
+     "name": "Haddock",
+     "icon": "🐟",
+     "area": [
+      "pier"
+     ],
+     "skill": "sea",
+     "level": 1,
+     "weight": 10,
+     "cm": [
+      30,
+      70
+     ],
+     "price": 24,
+     "pull": 2,
+     "about": "The dark spot on its shoulder is called the devil's thumbprint. In other places it is Saint Peter's.",
+     "hint": "At the pier, at any time."
+    },
+    {
+     "id": "eelpout",
+     "name": "Eelpout",
+     "icon": "🐟",
+     "area": [
+      "pier"
+     ],
+     "skill": "sea",
+     "hour": [
+      "dusk",
+      "night"
+     ],
+     "level": 1,
+     "weight": 6,
+     "cm": [
+      18,
+      42
+     ],
+     "price": 30,
+     "pull": 2,
+     "about": "Its young are born alive, up to several hundred of them, in the middle of winter. The bones are green, and quite harmless.",
+     "hint": "At the pier. More when it is dark."
+    },
+    {
+     "id": "ling",
+     "name": "Ling",
+     "icon": "🐟",
+     "area": [
+      "pier"
+     ],
+     "skill": "sea",
+     "rain": 1.8,
+     "level": 1,
+     "weight": 4,
+     "cm": [
+      60,
+      140
+     ],
+     "price": 48,
+     "pull": 4,
+     "about": "A long cousin of the cod. It lives deep, among wrecks and stones, and feels about with the whisker on its chin.",
+     "hint": "At the pier, and better in the rain."
+    },
+    {
+     "id": "wolffish",
+     "name": "Wolffish",
+     "icon": "🐟",
+     "area": [
+      "pier"
+     ],
+     "skill": "sea",
+     "level": 2,
+     "weight": 4,
+     "cm": [
+      50,
+      115
+     ],
+     "price": 66,
+     "pull": 5,
+     "about": "It cracks mussels and sea urchins with its teeth. They wear down, and every year it gets new ones.",
+     "hint": "At the pier. Sea angling, level 2."
+    },
+    {
+     "id": "halibut",
+     "name": "Halibut",
+     "icon": "🐟",
+     "area": [
+      "pier"
+     ],
+     "skill": "sea",
+     "hour": [
+      "day",
+      "dusk"
+     ],
+     "level": 2,
+     "weight": 2,
+     "cm": [
+      70,
+      190
+     ],
+     "price": 105,
+     "pull": 5,
+     "about": "It starts out upright, like any fish. Then one eye wanders over to the other side, and it lies down for good.",
+     "hint": "At the pier, by day. Sea angling, level 2."
     }
    ],
    "bakes": [
@@ -12330,6 +15685,23 @@
      "makes": 2,
      "price": 105,
      "about": "A whole lunch, baked for hours in a tin made of bread. Even the bones are soft."
+    },
+    {
+     "id": "cheese_pie",
+     "name": "Cheese pie",
+     "icon": "🥧",
+     "level": 2,
+     "need": [
+      "dairy",
+      1
+     ],
+     "from": {
+      "flour": 2,
+      "fresh_cheese": 1
+     },
+     "makes": 3,
+     "price": 26,
+     "about": "It goes up in the oven like a hat, and comes down on the way to the table."
     }
    ],
    "brews": [
@@ -12474,6 +15846,55 @@
       6
      ],
      "about": "With the lid on, or the smell goes out to the neighbours."
+    },
+    {
+     "id": "small_cups",
+     "name": "Oolong in small cups",
+     "icon": "🍵",
+     "level": 1,
+     "need": [
+      "tea",
+      1
+     ],
+     "from": {
+      "half_leaf": 1
+     },
+     "makes": 3,
+     "price": 22,
+     "heat": [
+      93,
+      100
+     ],
+     "steep": [
+      0.3,
+      1.1
+     ],
+     "about": "Much leaf, little water, and out again before you have sat down. And then again, seven times."
+    },
+    {
+     "id": "jasmine_tea",
+     "name": "Jasmine tea",
+     "icon": "🌼",
+     "level": 1,
+     "need": [
+      "tea",
+      2
+     ],
+     "from": {
+      "green_leaf": 1,
+      "jasmine": 2
+     },
+     "makes": 3,
+     "price": 34,
+     "heat": [
+      75,
+      86
+     ],
+     "steep": [
+      2,
+      3.2
+     ],
+     "about": "There is no flower in it any more. It was only there overnight."
     }
    ],
    "shop": [
@@ -12897,6 +16318,139 @@
      "id": "salt",
      "npc": "greta_smoke",
      "price": 3
+    },
+    {
+     "id": "goat_milk",
+     "npc": "liisa_hill",
+     "price": 9,
+     "level": [
+      "dairy",
+      1
+     ]
+    },
+    {
+     "id": "wool",
+     "npc": "liisa_hill",
+     "price": 4
+    },
+    {
+     "id": "nettle",
+     "npc": "liisa_hill",
+     "price": 3,
+     "level": [
+      "dairy",
+      1
+     ]
+    },
+    {
+     "id": "half_leaf",
+     "npc": "lin_teahouse",
+     "price": 14,
+     "level": [
+      "tea",
+      1
+     ]
+    },
+    {
+     "id": "green_leaf",
+     "npc": "lin_teahouse",
+     "price": 8
+    },
+    {
+     "id": "jasmine",
+     "npc": "lin_teahouse",
+     "price": 9,
+     "level": [
+      "tea",
+      2
+     ]
+    },
+    {
+     "id": "gaiwan",
+     "npc": "lin_teahouse",
+     "price": 380,
+     "level": [
+      "tea",
+      1
+     ],
+     "tool": {
+      "name": "A lidded bowl",
+      "icon": "🍵",
+      "text": "For small cups: one more out of every pot.",
+      "perks": {
+       "cup": 1
+      }
+     }
+    },
+    {
+     "id": "tar",
+     "npc": "ole_boats",
+     "price": 9,
+     "level": [
+      "boats",
+      1
+     ]
+    },
+    {
+     "id": "plank",
+     "npc": "ole_boats",
+     "price": 8
+    },
+    {
+     "id": "rope",
+     "npc": "henrik_ropes",
+     "price": 17
+    },
+    {
+     "id": "twine",
+     "npc": "henrik_ropes",
+     "price": 5
+    },
+    {
+     "id": "feather",
+     "npc": "arvo_weather",
+     "price": 3
+    },
+    {
+     "id": "jar",
+     "npc": "arvo_weather",
+     "price": 5
+    },
+    {
+     "id": "bait",
+     "npc": "rolf_angler",
+     "price": 9,
+     "level": [
+      "sea",
+      1
+     ]
+    },
+    {
+     "id": "sea_rod",
+     "npc": "rolf_angler",
+     "price": 520,
+     "level": [
+      "sea",
+      1
+     ],
+     "tool": {
+      "name": "Rolf's other rod",
+      "icon": "🎣",
+      "text": "Two more bites in every water.",
+      "perks": {
+       "bites": 2
+      }
+     }
+    },
+    {
+     "id": "sailcloth",
+     "npc": "ning_drum",
+     "price": 8
+    },
+    {
+     "id": "dye",
+     "npc": "ning_drum",
+     "price": 9
     }
    ],
    "folk": {
@@ -13189,7 +16743,8 @@
       "scarf"
      ],
      "birthday": 15,
-     "visits": 1
+     "visits": 1,
+     "far": "the Hill"
     },
     "greta_smoke": {
      "likes": [
@@ -13203,7 +16758,8 @@
       "hat"
      ],
      "birthday": 23,
-     "visits": 2
+     "visits": 2,
+     "far": "Fog Point"
     },
     "kerttu_herbs": {
      "likes": [
@@ -13217,7 +16773,8 @@
       "bowl"
      ],
      "birthday": 10,
-     "visits": 3
+     "visits": 3,
+     "far": "the Lighthouse Cliffs"
     },
     "aslak_saw": {
      "likes": [
@@ -13231,7 +16788,8 @@
       "kite"
      ],
      "birthday": 18,
-     "visits": 4
+     "visits": 4,
+     "far": "Chinatown"
     },
     "meri_painter": {
      "likes": [
@@ -13245,7 +16803,106 @@
       "amber"
      ],
      "birthday": 5,
-     "visits": 5
+     "visits": 5,
+     "far": "the Lighthouse Cliffs"
+    },
+    "liisa_hill": {
+     "likes": [
+      "apple",
+      "wool",
+      "honey",
+      "cress"
+     ],
+     "loves": [
+      "rye_loaf",
+      "scarf"
+     ],
+     "birthday": 29,
+     "far": "the Hill"
+    },
+    "lin_teahouse": {
+     "likes": [
+      "stone",
+      "paper",
+      "honey_cake",
+      "jasmine"
+     ],
+     "loves": [
+      "bowl",
+      "lily"
+     ],
+     "birthday": 30,
+     "far": "Chinatown"
+    },
+    "ole_boats": {
+     "likes": [
+      "driftwood",
+      "coffee",
+      "bark",
+      "smoked_herring"
+     ],
+     "loves": [
+      "toy_boat",
+      "ship_bottle"
+     ],
+     "birthday": 31,
+     "far": "the Island"
+    },
+    "henrik_ropes": {
+     "likes": [
+      "twine",
+      "black_tea",
+      "potato_bread",
+      "nettle"
+     ],
+     "loves": [
+      "hat",
+      "brown_cheese"
+     ],
+     "birthday": 32,
+     "far": "the Lighthouse Cliffs"
+    },
+    "arvo_weather": {
+     "likes": [
+      "feather",
+      "black_tea",
+      "candle",
+      "jar"
+     ],
+     "loves": [
+      "barometer",
+      "kite"
+     ],
+     "birthday": 33,
+     "far": "the Lighthouse Cliffs"
+    },
+    "rolf_angler": {
+     "likes": [
+      "bait",
+      "coffee",
+      "honey_drops",
+      "rolls"
+     ],
+     "loves": [
+      "fish_pie",
+      "fish_soup"
+     ],
+     "birthday": 34,
+     "far": "Fog Point"
+    },
+    "ning_drum": {
+     "likes": [
+      "shell",
+      "rolls",
+      "dye",
+      "apple"
+     ],
+     "loves": [
+      "honey_cake",
+      "koi_lantern"
+     ],
+     "birthday": 35,
+     "far": "Chinatown"
     }
    },
    "events": [
@@ -13865,6 +17522,230 @@
       1
      ],
      "text": "I look at one wall for most of the day. It is always ten past four on it."
+    },
+    {
+     "id": "liisa_apple",
+     "npc": "liisa_hill",
+     "item": "apple",
+     "n": 2,
+     "text": "One for Gustav and one for Gustav. They count."
+    },
+    {
+     "id": "liisa_cress",
+     "npc": "liisa_hill",
+     "item": "cress",
+     "n": 3,
+     "level": [
+      "garden",
+      1
+     ],
+     "text": "The goats have never had any. I've told them about it, that was a mistake."
+    },
+    {
+     "id": "lin_stone",
+     "npc": "lin_teahouse",
+     "item": "stone",
+     "n": 2,
+     "text": "To sit the kettle on. It wants to be flat, and it wants to be quiet."
+    },
+    {
+     "id": "lin_honeycake",
+     "npc": "lin_teahouse",
+     "item": "honey_cake",
+     "n": 1,
+     "level": [
+      "bake",
+      4
+     ],
+     "text": "A guest is coming who doesn't care for tea. One has to be prepared."
+    },
+    {
+     "id": "ole_drift",
+     "npc": "ole_boats",
+     "item": "driftwood",
+     "n": 4,
+     "text": "Not for the boat! For the fire that I look at the boat by."
+    },
+    {
+     "id": "ole_tar",
+     "npc": "ole_boats",
+     "item": "tar",
+     "n": 2,
+     "level": [
+      "boats",
+      1
+     ],
+     "text": "Mine's gone hard. I stood a spoon in it and it's still standing."
+    },
+    {
+     "id": "henrik_twine",
+     "npc": "henrik_ropes",
+     "item": "twine",
+     "n": 3,
+     "level": [
+      "make",
+      1
+     ],
+     "text": "I have run out. A rope-maker. I'd be glad if it stayed between us."
+    },
+    {
+     "id": "henrik_nettle",
+     "npc": "henrik_ropes",
+     "item": "nettle",
+     "n": 4,
+     "text": "The old way of making a line. I would like to see if I still can."
+    },
+    {
+     "id": "arvo_feather",
+     "npc": "arvo_weather",
+     "item": "feather",
+     "n": 3,
+     "text": "For the wind experiment. The last one has left."
+    },
+    {
+     "id": "arvo_candle",
+     "npc": "arvo_weather",
+     "item": "candle",
+     "n": 1,
+     "level": [
+      "make",
+      2
+     ],
+     "text": "The lamp went out at 02.10. I have written that down in the dark."
+    },
+    {
+     "id": "rolf_herring",
+     "npc": "rolf_angler",
+     "item": "herring",
+     "n": 3,
+     "level": [
+      "fish",
+      1
+     ],
+     "text": "For the hook. Don't tell them they were bought."
+    },
+    {
+     "id": "rolf_coffee",
+     "npc": "rolf_angler",
+     "item": "coffee",
+     "n": 1,
+     "level": [
+      "brew",
+      1
+     ],
+     "text": "The flask leaks. It's been leaking since Easter."
+    },
+    {
+     "id": "ning_shell",
+     "npc": "ning_drum",
+     "item": "shell",
+     "n": 4,
+     "text": "For the rattle! It has to sound like the sea running *away*!"
+    },
+    {
+     "id": "ning_rolls",
+     "npc": "ning_drum",
+     "item": "rolls",
+     "n": 3,
+     "level": [
+      "bake",
+      1
+     ],
+     "text": "Rehearsal! Nine people! Eight of them can't count, and they're all hungry!"
+    },
+    {
+     "id": "veikko_stool",
+     "npc": "veikko_carver",
+     "item": "plank",
+     "n": 3,
+     "level": [
+      "make",
+      1
+     ],
+     "text": "I've trees all round me. They're using them."
+    },
+    {
+     "id": "veikko_rye",
+     "npc": "veikko_carver",
+     "item": "rye_loaf",
+     "n": 1,
+     "level": [
+      "bake",
+      3
+     ],
+     "text": "The kind that you need a saw for. I have a saw."
+    },
+    {
+     "id": "greta_mackerel",
+     "npc": "greta_smoke",
+     "item": "mackerel",
+     "n": 2,
+     "level": [
+      "fish",
+      4
+     ],
+     "text": "Fat ones! The thin ones just go to leather!"
+    },
+    {
+     "id": "greta_juniper",
+     "npc": "greta_smoke",
+     "item": "juniper",
+     "n": 4,
+     "text": "For the smoke! A handful at the end! That's the secret, and now it isn't one!"
+    },
+    {
+     "id": "kerttu_mint",
+     "npc": "kerttu_herbs",
+     "item": "mint",
+     "n": 2,
+     "level": [
+      "garden",
+      2
+     ],
+     "text": "Mine has gone for a walk again. It does, mint."
+    },
+    {
+     "id": "kerttu_honey",
+     "npc": "kerttu_herbs",
+     "item": "honey",
+     "n": 1,
+     "text": "For a throat. It isn't mine, and it won't stop singing."
+    },
+    {
+     "id": "wei_paper",
+     "npc": "aslak_saw",
+     "item": "paper",
+     "n": 3,
+     "level": [
+      "paper",
+      1
+     ],
+     "text": "White, please. The cat has walked over the last of it. She has a good hand."
+    },
+    {
+     "id": "wei_greentea",
+     "npc": "aslak_saw",
+     "item": "green_tea",
+     "n": 1,
+     "level": [
+      "brew",
+      2
+     ],
+     "text": "My daughter makes it too strong. I can't say so. I can only ask you."
+    },
+    {
+     "id": "meri_glass",
+     "npc": "meri_painter",
+     "item": "sea_glass",
+     "n": 3,
+     "text": "The green. Not that green. You'll know it."
+    },
+    {
+     "id": "meri_flower",
+     "npc": "meri_painter",
+     "item": "flower",
+     "n": 4,
+     "text": "They won't last till evening. That's rather the point of them."
     }
    ],
    "mail": [
@@ -13968,6 +17849,34 @@
      ]
     },
     {
+     "id": "pier",
+     "name": "From the pier",
+     "icon": "🌊",
+     "reward": 500,
+     "items": [
+      {
+       "id": "haddock",
+       "hint": "At the pier, at any time."
+      },
+      {
+       "id": "eelpout",
+       "hint": "At the pier. More when it is dark."
+      },
+      {
+       "id": "ling",
+       "hint": "At the pier, and better in the rain."
+      },
+      {
+       "id": "wolffish",
+       "hint": "At the pier. Sea angling, level 2."
+      },
+      {
+       "id": "halibut",
+       "hint": "At the pier, by day. Sea angling, level 2."
+      }
+     ]
+    },
+    {
      "id": "garden",
      "name": "From the pots",
      "icon": "🌱",
@@ -14044,6 +17953,10 @@
       {
        "id": "fish_pie",
        "hint": "Baking, level 6."
+      },
+      {
+       "id": "cheese_pie",
+       "hint": "Baking, level 2, and Goats and cheese, level 1."
       }
      ]
     },
@@ -14080,6 +17993,14 @@
       {
        "id": "lavender_tea",
        "hint": "Coffee and tea, level 6."
+      },
+      {
+       "id": "small_cups",
+       "hint": "Tea, the long way, level 1."
+      },
+      {
+       "id": "jasmine_tea",
+       "hint": "Tea, the long way, level 2."
       }
      ]
     },
@@ -14268,6 +18189,50 @@
       {
        "id": "brooch",
        "hint": "Making, level 3."
+      },
+      {
+       "id": "goat_bell",
+       "hint": "Goats and cheese, level 1."
+      },
+      {
+       "id": "tea_tray",
+       "hint": "Tea, the long way, level 1."
+      },
+      {
+       "id": "tea_brick",
+       "hint": "Tea, the long way, level 2."
+      },
+      {
+       "id": "half_model",
+       "hint": "Boats, level 2."
+      },
+      {
+       "id": "doormat",
+       "hint": "Knots, level 1."
+      },
+      {
+       "id": "monkeys_fist",
+       "hint": "Knots, level 1."
+      },
+      {
+       "id": "hammock",
+       "hint": "Knots, level 2."
+      },
+      {
+       "id": "rain_gauge",
+       "hint": "The sky, level 1."
+      },
+      {
+       "id": "cloud_chart",
+       "hint": "The sky, level 2."
+      },
+      {
+       "id": "clappers",
+       "hint": "Drums, level 1."
+      },
+      {
+       "id": "lion_mask",
+       "hint": "Drums, level 2."
       }
      ]
     },
@@ -14372,6 +18337,38 @@
       {
        "id": "wrapping",
        "hint": "Paper, level 1."
+      },
+      {
+       "id": "fish_soup",
+       "hint": "Sea angling, level 1."
+      },
+      {
+       "id": "boat_hook",
+       "hint": "Boats, level 1."
+      },
+      {
+       "id": "rowboat",
+       "hint": "Boats, level 2."
+      },
+      {
+       "id": "net_bag",
+       "hint": "Knots, level 1."
+      },
+      {
+       "id": "wind_vane",
+       "hint": "The sky, level 1."
+      },
+      {
+       "id": "pirk",
+       "hint": "Sea angling, level 1."
+      },
+      {
+       "id": "hand_drum",
+       "hint": "Drums, level 1."
+      },
+      {
+       "id": "supper_drum",
+       "hint": "Drums, level 2."
       }
      ]
     },
@@ -14408,6 +18405,22 @@
       {
        "id": "cordial",
        "hint": "Herbs, level 2."
+      },
+      {
+       "id": "fresh_cheese",
+       "hint": "Goats and cheese, level 1."
+      },
+      {
+       "id": "herb_cheese",
+       "hint": "Goats and cheese, level 2."
+      },
+      {
+       "id": "brown_cheese",
+       "hint": "Goats and cheese, level 2."
+      },
+      {
+       "id": "dried_haddock",
+       "hint": "Sea angling, level 1."
       }
      ]
     },
@@ -14650,7 +18663,25 @@
     "paperlantern": "A paper lantern",
     "pleats": "The same sheet, twice",
     "pigments": "Blues",
-    "shadow": "A white cup"
+    "shadow": "A white cup",
+    "goateye": "A goat's eye",
+    "browncheese": "Brown cheese",
+    "clinker": "Planks, one over the other",
+    "floatboat": "What a boat pushes away",
+    "windvane": "A cockerel facing the wind",
+    "moonhalo": "A ring round the moon",
+    "gaiwan": "A lidded bowl, and small cups",
+    "jasmineflower": "Jasmine, in the evening",
+    "bowline": "A bowline",
+    "bollard": "Three turns round a post",
+    "redlure": "The same red, going down",
+    "eelpout": "Eelpout",
+    "handdrum": "A hand drum",
+    "foghorn": "A foghorn",
+    "haddock": "Haddock",
+    "ling": "Ling",
+    "wolffish": "Wolffish",
+    "halibut": "Halibut"
    },
    "places": [
     {
@@ -14918,6 +18949,41 @@
      "Stand there. No. There. Now you've got an edge.",
      "That cup isn't white. Look at it. It's four colours, and none of them is white.",
      "They've painted that wall cream. Cream! In this light!"
+    ],
+    "liisa_hill": [
+     "That's Gustav. That's Gustav, too. The one on the roof is Gustav, but he only answers to Gustav.",
+     "You came up the hill! Nobody comes up the hill. Gustav, look, somebody came up the hill.",
+     "They've eaten the sign that says not to feed them. I've put up another one. It was hay."
+    ],
+    "lin_teahouse": [
+     "You are out of breath. Sit until you aren't. Then you may have an opinion.",
+     "The kettle and I have been together for thirty years. It has never once hurried me.",
+     "A gentleman asked for sugar on Tuesday. He's quite well again."
+    ],
+    "ole_boats": [
+     "Mind the wet paint! …That's all right, it wanted a hand on it anyway.",
+     "She's not leaking! She's *drinking*. There's a difference, and I'll tell you when I've found the bucket.",
+     "My father built forty boats, and thirty-nine floated. Ask me about the other one! Go on!"
+    ],
+    "henrik_ropes": [
+     "I have made forty metres today. Thirty of them I'd stand behind. I wouldn't stand under the others.",
+     "People say they are at the end of their rope. They never ask me for more of it.",
+     "You've tied your shoe with a granny knot. I wasn't going to say anything."
+    ],
+    "arvo_weather": [
+     "Eight o'clock: wind south-west, four metres a second. Five past: one visitor. That's you.",
+     "I said that it would be fine today. It's fine. Nobody has written to say so.",
+     "The barometer is falling. Not the pressure. The barometer. I've put a nail in."
+    ],
+    "rolf_angler": [
+     "Nothing.",
+     "There was one. It thought better of it.",
+     "You're standing on my sandwich."
+    ],
+    "ning_drum": [
+     "One, two, three and *you're here*! Four! You came in on the four, it's perfect!",
+     "The neighbours asked me to play something quieter! So I played it further away!",
+     "Listen to that gutter! Tak, tak, tiki-tak! It's better than my nephew!"
     ]
    },
    "reads": [
@@ -15021,11 +19087,83 @@
      "name": "The first map",
      "text": "People drew maps before they could write. There is one on a mammoth's tusk, from about twenty-five thousand years ago, that may show a river and some hills."
     }
+   ],
+   "open": [
+    "harbour",
+    "oldtown",
+    "hill",
+    "cliffs",
+    "island",
+    "fell",
+    "fogpoint"
+   ],
+   "bus": [
+    {
+     "id": "town",
+     "name": "Town",
+     "icon": "🏘️",
+     "about": "The canal, the harbour, and your own bed."
+    },
+    {
+     "id": "island",
+     "name": "The Island",
+     "icon": "🌳",
+     "far": "the Island"
+    },
+    {
+     "id": "fogpoint",
+     "name": "Fog Point",
+     "icon": "🌫️",
+     "far": "Fog Point"
+    },
+    {
+     "id": "fell",
+     "name": "Chinatown",
+     "icon": "🏮",
+     "far": "Chinatown"
+    },
+    {
+     "id": "fell_high",
+     "name": "The high tea garden",
+     "icon": "🚡",
+     "about": "Up by the lift: the whole valley, and the tea on the slopes."
+    },
+    {
+     "id": "hill",
+     "name": "The Hill",
+     "icon": "⛰️",
+     "far": "the Hill",
+     "walk": true
+    },
+    {
+     "id": "cliffs",
+     "name": "The Lighthouse Cliffs",
+     "icon": "🗼",
+     "far": "the Lighthouse Cliffs",
+     "walk": true
+    }
+   ],
+   "waters": [
+    {
+     "area": "pier",
+     "pos": [
+      22,
+      -0.45,
+      -312
+     ],
+     "size": [
+      70,
+      0.1,
+      90
+     ]
+    }
    ]
   }
  },
  "town": [
-  "cafe"
+  "cafe",
+  "coast_road",
+  "pass_road"
  ],
  "stands": {
   "lamp_bench": {
@@ -15251,6 +19389,45 @@
     "k": "built",
     "id": "bandstand"
    }
+  },
+  {
+   "kind": "crate",
+   "pos": [
+    -69.4,
+    1.25,
+    -52
+   ],
+   "size": [
+    1.2,
+    1.25,
+    3
+   ]
+  },
+  {
+   "kind": "crate",
+   "pos": [
+    -72.4,
+    3.75,
+    -52
+   ],
+   "size": [
+    1.2,
+    1.25,
+    3
+   ]
+  },
+  {
+   "kind": "crate",
+   "pos": [
+    -75.4,
+    6.25,
+    -52
+   ],
+   "size": [
+    1.2,
+    1.25,
+    3
+   ]
   }
  ]
 }

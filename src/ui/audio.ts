@@ -129,6 +129,8 @@ export const stageSound = (id: StageSound): void => {
   else if (id === 'heart') [0, 0.24, 1, 1.24].forEach((t, i) => tone(i % 2 ? 52 : 62, t, 0.16, 0.24));
   else noise(0, 0.16, 0.05, 'highpass', 2600, 0.7);
 };
+/** A small drum: tok. */
+export const drumTap = (): void => { glide(260, 120, 0, 0.16, 0.2, 'sine'); noise(0, 0.03, 0.05, 'bandpass', 1600, 0.8); };
 export const pageTurn = (): void => noise(0, 0.16, 0.05, 'highpass', 2600, 0.7);
 /** Coins leave the purse: two bright clinks. */
 export const coinSpend = (): void => { tone(2100, 0, 0.08, 0.04, 'triangle'); tone(2650, 0.06, 0.1, 0.035, 'triangle'); };

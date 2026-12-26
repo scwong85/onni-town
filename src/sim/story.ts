@@ -249,7 +249,7 @@ export interface StoryRun {
   /** Town life: at home (the town waits); what is being held out to somebody; supper is over. */
   indoors?: boolean;
   /** ...at the pots by the door, or at work for somebody; and out again after dark. */
-  busy?: 'garden' | 'work' | 'person' | 'fight';
+  busy?: 'garden' | 'work' | 'person' | 'fight' | 'bus';
   /** Inside one of the houses of the town, by its id. */
   place?: string;
   /** Whom you are having a longer word with; what pulls on the line; and what you have just been taught. */
@@ -863,7 +863,7 @@ export function nextMorning(c: StoryContent, run: StoryRun): StoryState {
   s.xp += XP.day;
   if (s.life && c.life?.living) {
     const l = s.life, wet = restLiving(c.life, l, s.seed, s.n);
-    nightLife(l, mailOf(c, run.state).map((m) => m.id).filter((id) => { const n = Number(/^d(\d+)_/.exec(id)?.[1]); return s.n - n < KEPT; }), c.life, s.n + 1, dayOf(c, s).rain);
+    nightLife(l, mailOf(c, run.state).map((m) => m.id).filter((id) => { const n = Number(/^[df](\d+)_/.exec(id)?.[1]); return s.n - n < KEPT; }), c.life, s.n + 1, dayOf(c, s).rain);
     if (wet) l.garden = l.garden.map((q) => q && { ...q, wet: true });
     l.posted = [];
     delete s.animal;
@@ -917,11 +917,11 @@ export function planStoryDay(c: StoryContent, s: StoryState): DayPlan {
   const blocks = [...(c.scenery ?? []), ...(day.blocks ?? [])].filter((b) => holds(b.if, s, CALM)).map(({ if: _, ...b }) => b);
   const at = day.start !== undefined ? c.stands?.[day.start] : undefined, district = at ? districtAt(at.pos[0], at.pos[2]) : day.start;
   return {
-    ...plan, drafts: false, schedule, story: { clock: shape.clock, ...(day.away ? { place: day.away.name } : {}), ...(blocks.length ? { blocks } : {}), ...(day.rain ? { rain: true } : {}) },
+    ...plan, drafts: false, schedule, story: { clock: shape.clock, ...(day.away ? { place: day.away.name } : {}), ...(blocks.length ? { blocks } : {}), ...(day.rain ? { rain: true } : {}), ...(life?.living ? { bus: life.living.bus.filter((q) => !q.walk).map((q) => q.id) } : {}) },
     ...(shape.mail ? {} : { parcels: plan.parcels.filter((p) => p.task), stream: [], mailTarget: 0 }),
     ...(life ? {
       parcels: mailOf(c, s).map((m) => ({ defId: m.def, recipientId: m.to, spawn: POST_OFFICE, senderId: 'halla_post', post: m.id })), giftGivers: [],
-      open: ['harbour', 'oldtown'], shortcuts: life.builds.filter((b) => b.shortcut && s.life!.built.includes(b.id)).map((b) => b.shortcut!), finds: dayFinds(life, hashSeed(s.seed, 0xf1d5, s.n), baseLevel.spots, life.living ? (eventOf(life, s.seed, s.n)?.finds ?? 0) + bonus(life, s.life!, 'finds') : 0),
+      open: life.living?.open ?? ['harbour', 'oldtown'], shortcuts: life.builds.filter((b) => b.shortcut && s.life!.built.includes(b.id)).map((b) => b.shortcut!), finds: dayFinds(life, hashSeed(s.seed, 0xf1d5, s.n), baseLevel.spots, life.living ? (eventOf(life, s.seed, s.n)?.finds ?? 0) + bonus(life, s.life!, 'finds') : 0),
     } : {}),
     ...(day.away ? { open: [day.away.district] } : {}),
     ...(district ? { start: { district, pos: at ? [at.pos[0], at.pos[1] + 1, at.pos[2]] : districtStart(district, baseLevel.busStops) } } : {}),

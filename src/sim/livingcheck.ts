@@ -1,5 +1,5 @@
 import {
-  chipIn, craft, isAbout, order, projects, readPage, stillNeeds, useUp,
+  chipIn, craft, order, visitorOn, projects, readPage, stillNeeds, useUp,
   askOf, bakesNow, bite, bitesLeft, bookOf, brewsNow, buy, canMake, claim, costOf, delivered, feasted, foundOn, fulfil, gathered, giftsLeft, giveTo, goodsOf, greet, heartsOf, helpAt, helped, chooseWay,
   landed, lessonsReady, levelIn, levelUp, made, note, pack, practise, PRACTICE, sellable, tasteOf, type Area, type Hour,
 } from './living';
@@ -28,18 +28,18 @@ export function live(c: StoryContent, seed: number, days: number, style: Style):
   let s = beginDay(c, newStory(c, seed));
   const log: DayLog[] = [];
   for (let day = 0; day < days; day++) {
-    const l = s.life!, v = l.living!, n = s.n, rng = mulberry32(hashSeed(seed, 0xb07, n)), was = Object.keys(v.book).length, bought: string[] = [], crafted: string[] = [], folk = Object.keys(p.living!.folk).filter((id) => isAbout(p, id, n));
+    const l = s.life!, v = l.living!, n = s.n, rng = mulberry32(hashSeed(seed, 0xb07, n)), was = Object.keys(v.book).length, bought: string[] = [], crafted: string[] = [], away = !v.today.did.far && n % 2 === 0, folk = Object.keys(p.living!.folk).filter((id) => !p.living!.folk[id]!.far || !away || visitorOn(p, n) === id);
     // Lessons first: that's what the mark over their heads is for.
-    const learn = () => { for (const q of lessonsReady(p, l, n)) { if (levelIn(l, q.id) === 4 && q.ways) chooseWay(l, q.id, q.ways[Math.floor(rng() * 2)]!.id); taughtThings(c, l, `${q.id}:${levelIn(l, q.id) + 1}`); levelUp(p, l, q.id); if (rng() < 0.6) practise(p, l, q.id, PRACTICE.answer); greet(p, l, q.teacher, seed, n); } };
+    const learn = () => { for (const q of lessonsReady(p, l, n)) { if (!folk.includes(q.teacher)) continue; if (levelIn(l, q.id) === 4 && q.ways) chooseWay(l, q.id, q.ways[Math.floor(rng() * 2)]!.id); taughtThings(c, l, `${q.id}:${levelIn(l, q.id) + 1}`); levelUp(p, l, q.id); if (rng() < 0.6) practise(p, l, q.id, PRACTICE.answer); greet(p, l, q.teacher, seed, n); } };
     learn();
     const mail = mailOf(c, s).filter(() => rng() < style.mail);
     for (const m of mail) { l.posted.push(m.id); delivered(p, l, m.to, l.late.includes(m.id), 0.4); }
-    const near = [...new Set([...p.living!.skills.map((q) => q.teacher).filter((id) => isAbout(p, id, n)), ...folk])];
+    const near = [...new Set([...p.living!.skills.map((q) => q.teacher).filter((id) => folk.includes(id)), ...folk])];
     for (const id of near.slice(0, style.talks)) greet(p, l, id, seed, n);
     const lying = Object.entries(p.finds.kinds).flatMap(([id, k]) => Array<string>(k).fill(id));
     for (let i = 0; i < 8; i++) { const id = lying[Math.floor(rng() * lying.length)]!; give(l, id); note(l, id); }
     if (levelIn(l, 'fish')) for (let i = 0; i < style.casts; i++) {
-      const area = (['bridge', 'mouth', 'reeds'] as Area[])[Math.floor(i / 5) % 3]!, hour: Hour = i < style.casts * 0.6 ? 'day' : i < style.casts * 0.85 ? 'dusk' : 'night';
+      const area = ((levelIn(l, 'sea') && !away ? ['pier', 'bridge', 'mouth'] : ['bridge', 'mouth', 'reeds']) as Area[])[Math.floor(i / 5) % 3]!, hour: Hour = i < style.casts * 0.6 ? 'day' : i < style.casts * 0.85 ? 'dusk' : 'night';
       if (bitesLeft(p, l, area) <= 0) continue;
       l.casts++;
       const got = bite(p, l, { area, hour, rain: Boolean(dayOf(c, s).rain) }, seed);

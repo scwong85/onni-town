@@ -1,0 +1,331 @@
+# Beyond the canal (docs/plans/L5-beyond-the-canal.md): seven teachers in the other districts, two lessons each. What they
+# say about the world is true; the sources are in CREDITS.md.
+
+# ---- Goats and cheese: Liisa, on the Hill ----
+scene learn_dairy_1 with liisa at lesson dairy 1
+  liisa: Stand still. Stiller. There. Now Gustav's looking at you. You wouldn't know, because he's looking at everything else, too.
+  @ show goateye
+  liisa: See that? Lying down, like a letter box. Yours are round. You can see one thing at a time, poor you.
+  * It's a bit eerie.
+    liisa: That's what the bishop said. Gustav ate his hat.
+  * He's got lovely eyes.
+    liisa: Did you hear that, Gustav? He heard that.
+  liisa: He gets all of the hill with it, nearly the whole way round. And when he puts his head down, the eyes *turn*, so that they stay level. I've crept up on him for nine years.
+  liisa: So he's eating, with his nose in the clover. Can I get him from the side?
+  * No. He sees you the whole time.
+    liisa: The whole time! With his mouth full! It's for wolves, but it does for me as well.
+    ! right
+  * Yes, he's busy.
+    liisa: He's *never* busy. The eyes turn while he eats, so he's still got the whole hill in them.
+  * Only if he's asleep.
+    liisa: I tried that. He was only pretending. No, they can eat and keep watch at once. That's what the lying-down eye is for.
+  ! give goat_milk 2
+  ! give nettle 1
+  liisa: Take this. Nettles make it set, you'd never think so. Warm the milk, put them in, and don't stir it like a boat.
+
+scene learn_dairy_2 with liisa at lesson dairy 2
+  liisa: Shh. It's been on since six, and it's just about to do it.
+  > There's a pan on the stove, as big as a cartwheel. What is in it was white this morning. It's the colour of a violin now.
+  @ show browncheese
+  liisa: That's the water that ran off the cheese. The whey. Other people pour it away! I know. Gustav had to sit down.
+  * What did you put in it?
+    liisa: Nothing! That's what's so good. It's only had to wait.
+  * It smells of toffee.
+    liisa: It does! And there's no sugar in the house. I've had it on my pancakes since April.
+  liisa: You boil it, for hours, and stir it, and nearly all of it goes out of the window. And then what's left turns brown. So who's brought the toffee?
+  * The milk. There was sugar in it all along.
+    liisa: All along! Milk's sweet, it's only that there's such a lot of water in the way. Then the heat browns it, like in a pan.
+    ! right
+  * It's burnt.
+    liisa: It is *not*. Well, once it was. No, milk has got its own sugar, and the heat browns that. You've only got to boil the water away.
+  * Gustav.
+    liisa: In a way! Milk has got its own sugar. Boil the water away and it browns. So yes. Well done, Gustav.
+  ! give goat_milk 3
+  liisa: I'll leave a can on your step in the mornings. If it's empty, that was Gustav. If the step's gone, that was Gustav, too.
+
+# ---- Boats: Ole, on the Island ----
+scene learn_boats_1 with ole at lesson boats 1
+  ole: Ha! Just in time to get your feet wet! Put her in, she's been in the shed since autumn, and look at that! Look at her go!
+  > The boat is in the water. A good deal of the water is in the boat. Ole couldn't be happier.
+  @ show clinker
+  * She's sinking!
+    ole: She's *thirsty*! It's not the same!
+  * Shall I get the bucket?
+    ole: You can get the bucket and turn it over, and we'll sit on it!
+  ole: Planks, one over the other, see, like tiles. All winter they dry, and dry wood shrinks. So now you can post a letter between them. You could! You're the post!
+  ole: She'll be tight by Thursday, and I won't have touched her with a hammer. How's she do that?
+  * The wood drinks, and swells, and shuts the gaps.
+    ole: That's it! That's my *boat*! You leave her in the water, and she mends herself!
+    ! right
+  * You've got tar.
+    ole: I've got tar for looks! And for rot. It's the water that does it. Wood drinks, it swells, and the gaps close up.
+  * The fish hold it shut.
+    ole: I'm going to tell people that! No, wood swells when it's wet. The leak shuts itself, if you give it the time.
+  ! give tar 2
+  ole: So when something leaks, you don't always hit it. Sometimes you wait! I've told my wife that about the roof. Here, tar. Don't sit down until August.
+
+scene learn_boats_2 with ole at lesson boats 2
+  ole: Sit in the middle! No, that's the *front*. That's better. Now, I'll ask you something that lost me a whole ham once.
+  > You are out by the buoy. There are three big stones in the bottom of the boat. Ole pats them, like dogs.
+  @ show floatboat
+  ole: A boat shoves the water out of her way. Just as much as she weighs, not a drop more. That's floating! That's the whole of it. My father drew it on the wall, with jam.
+  * So a heavy boat sits deeper.
+    ole: Deeper, until she's shoved away enough! And if she can't, you swim!
+  * And an iron ship?
+    ole: Same thing! It's mostly *air*, with a bit of iron round it. Weigh the lot, and it's still less than the hole that it makes.
+  ole: Now then. Say it's a small pond. I take these stones, and throw them all over the side, *plosh*. They go to the bottom. Does the pond go up, or down?
+  * Down.
+    ole: *Down!* Who told you? In the boat they shove off their weight. On the bottom, only their own size, and that's not much!
+    ! right
+  * Up. You've put stones in it.
+    ole: That's what I said! That was the ham! No. In the boat, they shove away their whole *weight* in water. Down there, only their size. So it goes down.
+  * It stays the same.
+    ole: You'd think so! But a stone weighs more than the water it takes the place of. In the boat, the weight counts. On the bottom, only its size. Down it goes!
+  ! give tar 1
+  ! give plank 2
+  ole: You should have one of your own. I mean it! Six planks, some tar, some rope, and a sail. I'll come and look at it. She'll sink the first time. They all do! It's lovely!
+
+# ---- The sky: Arvo, on the Lighthouse Cliffs ----
+scene learn_sky_1 with arvo at lesson sky 1
+  arvo: Fourteen minutes past. One visitor, from the west. Out of breath. I'll put you down as *gusty*.
+  @ show windvane
+  arvo: The cockerel is pointing at the sea. In a moment, you'll tell me that the wind is blowing towards the sea. Everybody does. I keep a list.
+  * Isn't it?
+    arvo: Twenty-three.
+  * I wasn't going to say anything.
+    arvo: That has happened once before. It was a very cold day.
+  arvo: A wind is named after where it comes *from*. So is a visitor. The cockerel looks it in the face. A north wind has been in the north, and that's why it's cold.
+  arvo: Our weather mostly comes in from the west. In the evening, the sun is low in the west, and the sky is red. That's light through a long way of dry, clear air. Well?
+  * Then it's fine in the west. So it'll be fine here tomorrow.
+    arvo: That is what I would have written. Usually. I'd underline *usually*.
+    ! right
+  * Then it's going to storm.
+    arvo: That's red in the *morning*. Then the fine weather is in the east, and has already gone by. In the evening it's still on its way to us.
+  * Then the sun is tired.
+    arvo: I'll write it down under *other*. No. It's clear out there in the west, and that is where our weather comes from. So tomorrow is usually fine.
+  ! give wire 2
+  ! give jar 1
+  arvo: From today I'll send you two days at a time. It'll be in your notebook. If it's wrong, you needn't write. I will already know.
+
+scene learn_sky_2 with arvo at lesson sky 2
+  arvo: You should have come last night. Nobody did. At 22.40 there was a ring round the moon. I've drawn it. I had to use a plate.
+  @ show moonhalo
+  arvo: It's always the same size. Hold out your arm and spread your hand. The moon at your thumb, and the ring at your little finger. Every time, since there have been moons.
+  * What is it made of?
+    arvo: Ice. That's a thin cloud, five miles up. Each crystal has six sides, and they all bend the light by the same amount.
+  * That's beautiful.
+    arvo: I've got it down as *distinct*. But yes. I stayed out for longer than I had to.
+  arvo: A thin high veil like that often goes ahead of a warm front. First the ring. Then the moon looks as if it were behind a bathroom window. What do I write for tomorrow?
+  * Rain, probably.
+    arvo: *Probably.* You've put the right word in it. It isn't a promise. If the cloud gets thicker, I bring the washing in.
+    ! right
+  * Frost. There's ice up there.
+    arvo: There's ice up there in July. It's five miles up. It tells you what's coming behind it: thicker cloud, and then probably rain.
+  * Good luck.
+    arvo: For the frogs. A veil like that often goes ahead of a front. So: thicker cloud, and then probably rain.
+  ! give paint 1
+  arvo: A whole week, from now on. I've never sent anybody a whole week. Don't tell me if you find it useful. …You can tell me a little.
+
+# ---- Tea, the long way: Lin, in Chinatown ----
+scene learn_tea_1 with lin at lesson tea 1
+  > There is a very small pot on the table, and it is nearly full of leaves. Lin looks at your hands, and waits until you have put them down.
+  lin: You make tea in a big pot, with few leaves and five minutes. I don't say anything about it.
+  @ show gaiwan
+  lin: Here there are many leaves, and little water. I count to ten, and pour. That is the first cup. Drink it.
+  * It smells of flowers.
+    lin: It does. It won't, in a moment. Remember it.
+  * It's gone already.
+    lin: It's a small cup, so that you notice.
+  > The second one is like toast. The third is like the inside of a plum. It is still the same leaves.
+  lin: That is eight teas, for somebody who sits still. But the leaves are getting tired. What do I do for the sixth cup?
+  * Leave it in for a little longer.
+    lin: A little longer each time. You've been listening. It suits you.
+    ! right
+  * Put in new leaves.
+    lin: You would throw them out in the middle of a sentence. No. A little longer each time, and they go on talking.
+  * Pour it faster.
+    lin: Then you'd have hot water with a memory. The leaves have less to give. So you give them a little longer.
+  ! give half_leaf 2
+  lin: One more pot a day will fit in, if you stop looking at the clock. It's behind you. I saw you look.
+
+scene learn_tea_2 with lin at lesson tea 2
+  lin: Smell this. Don't tell me what it is. You'll only say "jasmine", and then you'll stop smelling it.
+  @ show jasmineflower
+  > It's tea. You look in the pot. There isn't a flower in it anywhere.
+  * Where are they?
+    lin: Gone. They have been here for one night. They were very good guests.
+  * Is it perfume?
+    lin: I'll pretend that the kettle was too loud, and I didn't hear that.
+  lin: You pick them in the afternoon, when they're shut. In the evening you lay them in with the dry tea, and turn it over by hand. In the morning you take them out.
+  lin: For a good one, you do it all again, with new flowers. Four nights. Seven.
+  lin: Tea takes on the smell of whatever it lies next to. I've had some that lay next to a cheese. So why do I sit up at night with it?
+  * They open at night. That's when the scent comes out.
+    lin: They open at night, for nobody. We have merely put the tea in the way.
+    ! right
+  * It's cooler then.
+    lin: That's pleasant for me. The flowers have their own reason. They open at night, and that's when they give away their scent.
+  * You can't sleep.
+    lin: I sleep very well. In the daytime, during jasmine. They open at night. The scent only comes out then.
+  ! give jasmine 2
+  ! give green_leaf 1
+  lin: Don't keep it next to the coffee. I won't say that twice. I have in fact never had to say anything twice.
+
+# ---- Knots: Henrik, on the Lighthouse Cliffs ----
+scene learn_knots_1 with henrik at lesson knots 1
+  henrik: You'll want to see a knot. People do. They come up here and say, show me a knot. And I think: which of us is going to be disappointed?
+  > His hands have already done it while he was talking. There is a loop, as big as a bucket. He hangs his whole weight on it. That's quite a lot of weight.
+  @ show bowline
+  * It isn't slipping at all.
+    henrik: No. It has every reason to. I've wondered if it's just being polite.
+  * Can you get it open again?
+    henrik: Push here with your thumb. There. That's what makes it a good one. Anybody can tie a thing that never comes undone.
+  henrik: Now the sad part. A rope with a knot in it isn't as strong as it was. A good third of it's gone, near enough. So. I hang something much too heavy on it. Where does it break?
+  * At the knot.
+    henrik: At the knot. That's where it has to bend the most, and the outside of the bend does all the work. I feel for it. You see it too, then.
+    ! right
+  * In the middle.
+    henrik: The middle's having a quiet day. It goes at the knot. There it's bent sharply, and the few strands on the outside carry everything.
+  * It doesn't. You made it.
+    henrik: That's kind. It's wrong, but I'll think of it tonight. It goes at the knot: there it's bent, and only a few strands do the work.
+  ! give twine 3
+  henrik: So use as few as you can, and make them good. I'd say the same about relatives.
+
+scene learn_knots_2 with henrik at lesson knots 2
+  > There is a post by the ropewalk, polished by a hundred years of rope. Henrik puts one turn round it, and gives you the end.
+  henrik: I'm going to pull now. I'll be honest with you, I was once stopped from pulling at a fair.
+  @ show bollard
+  > He pulls. You hold him, with one hand. He leans back. You could be drinking a cup of tea.
+  * I'm holding you!
+    henrik: You are. I'd thought I would mind more.
+  * Are you really pulling?
+    henrik: Ask the post. There's smoke coming off it.
+  henrik: It's the rubbing. All the way round, the rope rubs on the post, and each bit takes a share. It isn't you that is strong. I'm sorry. It isn't me, either.
+  henrik: One turn, and you're holding ten of you. There's a ship coming in, and that's a thousand of you. What do you do?
+  * Put on another turn or two.
+    henrik: Each turn multiplies by the same again. Ten, a hundred, a thousand. Three turns, and a child holds a ship. It doesn't seem right. But I've seen it.
+    ! right
+  * Get a thicker post.
+    henrik: You'd think so. The thickness makes no difference at all. It's the turns: each one multiplies by the same again. Three, and a child can hold a ship.
+  * Get nine hundred and ninety friends.
+    henrik: If you have them. Or put on two more turns. Each one multiplies by the same again. I don't have to tell you which I've always done.
+  ! give rope 2
+  henrik: Make a hammock. It's nothing but knots and doing nothing. I made one in the spring. I've been meaning to lie in it.
+
+# ---- Sea angling: Rolf, at Fog Point ----
+scene learn_sea_1 with rolf at lesson sea 1
+  rolf: Quiet.
+  > You're quiet. The sea is quiet, too. It goes on for some time.
+  rolf: That was for me. The fish don't care.
+  > He opens his tin. There are forty hooks in it with feathers on, and most of them are red.
+  @ show redlure
+  * Do they like red?
+    rolf: They've never seen it.
+  * They're pretty.
+    rolf: The angler bites first. That's what red's for.
+  rolf: Water eats the red. It takes that first, before the other colours. Down there it's gone.
+  rolf: You've got a red one on, twenty metres down. What does the haddock see?
+  * Something dark. Nearly black.
+    rolf: Aye. A small black thing with a bad conscience. That works, mind.
+    ! right
+  * Something red.
+    rolf: It's red up here. Down there there's no red light left to be red in. So it's black.
+  * You.
+    rolf: Wouldn't surprise me. No: black. The red light doesn't get that far down.
+  ! give haddock 1
+  rolf: You can stand there. By the third post. It's a bad place. The good one's mine, and that's no better.
+
+scene learn_sea_2 with rolf at lesson sea 2
+  > Rolf has a bucket between his feet. He's been looking into it for a while, the way that others look into a fire.
+  rolf: Had her up at four. She's going back in.
+  @ show eelpout
+  * What is it?
+    rolf: Eelpout. Not much to look at. Same as me.
+  * Why is she going back?
+    rolf: She's full.
+  rolf: A cod lays a few million eggs, and swims off. She doesn't. She has them inside. They come out swimming, in the middle of winter. Two hundred, some years.
+  rolf: And she's got green bones. You cook her, and they stay green. People see that on the plate and go home. What do you do?
+  * Eat it. It's only a colour.
+    rolf: It is. Does nobody any harm. That's how I get to eat in peace.
+    ! right
+  * Throw it away. It's gone off.
+    rolf: That's what they all think. It's not poison, and it's not gone off. She's simply green in there. More for me.
+  * Ask the cat.
+    rolf: The cat's got sense. She eats it. It's a harmless green, it's in the bone from the start. Not poison.
+  ! give bait 2
+  rolf: There's bigger ones out past the last post. Wolffish. Halibut. I had a halibut on once. In '89.
+  > He puts her back in with both hands. He waits until he can't see her any more.
+  rolf: You can have the third post *and* the fourth.
+
+# ---- Drums: Ning, in Chinatown ----
+scene learn_drum_1 with ning at lesson drum 1
+  ning: Hold this! Not like a tray, it isn't soup! Like that! Now hit it! …Did you hear that? It said *pfff*!
+  @ show handdrum
+  * Is it broken?
+    ning: It's *sulking*! It's been out in the fog all night!
+  * I'll hit it harder.
+    ning: That's what my nephew does! Now it says pfff, but *louder*!
+  ning: It's a skin! It drinks up the damp, just like you do! And then it gets longer, and it hangs there like a wet sock! And when it's tight, it goes *TOK*!
+  ning: Four hundred people in the street! The lion's got its head on! And the drum says pfff! What do you do?
+  * Warm it up, near the stove.
+    ning: Near! Not *in*! It dries, it pulls itself tight, and up goes the note! Tok! Tok! *TAK!*
+    ! right
+  * Pour water on it.
+    ning: Then it lies down and goes to sleep! It's the *damp* that makes it slack! It wants drying: near the stove, till it's tight again!
+  * Sing instead.
+    ning: I've done that! They asked for their money back, and it was free! No: it's damp, so you dry it, near the stove. Then it's tight, and it sings by itself!
+  ! give sailcloth 1
+  ! give plank 1
+  ning: Build one! With a painted cloth, that's not so moody! And then you come back, and we play! And one, and two, and off you go!
+
+scene learn_drum_2 with ning at lesson drum 2
+  > It's foggy over the valley. From very far away, there's a long, low note. It has come all the way over the hills, from Fog Point.
+  ning: *There!* Do you hear him? That's the best drum in the country, and it's a horn!
+  @ show foghorn
+  * It's very deep.
+    ning: It's as deep as a cow in a cellar! I love him!
+  * It's so far away.
+    ning: Fourteen miles! And I can't hear my own sister from the kitchen!
+  ning: It isn't because he's loud! I've got a whistle, that's loud too, and it's gone at the corner! The air *eats* the high notes! It eats them up on the way!
+  ning: So! The festival! I want them to hear it down in the valley, right at the back! Which one do I send up to the top?
+  * The biggest one, with the lowest note.
+    ning: The big belly! *DOOOM!* It's all that gets there! When a band's a long way off, what do you hear? Only the drum! That's why!
+    ! right
+  * The little one that goes tak.
+    ning: You'll hear that *here*, all right! In your teeth! But the air eats the high notes. Down there, only the big low one's left!
+  * All of them!
+    ning: Yes! *Yes!* I like you! But down there, you'll only hear the big one. The air eats the high notes on the way, and leaves the low ones.
+  ! give paper 2
+  ! give wool 1
+  ning: Take a drum to supper! Put it next to the potatoes! In a quarter of an hour, somebody's playing it who has never dared to! It's *always* like that!
+
+# ---- After an hour's work ----
+scene liisa_worked at call
+  again: daily
+  [if work 3] liisa: You did all eleven, and nobody kicked you. Gustav's *leaning* on you. He doesn't do that.
+  [if not work 3] liisa: You've got some in the pail, and some in your boot. That's how I started. Gustav liked it.
+
+scene ole_worked at call
+  again: daily
+  [if work 3] ole: Did you feel that? She was *flying*! I didn't have to do a thing, I just sat there and was fat!
+  [if not work 3] ole: We went round the buoy *twice*! Nobody's done that before! I'm not complaining, it's a lovely buoy!
+
+scene arvo_worked at call
+  again: daily
+  [if work 3] arvo: All correct. I've signed it, and under that I've left a line for you. You can sign, too. Nobody has, before.
+  [if not work 3] arvo: Some of it was right. That makes you about as good as the newspaper.
+
+scene lin_worked at call
+  again: daily
+  [if work 3] lin: You may come again.
+  > One of the guests turns round and looks at you with respect.
+  [if not work 3] lin: You were guessing. You guess with great courage. Come again when you have had less breakfast.
+
+scene henrik_worked at call
+  again: daily
+  [if work 3] henrik: I can't find anything wrong with it. I've looked twice. It's rather lonely.
+  [if not work 3] henrik: One of them came undone while I was admiring it. That's all right. It's happened to better people. It's happened to me.
+
+scene ning_worked at call
+  again: daily
+  [if work 3] ning: You *listened*! You listened first, and *then* you hit it! Do you know how many can do that? Two! And the other one's a dog!
+  [if not work 3] ning: That wasn't what I played! But it was *good*! What was that? Do it again! …No, now it's gone!

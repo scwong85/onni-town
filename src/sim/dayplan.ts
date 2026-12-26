@@ -205,6 +205,7 @@ export interface DayPlan {
   /** A day of story mode; without a clock, only the courier (or the story) ends it. */
   story?: { clock: boolean; /** The day is somewhere else, under this name. */ place?: string; /** The light has turned to evening. */ late?: boolean; /** A cut scene, and the things it left standing. */ stage?: Stage; /** The faces of the talk going on. */ cast?: Cast;
     /** Things to run and jump over, only today. */ blocks?: StoryBlock[];
+    /** Town life: the stops of the post bus. At each of them you say where to. */ bus?: string[];
     /** It rains all day (to be seen and heard: nobody slips). */ rain?: boolean;
     /** How far the tide is in, 0 to 1 (days with a `tide` block). */ tide?: number;
     /** Town life: a Hook in the water, glints on it, and an animal of nobody's. */

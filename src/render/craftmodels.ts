@@ -5,14 +5,14 @@ import { bent, box, cone, lathe, leafShape, ring, sphere, tube, type Kit, type V
  * Town life: what you make with your hands, and what the makers hold up in a lesson. Each is about a unit across and
  * stands on y = 0 (or hangs, for a wall): the book, the bench and your room all use the same ones.
  */
-type Prop = (add: Kit, g: THREE.Group) => void;
+export type Prop = (add: Kit, g: THREE.Group) => void;
 const WOOD = '#c39a62', DARK = '#8a5f3c', CANVAS = '#efe4cc', WOOL = '#c9506a', IRON = '#59616b', BRASS = '#d9a93a', GLASS = '#a8dcd2', PAPER = '#f7efdc', WAX = '#e9b949', LEAF = '#5f9a52';
 const LIE: V3 = [Math.PI / 2, 0, 0];
-const many = (n: number, f: (i: number, t: number) => void) => { for (let i = 0; i < n; i++) f(i, i / n); };
-const round = (n: number, r: number, f: (x: number, z: number, a: number, i: number) => void) => many(n, (i, t) => { const a = t * Math.PI * 2; f(Math.cos(a) * r, Math.sin(a) * r, a, i); });
+export const many = (n: number, f: (i: number, t: number) => void) => { for (let i = 0; i < n; i++) f(i, i / n); };
+export const round = (n: number, r: number, f: (x: number, z: number, a: number, i: number) => void) => many(n, (i, t) => { const a = t * Math.PI * 2; f(Math.cos(a) * r, Math.sin(a) * r, a, i); });
 
 /** A jar with something in it, a lid and a cloth over the lid. */
-const jar = (add: Kit, inside: string, cloth: string, bits?: (add: Kit) => void) => {
+export const jar = (add: Kit, inside: string, cloth: string, bits?: (add: Kit) => void) => {
   add(tube(0.235, 0.235, 0.42), inside, [0, 0.25, 0]); bits?.(add);
   add(lathe([[0.001, 0], [0.25, 0], [0.27, 0.05], [0.27, 0.5], [0.2, 0.58], [0.2, 0.62]]), '#dff2f0', [0, 0, 0], [0, 0, 0], 1, 0.3);
   add(lathe([[0.001, 0.07], [0.19, 0.06], [0.23, 0.02], [0.32, -0.08], [0.3, -0.08], [0.22, 0.0]]), cloth, [0, 0.64, 0]); add(ring(0.225, 0.014), '#8a5f3c', [0, 0.645, 0], LIE);

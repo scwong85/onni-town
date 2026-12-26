@@ -3,7 +3,7 @@ import type { PlannedFind } from './home';
 import { hashSeed, type StampEffect } from './stamps';
 import type { Answer, Life } from './storyslot';
 import { fitLiving, type LivingPlan } from './living';
-import type { Flower, Score, Wish, WorkKind } from './townwork';
+import type { Flower, Quiz, Score, Wish, WorkKind } from './townwork';
 import type { Vec3 } from './types';
 
 /**
@@ -87,7 +87,7 @@ export interface LifePlan {
   post?: PostPlan;
   /** The night: how many fireflies, and round which places. */
   night?: { flies: number; round: [number, number, number][] };
-  work?: { jobs: WorkPlan[]; flowers: Flower[]; wishes: Wish[] };
+  work?: { jobs: WorkPlan[]; flowers: Flower[]; wishes: Wish[]; /** What Lin, Arvo and Henrik ask you, by the kind of work. */ quiz?: Record<string, Quiz[]> };
   /** What there is to do here, in the order it is suggested. Each is ticked off once it has been done. */
   tries?: Try[];
   /** Days without end: skills, coins, hearts and a collection (sim/living.ts). */
@@ -192,7 +192,7 @@ export function fitLife(p: LifePlan, l: Life, mail: readonly string[]): Life {
   return {
     bag: Object.fromEntries(Object.entries(l.bag).filter(([id]) => known(id))), had: l.had.filter(known),
     built: l.built.filter((id) => p.builds.some((b) => b.id === id)), laid: l.laid.filter((id) => p.builds.some((b) => b.id === id)),
-    posted: l.posted.filter((id) => mail.includes(id)), late: l.late.filter((id) => mail.includes(id) || (p.living && /^d\d+_\d$/.test(id))),
+    posted: l.posted.filter((id) => mail.includes(id)), late: l.late.filter((id) => mail.includes(id) || (p.living && /^[df]\d+_\d$/.test(id))),
     room: Object.fromEntries(Object.entries(l.room).filter(([slot, id]) => known(id) && p.slots.some((s) => s.id === slot && s.kind === thingOf(p, id)?.place))),
     opened: l.opened.filter((id) => p.living || p.opens?.some((o) => o.id === id)), garden: l.garden.slice(0, p.living ? 12 : p.garden?.pots ?? 0).map((q) => (q && plantOf(p, q.plant) ? q : null)),
     ...(l.post && writable(p, l.post) ? { post: l.post } : {}), answers: l.answers.filter((a) => writable(p, { ...a, to: a.from })), nights: l.nights, worked: l.worked,

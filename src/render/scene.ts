@@ -1056,7 +1056,7 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
         const lift = st.to === 'fell' || st.to === 'fell_high' || st.id === 'fell' || st.id === 'fell_high';
         const icon = lift ? '🚡' : ferry ? '⛴️' : '🚌';
         const kind = lift ? 'Lift' : ferry ? 'Ferry' : 'Post bus';
-        labels.ask(`stop-${st.id}-${st.to}`, { x: st.x, y: st.y + 3, z: st.z }, `${icon} ${kind} to ${STOP_NAMES[st.to] ?? st.to}`, d < 10 ? 'Interact to ride (free, skips 10 s)' : '', 'wait', 0, { d, rank: LABEL_RANK.sign, icon, near: 12 });
+        labels.ask(`stop-${st.id}-${st.to}`, { x: st.x, y: st.y + 3, z: st.z }, st.to === 'any' ? '🚌 The post bus' : `${icon} ${kind} to ${STOP_NAMES[st.to] ?? st.to}`, d < 10 ? (st.to === 'any' ? 'Interact for the timetable' : 'Interact to ride (free, skips 10 s)') : '', 'wait', 0, { d, rank: LABEL_RANK.sign, icon, near: 12 });
       }
       // Closed districts: the sign on each path in says how to open it.
       if (state.plan) {
