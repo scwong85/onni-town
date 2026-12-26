@@ -1,0 +1,124 @@
+# ---- Eino: fish. He says little; the fish says the rest. ----
+scene learn_fish_1 with eino at lesson fish 1
+  eino: Post. You've a hook there.
+  > He nods at the Hook on your belt, and then at the canal, as if the two of them ought to meet.
+  @ show herring
+  eino: Herring. Most of the town ate that. Still does.
+  > It's as long as your hand, and silver, with a dark blue back. From above it's the colour of the water, he shows you. From below, it's the colour of the sky.
+  > Out in the Atlantic they grow twice as long. The ones here live in water that is hardly salt, and stay small.
+  eino: Never alone. One school can fill a bay. Millions.
+  * How do they not bump into each other?
+    > He draws a finger along its side. There's a line there. A fish feels the water move, with its skin, and turns when the next one turns.
+  * Are they stupid?
+    eino: Older than us.
+  eino: Edge. Face the water. Throw. Then what?
+  * Pull it straight in again.
+    eino: No. Wait. It pulls first. Then you.
+  * Stand still, and wait until it pulls.
+    eino: Yes.
+    ! right
+  * Shout for you.
+    eino: Hm. No. Wait. It pulls, then you.
+  eino: When it runs, let it run. When it rests, reel. Never both.
+
+scene learn_fish_2 with eino at lesson fish 2
+  eino: Two of these. Look.
+  @ show sprat
+  > Two small silver fish on a plank. They might be sisters.
+  eino: One's herring. One's sprat. Close your eyes. Finger. Tail to head, along the belly.
+  > The first one is smooth. The second one is a saw. There's a row of little sharp scales all the way along, like a keel.
+  eino: That's sprat. Eyes lie. Fingers don't.
+  @ show smelt
+  > Then he holds a third one under your nose, thin and nearly see-through. It smells of cucumber. It really does. It's a fish, and it smells like a sandwich.
+  eino: Smelt. Evenings. You'll smell them before you see them.
+  eino: So. Dark. No lamp. Silver fish in your hand. Which?
+  * Rough along the belly: sprat.
+    eino: Good hands.
+    ! right
+  * Rough along the belly: herring.
+    eino: Other way. Sprat's the saw.
+  * I'd light a lamp.
+    eino: Wind blew it out. Rough is sprat.
+  eino: Harbour mouth's better now. More there than you think.
+
+scene learn_fish_3 with eino at lesson fish 3
+  eino: Reeds. Go look at them. Nothing there, eh?
+  @ show pike
+  eino: There's always one there.
+  > It's long and green, with pale spots, like sun through water plants. The fins sit right at the back, all in one place, like the feathers on an arrow.
+  > It doesn't hunt. It hangs there. For an hour, if it has to. And then it's somewhere else, and there is one roach less.
+  eino: Fins at the back. One kick. That's all it has. No good for far.
+  @ show mackerel
+  eino: And this one's the other way round.
+  > This one is blue-green, with black stripes, and shaped like something you would throw.
+  > It has no air inside to float on, as other fish do. When it stops, it sinks. So it doesn't stop.
+  eino: One waits. One can't.
+  eino: Stripes and no brakes. Where d'you throw?
+  * In among the reeds.
+    eino: That's the pike's. Mackerel wants open water. Harbour mouth.
+  * Out at the harbour mouth, where it's open.
+    eino: There.
+    ! right
+  * Under the bridge.
+    eino: Too narrow. It can't turn. Harbour mouth.
+  eino: Pike's got seven hundred teeth. Mind your fingers. All of them.
+
+scene learn_fish_4 with eino at lesson fish 4
+  > It's the first time that he has put out two crates to sit on.
+  @ show eel
+  eino: Sit. This one's long.
+  > An eel, he says, and then he doesn't say anything for so long that you think that was it.
+  eino: Lives here twenty years. In a ditch. Yellow belly. Then one autumn it turns silver, and its eyes get big. And it stops eating. And it goes.
+  > It swims to the Sargasso Sea. That's five, six thousand kilometres, down in the dark, on nothing but what it has on its ribs. It spawns there, and it dies there.
+  > We think. Nobody has ever seen it. Nobody has found one single egg, or one grown eel in that sea. Only the very smallest young ones, like leaves of glass.
+  eino: Hundred years they've looked.
+  > And there are few of them left now. Of the little ones that used to come up our rivers, hardly one in ten still does.
+  eino: So. One's on your hook, some night. What d'you do?
+  * Sell it. It must be worth a lot.
+    eino: It is. That's what's wrong. No. It goes back in.
+  * Let it go. It has somewhere to be.
+    eino: Yes. It has.
+    ! right
+  * Keep it in a bucket and ask it.
+    eino: Hm. I'd like that. But no. Back in.
+  eino: Cod's out there too, now. Feel for the beard. It has one on its chin. Tastes the bottom with it.
+
+scene learn_fish_5 with eino at lesson fish 5
+  > He's mending a net. He gives you the other end of it, which seems to be a compliment.
+  @ show salmon
+  eino: Salmon. Three years at sea. Then home. Same river. Same bend. How?
+  * It follows the others.
+    eino: The others don't know either.
+  * It remembers the way?
+    eino: Hm. Close.
+  > It smells it. When it was as long as your finger it learned the smell of its own river: the stones, the leaves, the mud.
+  > Out at sea it may be the pull of the earth that points the way. But at the last it goes by its nose.
+  eino: My grandfather's boat smelled of tar. I'd find it.
+  > It's the longest thing you have ever heard him say about himself. He looks at the net.
+  eino: Two sorts of fisher. One goes out deep, for the one. One sets a net and goes to bed. Which are you?
+  * [big fish=deep] Out deep, for the one.
+    ! way fish deep
+    eino: Thought so. Bring bread. Bigger fish will come to you now.
+  * [big fish=net] The net. And bed.
+    ! way fish net
+    eino: Sensible. Here, this one's yours. Under the bridge. Look in it mornings.
+
+scene learn_fish_6 with eino at lesson fish 6
+  eino: Come. Quiet. By the stones.
+  @ show lumpfish
+  > It's round and knobbly, like a purse that somebody has sat on. It's orange underneath. It clings to a stone, with its belly.
+  eino: Lumpfish. That's him. The father.
+  > Its belly fins have grown together into a sucker. He holds on to the rock with it, through every spring storm. Behind him is a lump of eggs as big as two fists.
+  > She laid them, and swam off. He stays. Six weeks, seven, eight. He doesn't eat. He fans them with his fins, day and night, so that they get fresh water.
+  eino: Crabs come. Gulls. He doesn't move.
+  eino: What's he fanning for?
+  * To keep the crabs away.
+    eino: He bites those. No. Eggs need air. He moves the water.
+  * To cool them down.
+    eino: Cold enough. No. Air. There's air in fresh water. He brings it.
+  * There's air in fresh water, and the eggs need it.
+    eino: Yes.
+    ! right
+  > You both look at him for a while. He looks back, with one eye. He's got work to do.
+  eino: When they hatch, he lets go. That's all. That's all I know about fish.
+  > He wipes his hand first. Then he puts it on your shoulder, for about as long as it takes to say it.

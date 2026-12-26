@@ -174,8 +174,8 @@ export const FAR_DUE_SECONDS = 120;
 
 /** Everything about a day that the seed decides. Plain data: the host sends it to guests as is. */
 /** What changes in a town somebody lives in; those in `SOFT` are only to be looked at. */
-export type Scenery = 'wetslot' | 'backwall' | 'backdoor' | 'openback' | 'nook' | 'seat' | 'awning' | 'greenlamp' | 'rosepot' | 'rosebell' | 'kite' | 'cuptable' | 'bunting';
-const SOFT = new Set<string>(['tide', 'openback', 'nook', 'greenlamp', 'kite', 'bunting']);
+export type Scenery = 'wetslot' | 'backwall' | 'backdoor' | 'openback' | 'nook' | 'seat' | 'awning' | 'greenlamp' | 'rosepot' | 'rosebell' | 'kite' | 'cuptable' | 'bunting' | 'nestbox' | 'lanterns' | 'glasshouse' | 'bandstand' | 'feast' | 'band';
+const SOFT = new Set<string>(['tide', 'openback', 'nook', 'greenlamp', 'kite', 'bunting', 'nestbox', 'lanterns']);
 /** Something put in the way for a day of a story: `pos` is the middle of its top. */
 export interface StoryBlock { /** `tide` is water that comes in while a countdown runs: nothing to stand on. */ kind: 'crate' | 'raft' | 'skiff' | 'pole' | 'plank' | 'stone' | 'tide' | 'slot' | Scenery; pos: [number, number, number]; size: [number, number, number] }
 
@@ -205,7 +205,8 @@ export interface DayPlan {
   /** A day of story mode; without a clock, only the courier (or the story) ends it. */
   story?: { clock: boolean; /** The day is somewhere else, under this name. */ place?: string; /** The light has turned to evening. */ late?: boolean; /** A cut scene, and the things it left standing. */ stage?: Stage; /** The faces of the talk going on. */ cast?: Cast;
     /** Things to run and jump over, only today. */ blocks?: StoryBlock[];
-    /** It rains all day (to be seen and heard: nobody slips). */ rain?: boolean;
+    /** Town life: the stops of the post bus. At each of them you say where to. */ bus?: string[];
+    /** It rains all day (to be seen and heard: nobody slips). */ rain?: boolean; /** Town life: over the harbour at dusk. */ fest?: 'fireworks';
     /** How far the tide is in, 0 to 1 (days with a `tide` block). */ tide?: number;
     /** Town life: a Hook in the water, glints on it, and an animal of nobody's. */
     line?: { x: number; y: number; z: number; bite: boolean }; glints?: [number, number][]; /** ...bottles, the pots by your door, and the night with its fireflies. */ bottles?: [number, number][]; garden?: { at: [number, number, number]; pots: ({ plant: string; k: 0 | 1 | 2; wet: boolean } | null)[] }; night?: boolean; flies?: { id: number; x: number; y: number; z: number; lit: boolean }[]; stray?: Stray & { kind: string }; door?: [number, number, number]; };

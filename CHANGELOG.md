@@ -1,5 +1,62 @@
 # Changelog
 
+## 2026-12-26 — Free play is hidden
+
+- **Town life takes free play's place.** The title no longer shows *Free play*, *Start free play over*, *Home*, *Field book* and *Challenges*: all of them belong to free play. *Town life* stands next to *Story* now.
+- **Nothing is removed**, and saves keep it all. `?mode=endless` plays it, a co-op link still opens it, and `?free=1` puts the buttons back.
+- For developers: `freeDoors` in `src/main.ts`.
+- **Fixed in Town life:** with Halla sorting mail beside your pots, the prompt said *Talk to Halla* while the key opened the pots; at the pots and at your own door the key could also take the place of handing over a parcel. Now the prompt and the key agree: a parcel comes first, then the door or the pots, then a chat.
+
+## 2026-12-26 — Town life: something to spend your coins on
+
+- **Work on your home** (at home: *Room → Work on it*). Six jobs from 900 to 16,000 coins: fresh paint in a colour you can change whenever you like, shelves to the ceiling, a proper range, through to the attic (the room gets half as big again), a copper bath, a tiled stove. Done overnight, one at a time, and there to be seen in the room. Each also does something for you.
+- **The catalogue** (*Room → The catalogue*). Eighteen pieces of furniture, each with a model of its own, from a hat rack to a piano. Six a week, another page every Monday. They come with the morning boat, and have a page in the book.
+- **How cosy your room is** now has names, and each of the four does something for you.
+- **A treat for the whole town**, at the counter in Noora's café: a long table on the square, the band for a day, or fireworks over the harbour. It is on the next day, you see and hear it, and everybody is fonder of you. Once a week each.
+- When you can afford the next job on your home, the list on the left says so.
+- Changed: only the first 40 points of cosiness count at supper; before, there was no limit.
+- For developers: `works`, `paints`, `catalogue`, `treats` and `ranks` in `story/life/living.json`, `work` on a slot in `life.json`; `ui/house.ts`, `render/homemodels.ts`, fireworks in `render/townlife.ts`. **Save v35.** No protocol change. Plan: `docs/plans/L6-what-a-coin-is-for.md`.
+
+## 2026-12-26 — Town life: beyond the canal, seven more teachers, and rooms you walk about in
+
+- **The other districts are open**, from the first morning: the Hill and the Cliffs on foot, the Island on foot or by bus, Fog Point and Chinatown by bus. Press Interact at a stop for the timetable: where it goes, who lives there, and who has something to show you. A ride is free. The five café guests are at home on their other days, and teach there too.
+- **Seven new skills, two lessons each**, with their teachers where they live: goats and cheese (Liisa), boats (Ole), the sky (Arvo), tea the long way (Lin), knots (Henrik), sea angling (Rolf) and drums (Ning). They come one after another from the sixth day on.
+- **What they open:** about twenty things to make, five sea fish at Fog Point's pier, the weather of the days ahead in the notebook, a boat of your own, goat's milk on the step in the morning.
+- **Six more jobs:** milking, rowing and drumming in time, reading the signs, tasting tea, and which knot for what.
+- **A parcel for further away** each morning from post level 2. It pays more than twice what one in town pays.
+- **You walk about in the six houses**: keys, left stick, or tap where you want to go. Go up to a person, the counter, the shelves, the town's list or the board, and only that opens. The door lets you out.
+- For developers: `sim/roomwalk.ts` (what stands where, sliding along it, the way round it), `render/farmodels.ts`, `bus` and `waters` in `story/life/living.json`, the game in time in `sim/townwork.ts`. No change to the save or the protocol. Plan: `docs/plans/L5-beyond-the-canal.md`.
+
+## 2026-12-26 — Town life: things to make, doors to go in at, and a town to build up
+
+- **The bench has six drawers and 68 things in them**, each with a model of its own: materials, tools and wear (made once, and of use every day: a landing net, an apron, a crab pot, a waxed coat), goods for one day (foot salve, bait balls, candles, a packed lunch), things for the room (a cosier room makes suppers count for more), things to give or sell, and a larder (smoked herring, jam, cordial).
+- **Seven new skills.** Lumi teaches making and Kaisu knitting. Five people come over from the other districts, one each weekday, and sit in Noora's café: Veikko (carving), Greta (smoking and keeping), Kerttu (herbs), Wei (paper) and Meri (painting). Two lessons each, about real things.
+- **Six houses you can go into**: the café, the bakery, the post office, the clock tower, the school library and Elsa's honey kitchen. Stand on the step and press Interact. Something for the day at the counter, whoever is in, what the next table is saying, one page a day in the library.
+- **Three more jobs**: letters with wet addresses, a café full of guests, and a clock with a wheel missing.
+- **Ten projects for the town**, on the list in the post office. Bring what they take in bits; what is complete stands the next morning and is of use every day: Eino's jetty, flags, awnings, nest boxes, lanterns, a glasshouse, a bandstand.
+- **A parcel for yourself**: order one from Halla, and see in the morning what is in it.
+- **The night boat** pays the full price for the first three of a kind, and half for the rest: a mixed crate pays best.
+- Fixed: what you drink, use or put on works at once, not from the next morning. The film bars of a lesson no longer lie over the answers. On a doorstep the prompt says what the button does.
+- For developers: `places`, `chat`, `reads`, `gear`, `use`, `perks`, `daily`, `cost` in `story/life/*.json`; `sim/living.ts` (`helps`, `bonus`, `craft`, `chipIn`, `order`), `render/interior.ts`, `render/craftmodels.ts`, `ui/indoors.ts`. **Save v34** (what was given to projects). No protocol change. Plan: `docs/plans/L4-doors-and-hands.md`.
+
+## 2026-12-26 — Town life without an end: the first two weeks of spring
+
+*Town life* on the title is now a life that goes on, day after day. The written week stays at `?story=town`, and has a button of its own on the title if you had begun it; what you made and found there comes along when you move in.
+
+- **Teachers.** The post with Halla, fishing with Eino, gardening with Saga, baking with Aino, coffee and tea with Noora: six levels each, and at level 5 a way of your own. Three moves from three more people. A level takes practice, and hearts with whoever teaches it.
+- **Each level is a lesson of its own**, 33 in all, about real things: how to tell a herring from a sprat, what happens in a coffee bean, why green tea wants cooler water. What is talked about turns in a picture beside the talk. There is one question to think about; a good answer is a little practice extra.
+- **Only one mark is left over people: 🎓, when they can show you more.** Nobody wants to look in your bag any more. Everything else people say is just who they are. The marks for the bag are gone from the written week too.
+- **Fifteen kinds of fish**, each modelled and painted, each with its place, its hour and its size. A fish has to be brought in: hold while it rests, let go while it runs.
+- **Your own oven and stove**: seven bakes and seven cups, with the real heat and the real minutes.
+- **The book**: 88 things to find, catch, grow, make and learn, with a shadow and a hint for what is missing. A full page pays.
+- **Hearts** you can see, **coins**, a crate that goes with the night boat, eight tools, presents, birthdays, people who ask for something, and twelve kinds of days with something on. The evening adds it all up and says what tomorrow brings.
+- The mail is still the daily job, and Halla's lessons bring points for the way you carry it.
+- For developers: `living.json`, `at lesson`, `@ show`, `! right`, `! way`; rules in `sim/living.ts`, fish and kettle in `sim/townwork.ts`, models in `render/lifemodels.ts`, screens in `ui/living.ts`, and bots that live weeks at a time in `sim/livingcheck.ts`. **Save v33.** No protocol change.
+
+## 2026-12-26 — Plan: town life without an end
+
+- `docs/plans/L3-town-life.md`: a daily job and a life around it, eight skills with teachers (and seven for later), hearts that open deeper levels, coins and upgrades, seasons, and the order to build it in. A plan only; nothing in the game changes.
+
 ## 2026-12-25 — Town life: five more things to do
 
 The play test said "I only look forward because I want to know what else I can do". Now each day from Tuesday to Saturday brings a new kind of thing to do, and it stays. The morning card says what is new and how it works. A week that is already under way gets everything that has opened so far.

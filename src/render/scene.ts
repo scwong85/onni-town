@@ -7,6 +7,7 @@ import { createMoveStage } from './movestage';
 import type { MovePress } from './movetrack';
 import { createPetStage } from './petstage';
 import { createHomeRoom, type RoomSlot } from './homeroom';
+import { createInterior } from './interior';
 import { bondHas } from '../sim/home';
 import { renderPortraits } from './portraits';
 import { getCosmetic, getNpcDef, getParcelDef, isAvailable, type Look } from '../sim/content';
@@ -486,6 +487,8 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
   const forcedTod = (import.meta.env.DEV || import.meta.env.VITE_E2E) && todParam > 0 ? Math.min(1, todParam) : null;
   return {
     follow,
+    /** Town life: how many rockets have burst. */
+    get fireworks() { return townLife.bursts; },
     /** A world point on screen, in CSS pixels (the delivery list's edge arrows). */
     project(x: number, y: number, z: number) {
       const v = projV.set(x, y, z).project(follow.camera);
@@ -543,12 +546,16 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
       });
     },
     /** M27: the Home screen's room on the canvas given, with the courier's pets in their usual coats and collar. */
-    homeRoom(canvas: HTMLCanvasElement, slots: readonly RoomSlot[], pets: readonly { kind: PetKind; courier: string; slot: number }[], lived?: { you: Look; courier: string }) {
+    homeRoom(canvas: HTMLCanvasElement, slots: readonly RoomSlot[], pets: readonly { kind: PetKind; courier: string; slot: number }[], lived?: { you: Look; courier: string; works?: readonly string[] }) {
       return createHomeRoom(canvas, kit, slots, pets.map((p) => {
         const variants = getPetDef(p.kind).variants ?? [];
         const coat = variants.length ? variants[hashStr(`${p.courier}|0|${p.slot}|${p.kind}`) % variants.length]!.colors : {};
         return { kind: p.kind, coat, collar: courierDefs.find((d) => d.id === p.courier)?.color };
-      }), lived ? (id) => new Character(kit, opts.assets, id === 'you' ? lookOutfit(0, lived.you, lived.courier) : npcOutfit(id)) : undefined);
+      }), lived ? (id) => new Character(kit, opts.assets, id === 'you' ? lookOutfit(0, lived.you, lived.courier) : npcOutfit(id)) : undefined, lived?.works);
+    },
+    /** Town life: inside one of the houses (`you` as you look now). */
+    interior(canvas: HTMLCanvasElement, art: string, keeper: string, lived: { you: Look; courier: string }) {
+      return createInterior(canvas, kit, art, keeper, (id) => new Character(kit, opts.assets, id === 'you' ? lookOutfit(0, lived.you, lived.courier) : npcOutfit(id)));
     },
     /** M21: every parcel as a strip of eight turning views (data URLs by parcel id) for the Album, rendered on first use. */
     parcelShots(): Record<string, string> {
@@ -798,6 +805,7 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
       finds.update(state.plan?.finds, state.found, time);
       hooks.update(state.players, positions, me, time, follow.camera);
       townLife.update(state.plan, positions[me] ?? state.players[me]?.pos, follow.camera, Math.max(0, Math.min(1, (dayFraction(state.tick, state.day.dayLength) - 0.62) / 0.15)), dt, time);
+      follow.skyward = townLife.skyward;
       // M23c Road Works: a striped speed strip where a Ram broke something.
       {
         const live = new Set<string>();
@@ -983,7 +991,7 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
         const mark = questMarks.get(def.id);
         // M29 step 5: words near (and only the few that matter most), a small icon far (render/labelpick.ts).
         if (carrying.has(def.id)) labels.ask(def.id, top, `${stopOf.has(def.id) ? `${stopOf.get(def.id)} · ` : '✉ '}${def.name}`, doing ? `deliver here · ${doing}` : 'deliver here', 'to', tagBob, { d, rank: LABEL_RANK.to, icon: stopOf.has(def.id) ? `✉ ${stopOf.get(def.id)}` : '✉', near: 30 });
-        else if (mark && d < (mark === '?' ? 70 : 40)) labels.ask(def.id, top, `${mark} ${def.name}`, state.plan?.story?.door ? (mark === '?' ? 'curious about your bag' : 'has something to say') : mark === '?' ? 'bring it back here' : mark === '…' ? 'just a chat' : questStory.has(def.id) ? 'has something to ask you' : state.plan?.story ? 'wants a word' : 'has a favour to ask', 'quest', tagBob, { d, rank: LABEL_RANK.quest, icon: mark });
+        else if (mark && d < (mark === '?' || mark === '🎓' ? 70 : 40)) labels.ask(def.id, top, `${mark} ${def.name}`, state.plan?.story?.door ? (mark === '🎓' ? 'can show you more' : 'has something to say') : mark === '?' ? 'bring it back here' : mark === '…' ? 'just a chat' : questStory.has(def.id) ? 'has something to ask you' : state.plan?.story ? 'wants a word' : 'has a favour to ask', 'quest', tagBob, { d, rank: LABEL_RANK.quest, icon: mark });
         else if (chatLine.has(def.id) && d < 22) labels.ask(def.id, top, chatLine.get(def.id)!, def.name, 'speech', 0, { d, rank: LABEL_RANK.speech, icon: '💬', near: 12 });
         else if (listening.has(def.id) && d < 22) continue; // their friend has the floor (tags would overlap)
         else if (k > 0 && d < 45) {
@@ -1051,7 +1059,7 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
         const lift = st.to === 'fell' || st.to === 'fell_high' || st.id === 'fell' || st.id === 'fell_high';
         const icon = lift ? '🚡' : ferry ? '⛴️' : '🚌';
         const kind = lift ? 'Lift' : ferry ? 'Ferry' : 'Post bus';
-        labels.ask(`stop-${st.id}-${st.to}`, { x: st.x, y: st.y + 3, z: st.z }, `${icon} ${kind} to ${STOP_NAMES[st.to] ?? st.to}`, d < 10 ? 'Interact to ride (free, skips 10 s)' : '', 'wait', 0, { d, rank: LABEL_RANK.sign, icon, near: 12 });
+        labels.ask(`stop-${st.id}-${st.to}`, { x: st.x, y: st.y + 3, z: st.z }, st.to === 'any' ? '🚌 The post bus' : `${icon} ${kind} to ${STOP_NAMES[st.to] ?? st.to}`, d < 10 ? (st.to === 'any' ? 'Interact for the timetable' : 'Interact to ride (free, skips 10 s)') : '', 'wait', 0, { d, rank: LABEL_RANK.sign, icon, near: 12 });
       }
       // Closed districts: the sign on each path in says how to open it.
       if (state.plan) {

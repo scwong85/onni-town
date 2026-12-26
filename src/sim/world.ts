@@ -899,7 +899,7 @@ export function update(world: World, inputs: readonly (InputFrame | undefined)[]
       ...courierOpts(s, p),
     });
     const hadScene = p.scene !== null;
-    if (playing && world.story?.step(world, p, { next: interact, drop, picked, callIt, hook: hookTap })) { /* a story scene has the courier */ }
+    if (playing && world.story?.step(world, p, { act: act?.kind, next: interact, drop, picked, callIt, hook: hookTap })) { /* a story scene has the courier */ }
     else if (p.scene?.talk) {
       if (drop) p.scene = null;
       else if (interact && !choosing) {
@@ -968,12 +968,7 @@ export function update(world: World, inputs: readonly (InputFrame | undefined)[]
       else if (act.kind === 'talk') startTalk(world, p, act.npcId, now);
       else if (act.kind === 'shop') s.events.push({ tick: s.tick, type: 'shop', playerId: p.id, shopId: act.shopId });
       else if (act.kind === 'travel') {
-        // Travel is instant: you arrive at once and the day moves on BUS_SECONDS (no waiting out the ride).
-        p.rideTo = act.to;
-        p.vel = { x: 0, y: 0, z: 0 };
-        s.events.push({ tick: s.tick, type: 'bus', playerId: p.id, to: act.to });
-        arrive(world, p);
-        world.skip = Math.max(world.skip, BUS_SECONDS * TICK_RATE);
+        if (act.to !== 'any') ride(world, p, act.to);
       }
     } else if (interact && !act && s.task) placeHelper(world, p);
     else if (drop && held && act?.kind === 'deliver' && act.parcel === held && p.perks.airDrop && !p.grounded) {
@@ -2355,6 +2350,7 @@ export const stopFront = (stop: readonly number[], out: number): Vec3 => {
 /** Post bus stops running today (M15): both ends of the line once Fog Point is open. */
 export const openStops = (plan: DayPlan | null | undefined, level: Level = baseLevel): { id: string; to: string; x: number; y: number; z: number }[] => {
   if ((!plan?.drafts && !plan?.story) || plan.story?.place) return []; // a story day somewhere else has no way out
+  if (plan.story?.bus) return plan.story.bus.flatMap((id) => { const s = level.busStops?.[id]; return s ? [{ id, to: 'any', ...stopFront(s, 2.0) }] : []; });
   const open = plan.open ?? [];
   const out: { id: string; to: string; x: number; y: number; z: number }[] = [];
   // R2: a line (town and Fog Point by bus, the Island and the Skerries by ferry) runs once the region at one end is open.
@@ -2365,6 +2361,15 @@ export const openStops = (plan: DayPlan | null | undefined, level: Level = baseL
   }
   return out;
 };
+
+/** Travel is instant: you arrive at once and the day moves on BUS_SECONDS (no waiting out the ride). */
+export function ride(world: World, p: PlayerState, to: string): void {
+  p.rideTo = to;
+  p.vel = { x: 0, y: 0, z: 0 };
+  world.state.events.push({ tick: world.state.tick, type: 'bus', playerId: p.id, to });
+  arrive(world, p);
+  world.skip = Math.max(world.skip, BUS_SECONDS * TICK_RATE);
+}
 
 /** Off the bus at the other stop, with whatever they carry; their pets hop off too. */
 function arrive(world: World, p: PlayerState): void {

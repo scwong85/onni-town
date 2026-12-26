@@ -1,0 +1,121 @@
+# Town life without an end (docs/plans/L3-town-life.md). One written day is the frame of every day: its weather, mail,
+# events and requests are made from the seed (src/sim/lifeday in living.ts). No plot: lessons, suppers and small talk.
+story: Town life
+courier: self
+town: cafe, coast_road, pass_road
+
+cast halla = halla_post
+cast saga = saga_florist
+cast elsa = elsa_bees
+cast noora = noora_barista
+cast lumi = lumi_tinker
+cast aino = aino_baker
+cast bram = old_bram
+cast eino = eino_fisher
+cast ilmari = ilmari_clock
+cast vesa = vesa_teacher
+cast marit = marit_books
+cast albin = albin_birds
+cast juho = juho_net
+cast rasmus = rasmus_clerk
+cast pip = mrs_pip
+cast kaisu = kaisu_knit
+cast hilda = hilda_sorter
+# From other districts: at home there, and one of them each weekday at Noora's café instead.
+cast veikko = veikko_carver
+cast greta = greta_smoke
+cast kerttu = kerttu_herbs
+cast wei = aslak_saw
+cast meri = meri_painter
+# ...and those who never come over: you go to them.
+cast liisa = liisa_hill
+cast ole = ole_boats
+cast arvo = arvo_weather
+cast lin = lin_teahouse
+cast henrik = henrik_ropes
+cast rolf = rolf_angler
+cast ning = ning_drum
+
+stand lamp_bench -3.2 0 29 90: the bench under the lamp
+stand crate -7.4 0 36.4 180: Marit's crate
+
+# What the town has paid for, bit by bit (Halla's list).
+scenery seat: 0 0.5 37 2.6 0.5 0.7 if built bench_square
+scenery seat: -23.4 0.5 0.4 0.7 0.5 2.4 if built bench_hives
+scenery awning: -8.4 2.7 37.8 4.6 0.14 3.2 if built awning_crate
+scenery awning: 14.4 2.7 -49.4 4.6 0.14 2.8 if built awning_cafe
+scenery bunting: 0 4.6 27 20 0.9 0.1 if built line_square
+scenery nestbox: -24 2.6 -19 0.4 0.5 0.4 if built nest_boxes
+scenery nestbox: 20 2.6 -19 0.4 0.5 0.4 if built nest_boxes
+scenery nestbox: -10 2.6 -37 0.4 0.5 0.4 if built nest_boxes
+scenery lanterns: -8 3.6 -19.4 14 0.8 0.1 if built lantern_line
+scenery lanterns: 0 3.6 -37 18 0.8 0.1 if built lantern_line
+scenery glasshouse: 17.5 2.3 -11.6 3 2.3 2.2 if built glasshouse
+scenery bandstand: -17 0.4 0 5.2 0.4 5.2 if built bandstand
+
+# Half steps up to Arvo's weather station, for somebody with a bag (and no wings).
+scenery crate: -69.4 1.25 -52 1.2 1.25 3
+scenery crate: -72.4 3.75 -52 1.2 1.25 3
+scenery crate: -75.4 6.25 -52 1.2 1.25 3
+
+flag cat
+
+day spring town: Spring
+  goal: Take the post round, and then do as you like.
+  evening: Go to bed
+  route halla: 0 home sorting the mail, 0.45 fountain_lunch_b having lunch, 0.55 home sorting the mail
+  route saga: 0 home talking to the seedlings, 0.55 flowerbeds counting Geralds, 0.7 home talking to the seedlings
+  route elsa: 0 home tending her hives, 0.4 fountain_chat_a sitting down for a moment, 0.52 home tending her hives
+  route noora: 0 home making coffee, 0.3 cafe_terrace wiping tables, 0.45 home making coffee
+  route lumi: 0 clock_square_e drawing a cog, 0.4 home tinkering
+  route aino: 0 home baking, 0.45 fountain_lunch_a having lunch, 0.55 home baking
+  route bram: 0 home splicing a rope, 0.14 canal_steps fishing, 0.62 home splicing a rope
+  route marit: 0 crate selling books, 0.6 bench_w reading, 0.7 crate packing up her books
+  route albin: 0 lamp_bench listening
+  night lumi: clock_square_e counting the lamps
+  night albin: flowerbeds listening for owls
+
+ending on: The post goes on
+  > And in the morning there is mail.
+
+# ---- The very first morning ----
+scene first_morning at dawn
+  if: not seen first_morning
+  halla: You are the new one. You are four minutes early. I have written it down.
+  halla: The work is this. In the morning there is mail on my counter. You take it round. It takes an hour, if you do not stop to talk.
+  halla: Everybody stops to talk.
+  * And when I've finished?
+    halla: Then the day is yours. I am told that people fish. Some of them grow things.
+  * What do people do here?
+    halla: They know things. Eino knows fish. Saga knows soil. Aino knows bread. If they like you, they will tell you.
+  halla: When somebody has something to teach you, there is a 🎓 over them. I have one now. Come over to the counter and talk to me.
+  halla: Nobody will hurry you. When it is dark, you go to bed. That is the whole of the rule book. I wrote it myself.
+
+# ---- The stray by the café ----
+scene cat_near at call
+  again: daily
+  [if fact cat] > The cat has seen you before. It finishes what it was thinking, and gets up as if it had been going your way in any case.
+  [if not fact cat] > You stand still. The cat looks at your boots, at your knees, and at the place in the air where you might have a fish.
+  [if not fact cat] > It gets up, stretches one leg at a time, and walks into your shin on purpose.
+  ! fact cat
+  * Stroke it.
+    > It lets you do that three times. The fourth would have been too many, and it tells you so.
+  * Say good morning and leave it at that.
+    > It thinks well of this. When you walk on, there are more feet than yours.
+  ! animal cat
+
+# ---- After an hour's work ----
+scene aino_worked at call
+  again: daily
+  [if work 3] aino: Look at those! They're all the same size. I've been at it for forty years and mine have a family resemblance at best.
+  [if not work 3] aino: They're rolls, love. Nobody ever sent back a roll for being the wrong shape. Here, that's yours. You earned it.
+
+scene saga_worked at call
+  again: daily
+  [if work 3] saga: They *cried*. Did you see? In a good way! You've said it better than they would have. Here.
+  [if not work 3] saga: Well, it's a bunch of flowers. It says "I went to a shop for you", and that's something. Here!
+
+scene elsa_worked at call
+  again: daily
+  [if work 3] elsa: Not one sting. They took you for weather, petal. That is the best thing to be taken for.
+  [if not work 3] elsa: They were a little cross. I was, too, the first summer. Do put something cold on that.

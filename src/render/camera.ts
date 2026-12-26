@@ -128,6 +128,9 @@ export class FollowCamera {
     const mix = (p: Vec3, q: Vec3): Vec3 => ({ x: p.x + (q.x - p.x) * k, y: p.y + (q.y - p.y) * k, z: p.z + (q.z - p.z) * k });
     return { from: mix(a.from, b.from), look: mix(a.look, b.look) };
   }
+  /** Standing under the fireworks: the eye goes low and looks up over the courier's head. */
+  skyward = false;
+  private sky = 0; private skyVel = 0;
   private shotOn = false; private shot: Shot | null = null; private shotTo: Shot | null = null;
   private blend = 0; private blendVel = 0;
 
@@ -163,6 +166,12 @@ export class FollowCamera {
       const e = eyeOf({ yaw: this.yaw + turn * b, pitch: this.pitch + (s.pitch - this.pitch) * b, distance: dist + (s.distance - dist) * b, at });
       this.camera.position.set(e.x, e.y, e.z);
       lx = at.x; ly = at.y; lz = at.z;
+    }
+    [this.sky, this.skyVel] = smoothDamp(this.sky, this.skyward && !this.shotOn ? 1 : 0, this.skyVel, 0.6, dt);
+    if (this.sky > 0.002 && !this.shotOn) {
+      const b = this.sky, e = eyeOf({ yaw: this.yaw, pitch: this.pitch + (0.16 - this.pitch) * b, distance: dist + (7.5 - dist) * b, at: { x: lx, y: ly, z: lz } });
+      this.camera.position.set(e.x, e.y, e.z);
+      ly += 4.6 * b;
     }
     if (this.film) {
       this.filmT += dt;

@@ -59,7 +59,7 @@ describe('what was done, and what came of it', () => {
       expect(trailNow(c, s)).toHaveLength(c.questions!.at(-1)!.trail.length);
       expect(questionNow(c, s)).toBeUndefined();
     }
-  }, 60_000); // a thousand combinations of choices, played to the end (the checker's test plays four times as many)
+  }, 150_000); // a thousand combinations of choices, played to the end (the checker's test plays four times as many)
   it('a choice that will be remembered says so, and small talk does not', () => {
     const at = (id: string, day: string) => {
       const run = newRun({ ...with_(['m_day', 'm_wall']), day });

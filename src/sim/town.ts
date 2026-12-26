@@ -2,7 +2,8 @@ import { mulberry32 } from './rng';
 import type { PlannedFind } from './home';
 import { hashSeed, type StampEffect } from './stamps';
 import type { Answer, Life } from './storyslot';
-import type { Flower, Score, Wish, WorkKind } from './townwork';
+import { fitLiving, type LivingPlan } from './living';
+import type { Flower, Quiz, Score, Wish, WorkKind } from './townwork';
 import type { Vec3 } from './types';
 
 /**
@@ -12,17 +13,28 @@ import type { Vec3 } from './types';
  * What exists in a story is written in `story/<id>/life.json`.
  */
 
-/** `seed`: for a pot by the door. `mat`: for making and cooking. `lost`: somebody's, or yours to keep. `gift`: made to be given (or kept). `thing`: only for the room. */
-export type ThingKind = 'mat' | 'lost' | 'gift' | 'thing' | 'seed';
+/** `seed`: for a pot by the door. `mat`: for making and cooking. `lost`: somebody's, or yours to keep. `gift`: made to be given (or kept). `thing`: only for the room. `gear`: made once, and in use from then on. `use`: used up, good until tonight. `jar`: put up for later. */
+export type ThingKind = 'mat' | 'lost' | 'gift' | 'thing' | 'seed' | 'fish' | 'bake' | 'drink' | 'flower' | 'crop' | 'gear' | 'use' | 'jar';
+export type Drawer = 'mat' | 'gear' | 'day' | 'home' | 'gift' | 'larder';
+/** What something does for you every day (or today): small perks added up by `bonus` in living.ts, what the courier can do, and what is there in the morning. */
+export interface Help { text: string; perks?: Record<string, number>; effects?: StampEffect[]; daily?: Record<string, number> }
 export type Place = 'floor' | 'wall' | 'shelf';
 export interface Thing {
   /** Not yours to show about (the mail): offered last, and nobody is said to be curious about it. */
   aside?: boolean;
   id: string; name: string; icon: string; kind: ThingKind;
+  /** What it brings in the crate (life without an end). */
+  price?: number;
   /** What you see when you look at it: never what to do with it. */
   about?: string;
   /** Made at the bench from these. */
   from?: Record<string, number>;
+  /** How many come of it at once; which drawer of the bench it is in; and the skill it takes. */
+  makes?: number; group?: Drawer; need?: [string, number];
+  /** What it does for you: a tool or something to wear, or a thing for one day. */
+  gear?: Help; use?: Help;
+  /** How much cosier it makes the room. */
+  cosy?: number;
   /** Only once you hold (or held) this can you think of making it. */
   after?: string;
   /** Where in the room it goes; without one it stays in the bag. */
@@ -31,7 +43,11 @@ export interface Thing {
   model?: string;
 }
 export interface Dish { id: string; name: string; icon: string; about: string; from: Record<string, number>; /** Known from the first day. */ known?: true; /** Known once you have had this. */ after?: string }
-export interface Build { id: string; name: string; /** A shortcut of the level (testIsland.json) that stands once it is built. */ shortcut?: string }
+export interface Build {
+  id: string; name: string; /** A shortcut of the level (testIsland.json) that stands once it is built. */ shortcut?: string;
+  /** A project of the whole town (life without an end): what it takes, bit by bit, what it does then, and how many must stand before it. */
+  icon?: string; about?: string; text?: string; cost?: Record<string, number>; coins?: number; after?: number; perks?: Record<string, number>; daily?: Record<string, number>;
+}
 /** Something lying on the bed of the canal: a cast that lands near it brings it up. */
 export interface Sunk {
   thing: string; days: string[]; at: [number, number]; reach: number;
@@ -41,7 +57,7 @@ export interface Sunk {
 /** Something new to do from a day on (docs/plans/L2-town-activities.md). `gives`: what you have in your hands that morning. */
 export interface Opening { id: 'letters' | 'bottles' | 'garden' | 'night' | 'work'; day: string; icon: string; name: string; text: string; how: string; gives?: Record<string, number> }
 /** What grows in a pot: from which seed, how many nights, and what you pick. */
-export interface Plant { id: string; seed: string; name: string; nights: number; /** Seedling, half grown, ripe. */ icons: [string, string, string]; gives: Record<string, number> }
+export interface Plant { id: string; seed: string; name: string; nights: number; /** Seedling, half grown, ripe. */ icons: [string, string, string]; gives: Record<string, number>; /** Garden skill it takes. */ level?: number }
 /** What somebody writes back. `about`: their answer to each matter; `ps`: for their paper; `likes` and `thanks`: for what was in the envelope, with what they send. */
 export interface Correspondent { paper: string; likes: string; thanks: string; ps: string; sends: Record<string, number>; about: Record<string, string> }
 export interface PostPlan { matters: { id: string; name: string; text: string }[]; papers: { id: string; name: string; from?: Record<string, number> }[]; people: Record<string, Correspondent> }
@@ -61,7 +77,7 @@ export interface LifePlan {
   water: Record<string, number>;
   /** The way in at home, and the places in the room in the order they fill. */
   door: [number, number, number];
-  slots: { id: string; kind: Place; at: [number, number, number]; face: number }[];
+  slots: { id: string; kind: Place; at: [number, number, number]; face: number; /** Only once this work on the house is done (sim/living.ts). */ work?: string }[];
   stray?: StrayPlan;
   /** What lies about town each morning: how many, and thing id to how likely. */
   finds: { count: number; kinds: Record<string, number> };
@@ -71,9 +87,11 @@ export interface LifePlan {
   post?: PostPlan;
   /** The night: how many fireflies, and round which places. */
   night?: { flies: number; round: [number, number, number][] };
-  work?: { jobs: WorkPlan[]; flowers: Flower[]; wishes: Wish[] };
+  work?: { jobs: WorkPlan[]; flowers: Flower[]; wishes: Wish[]; /** What Lin, Arvo and Henrik ask you, by the kind of work. */ quiz?: Record<string, Quiz[]> };
   /** What there is to do here, in the order it is suggested. Each is ticked off once it has been done. */
   tries?: Try[];
+  /** Days without end: skills, coins, hearts and a collection (sim/living.ts). */
+  living?: LivingPlan;
 }
 /** Something to try. `done` and `after`: `wrote`, `plant`, `night`, `worked`, `cast`, `lost`, `show`, `make`, `place`, `put`, `invite`, `supper`, `friend`, `fact:<id>`, `dish:<id>`, `had:<id>`, `build:<how its id begins>` or `big:<id>`. */
 export interface Try { id: string; icon: string; text: string; how: string; done: string; after?: string; /** Only on these days. */ days?: string[]; at?: [number, number] }
@@ -82,11 +100,11 @@ export interface Try { id: string; icon: string; text: string; how: string; done
 export const INVITE = 'invite';
 
 /** What lies about this morning: on walkable ground in the Harbour and Old Town, at least one of every kind first. */
-export function dayFinds(p: LifePlan, seed: number, spots: readonly (readonly number[])[]): PlannedFind[] {
+export function dayFinds(p: LifePlan, seed: number, spots: readonly (readonly number[])[], more = 0): PlannedFind[] {
   const rng = mulberry32(seed), pool = spots.filter((q) => Math.abs(q[0]!) < 45 && q[2]! > -95 && q[2]! < 44).map((q) => [...q]);
   for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [pool[i], pool[j]] = [pool[j]!, pool[i]!]; }
   const kinds = Object.entries(p.finds.kinds), total = kinds.reduce((n, [, w]) => n + w, 0);
-  return pool.slice(0, p.finds.count).map((q, id) => {
+  return pool.slice(0, p.finds.count + more).map((q, id) => {
     let r = rng() * total, kind = kinds[0]![0];
     if (id < kinds.length) kind = kinds[id]![0];
     else for (const [k, w] of kinds) { r -= w; if (r <= 0) { kind = k; break; } }
@@ -112,12 +130,12 @@ export const affords = (l: Life, from: Readonly<Record<string, number>>): boolea
 const pay = (l: Life, from: Readonly<Record<string, number>>): void => { for (const [id, n] of Object.entries(from)) take(l, id, n); };
 
 /** What the bench can make, as far as you can think of it. */
-export const recipes = (p: LifePlan, l: Life): Thing[] => p.things.filter((t) => t.from && (!t.after || l.had.includes(t.after)));
+export const recipes = (p: LifePlan, l: Life): Thing[] => p.things.filter((t) => t.from && (!t.after || l.had.includes(t.after)) && (!t.need || (l.living?.skills[t.need[0]]?.level ?? 0) >= t.need[1]) && !(t.gear && l.living?.tools.includes(t.id)));
 export function make(p: LifePlan, l: Life, id: string): boolean {
   const t = recipes(p, l).find((x) => x.id === id);
   if (!t?.from || !affords(l, t.from)) return false;
   pay(l, t.from);
-  give(l, id);
+  if (t.gear && l.living) l.living.tools.push(id); else give(l, id, t.makes);
   return true;
 }
 export const dishes = (p: LifePlan, l: Life): Dish[] => p.dishes.filter((d) => d.known || l.dishes.includes(d.id) || (d.after && l.had.includes(d.after)));
@@ -142,9 +160,11 @@ export function writeInvite(l: Life): boolean {
 
 // ---- The room -------------------------------------------------------------------------------------------
 
+/** The places there are in the room as it is now. */
+export const slotsNow = (p: LifePlan, l: Life): LifePlan['slots'] => p.slots.filter((s) => !s.work || l.living?.works.includes(s.work));
 export const slotFor = (p: LifePlan, l: Life, id: string): string | undefined => {
   const t = thingOf(p, id);
-  return t?.place && p.slots.find((s) => s.kind === t.place && !l.room[s.id])?.id;
+  return t?.place && slotsNow(p, l).find((s) => s.kind === t.place && !l.room[s.id])?.id;
 };
 export function put(p: LifePlan, l: Life, id: string): boolean {
   const slot = has(l, id) ? slotFor(p, l, id) : undefined;
@@ -174,11 +194,12 @@ export function fitLife(p: LifePlan, l: Life, mail: readonly string[]): Life {
   return {
     bag: Object.fromEntries(Object.entries(l.bag).filter(([id]) => known(id))), had: l.had.filter(known),
     built: l.built.filter((id) => p.builds.some((b) => b.id === id)), laid: l.laid.filter((id) => p.builds.some((b) => b.id === id)),
-    posted: l.posted.filter((id) => mail.includes(id)), late: l.late.filter((id) => mail.includes(id)),
+    posted: l.posted.filter((id) => mail.includes(id)), late: l.late.filter((id) => mail.includes(id) || (p.living && /^[df]\d+_\d$/.test(id))),
     room: Object.fromEntries(Object.entries(l.room).filter(([slot, id]) => known(id) && p.slots.some((s) => s.id === slot && s.kind === thingOf(p, id)?.place))),
-    opened: l.opened.filter((id) => p.opens?.some((o) => o.id === id)), garden: l.garden.slice(0, p.garden?.pots ?? 0).map((q) => (q && plantOf(p, q.plant) ? q : null)),
+    opened: l.opened.filter((id) => p.living || p.opens?.some((o) => o.id === id)), garden: l.garden.slice(0, p.living ? 12 : p.garden?.pots ?? 0).map((q) => (q && plantOf(p, q.plant) ? q : null)),
     ...(l.post && writable(p, l.post) ? { post: l.post } : {}), answers: l.answers.filter((a) => writable(p, { ...a, to: a.from })), nights: l.nights, worked: l.worked,
     dishes: l.dishes.filter((id) => dishOf(p, id)), shown: [...l.shown], casts: l.casts, ...(guest ? { guest } : {}), ...(dish ? { dish } : {}),
+    ...(p.living && l.living ? { living: fitLiving(p, l.living) } : {}),
   };
 }
 
@@ -297,7 +318,7 @@ export const plantOf = (p: LifePlan, id: string): Plant | undefined => p.garden?
 export const ripe = (p: LifePlan, l: Life, i: number): boolean => { const q = l.garden[i]; return Boolean(q && q.grown >= plantOf(p, q.plant)!.nights); };
 export function plant(p: LifePlan, l: Life, i: number, id: string): boolean {
   const x = plantOf(p, id);
-  if (!x || l.garden[i] !== null || !has(l, x.seed)) return false;
+  if (!x || l.garden[i] !== null || !has(l, x.seed) || (x.level && (l.living?.skills.garden?.level ?? 0) < x.level)) return false;
   take(l, x.seed);
   l.garden[i] = { plant: id, grown: 0, wet: false };
   return true;
@@ -341,9 +362,9 @@ export function answerText(p: LifePlan, a: Answer): { text: string[]; sends: Rec
 export const FLY = { reach: 2.4, beat: 2.6, lit: 0.42, away: 4, high: 1.2 } as const;
 /** `off`: ticks until it dares to glow again after a miss. */
 export interface Fly { id: number; home: [number, number, number]; off: number }
-export function newFlies(p: LifePlan, seed: number): Fly[] {
+export function newFlies(p: LifePlan, seed: number, more = 0): Fly[] {
   const rng = mulberry32(seed), n = p.night;
-  return n ? Array.from({ length: n.flies }, (_, id) => { const c = n.round[id % n.round.length]!, a = rng() * Math.PI * 2, r = 0.8 + rng() * 2.6; return { id, home: [c[0] + Math.cos(a) * r, c[1], c[2] + Math.sin(a) * r] as [number, number, number], off: 0 }; }) : [];
+  return n ? Array.from({ length: n.flies + more }, (_, id) => { const c = n.round[id % n.round.length]!, a = rng() * Math.PI * 2, r = 0.8 + rng() * 2.6; return { id, home: [c[0] + Math.cos(a) * r, c[1], c[2] + Math.sin(a) * r] as [number, number, number], off: 0 }; }) : [];
 }
 /** Where it is at a tick, and whether it glows. */
 export function flyAt(f: Fly, tick: number, rate: number): { x: number; y: number; z: number; lit: boolean } {

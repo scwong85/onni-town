@@ -47,8 +47,10 @@ There are three ways to play, all on the title screen:
 | Mode | What it is |
 |---|---|
 | **Rounds** (*New run*) | Five days with one courier, a book of Stamps and a star goal each day. Solo. |
-| **Free play** | One day after another as yourself: ranks, animals, a home, couriers to hire, and eight district challenges. Solo, or online with up to four. |
+| **Town life** | A life of your own over the post office: the mail in the morning, and then skills, friends, crafts and your own home. Solo. |
 | **Story** | Five written stories, one for each courier, with choices and a skill tree. Solo. |
+
+**Free play** is hidden for now: Town life takes its place. Everything this guide says about it still works with `?mode=endless` at the end of the address, and `?free=1` brings its buttons back to the title (Free play, Home, Field book, Challenges). It is also the only mode that can be played online.
 
 The pillars:
 
@@ -110,7 +112,7 @@ The pillars:
 - **Storm:** mail lies about and the water takes it one by one; save at least three of five.
 - **Hand-over:** the parcel has to come down a line. Press the use key to ask a neighbour to stand where you are (no gap longer than 12 m; a pelican or otter adds 4 m), then take it to the start of the line.
 
-In free play the title screen's **Challenges** hold eight harder ones, one for each district:
+In free play the title screen's **Challenges** (with `?free=1`) hold eight harder ones, one for each district:
 
 | Challenge | District | Kind of day | Mail | Weather |
 |---|---|---|---|---|
@@ -908,7 +910,7 @@ Levels bring things you can see: ♥1 walks a little faster (up to 15% at ♥5, 
 
 **Gift-givers.** Each free-play morning names 2–3 of the day's recipients who are feeling generous; they have a 🎁 over their home on the map, and a 2-star delivery to them always brings a gift home.
 
-**From the title screen** the **Home** tile opens the house any time outside a day: craft furniture (materials only, no evening points) and arrange the room. Cooking and pet care are for free play's evenings.
+**From the title screen** (with `?free=1`) the **Home** tile opens the house any time outside a day: craft furniture (materials only, no evening points) and arrange the room. Cooking and pet care are for free play's evenings.
 
 **The room.** Home is a little cottage room you can see: the furniture you craft stands in it, and your pets wander about, nap on the pet bed or the rug, and hop, sway or spin when you care for them. On the Room tab the free spots glow: click or tap one in the room (or in the list beside it) and pick what goes there. Drag the room, or push the right stick sideways, to look round a little.
 
@@ -1006,7 +1008,7 @@ Every key and button can be rebound in **Settings → Controls**, except Setting
 
 ## 15. Co-op and online play
 
-> **Status:** online co-op runs the *free-play day*: start free play, then *Invite friends* on the morning screen copies a `?room=` link. The title has no Host/Join button. Free play now has its own persistent Stamp book and couriers you hire (see *Free play* below); guests send their book in their profile and the host checks it. Rounds are solo today. Plan: `docs/plans/F2-free-play-enrichment.md`.
+> **Status:** online co-op runs the *free-play day*: open free play (`?mode=endless`; it is hidden on the title), then *Invite friends* on the morning screen copies a `?room=` link. The title has no Host/Join button. Free play now has its own persistent Stamp book and couriers you hire (see *Free play* below); guests send their book in their profile and the host checks it. Rounds are solo today. Plan: `docs/plans/F2-free-play-enrichment.md`.
 
 Up to four couriers share a town over WebRTC peer-to-peer (Trystero). The host runs the sim; guests send *InputFrames* and receive snapshots. In free play, press *Invite friends* on the morning screen and share the link. What you can do together:
 
@@ -1020,23 +1022,57 @@ More couriers bring more mail: about one more parcel waits at a time for each. T
 
 ## Town life
 
-A test: one week, with an ending. *Town life* on the title screen. You are yourself, you live over the post office, and nobody counts stars, coins or Stamps.
+*Town life* on the title screen. You are yourself, you live over the post office, and it goes on for as long as you like. No stars and no Stamps.
 
-- **What there is to do** is on the left, three things at a time, with the way there; the notebook has them all. Only what is new that day is on it, so it gets shorter. **…** over somebody: they have something new to say. **?**: they are curious about something in your bag.
-- **The mail**: Halla hands over the day's few parcels. The rest of the day is yours. What you don't deliver waits until tomorrow.
-- **The water**: stand still at the canal and press the Mail Hook's button to throw it in. When the float goes under and **Now! Pull!** shows, press again. Something glints where something lies.
-- **Your bag**: Tab (controller: D-pad ▼, touch: the book) shows what you have found and noticed. Talk to somebody when you have something of theirs, or something for them, and you can open your bag to them. To show is not to give: you are asked before anything changes hands. *Only a chat* closes it.
-- **The stray**: don't walk up to it. Stand still nearby and let it come; it likes fish.
-- **Home**: the door left of the post office. **Room**: put things on the shelves, the walls and the floor. **Bench**: make and mend. **Table**: cook, and write an invitation; give it to somebody, have something on the table by evening, and open the door to them. Most people can be asked again another day. They notice what you have put up, and what you cooked.
-- **Evening**: the sun goes down and waits for you. The day ends when you go to bed. Each morning is saved; leaving in the middle of a day starts that day again.
-- **Something new each day**: the morning card says what, and it stays for the rest of the week.
-  - *Your own letters* (from Tuesday): at home, **Desk**. One a day, to somebody you have met; the answer comes in the morning. Try to find out which paper they like, and what to put in the envelope.
-  - *A bottle in the canal* (from Wednesday): near your own door. Hook it, answer it, and look again tomorrow.
-  - *A garden* (from Thursday): the four pots by your door. Plant, water once a day, pick. A dry pot waits; nothing dies.
-  - *The night* (from Friday): at home in the evening, **Out into the night**. Fireflies: press Interact while one glows; too early, and it goes dark for a while. The clock stands still.
-  - *An hour's work* (from Saturday): ask Aino, Saga or Elsa in the daytime. Dough: push when it stands highest. Bouquets: read what each flower says. Bees: lift, and hold still while they hum. Once a day each; the better it went, the more you bring home.
-- **Building for the town**: some people need something that isn't in anybody's room. Bring what it takes to the one who builds, and it stands the next morning.
-- **The end of the week** depends on what you did and what you know by then. *Play it again* starts a new week.
+**A day.** The morning says what the weather is, what is on, who has a birthday and who can show you something. Halla hands over the day's parcels; what you don't deliver comes again tomorrow, for less. The rest of the day is yours. At dusk the sun waits; the day ends when you go to bed. The evening adds up coins, practice and hearts. Each morning is saved; leaving in the middle of a day starts that day again. There is no energy bar: daylight is the only limit.
+
+**What there is to do** is on the left, with the way there. **🎓** over somebody is the only mark there is: they can show you more.
+
+**Skills.** Each has a teacher. The next lesson needs practice, and from level 3 on hearts with the teacher. The notebook (Tab, D-pad ▼, or the book) has a page that says what is missing.
+
+| Skill | With | Practice | What it opens |
+|---|---|---|---|
+| The post | Halla | Hand over mail | Points for the way you carry it (*Skills*), more parcels |
+| Fishing | Eino | Land fish | The Mail Hook, then more water, more kinds of fish |
+| Gardening | Saga | Sow, water, pick; help Saga or Elsa | Nine plants, up to eight pots |
+| Baking | Aino | Bake at home, or help Aino | Your own oven, seven things to bake |
+| Coffee and tea | Noora | Make a cup at home | Your own stove, seven cups |
+| Making | Lumi | Make things at your bench | Planks and twine, a net, a crab pot, a cold frame, things with cogs in |
+| Knitting | Kaisu | Make things of wool | Yarn, felt, mittens, insoles, a big blanket |
+| Carving | Veikko, from the Hill, on Mondays | Carve | Spoons, bowls, a bird table |
+| Smoking and keeping | Greta, from Fog Point, on Tuesdays | Fill the larder | Smoked fish, jam, pickles |
+| Herbs | Kerttu, from the Lighthouse Cliffs, on Wednesdays | Make things of herbs | Dye, foot salve, soap, cordial |
+| Paper | Wei, from Chinatown, on Thursdays | Make things of paper | Paper, ink, lanterns, kites |
+| Painting | Meri, from the Lighthouse Cliffs, on Fridays | Paint | Watercolours, postcards, pictures |
+| Goats and cheese | Liisa, on the Hill | Milk the goats, make cheese | Cheeses, a goat bell, milk on your step |
+| Boats | Ole, on the Island | Row, make things for boats | Pine tar, a boat hook, a boat of your own |
+| The sky | Arvo, on the Lighthouse Cliffs | Read the signs | The weather of the days ahead, in your notebook |
+| Tea, the long way | Lin, in Chinatown | Taste, brew | Oolong, jasmine tea, one more pot a day |
+| Knots | Henrik, on the Lighthouse Cliffs | Tie, make things out of rope | Rope, a net bag, a hammock |
+| Sea angling | Rolf, at Fog Point | Fish from the pier there | Five sea fish |
+| Drums | Ning, in Chinatown | Play together | Drums, clappers, a lion's head |
+| Gliding, the second jump, the dash | Albin, Lumi, Bram | – | One lesson each, after a few days and a heart or more |
+
+At level 5 you choose one of two ways, and keep it. A lesson has a question in it. No answer is a mistake; a good one is a little practice extra.
+
+- **Fishing**: stand still at the canal and throw the Hook in; pull when the float goes under. A small thing comes straight out. A fish has to be brought in: **hold** Space (A, or the button) while it rests, **let go** while it runs. If the line goes red it snaps. The reeds, the bridge and the harbour mouth have different fish, by day, at dusk, at night and in rain, and only so many bite in one place each day.
+- **At home** (the door left of the post office): *Stove* bakes and makes coffee and tea. Take the water off while the marker is in the green, then pour in time. *Crate*: what you put in goes with the night boat, and the coins are there in the morning. The first three of a kind bring the full price, the rest half. *Room*, *Bench*, *Table* and *Desk* are for your things, for making, for supper and for letters.
+- **The bench** has six drawers. *Tools and wear* are made once and work every day. *For the day*: press Use (at the bench or in the notebook), one of each a day, and it works until tonight. *For the room*: each thing makes it a little cosier, and a cosy room makes suppers count for more. A padlock says whose lessons bring the rest.
+- **Houses**: stand on the step of the café, the bakery, the post office, the clock tower, the school or Elsa's and press Interact. Inside you walk about: keys, left stick, or tap where you want to go. Next to a person, the counter, the shelves, the list or the board, Interact (A, or the button) opens just that; the door, or *Go out*, lets you out. A parcel in your hand is handed over first. Visitors from other districts sit in the café on their weekday; on other days they are at home.
+- **The post bus**: Interact at any stop for the timetable. It says who lives where and who has something to show you (🎓). A ride is free. The Hill and the Cliffs are reached on foot from town, the Island either way. The Skerries are not open in Town life.
+- **A game in time** (milking, rowing, drums): press when the mark meets the ring. Drums play something first, and you play it back.
+- **A parcel for further away** comes each morning from post level 2, and pays more than twice as much.
+- **The town's list** hangs in the post office: ten things to build. Give materials and coins in bits. What is complete stands the next morning, and is of use to you every day.
+- **Work on your home** (at home, *Room → Work on it*): pay, sleep, and it is done. Paint (900 🪙), shelves to the ceiling (1,800), a proper range (3,500: one more tray and pot a day), through to the attic (7,500: more space on the floor and the walls), and once you have the attic, a copper bath (10,000: you walk a little faster) and a tiled stove (16,000: suppers count for more). One job a night.
+- **The catalogue** (*Room → The catalogue*): furniture, 350 to 5,200 🪙. Six pieces a week, another page every Monday, all of them again after three weeks. It comes the next morning; put it up under *Room → As it is*. It can't be sold or given away.
+- **How cosy your room is**: from 15 chats count for more, from 40 presents do, from 75 suppers do, and from 120 there is something on your step every morning. At supper itself, the first 40 points count.
+- **A treat for the town**: at the counter in Noora's café. A long table (600 🪙), the band (1,800) or fireworks (4,500), on the next day, each once a week. Everybody grows fonder of you. For the fireworks, stand still from dusk on and you look up.
+- **A parcel for yourself**: order it at the post office. It is there in the morning, and has four surprises in it.
+- **People**: the first talk of a day is a chat. Talk again (or press Drop) for the rest: a present (one a day, two a week), what they asked you for, what they sell, an hour's work, an invitation to supper. At two hearts you know what they like, at four what they love. Hearts never fall. A birthday counts four times, and comes every four weeks.
+- **The book** (in the notebook): everything there is to find, with a shadow and a hint for what is still missing. Tap a thing to look at it. A full page pays coins, once.
+- **Night**: at home in the evening, *Out into the night*. Some fish only bite then, and there are fireflies.
+
+**The written week** has an ending and stays as it was: `?story=town`, or its button on the title if you had begun it. There, **…** over somebody means they have something new to say.
 
 ## Story mode
 
@@ -1050,7 +1086,7 @@ The *Story* button in the day's corner (or the quest key) opens the page with th
 
 ## Free play
 
-The title's *Free play* button opens it (or `?mode=endless` in the URL). Free play keeps its own persistent **Stamp book**, separate from a round's. You always play as yourself (rank, gear, pets, looks); hired couriers add Stamps and kit verbs.
+It is hidden on the title, as Town life takes its place. `?mode=endless` in the URL opens it, and `?free=1` brings its buttons back. Free play keeps its own persistent **Stamp book**, separate from a round's. You always play as yourself (rank, gear, pets, looks); hired couriers add Stamps and kit verbs.
 
 - **Time stops** while a Stamp choice, a dialogue, a shop or a menu is open (solo). In co-op the day waits only when every courier is held.
 - **Where you are:** a district name flashes in the middle of the screen for about a second when you walk into a new district, and when a day starts running a card says which districts the day's mail waits in.
@@ -1067,11 +1103,11 @@ The title's *Free play* button opens it (or `?mode=endless` in the URL). Free pl
 
 ## 16. Saves, options and URL switches
 
-- Progress is saved in the browser (`localStorage`) with a **version number** (32 now); older saves are migrated automatically (`src/save/migrate.ts`).
+- Progress is saved in the browser (`localStorage`) with a **version number** (35 now); older saves are migrated automatically (`src/save/migrate.ts`).
 - **Quit to title**: during a round, Settings → Game has *Quit to title* (tap twice). The run is kept from its last dawn or shop visit.
 - **How to play**: the quick-start card on first launch, and the full guide, from the title screen or Settings → Game. It shows your own key bindings. The words are in `src/data/tutorial.json`; its viewer and the one-time tips are in `src/ui/tutorial.ts`. It is remembered in the browser (`onni.tutorial`, `onni.tips`), not in the save, and is off in the e2e build unless the URL has `?tutorial=1`.
 - **Settings**: controls, camera, see-through, volumes, music (including *Custom music*), art style, reduce motion.
-- **URL switches**: `?seed=…` fixes the day seed, `?day=…` (seconds per day; default 300), `?mode=endless` (free play, no rounds), `?story=ronja|kai|wilma|bruno|siri|demo` (a story; `demo` is the writer's example), `?mode=endless&challenge=meri|olli|mei|halla|mrs_pip|liisa|maja|brynja` (a district challenge), `?wild=1` (animals out in dev and test builds, where they are otherwise off), `?weather=…`, `?event=…`, `?style=…` (art style), `?touch=1` forces touch controls, `?room=…` joins a room.
+- **URL switches**: `?seed=…` fixes the day seed, `?day=…` (seconds per day; default 300), `?mode=endless` (free play, no rounds), `?free=1` (free play's buttons on the title), `?story=ronja|kai|wilma|bruno|siri|demo` (a story; `demo` is the writer's example), `?mode=endless&challenge=meri|olli|mei|halla|mrs_pip|liisa|maja|brynja` (a district challenge), `?wild=1` (animals out in dev and test builds, where they are otherwise off), `?weather=…`, `?event=…`, `?style=…` (art style), `?touch=1` forces touch controls, `?room=…` joins a room.
 
 ---
 

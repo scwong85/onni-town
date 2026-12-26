@@ -1,0 +1,113 @@
+# ---- Halla: the post. What is taught here is true; the sources are in CREDITS.md. ----
+scene learn_post_1 with halla at lesson post 1
+  halla: Good. Sit, or stand. I stand.
+  @ show letter
+  halla: This is a letter. Two hundred years ago, the person who sent it paid nothing. The person who got it paid.
+  halla: They paid by the distance, and by the number of sheets. A long letter from a distant aunt could cost a day's wages.
+  > She turns it over. There is nothing on the back.
+  halla: So people cheated. They put a small mark on the outside. A cross for "all is well". Then they looked at it, said no, thank you, and gave it back.
+  @ show stamp
+  halla: In 1840 somebody in London thought of this. One penny, black, paid by the sender, before it goes. The whole world copied it within a few years.
+  halla: And now you. Why was the stamp such a good idea?
+  * It made letters prettier.
+    halla: It is a pretty stamp. But no. The post is paid *before* the work is done, so nobody can look and refuse.
+  * The sender pays first, so nobody can look and refuse.
+    halla: Yes. That is the whole of it. Everything else is walking.
+    ! right
+  * The Queen wanted her picture on something.
+    halla: She had coins for that. No. It is because the sender pays *before* it goes. Nobody can look and refuse.
+  halla: I have opened a page in your notebook, for how you carry things. You may choose what goes on it.
+
+scene learn_post_2 with halla at lesson post 2
+  halla: You have walked all the streets now. You will have noticed that they are not in a sensible order.
+  @ show posthorn
+  halla: This was on a rider's belt. One blast meant: open the gate. One meant: the post is here. Another meant: get out of the way.
+  halla: A mail rider did not stop for a gate, a ferry or a duke. The horn was how he asked, and it was not a question.
+  > She puts it down exactly where it was.
+  halla: You will find the horn on our first stamps, in 1856, and on post boxes in half of Europe. Nobody has blown one for work in a hundred years. It still means us.
+  halla: Why did he blow it *before* he came to the station, and not when he got there?
+  * So that the fresh horse was saddled and waiting.
+    halla: Yes. The rider was never the slow part. The waiting was. It is so with you, too.
+    ! right
+  * To wake people up.
+    halla: It did do that. But the reason was the next horse. It stood ready when he rode in, and he was gone in minutes.
+  * Because he was happy.
+    halla: He had been on a horse since four. No. The next horse was to stand ready when he rode in.
+  halla: So look ahead. Know the next door before you knock at this one.
+
+scene learn_post_3 with halla at lesson post 3
+  > There is a model on the counter. It is a rowing boat, with six very small oars.
+  @ show postboat
+  halla: This is the hardest round that there ever was. From Sweden to Finland, over the Åland Sea. More than forty kilometres of it, open.
+  halla: The crown did not send sailors. It told the farmers who lived on the shore that this was now their work.
+  halla: They rowed. In winter they pulled the boat over the ice, and rowed again where there was none.
+  halla: This went on for more than two hundred and fifty years.
+  * Did they all get there?
+    halla: No.
+    > She straightens the little oars. They were straight.
+  * What did they get for it?
+    halla: They did not have to be soldiers. I have looked at the numbers. I am not certain that it was a bargain.
+  halla: Then came the steamship, and the boats were pulled up on land. Now they row it once a year, in old clothes, to remember.
+  halla: So. When they came to thin ice, too thick to row and too thin to walk on. What did they do?
+  * They turned round.
+    halla: Sometimes that is right. But as a rule they held on to the boat and broke the ice with it. If somebody went through, he had hold of the edge.
+  * They kept hold of the boat, and broke their way.
+    halla: Yes. Nobody let go of the boat. If the ice went, you had something in your hand.
+    ! right
+  * They threw the mail over.
+    halla: *Threw* it. No. They held on to the boat, all of them, and broke the ice with it.
+  halla: You may take a fifth parcel from tomorrow. You will not need a boat.
+
+scene learn_post_4 with halla at lesson post 4
+  halla: I should like to show you how to pack. You carry well. You pack like a person who is running for a train.
+  @ show crate
+  halla: First. Heavy at the bottom, and close to your back. A weight that hangs far out pulls you over backwards, and then you lean, and then it is your knees.
+  halla: Second. Nothing may move. Things do not break because they are touched. They break because they have room to start running.
+  > She shakes a box. It rattles. She puts one glove in it and shakes it again. It says nothing.
+  halla: Third. A corner takes a knock better than a side. If you must drop it, drop it on a corner.
+  halla: A box of eggs, then, and there is a hand's breadth of air at the top. What do you do?
+  * Write FRAGILE on it.
+    halla: Everybody writes that. The box can not read. You fill the space, so that nothing can start to move.
+  * Carry it more carefully.
+    halla: You can be careful for ten minutes. Then you see a cat. Fill the space, so that nothing can start to move.
+  * Fill the air with something soft.
+    halla: Yes. Paper, straw, a glove. It is not the soft that helps. It is that there is no more room.
+    ! right
+  halla: I have done it for thirty-one years, and I've broken…
+  > She stops.
+  halla: I *have* broken one thing. It was a cup. That is enough about that.
+
+scene learn_post_5 with halla at lesson post 5
+  > She has written two words on two cards, and laid them on the counter with a ruler between them.
+  @ show letter
+  halla: There are two kinds of good post. I have known both. You are far enough on to choose.
+  halla: The one is quick. When the penny post was new, there were streets in London with twelve deliveries in a day. You could ask a friend to supper and have the answer by noon.
+  @ show posthorn
+  halla: The other is the country post. One round, and the postman reads the letter aloud to whoever has forgotten her glasses. He carries home the news, and sometimes a hen.
+  halla: The quick one is for the letters. The other is for the people. I will not tell you which I was.
+  * [big post=swift] The quick one.
+    ! way post swift
+    halla: Then be out of the door early. What is delivered in the morning earns more.
+  * [big post=kind] The one with the hen.
+    ! way post kind
+    halla: Then take your time at the door. People will be fonder of you for every parcel.
+  halla: I would have guessed that. I have it written down. You may see it when you are seventy.
+
+scene learn_post_6 with halla at lesson post 6
+  > The counter is quite empty. It is the first time that you have seen the wood.
+  halla: I have nothing more on the list. So this is the last thing, and it is short.
+  @ show letter
+  halla: In 1874, twenty-two countries sat down in a town in Switzerland. They could agree about nothing. Not money, not borders, not the length of a metre.
+  halla: And they agreed on this: that a letter from any of us shall go through all of us, as if we were one country. For one stamp.
+  halla: Each kept the money for what it sent, and carried what came in for nothing. It went like that for almost a hundred years. Nobody had thought that it would work.
+  halla: Why does it work?
+  * Because they check on each other.
+    halla: They hardly can. It works since almost every letter gets an answer. What you carry for others comes back to you.
+  * Because nearly every letter gets an answer.
+    halla: Yes. What you carry for others comes back the other way. You did not learn that from me.
+    ! right
+  * Because it's a very small amount of money.
+    halla: It is a very large amount. No. It works since almost every letter gets an answer.
+  halla: It is the oldest promise still kept that I know of. You carry a corner of it, every morning, past the bakery.
+  > She holds out her hand. You shake it. It's the first time that she hasn't had anything in it.
+  halla: You were four minutes early. I've never told you. I liked that.

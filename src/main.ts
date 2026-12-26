@@ -26,6 +26,7 @@ import { applyDay, applyRoundDay, meetAnimal, nameAnimal, addPostmark, recordOut
 import { addMaterials, bondHas, bondLevels, emptyHome, fetchWish, getMaterial, pinnedProject, stillNeeds } from './sim/home';
 import { icon } from './ui/icons';
 import { districtLabel } from './ui/places';
+import { interiorInfo, setInterior } from './ui/indoors';
 import { homeRoomInfo, setHomeRoom, setPetStage, showHome } from './ui/home';
 import { courierTheme, dayOutcome, localTip, newRun, openShop, ROUND, roundPlanOptions, runPets, setStory, settleDay, takeDawnKeepsake, takeDawnPick, takeDawnSafety, type RunState } from './sim/round';
 import { RoundBar, setCourierPortraits, setDresser, showBriefing, showDawnKeepsake, showDawnPick, showNewRun, showRoundEnd, showRoundResults, showRoundLog, showRoundShop, showTitle, showStories, showWardrobe, type Closable } from './ui/round';
@@ -45,7 +46,7 @@ import { animalDef, pageFull } from './sim/animals';
 import type { DeliveryRecord } from './sim/world';
 import { breakables, createWorld, letterboxOf, perksOf, smashAhead, teleportPlayer, TICK_DT, TICK_RATE, openShops, townNow, type WorldEvent } from './sim/world';
 import { bottleStories, FIND_CHIME, findsLying, nearestFind } from './sim/finds';
-import { Music, boing, chime, findChime, hookZip, deliverJingle, dropBlip, pickupBlip, reactionSound, stepUp, sunsetTone, setSfxVolume, unlockAudio, type ReactionSound, type Situation } from './ui/audio';
+import { Music, boing, fireworkPop, chime, findChime, hookZip, deliverJingle, dropBlip, pickupBlip, reactionSound, stepUp, sunsetTone, setSfxVolume, unlockAudio, type ReactionSound, type Situation } from './ui/audio';
 import { Handoff } from './ui/handoff';
 import { reactionFor } from './ui/reactions';
 import { Hud, pressButton } from './ui/hud';
@@ -144,6 +145,11 @@ setRoundWords(roundMode); // M30: Stamp text in stars for rounds, Warmth in free
 const roundLength = params.get('day') ? dayLength : ROUND.dayLength;
 
 const randomRoom = () => Array.from({ length: 6 }, () => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.floor(Math.random() * 32)]).join('');
+/**
+ * Free play is hidden: Town life takes its place, and will take over what is good in it. Nothing of it is removed:
+ * `?mode=endless` still plays it, a co-op link still opens it, and `?free=1` puts its doors back on the title.
+ */
+const freeDoors = params.get('free') === '1';
 const menuUrl = () => `${location.origin}${location.pathname}`;
 const transportOpts = () => ({ net: netKind, latencyMs, jitterMs });
 
@@ -265,7 +271,7 @@ async function boot() {
   // The evening at home's live pets.
   setPetStage((cv, kind, courier, slot) => renderer.petStage(cv, kind, courier, slot));
   // M27: the Home screen's 3D room (`?room=0` keeps the flat slot grid).
-  if (params.get('room') !== '0') setHomeRoom((cv, slots, pets, lived) => renderer.homeRoom(cv, slots, pets, lived));
+  if (params.get('room') !== '0') { setHomeRoom((cv, slots, pets, lived) => renderer.homeRoom(cv, slots, pets, lived)); setInterior((cv, art, keeper, lived) => renderer.interior(cv, art, keeper, lived)); }
   let roundScreen: 'title' | 'run' | 'shop' | null = roundMode ? 'title' : null;
   const settings = createSettings(STYLES, { ...stored, style: renderer.style.id }, {
     onSeeThrough: (on) => renderer.setSeeThrough(on),
@@ -498,6 +504,9 @@ async function boot() {
       petStage: (cv: HTMLCanvasElement, kind: PetKind, courier = 'wilma', slot = 0) => renderer.petStage(cv, kind, courier, slot),
       /** M27: the open Home screen's room (models placed, pets), or null. */
       homeRoom: () => homeRoomInfo(),
+      sky: () => ({ bursts: renderer.fireworks, up: renderer.follow.skyward }),
+      /** Town life: the house you are in (who is there, what is on show), or null. */
+      interior: () => interiorInfo(),
       /** M27: open Home on its own with a made-up room (screenshots): pets by kind, pieces by slot. */
       homeDemo: (pets: string[] = ['corgi'], placed: Record<string, string> = {}) => {
         const home = { ...emptyHome(), placed: { ...placed }, owned: Object.fromEntries(Object.values(placed).map((f) => [f, 1])) };
@@ -542,6 +551,7 @@ async function boot() {
   }
 
   /** Which music fits now (M16): the morning screen, night, the shop, Fog Point, golden hour, a festival, snow, the afternoon, town. */
+  let popped = 0;
   const situationOf = (state: ViewState): Situation => {
     if (!session.started) return 'title';
     if (roundScreen === 'shop') return 'shop';
@@ -552,6 +562,9 @@ async function boot() {
     const me = state.players.find((p) => p.id === session.localId);
     const music = me ? regionMusic(me.pos.x, me.pos.z) : null; // R0: a region's own tune (regions.json)
     if (music) return music as Situation;
+    // Town life: the band that you paid for, as far as it can be heard.
+    const band = me && state.plan?.story?.blocks?.find((b) => b.kind === 'band');
+    if (band && Math.hypot(me.pos.x - band.pos[0], me.pos.z - band.pos[2]) < 24) return 'festival';
     const f = dayFraction(state.tick, state.day.dayLength);
     if (isGoldenHour(f, state.plan?.goldenFraction)) return 'golden';
     if (state.plan?.event === 'market' || state.plan?.event === 'lantern_market') return 'festival';
@@ -740,8 +753,10 @@ async function boot() {
     try { setCourierPortraits(renderer.portraits()); } catch (err) { console.warn('courier portraits', err); }
     try { setDresser((c, l) => renderer.dressed(c, l)); } catch (err) { console.warn('try-on', err); }
     show(showTitle({
-      save, onNew: newRunScreen, onStory: storiesScreen, onTown: () => { location.href = `${menuUrl()}?story=town`; }, onFreePlay: () => { location.href = `${menuUrl()}?mode=endless`; }, onResetFree: () => { persist(resetFreePlay(save)); toTitle(); }, onSettings: settings.toggle, onHelp: () => { showTutorial(input.lastDevice); },
+      save, onNew: newRunScreen, onStory: storiesScreen, onTown: (id) => { location.href = `${menuUrl()}?story=${id}`; }, onSettings: settings.toggle, onHelp: () => { showTutorial(input.lastDevice); },
       onWardrobe: () => show(showWardrobe(save, persist, toTitle), 'title'),
+      ...(freeDoors ? {
+      onFreePlay: () => { location.href = `${menuUrl()}?mode=endless`; }, onResetFree: () => { persist(resetFreePlay(save)); toTitle(); },
       // M27: the house from the title: craft and arrange any time (no evening points needed).
       onHome: () => {
         const ui = showHome({
@@ -752,6 +767,7 @@ async function boot() {
       },
       onFieldBook: () => show(showFieldBook({ save: () => save, change: persist, onClose: toTitle }), 'title'),
       onChallenges: () => show(showChallenges({ postmarks: save.postmarks, onClose: toTitle, play: (id) => { location.href = `${menuUrl()}?mode=endless&challenge=${id}`; } }), 'title'),
+      } : {}),
       onAlbum: (tab) => {
         let shots: Record<string, string> = {}, portraits: Record<string, string> = {};
         try { shots = renderer.parcelShots(); } catch (err) { console.warn('parcel pictures', err); }
@@ -852,7 +868,7 @@ async function boot() {
   if (storyText && host) {
     const { openStory } = await import('./ui/story'), content: StoryContent = storyText;
     story = openStory({
-      content, host, hud, you: { name: playerName, look: lookOf(save) }, saved: save.story[content.id],
+      content, host, hud, you: { name: playerName, look: lookOf(save) }, saved: save.story[content.id], week: save.story.town,
       keep: (s) => persist({ ...save, story: { ...save.story, [content.id]: s } }),
       begin: async (plan, length) => { unlockAudio(); await host!.nextDay(plan, params.get('day') ? dayLength : length); resetDay(); },
       toTitle: () => { location.href = menuUrl(); },
@@ -1010,6 +1026,7 @@ async function boot() {
       passMark.update(moveMark(state, me, k), (x, y, z) => renderer.project(x, y, z), input.lastDevice);
       trackBlind(state, session.localId, Boolean(k?.blindPost), townNow(baseLevel, state.plan, state.tick / TICK_RATE, state.day.dayLength).posOf);
     }
+    if (renderer.fireworks !== popped) { popped = renderer.fireworks; if (state.day.phase === 'playing') fireworkPop(popped); }
     music.setSwell(hud.chainFull && state.day.phase === 'playing');
     music.setHush(Boolean(story?.slow));
     music.update(state, dt, situationOf(state));

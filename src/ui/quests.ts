@@ -11,7 +11,7 @@ import { townNow } from '../sim/world';
 import { bindingLabel, keyIs } from '../input/keymap';
 
 /** `…`: a story's small talk, nothing the day waits for. */
-export type QuestMark = '!' | '?' | '…';
+export type QuestMark = '!' | '?' | '…' | '🎓';
 export interface VisitSpot { key: string; item: VisitItem; pos: [number, number, number] }
 /** What the local courier sees of quests in town: ! over givers with a quest for them, ? where to bring one back. */
 export interface QuestView { marks: Map<string, QuestMark>; spots: VisitSpot[]; story: Set<string> }

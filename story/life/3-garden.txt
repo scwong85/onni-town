@@ -1,0 +1,113 @@
+# ---- Saga: the garden ----
+scene learn_garden_1 with saga at lesson garden 1
+  saga: You've got pots! By your door! Halla said "since they are in the way in any case", and that's Halla for *happy birthday*.
+  @ show seed
+  saga: This is a seed. Say hello. No, really, there's somebody in there. There's a tiny root, a tiny stalk, and two leaves, all folded up. And it's got a packed lunch.
+  saga: It isn't dead and it isn't alive. It's *waiting*. They found some date stones once, two thousand years old. They planted one. It came up!
+  @ show sprout
+  saga: Then comes water, and it swells up and bursts its coat, and what comes out first? You'd think a leaf. Everybody thinks a leaf.
+  * The root?
+    saga: The ROOT! Yes! It wants to know where it lives before it looks out of the window. You'd be surprised how many people do it the other way round.
+    ! right
+  * The leaf.
+    saga: Everybody thinks that! It's the root. It wants to know where it lives before it looks out of the window.
+  * A flower?
+    saga: I *love* you. No. The root. It wants to know where it lives before it looks out of the window.
+  saga: So water it, and don't dig it up to see how it's getting on. I did that. I was eight. His name was Peter.
+  saga: Here, cress and radish. Cress is up overnight. She can't keep a secret.
+  ! give seed_cress 2
+  ! give seed_radish 2
+
+scene learn_garden_2 with saga at lesson garden 2
+  saga: Right! Watering. You think you know how. *I* thought I knew how.
+  @ show wateringcan
+  saga: In the morning. Not at noon, that's half of it up in the air before it's got a leaf wet. Not at night, or they sit with wet feet in the dark, and get mould, and sulk.
+  saga: And at the *bottom*. On the earth. The leaves don't drink. Pouring it on their heads is only rude.
+  > She waters a pot. It takes a good while. It goes on until some runs out underneath.
+  saga: And now the odd one. A lot, and not so often. Not a little sip every hour. Do you know why?
+  * They'd get bored.
+    saga: They would! But no. If there's only water at the top, the roots stay at the top. If it's deep, they go down and look for it. And then one dry day doesn't kill them.
+  * So that the roots grow down after the water.
+    saga: YES. If it's always at the top they never learn to look for it. Then there's one dry day, and it's goodbye.
+    ! right
+  * It's less work.
+    saga: It is! That's a lovely extra. But it's the roots. If the water's deep, they go down to look for it.
+  @ show strawberry
+  saga: And here's strawberries for you. Did you know that the red bit isn't the fruit? The *pips* are the fruit. There's two hundred of them, riding about on a cushion.
+  ! give seed_strawberry
+
+scene learn_garden_3 with saga at lesson garden 3
+  saga: Today it's underground! It's my favourite. Nobody ever looks at it. Get your knees dirty.
+  @ show roots
+  saga: Pea roots. See the little lumps? You'd think it was ill. It's *renting rooms*.
+  saga: There are bacteria living in there. The pea gives them sugar. And they take nitrogen, out of the *air*, and turn it into something a plant can eat.
+  saga: No plant can do that alone. Nearly all the air is nitrogen, and they stand in it and starve!
+  > She cuts one of the lumps in two with her thumbnail. It's pink inside.
+  saga: Pink's good. Pink means that somebody's at home.
+  saga: So when the peas are over, what do you do with the plant?
+  * Pull it up and throw it away.
+    saga: Oh, no, that's the wages! Cut it off, and dig the leaves in where it stood. Whatever you plant there next gets it.
+  * Dig the green in, for whoever grows there next.
+    saga: Yes! Most of the good's in the leaves. The next one moves in and finds that supper's been laid.
+    ! right
+  * Dry it and hang it on the wall.
+    saga: I've done that. It fell in the soup. No: dig the green in, and the next one lives on it.
+  saga: And you've got two more pots now. They were in my way in any case. Oh no. I'm turning into Halla.
+  ! give seed_sweet_peas 2
+
+scene learn_garden_4 with saga at lesson garden 4
+  @ show sunflower
+  saga: This is Gerald. They're all called Gerald. Watch where he's looking.
+  saga: A young sunflower follows the sun, all day, from there to there. And at night, while nobody's looking, he turns *back*. So he's facing east before it's even up!
+  * How does he know?
+    saga: He's got a clock in him! They put some in a room with a lamp that never moved, and they went on turning for days.
+  * What does he turn with?
+    saga: He grows more on one side in the daytime, and more on the other at night. He's not turning, he's *growing* about.
+  saga: And then he's grown up, and he stops. For good. All of them, a whole field, all facing east. Why east?
+  * They miss the sunrise.
+    saga: Oh, I wish. It's the bees! In the morning sun he's warm first, and bees like a warm flower. He gets five times as many as one that looks west.
+  * They warm up first, and the bees come to them.
+    saga: Yes! Five times as many bees as the ones that look west. They tried it. They turned the pots round. Poor Geralds.
+    ! right
+  * It's where the wind doesn't come from.
+    saga: Good, that's *good*, but no. It's bees. He's warm first in the morning sun, and they like that.
+  @ show compost
+  saga: And give him this. Compost. It's peel, and leaves, and Tuesday. A year later it's earth. Put your hand on it. It's *warm*, that's a million little things having dinner.
+  ! give seed_sunflower
+
+scene learn_garden_5 with saga at lesson garden 5
+  saga: I'm going to ask you something, and there's no wrong answer. I've thought about it since I was fourteen.
+  @ show flowerhead
+  saga: What's a flower *for*? I mean, for the plant. It's a letter! It says "over here", and it isn't to us. It's to a bee.
+  saga: Bees see colours that we don't. There are lines on a petal, like on a runway, and we can't see them. We've been reading other people's post the whole time.
+  @ show carrot
+  saga: And then there's this. That isn't for us, either. A carrot is a savings box.
+  saga: He puts it all by in the first summer, so he can flower in the second. And we come along in between, with butter.
+  saga: So. Which of them do you want to grow? The letters, or the savings?
+  * [big garden=flowers] The letters.
+    ! way garden flowers
+    saga: Flowers! I *knew* it. No, I didn't. I hoped. People will pay half as much again for yours.
+  * [big garden=kitchen] The savings. With butter.
+    ! way garden kitchen
+    saga: A kitchen garden! Grandmother would kiss you. You'll get one more of everything you pick to eat.
+  saga: And lavender! Lavender's both. You can smell it and you can drink it. She never could decide.
+  ! give seed_lavender
+
+scene learn_garden_6 with saga at lesson garden 6
+  > She is quite quiet. She has something behind her back.
+  @ show lily
+  saga: This one doesn't come in a packet. It's lily of the valley. It's the flower of this whole country, did you know? Since 1967.
+  saga: She's got everything wrong with her. She likes the shade. She takes years. And she's poison, all of her, down to the water in the vase. Never, ever in the kitchen.
+  saga: And you get on your knees for her every time. In the woods it's never *one*, it's a whole carpet, and do you know the thing about the carpet?
+  * They're all friends?
+    saga: Nearly! They're all *her*. It's one plant. She goes along under the ground and comes up again, and again, and again. Some of them are older than the houses.
+  * It's all one plant.
+    saga: Yes. She goes along under the ground and comes up, and comes up. How did you *know*? Some of them are older than the houses.
+    ! right
+  * They hide the mud.
+    saga: They do that, too. No, it's all *one*. It's one plant, going along under the ground, and coming up everywhere.
+  saga: When I came here I'd one bag, and I didn't know a soul. I thought everybody else belonged to each other and I was one flower by itself.
+  saga: And you know what it turned out to be? Under the ground?
+  > She gives you the little pot. She's crying, in the way that she does most things, with all of it.
+  saga: Water her on a Sunday. Tell her about your week.
+  ! give seed_lily

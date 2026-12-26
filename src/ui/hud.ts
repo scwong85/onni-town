@@ -120,6 +120,8 @@ export class Hud {
   guide: GuideCtx | null = null;
   /** Quest marks for the local courier (M14), set from main each frame. */
   marks = new Map<string, QuestMark>();
+  /** Town life: a chat can go on to more than chatting (what it says instead of "walk away"). */
+  more?: (npc: string) => boolean;
   /** M21: quests are favours on round days (the words change). */
   roundDay = false;
   private dialogue = div('dialogue');
@@ -175,7 +177,7 @@ export class Hud {
   thing: ((kind: string) => { icon: string; name: string }) | null = null;
   /** Town life: something came up on the Hook: it has a moment of its own. */
   caught: ((kind: string) => void) | null = null;
-  storyHint: ((device: Device, busy: boolean) => string | null) | null = null;
+  storyHint: ((device: Device, busy: boolean, act?: string) => string | null) | null = null;
   story: ((device: Device) => { html: string; next: boolean } | null) | null = null;
   /** A prompt swiped away on a phone stays away until it says something else (numbers aside). */
   private promptGone = '';
@@ -623,7 +625,8 @@ export class Hud {
       const keys = pickKeys(device);
       const replies = choosing ? `<div class="replies">${t.choices.map((c, i) => `<div class="reply" data-reply="${i}">${keys[i] ? `<b class="key">${keys[i]}</b> ` : ''}${c.text}</div>`).join('')}</div>` : '';
       const last = p.scene.line >= p.scene.lineCount - 1;
-      const next = choosing ? `pick a reply · ${glyph(device, 'drop')} walk away` : `${glyph(device, 'interact')} ${last ? 'bye' : 'next'} · ${glyph(device, 'drop')} walk away`;
+      const off = this.more?.(npc.id) ? '<b>gifts, requests, shop…</b>' : 'walk away';
+      const next = choosing ? `pick a reply · ${glyph(device, 'drop')} ${off}` : `${glyph(device, 'interact')} ${last ? 'bye' : 'next'} · ${glyph(device, 'drop')} ${off}`;
       this.chat = choosing ? 'choose' : 'next';
       this.set(this.dialogue, 'dlg', `<div class="name">${npc.name} <span class="muted">${npc.title}${raw?.npc === '*' ? ' · gossip' : ''}</span></div>
         ${you}<div class="text">${text}</div>${replies}<div class="next">${next}</div>`);
@@ -728,7 +731,7 @@ export class Hud {
     this.guide = null;
     let html = '';
     const held = state.parcels.find((q) => !q.delivered && (q.holder === localId || q.holder2 === localId));
-    let key = promptKey(null, held), busy = false;
+    let key = promptKey(null, held), busy = false, doing: string | undefined;
     if (p && playing && !p.scene) {
       const perks = perksOf(state.shared, p);
       const dueWordsFor = (uid: number) => {
@@ -742,7 +745,7 @@ export class Hud {
         ...courierOptsFor(perks, state, localId, p.mode === 'grounded' || p.mode === 'sledding'),
       });
       key = promptKey(act as Parameters<typeof promptKey>[0], held);
-      busy = Boolean(act);
+      busy = Boolean(act); doing = act?.kind;
       // The pet that would take it: the goat for heavy parcels, another pet first for light ones.
       const petName = (defId: string) => { const k = petFor(state, localId, defId, perks.petCarry, perks.heavyHerd > 0)?.kind; return k ? getPetDef(k).name.toLowerCase().replace('harbour ', '') : 'pet'; };
       if (act?.kind === 'pickup') {
@@ -773,11 +776,12 @@ export class Hud {
         html = `<b>${glyph(device, 'interact')}</b> Shop at ${sh.icon} ${sh.name} <span class="muted">${sh.blurb}</span>`;
       }
       else if (act?.kind === 'travel') {
+        if (act.to === 'any') html = `<b>${glyph(device, 'interact')}</b> 🚌 The post bus: where to? <span class="muted">free</span>`;
         const ferry = act.to === 'skerries' || act.to === 'island';
         const lift = act.to === 'fell' || act.to === 'fell_high';
         const where = act.to === 'town' ? 'back to town' : act.to === 'island' ? 'back to the Island' : act.to === 'fell' ? 'down to the lower street' : act.to === 'fell_high' ? 'up to the high tea garden' : `to ${DISTRICT_NAMES[act.to] ?? act.to}`;
         const load = held ? ` <span class="muted">(your ${getParcelDef(held.defId).name} comes too)</span>` : '';
-        html = `<b>${glyph(device, 'interact')}</b> ${lift ? '🚡 Ride the lift' : ferry ? '⛴️ Take the ferry' : '🚌 Take the post bus'} ${where}${load} <span class="muted">· free, skips 10 s of the day</span>`;
+        if (act.to !== 'any') html = `<b>${glyph(device, 'interact')}</b> ${lift ? '🚡 Ride the lift' : ferry ? '⛴️ Take the ferry' : '🚌 Take the post bus'} ${where}${load} <span class="muted">· free, skips 10 s of the day</span>`;
       }
       else if (act?.kind === 'join') html = `<b>${glyph(device, 'interact')}</b> Grab the other end of the ${bare(getParcelDef(act.parcel.defId).name)}`;
       else if (act?.kind === 'catch') html = `<b>${glyph(device, 'interact')}</b> Catch!`;
@@ -789,7 +793,7 @@ export class Hud {
         const npc = getNpcDef(act.npcId);
         const pose = npcAt(level, act.npcId, secs, state.plan?.schedule, state.day.dayLength);
         const mark = this.marks.get(act.npcId);
-        const q = mark && state.plan?.story?.door ? ` · <b class="qmark">${mark}</b> ${mark === '?' ? 'curious about your bag' : 'has something to say'}` : mark === '!' ? ` · <b class="qmark">!</b> has ${state.plan?.story ? 'something to say' : `a ${this.roundDay ? 'favour' : 'quest'} for you`}` : mark === '?' ? ' · <b class="qmark">?</b> bring back what they asked for' : mark === '…' ? ' · just a chat' : '';
+        const q = mark && state.plan?.story?.door ? ` · <b class="qmark">${mark}</b> ${mark === '🎓' ? 'can show you more' : 'has something to say'}` : mark === '!' ? ` · <b class="qmark">!</b> has ${state.plan?.story ? 'something to say' : `a ${this.roundDay ? 'favour' : 'quest'} for you`}` : mark === '?' ? ' · <b class="qmark">?</b> bring back what they asked for' : mark === '…' ? ' · just a chat' : '';
         html = `<b>${glyph(device, 'interact')}</b> Talk to ${npc.name} <span class="muted">${describeStop(pose.stop, pose.walking) || npc.title}</span>${q}`;
       }
       else if (!act && state.task?.result === 'open' && taskDef(state.task.id)?.kind === 'handover' && p.mode === 'grounded' && !chainReady(taskDef(state.task.id)!, state.task.helpers, chainLink(state.pets ?? []))) {
@@ -916,7 +920,7 @@ export class Hud {
       html = html ? `${html}<br>${line}` : line;
       if (key.startsWith('|')) key = `wild${key}${wild.kind}`; // to be read on the move
     }
-    const own = p && playing && !p.scene ? this.storyHint?.(device, busy) : null;
+    const own = p && playing && !p.scene ? this.storyHint?.(device, busy, doing) : null;
     if (own?.startsWith('+')) { html = `${html}<br>${own.slice(1)}`; key = `story${key}`; } // beside what else can be done here
     else if (own) { html = own; key = 'story'; }
     this.set(this.prompt, 'prompt', html);
