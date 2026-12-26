@@ -73,7 +73,10 @@ export function eventOf(p: LifePlan, seed: number, n: number): EventDef | undefi
   const days = mixed([0, 1, 2, 3, 4, 5, 6, 7, 8, 9], hashSeed(seed, 0xe7e1, block)).slice(0, 5), i = days.indexOf(at);
   return i < 0 ? undefined : mixed(all.filter((_, k) => k % 2 === block % 2), hashSeed(seed, 0xe7e2, block))[i];
 }
-export const birthdayOn = (p: LifePlan, n: number): string | undefined => Object.entries(of(p).folk).find(([, f]) => f.birthday === seasonDay(n))?.[0];
+/** Seventeen birthdays don't fit into a fortnight: they come round every four weeks, one a day at the most. */
+export const ROUND = 28;
+export const birthdayIn = (f: Friend, n: number): number => (f.birthday - 1 - ((n - 1) % ROUND) + ROUND) % ROUND;
+export const birthdayOn = (p: LifePlan, n: number): string | undefined => Object.entries(of(p).folk).find(([, f]) => !birthdayIn(f, n))?.[0];
 /** The mail of a day: who gets what. The first few of these go out, more of them as the post office trusts you. */
 export function mailFor(p: LifePlan, seed: number, n: number): { id: string; def: string; to: string }[] {
   const folk = mixed(Object.keys(of(p).folk).filter((id) => id !== 'halla_post'), hashSeed(seed, 0x3a11, n)), defs = mixed(of(p).mail, hashSeed(seed, 0x3a12, n));
@@ -407,7 +410,7 @@ export interface Hint { id: string; icon: string; text: string; how: string; /**
 export function hintsNow(p: LifePlan, l: Life, n: number, name: (npc: string) => string): Hint[] {
   const out: Hint[] = [];
   for (const s of lessonsReady(p, l, n)) out.push({ npc: s.teacher, id: `learn_${s.id}`, icon: '🎓', text: `${name(s.teacher)} can show you more`, how: `${s.name}: ${nextLevel(p, l, s.id)!.gives}` });
-  for (const x of l.living!.asks) { const a = askBy(p, x.id)!, ok = has(l, a.item, a.n), t = thingOf(p, a.item)!; out.push({ npc: a.npc, id: `ask_${a.id}`, icon: t.icon, text: `${name(a.npc)} would like ${a.n > 1 ? `${a.n} × ` : ''}${t.name.toLowerCase()}`, how: ok ? 'You have it: talk to them, and then once more.' : `${a.text} (${x.until > n + 1 ? 'by tomorrow night' : 'by tonight'})` }); }
+  for (const x of l.living!.asks) { const a = askBy(p, x.id)!, ok = has(l, a.item, a.n), t = thingOf(p, a.item)!; out.push({ npc: a.npc, id: `ask_${a.id}`, icon: t.icon, text: `${a.n > 1 ? `${a.n} × ${t.name.toLowerCase()}` : t.name} for ${name(a.npc)}`, how: ok ? 'You have it: talk to them, and then once more.' : `${a.text} (${x.until > n + 1 ? 'by tomorrow night' : 'by tonight'})` }); }
   if (l.garden.some((q) => q && !q.wet)) out.push({ id: 'water', icon: '💧', text: 'Your pots want water', how: 'By your own door. They grow at night.' });
   if (levelIn(l, 'fish') && (l.living!.today.did['cast:bridge'] ?? 0) < 1) out.push({ id: 'fish', icon: '🎣', text: 'See what bites today', how: 'Stand still at the edge of the canal: {hook}.' });
   const crate = sellable(p, l).filter((t) => t.kind !== 'mat');

@@ -1,6 +1,20 @@
-# L3: Town life without an end (plan, for review)
+# L3: Town life without an end
 
-Status: **plan, 2026-12-26. Nothing of this is built.** No spoilers.
+Status: **step A is built (2026-12-26) and waits for the owner's play test.** Steps B to D are a plan. No spoilers.
+
+**What the owner added when saying yes, and how it was built:**
+
+- *No marks for people who want to see what is in your bag; a mark only when you can go up a level.* 🎓 is the only one.
+- *Lessons share real knowledge, a different one for each level, like a small cut scene with a model of the thing.* 33 lessons, each with a picture that turns.
+- *Models for the kinds of fish.* 15.
+- *Coffee and tea.* Brought forward from the later skills: Noora teaches it from the start, beside the four of step A. Three moves (section 6) came along too.
+- *The random talk stays, for people's own character.* It does.
+- *A collection book.* Brought forward from step B: 88 things on seven pages.
+
+**What the bots say** (`src/sim/livingcheck.ts`, four ways of living, 21 and 28 days): something new is learned every few days all through the first two weeks, the first tool comes on day 2 at the earliest, and the last lessons fall on days 17 to 20. After about day 15 coins have little left to buy: that is for step B (town projects, more room at home).
+
+Names below that differ from the code: `sim/lifeday.ts`, `lifeskills.ts`, `hearts.ts` and `lifeshop.ts` became one file, `sim/living.ts`; the content is in `story/life/living.json`.
+
 Asked for by the owner: less mystery, more to do every day; a life sim with a daily job; skills learned from people; friendship that opens deeper levels of them; the delivery skill tree kept; "the same loop as Stardew Valley, rewarding and engaging".
 
 ## 1. The loop

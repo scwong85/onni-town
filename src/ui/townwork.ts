@@ -108,7 +108,8 @@ export function openGame(o: GameOptions): Sheet {
     if (score) findChime(); else uiBack();
     bye = o.after?.(root, score);
     const over = $('#wk-over');
-    over.addEventListener('click', shut);
+    const since = performance.now();
+    over.addEventListener('click', () => { if (performance.now() - since > 300) shut(); });
     over.focus({ preventScroll: true });
   };
   /** ...and this one is held down (a pad's click takes hold and lets go). */
@@ -122,6 +123,8 @@ export function openGame(o: GameOptions): Sheet {
     b.addEventListener('click', () => { if (performance.now() - acted > 500) act?.(); });
   };
   const onKey = (e: KeyboardEvent) => {
+    // (Still held down when it was over: that isn't a press of the button that came up.)
+    if (!act && e.repeat) { e.preventDefault(); e.stopPropagation(); return; }
     if (!act || document.getElementById('settings')?.classList.contains('show') || !(e.code === 'Space' || e.code === 'Enter' || keyIs(e.code, 'interact')) || (e.target as HTMLElement)?.id === 'wk-stop') return;
     e.preventDefault();
     e.stopPropagation();

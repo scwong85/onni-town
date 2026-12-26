@@ -268,6 +268,21 @@ Whoever speaks in a supper scene has a seat; the first to speak gets the chair i
 
 `python3 tools/story.py` knows every thing by name and says so when one is misspelt; the checker plays the days with bots that fish, make, cook, show and invite, and fails if a scene, an answer or an ending can't be reached.
 
+## A life without an end
+
+`story/life/` is a town to live in that never ends: it has a `living.json`. Only the first `day` is written, and it is the frame for all the others; mail, weather, events and requests come from the seed.
+
+`living.json` has the `skills` (teacher, how it is practised, and each level's `gives`, `practice`, `hearts`, `day`, `effects` and `lesson`; `ways` are the two at level 5), `fish`, `bakes`, `brews` (`heat` and `steep` are the real ones), `shop`, `folk` (what they like and love, and a birthday from 1 to 28, no two alike), `events`, `asks`, the pages of the `book`, the mornings' first words, and `models`: what can be shown in a lesson, with its caption.
+
+| In the text | What it does |
+|---|---|
+| `scene learn_fish_2 with eino at lesson fish 2` | the lesson for that level. Exactly one for each |
+| `@ show herring` | the picture beside the talk; `@ show` alone takes it away. The models are in `src/render/lifemodels.ts` |
+| `! right` | under the good answer: a little practice extra |
+| `! way deep` | under a reply at level 5: this is the way chosen |
+
+A lesson is about something true, with one question that can be worked out from what was just said. Wrong answers are answered kindly, and with the reason. Check facts before writing them, put the source in `CREDITS.md`, and let the person say it as they would. `tests/living.test.ts` walks through every answer of every lesson.
+
 ## For programmers
 
 `src/sim/story.ts` has the rules (add a condition, a change or a kind of day there, and in `tools/story.py`), `stage.ts` who stands where in a cut scene, `storyworld.ts` runs them in the town, `storycheck.ts` checks and plays stories, `src/ui/story.ts` shows them. `storyskills.ts` has the rules for skills. The trees are in `src/data/storyskills.json`: each rank carries its own `effects`, on the same stats that Stamps use (`PerkStat` in `src/sim/stamps.ts`), and the courier has no Stamps in a story. A few stats need something else before they do anything: `glideFall` and `glideSpeed` need `canGlide`, `hurdler` and `longJump` need `stride`, `juggernaut` needs `ram`, `wideBerth` needs `formation`. A saved story is `save.story[<id>]`, as it was at the last dawn.

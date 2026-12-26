@@ -40,7 +40,7 @@ export function skillScreen(root: HTMLElement, o: TreeOptions, picked?: string):
     const s = o.get(), d = byId(sel), n = rankOf(s, sel), why = skillBlock(tree, s, sel), cost = d.cost ?? 1, back = o.morning && canForget(tree, s, sel, o.morning);
     const need = Object.entries(d.needs ?? {}).map(([id, k]) => `<li class="${rankOf(s, id) >= k ? 'ok' : ''}">${rankOf(s, id) >= k ? '✓' : '🔒'} ${esc(byId(id).name)}${byId(id).ranks.length > 1 ? `, rank ${k}` : ''}</li>`).join('');
     const say = why === 'full' ? 'You know all there is to it.' : why === 'closed' ? `Closed: you chose ${esc(byId(d.closes!.find((x) => rankOf(s, x)) ?? tree.find((x) => rankOf(s, x.id) && x.closes?.includes(sel))!.id).name)}.`
-      : why === 'taught' ? 'Nobody can work this out alone. Somebody has to show you.' : why === 'points' ? `It takes ${cost} point${cost > 1 ? 's' : ''}. Meet people, find things out, and get things done.` : why === 'needs' ? 'Not yet: something has to come before it.' : '';
+      : why === 'taught' ? 'Nobody can work this out alone. Somebody has to show you.' : why === 'points' ? `It takes ${cost} point${cost > 1 ? 's' : ''}. ${o.plain ? 'Halla\'s lessons bring two each.' : 'Meet people, find things out, and get things done.'}` : why === 'needs' ? 'Not yet: something has to come before it.' : '';
     return `<h3>${d.icon} ${esc(d.name)}</h3><p class="muted st-rank">${n ? `Rank ${n} of ${d.ranks.length}` : d.ranks.length > 1 ? `${d.ranks.length} ranks` : 'One rank'}</p>
       <ol class="st-ranks">${d.ranks.map((r, i) => `<li class="${i < n ? 'ok' : i === n ? 'next' : ''}">${esc(r.text)}</li>`).join('')}</ol>
       ${need && why !== 'full' ? `<p class="st-need">Needs</p><ul class="st-needs">${need}</ul>` : ''}

@@ -63,3 +63,11 @@ Story mode: the texts in `story/` are our own writing. The things in cut scenes,
 The Skerries, Chinatown (its halls, gate, lanterns and shop), the town trophies, the home room and its furniture, the festivals' stalls, kites and skaters, the ten animals and the reindeer's lichen, the Mail Hook's rings and line, and the crate rows are built in code at runtime. No new third-party assets.
 
 M16: the DELIVERED stamp, confetti, the recipients' reaction particles (canvas-drawn emoji and puffs) and the scarf glow are built in code at runtime. The music above is the only new third-party asset.
+
+Town life without an end: the fish and everything else shown in lessons and in the book are built and painted in code at runtime (`src/render/lifemodels.ts`). No new third-party assets. The lessons are our own words; the facts in them were checked against these, with thanks:
+
+- Fish: Wikipedia (Atlantic herring, lumpfish), looduskalender.ee and sfpa.ie (sprat), PMC4297919 (the eel's journey), Springer s00217-013-1932-y (garfish bones), Scientific American (lumpfish), USGS and the Smithsonian (salmon), agris.fao.org (perch stripes), gov.nl.ca and dfo-mpo.gc.ca (mackerel), PMC10907633 (flounder's eye).
+- Garden: New Mexico State University guide A129 and WVU Extension (roots of peas), the RHS (watering), Science 2016 and NPR (sunflowers).
+- Baking: Modernist Cuisine, Iowa State University (dough and yeast), Wikipedia and Slow Food (fish in rye).
+- Coffee and tea: the Specialty Coffee Association, Seattle Coffee Gear, Perfect Daily Grind, Sprudge, Fresh Cup, Healthline, Consumer Reports.
+- The post: the Postal Museum and the Smithsonian (the first stamp), visitaland.com and alandstamps (the mail boats), postimuseo.fi and Wikipedia (the post horn).

@@ -1020,23 +1020,32 @@ More couriers bring more mail: about one more parcel waits at a time for each. T
 
 ## Town life
 
-A test: one week, with an ending. *Town life* on the title screen. You are yourself, you live over the post office, and nobody counts stars, coins or Stamps.
+*Town life* on the title screen. You are yourself, you live over the post office, and it goes on for as long as you like. No stars and no Stamps.
 
-- **What there is to do** is on the left, three things at a time, with the way there; the notebook has them all. Only what is new that day is on it, so it gets shorter. **…** over somebody: they have something new to say. **?**: they are curious about something in your bag.
-- **The mail**: Halla hands over the day's few parcels. The rest of the day is yours. What you don't deliver waits until tomorrow.
-- **The water**: stand still at the canal and press the Mail Hook's button to throw it in. When the float goes under and **Now! Pull!** shows, press again. Something glints where something lies.
-- **Your bag**: Tab (controller: D-pad ▼, touch: the book) shows what you have found and noticed. Talk to somebody when you have something of theirs, or something for them, and you can open your bag to them. To show is not to give: you are asked before anything changes hands. *Only a chat* closes it.
-- **The stray**: don't walk up to it. Stand still nearby and let it come; it likes fish.
-- **Home**: the door left of the post office. **Room**: put things on the shelves, the walls and the floor. **Bench**: make and mend. **Table**: cook, and write an invitation; give it to somebody, have something on the table by evening, and open the door to them. Most people can be asked again another day. They notice what you have put up, and what you cooked.
-- **Evening**: the sun goes down and waits for you. The day ends when you go to bed. Each morning is saved; leaving in the middle of a day starts that day again.
-- **Something new each day**: the morning card says what, and it stays for the rest of the week.
-  - *Your own letters* (from Tuesday): at home, **Desk**. One a day, to somebody you have met; the answer comes in the morning. Try to find out which paper they like, and what to put in the envelope.
-  - *A bottle in the canal* (from Wednesday): near your own door. Hook it, answer it, and look again tomorrow.
-  - *A garden* (from Thursday): the four pots by your door. Plant, water once a day, pick. A dry pot waits; nothing dies.
-  - *The night* (from Friday): at home in the evening, **Out into the night**. Fireflies: press Interact while one glows; too early, and it goes dark for a while. The clock stands still.
-  - *An hour's work* (from Saturday): ask Aino, Saga or Elsa in the daytime. Dough: push when it stands highest. Bouquets: read what each flower says. Bees: lift, and hold still while they hum. Once a day each; the better it went, the more you bring home.
-- **Building for the town**: some people need something that isn't in anybody's room. Bring what it takes to the one who builds, and it stands the next morning.
-- **The end of the week** depends on what you did and what you know by then. *Play it again* starts a new week.
+**A day.** The morning says what the weather is, what is on, who has a birthday and who can show you something. Halla hands over the day's parcels; what you don't deliver comes again tomorrow, for less. The rest of the day is yours. At dusk the sun waits; the day ends when you go to bed. The evening adds up coins, practice and hearts. Each morning is saved; leaving in the middle of a day starts that day again. There is no energy bar: daylight is the only limit.
+
+**What there is to do** is on the left, with the way there. **🎓** over somebody is the only mark there is: they can show you more.
+
+**Skills.** Each has a teacher. The next lesson needs practice, and from level 3 on hearts with the teacher. The notebook (Tab, D-pad ▼, or the book) has a page that says what is missing.
+
+| Skill | With | Practice | What it opens |
+|---|---|---|---|
+| The post | Halla | Hand over mail | Points for the way you carry it (*Skills*), more parcels |
+| Fishing | Eino | Land fish | The Mail Hook, then more water, more kinds of fish |
+| Gardening | Saga | Sow, water, pick; help Saga or Elsa | Nine plants, up to eight pots |
+| Baking | Aino | Bake at home, or help Aino | Your own oven, seven things to bake |
+| Coffee and tea | Noora | Make a cup at home | Your own stove, seven cups |
+| Gliding, the second jump, the dash | Albin, Lumi, Bram | – | One lesson each, after a few days and a heart or more |
+
+At level 5 you choose one of two ways, and keep it. A lesson has a question in it. No answer is a mistake; a good one is a little practice extra.
+
+- **Fishing**: stand still at the canal and throw the Hook in; pull when the float goes under. A small thing comes straight out. A fish has to be brought in: **hold** Space (A, or the button) while it rests, **let go** while it runs. If the line goes red it snaps. The reeds, the bridge and the harbour mouth have different fish, by day, at dusk, at night and in rain, and only so many bite in one place each day.
+- **At home** (the door left of the post office): *Stove* bakes and makes coffee and tea. Take the water off while the marker is in the green, then pour in time. *Crate*: what you put in goes with the night boat, and the coins are there in the morning. *Room*, *Bench*, *Table* and *Desk* are for your things, for making, for supper and for letters.
+- **People**: the first talk of a day is a chat. Talk again (or press Drop) for the rest: a present (one a day, two a week), what they asked you for, what they sell, an hour's work, an invitation to supper. At two hearts you know what they like, at four what they love. Hearts never fall. A birthday counts four times, and comes every four weeks.
+- **The book** (in the notebook): everything there is to find, with a shadow and a hint for what is still missing. Tap a thing to look at it. A full page pays coins, once.
+- **Night**: at home in the evening, *Out into the night*. Some fish only bite then, and there are fireflies.
+
+**The written week** has an ending and stays as it was: `?story=town`, or its button on the title if you had begun it. There, **…** over somebody means they have something new to say.
 
 ## Story mode
 

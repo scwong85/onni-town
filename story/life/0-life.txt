@@ -29,7 +29,7 @@ flag cat
 
 day spring town: Spring
   goal: Take the post round, and then do as you like.
-  evening: It is getting dark. Your own door is the one with the lamp on.
+  evening: Go to bed
   route halla: 0 home sorting the mail, 0.45 fountain_lunch_b having lunch, 0.55 home sorting the mail
   route saga: 0 home talking to the seedlings, 0.55 flowerbeds counting Geralds, 0.7 home talking to the seedlings
   route elsa: 0 home tending her hives, 0.4 fountain_chat_a sitting down for a moment, 0.52 home tending her hives

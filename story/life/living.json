@@ -1267,7 +1267,7 @@
     "berry_tart",
     "sunflower"
    ],
-   "birthday": 10
+   "birthday": 11
   },
   "aino_baker": {
    "likes": [
@@ -1281,7 +1281,7 @@
     "lavender_tea",
     "amber"
    ],
-   "birthday": 6
+   "birthday": 4
   },
   "noora_barista": {
    "likes": [
@@ -1295,7 +1295,7 @@
     "potato_bread",
     "green_tea"
    ],
-   "birthday": 12
+   "birthday": 16
   },
   "albin_birds": {
    "likes": [
@@ -1307,7 +1307,7 @@
     "wind_chime",
     "berry_tart"
    ],
-   "birthday": 7
+   "birthday": 21
   },
   "lumi_tinker": {
    "likes": [
@@ -1334,7 +1334,7 @@
     "wind_chime",
     "cod"
    ],
-   "birthday": 11
+   "birthday": 19
   },
   "elsa_bees": {
    "likes": [
@@ -1348,7 +1348,7 @@
     "sunflower",
     "glass_bell"
    ],
-   "birthday": 13
+   "birthday": 25
   },
   "ilmari_clock": {
    "likes": [
@@ -1361,7 +1361,7 @@
     "reading_lamp",
     "honey_cake"
    ],
-   "birthday": 5
+   "birthday": 17
   },
   "marit_books": {
    "likes": [
@@ -1374,7 +1374,7 @@
     "oolong",
     "berry_tart"
    ],
-   "birthday": 4
+   "birthday": 12
   },
   "vesa_teacher": {
    "likes": [
@@ -1388,7 +1388,7 @@
     "cardamom_buns",
     "flower_jar"
    ],
-   "birthday": 3
+   "birthday": 28
   },
   "kaisu_knit": {
    "likes": [
@@ -1401,7 +1401,7 @@
     "lavender_tea",
     "sweet_peas"
    ],
-   "birthday": 2
+   "birthday": 6
   },
   "mrs_pip": {
    "likes": [
@@ -1414,7 +1414,7 @@
     "honey_cake",
     "scarf"
    ],
-   "birthday": 1
+   "birthday": 26
   },
   "hilda_sorter": {
    "likes": [
@@ -1427,7 +1427,7 @@
     "oolong",
     "amber"
    ],
-   "birthday": 5
+   "birthday": 20
   },
   "juho_net": {
    "likes": [
@@ -1441,7 +1441,7 @@
     "potato_bread",
     "garfish"
    ],
-   "birthday": 3
+   "birthday": 22
   },
   "rasmus_clerk": {
    "likes": [
@@ -1454,7 +1454,7 @@
     "latte",
     "rag_rug"
    ],
-   "birthday": 9
+   "birthday": 24
   }
  },
  "events": [

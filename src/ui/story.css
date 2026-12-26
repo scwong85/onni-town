@@ -164,7 +164,7 @@ body.town-life.story-talk #tip { display:none !important; }
 .tw-chips { display:flex; flex-wrap:wrap; gap:6px; margin:4px 0; } .tw-chips .btn { margin:0; } body .tw-chips .btn.on, body .tw-flowers .btn.on { background:#ffe9c4; color:var(--ink); outline:3px solid var(--accent); outline-offset:-3px; }
 .tw-came { margin:6px 0; } .tw-came summary { cursor:pointer; font-weight:600; padding:4px 0; }
 .tw-pots { display:grid; grid-template-columns:repeat(4, 1fr); gap:10px; margin:10px 0; } .tw-pot { display:flex; flex-direction:column; align-items:center; gap:5px; padding:10px 6px 12px; border-radius:14px; background:#ecd9bf; color:#4a3826; text-align:center; font-size:14px; } .tw-pot.wet { background:#cdb79a; } .tw-pot .hm-big { font-size:40px; line-height:1.15; } .tw-pot .btn { margin:0; max-width:100%; } .tw-pot .muted { font-size:13px; }
-.tw-work { text-align:center; } .tw-work .tw-how { margin:0 0 6px; } .tw-said { min-height:1.4em; margin:6px 0; font-weight:600; } .tw-marks { margin:4px 0; font-size:18px; letter-spacing:2px; } .tw-big { min-width:180px; font-size:20px; touch-action:none; }
+.tw-work, .tw-work.card { text-align:center; } .tw-work .tw-how { margin:0 0 6px; } .tw-said { min-height:1.4em; margin:6px 0; font-weight:600; } .tw-marks { margin:4px 0; font-size:18px; letter-spacing:2px; } .tw-big { min-width:180px; font-size:20px; touch-action:none; }
 .tw-dough { position:relative; height:190px; width:260px; margin:0 auto; } .tw-dough .lump { position:absolute; left:30px; bottom:40px; width:200px; height:130px; border-radius:50% 50% 34% 34% / 72% 72% 28% 28%; background:radial-gradient(circle at 38% 28%, #fffaf0, #f3e0be 62%, #e2c594); transform-origin:50% 100%; } .tw-dough .bowl { position:absolute; left:10px; right:10px; bottom:0; height:64px; border-radius:8px 8px 120px 120px / 8px 8px 64px 64px; background:linear-gradient(#5f8fb0, #46708e); }
 .tw-dough .line { position:absolute; left:0; right:0; top:18px; border-top:3px dashed #c98a4a; opacity:.5; } .tw-dough.now .line { border-color:#3f8f5a; opacity:1; } .tw-dough.now .lump { filter:drop-shadow(0 0 10px #ffd98a); }
 .tw-hive { position:relative; height:200px; width:220px; margin:0 auto; } .tw-hive .box { position:absolute; left:0; right:0; bottom:0; height:92px; border-radius:8px; background:repeating-linear-gradient(#e8b85a 0 20px, #d6a244 20px 23px); display:flex; justify-content:space-around; align-items:center; font-size:26px; } .tw-hive .frame { position:absolute; left:40px; right:40px; bottom:4px; height:88px; border:8px solid #9b6b45; border-radius:4px; background:#ffd98a; display:grid; place-items:center; font-size:32px; box-sizing:border-box; }
@@ -176,7 +176,7 @@ body.town-life.story-talk #tip { display:none !important; }
 @media (max-height:520px) { .tw-pot .hm-big { font-size:28px; } .tw-pot { padding:6px 4px; } .tw-dough, .tw-hive { zoom:.62; } .tw-new { padding:6px 10px; margin:6px 0; } .tw-new i { font-size:26px; } .tw-new span { font-size:13px; } .tw-flowers .btn { padding:4px 8px; } .tw-wish p { font-size:15px; } }
 /* After dark the post office is shut: no parcels to fetch. And a tip about the street waits until you are out in it. */
 body.tw-night #objective, body.tw-night #deliveries, body.tw-night #edge-arrows { display:none !important; }
-body.town-life:has(#home, #tw-garden, #tw-work, #tw-person, #tw-exhibit.on, #story-page) #tip { display:none !important; }
+body.town-life:has(#home, #tw-garden, #tw-work, #tw-person, #tw-exhibit.on, #story-page, .st-card, #st-tree) #tip { display:none !important; }
 @media (max-height:620px) { body:not(.touch) #tw-tries .try:nth-of-type(n+3) { display:none; } }
 .tw-work.card p { text-align:center; margin-left:auto; margin-right:auto; } .tw-garden.card > p { text-align:center; }
 @media (max-height:520px) { #tw-work[data-kind="bouquet"] h2, #tw-work[data-kind="bouquet"] .tw-how { display:none; } #tw-work .tw-flowers .btn { padding:3px 8px; font-size:13px; } #tw-work .tw-flowers .tw-ico { font-size:22px; } #tw-work .tw-wish { padding:4px 10px; margin-bottom:4px; } #tw-work .tw-wish p { margin:0 auto; } #tw-work p { margin-top:2px; margin-bottom:2px; } }
@@ -210,3 +210,9 @@ body.tw-lesson #tw-tries, body.tw-lesson #hud-clock, body.tw-lesson #deliveries,
 .lv-date { display:flex; gap:8px; justify-content:center; } .lv-leaf { min-height:220px; }
 @media (max-height:520px) { .lv-show { height:110px; } .tw-fight { height:92px; } .tw-fight .fish { top:36px; } .lv-row { padding:5px 10px; margin:4px 0; } .lv-row p span { font-size:12.5px; } #tw-exhibit { top:7vh; height:50vh; width:38vw; } #tw-exhibit span { font-size:14px; } .tw-brew .hm-big { font-size:36px; } .lv-leaf { min-height:0; } .tw-dial { margin:5px 0; } }
 @media (max-width:640px) { .lv-row { flex-wrap:wrap; } }
+.tw-work .tw-rated { display:block; }
+@media (max-height:520px) {
+  /* How it went fits on a phone: the picture gives way, never the name of the thing. */
+  #tw-work:has(#wk-over) .tw-how { display:none; } #tw-work:has(#wk-over) .card { padding-top:8px; } #tw-work:has(#wk-over) .lv-show { height:86px; }
+  #tw-work:has(#wk-over) .tw-rated { font-size:24px; line-height:1.1; margin:0; } .lv-caught b { font-size:20px; } #tw-work .lv-caught ~ p { margin:2px 0; font-size:13.5px; }
+}

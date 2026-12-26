@@ -1,5 +1,19 @@
 # Changelog
 
+## 2026-12-26 — Town life without an end: the first two weeks of spring
+
+*Town life* on the title is now a life that goes on, day after day. The written week stays at `?story=town`, and has a button of its own on the title if you had begun it; what you made and found there comes along when you move in.
+
+- **Teachers.** The post with Halla, fishing with Eino, gardening with Saga, baking with Aino, coffee and tea with Noora: six levels each, and at level 5 a way of your own. Three moves from three more people. A level takes practice, and hearts with whoever teaches it.
+- **Each level is a lesson of its own**, 33 in all, about real things: how to tell a herring from a sprat, what happens in a coffee bean, why green tea wants cooler water. What is talked about turns in a picture beside the talk. There is one question to think about; a good answer is a little practice extra.
+- **Only one mark is left over people: 🎓, when they can show you more.** Nobody wants to look in your bag any more. Everything else people say is just who they are. The marks for the bag are gone from the written week too.
+- **Fifteen kinds of fish**, each modelled and painted, each with its place, its hour and its size. A fish has to be brought in: hold while it rests, let go while it runs.
+- **Your own oven and stove**: seven bakes and seven cups, with the real heat and the real minutes.
+- **The book**: 88 things to find, catch, grow, make and learn, with a shadow and a hint for what is missing. A full page pays.
+- **Hearts** you can see, **coins**, a crate that goes with the night boat, eight tools, presents, birthdays, people who ask for something, and twelve kinds of days with something on. The evening adds it all up and says what tomorrow brings.
+- The mail is still the daily job, and Halla's lessons bring points for the way you carry it.
+- For developers: `living.json`, `at lesson`, `@ show`, `! right`, `! way`; rules in `sim/living.ts`, fish and kettle in `sim/townwork.ts`, models in `render/lifemodels.ts`, screens in `ui/living.ts`, and bots that live weeks at a time in `sim/livingcheck.ts`. **Save v33.** No protocol change.
+
 ## 2026-12-26 — Plan: town life without an end
 
 - `docs/plans/L3-town-life.md`: a daily job and a life around it, eight skills with teachers (and seven for later), hearts that open deeper levels, coins and upgrades, seasons, and the order to build it in. A plan only; nothing in the game changes.

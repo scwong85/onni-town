@@ -4553,13 +4553,9 @@ describe('Courier moves: the live dialog', () => {
 });
 
 describe('Town life (a test)', () => {
-  it('from the title into the first day: the notebook, the Hook in the water, the room, supper and bed, and the next morning is saved', async () => {
-    const { page, errors } = await open(BASE);
-    await page.waitForSelector('#title-town');
-    expect(await page.textContent('#title-town')).toBe('Town life (a test: a week)');
-    await page.click('#title-town');
+  it('the week, from its first day: the notebook, the Hook in the water, the room, supper and bed, and the next morning is saved', async () => {
+    const { page, errors } = await open(`${BASE}?story=town`);
     await page.waitForSelector('#story-dawn #st-start', { timeout: 60_000 });
-    expect(page.url()).toContain('story=town');
     await page.click('#st-start');
     const talk = () => page.evaluate(() => { const t = (window as any).__onni.world.story?.run.talk; return t ? (t.replies ? 'reply' : 'line') : ''; });
     const read = async () => { for (let i = 0; i < 90; i++) { const t = await talk(); if (!t) return; await page.keyboard.press(t === 'reply' ? 'Digit1' : 'KeyE', { delay: 40 }); await page.waitForTimeout(80); } throw new Error('the conversation never ended'); };
@@ -4720,5 +4716,128 @@ describe('Town life (a test)', () => {
     await snap(page, '131-town-postcard');
     expect(await page.evaluate(() => document.querySelector('#story-ending')!.textContent)).not.toMatch(/\{\w+\}|\*/);
     expect(errors).toEqual([]);
+  }, 240_000);
+});
+
+describe('Town life', () => {
+  it('from the title into the first day: a lesson with a fish to look at, a fish on the line, the shop, tea on the stove, the crate, bed, the coins next morning, and the book', async () => {
+    const { page, errors } = await open(BASE);
+    await page.waitForSelector('#title-town');
+    expect(await page.textContent('#title-town')).toBe('Town life (move in)');
+    await page.click('#title-town');
+    await page.waitForSelector('#story-dawn #st-start', { timeout: 60_000 });
+    expect(page.url()).toContain('story=life');
+    expect(await page.textContent('#story-dawn')).toContain('Eino can show you something');
+    const press = (id: string) => page.evaluate((s) => { const b = document.querySelector<HTMLButtonElement>(s)!; if (!b || b.disabled) throw new Error(`cannot press ${s}`); b.click(); }, id);
+    await press('#st-start');
+    const talk = () => page.evaluate(() => { const t = (window as any).__onni.world.story?.run.talk; return t ? { ask: Boolean(t.replies), show: String(t.show ?? '') } : null; });
+    const read = async (until?: (show: string) => boolean) => { for (let i = 0; i < 120; i++) { const t = await talk(); if (!t || until?.(t.show)) return; await page.keyboard.press(t.ask ? 'Digit2' : 'KeyE', { delay: 40 }); await page.waitForTimeout(80); } throw new Error('the talk never ends'); };
+    await page.waitForFunction(() => Boolean((window as any).__onni.world.story?.run.talk), undefined, { timeout: 20_000 });
+    await read();
+    const prompt = (text: string) => page.waitForFunction((t) => { const el = document.querySelector<HTMLElement>('#prompt'); return el?.style.display === 'block' && el.textContent!.includes(t); }, text, { timeout: 15_000 });
+    // A lesson: what is talked about is there to look at, and then you know something new.
+    await page.waitForSelector('#tw-tries', { state: 'attached', timeout: 10_000 });
+    const eino = await page.evaluate(() => { const f = (window as any).__onni.folk().find((x: any) => x.id === 'eino_fisher'); return [f.x, f.y, f.z]; }) as [number, number, number];
+    await teleport(page, eino[0] + 0.9, eino[1] + 0.95, eino[2] + 0.9);
+    await prompt('can show you more');
+    await page.keyboard.press('KeyE', { delay: 60 });
+    await page.waitForFunction(() => Boolean((window as any).__onni.world.story.run.talk), undefined, { timeout: 5000 });
+    await read((show) => show === 'herring');
+    await page.waitForFunction(() => document.querySelector('#tw-exhibit')?.classList.contains('on') && document.querySelector('#tw-exhibit')!.textContent!.includes('Herring'), undefined, { timeout: 5000 });
+    await snap(page, '132-life-lesson');
+    await read();
+    await page.waitForFunction(() => !document.querySelector('#tw-exhibit')?.classList.contains('on') && document.querySelector('#tw-catch')?.textContent!.includes('Fishing · level 1'), undefined, { timeout: 5000 });
+    // Again: this time it is about you and them.
+    await prompt('Talk to Eino');
+    await page.keyboard.press('KeyE', { delay: 60 });
+    await page.waitForSelector('#tw-person #pn-shop', { timeout: 5000 });
+    expect(await page.textContent('#tw-person')).toContain('Teaches fishing');
+    await press('#pn-shop');
+    await page.waitForSelector('#tw-person [id^="by-"]');
+    await press('#pn-bye');
+    await press('#pn-bye');
+    // A fish that pulls: hold while it rests, let go while it runs.
+    await page.evaluate(() => { const l = (window as any).__onni.world.story.run.state.life; l.living.skills.brew = { level: 2, practice: 0 }; Object.assign(l.bag, { green_leaf: 1 }); });
+    await teleport(page, 4, 0.95, -21.2);
+    await page.evaluate(() => { (window as any).__onni.world.state.players[0].facing = Math.PI; });
+    await prompt('Throw the Hook in the water');
+    for (let k = 0; k < 6 && !(await page.$('#wk-act')); k++) {
+      await page.keyboard.press('KeyV', { delay: 60 });
+      await page.waitForFunction(() => (window as any).__onni.world.state.plan.story.line?.bite, undefined, { timeout: 25_000, polling: 30 });
+      await page.keyboard.press('KeyV', { delay: 60 });
+      await page.waitForFunction(() => !(window as any).__onni.world.state.plan.story.line, undefined, { timeout: 5000 });
+      await page.waitForTimeout(1200); // (now and then it is only a boot)
+    }
+    await page.waitForSelector('#tw-work[data-kind="fight"] #wk-act');
+    await page.evaluate(() => new Promise<void>((done) => {
+      const hold = () => {
+        const root = document.querySelector<HTMLElement>('#tw-work'), b = document.querySelector('#wk-act');
+        const key = (type: string) => window.dispatchEvent(new KeyboardEvent(type, { code: 'Space', key: ' ', bubbles: true }));
+        if (!root || !b) { key('keyup'); done(); return; }
+        key(root.dataset.runs ? 'keyup' : 'keydown');
+        requestAnimationFrame(hold);
+      };
+      hold();
+    }));
+    await page.waitForSelector('#wk-over');
+    await snap(page, '133-life-fish');
+    expect(await page.textContent('#tw-work')).toMatch(/\d+ cm/);
+    await page.waitForTimeout(400);
+    await press('#wk-over');
+    await page.waitForFunction(() => !document.querySelector('#tw-work'));
+    const fish = await page.evaluate(() => Object.keys((window as any).__onni.world.story.run.state.life.living.best)[0]!);
+    // Home: a pot of tea, and the catch goes into the crate.
+    await teleport(page, 8.9, 0.95, -12.8);
+    await prompt('Go in');
+    await page.keyboard.press('KeyE', { delay: 60 });
+    await page.waitForSelector('#home #tab-stove', { timeout: 15_000 });
+    await press('#tab-stove');
+    await press('#bake-green_tea');
+    await page.waitForSelector('#tw-work[data-kind="brew"] #wk-act');
+    await page.evaluate(() => new Promise<void>((done) => {
+      const watch = () => {
+        const r = document.querySelector<HTMLElement>('#tw-work'), b = document.querySelector<HTMLButtonElement>('#wk-act');
+        if (!r || !b) { done(); return; }
+        if (r.dataset.step === 'steep' ? Number(r.dataset.at) >= 1.8 : Number(r.dataset.at) >= 74) b.click();
+        requestAnimationFrame(watch);
+      };
+      watch();
+    }));
+    await page.waitForSelector('#wk-over');
+    expect(await page.textContent('#tw-work')).toContain('Green tea ×2');
+    await page.waitForTimeout(400);
+    await press('#wk-over');
+    await press('#tab-crate');
+    await press(`#one-${fish}`);
+    await snap(page, '134-life-crate');
+    await press('#tab-room');
+    await press('#wait');
+    await press('#bed');
+    // The evening counts it all, and in the morning it is another day.
+    await page.waitForSelector('#story-evening #st-next', { timeout: 20_000 });
+    expect(await page.textContent('#story-evening')).toContain('The crate');
+    expect(await page.textContent('#story-evening')).toContain('Green tea');
+    await press('#st-next');
+    await page.waitForSelector('#story-dawn #st-start');
+    expect(await page.textContent('#story-dawn')).toContain('Spring · day 2');
+    const saved = await page.evaluate(() => Object.values(localStorage).some((x) => { try { const s = JSON.parse(x); return s.story?.life?.n === 2 && s.story.life.life.living.coins > 50; } catch { return false; } }));
+    expect(saved).toBe(true);
+    await press('#st-start');
+    await page.waitForFunction(() => (window as any).__onni.world.story?.run.state.n === 2, undefined, { timeout: 60_000 });
+    await page.waitForTimeout(500);
+    await read();
+    // The book: what was caught has its picture, and the rest is still to be found.
+    await page.keyboard.press('Tab', { delay: 60 });
+    await page.waitForSelector('#story-page #lf-book');
+    await press('#lf-book');
+    await page.waitForSelector(`#it-${fish}`);
+    expect(await page.textContent('#story-page')).toContain('???');
+    expect(await page.textContent('#story-page')).toMatch(/[1-9]\d* of \d+ found/);
+    await press(`#it-${fish}`);
+    await page.waitForSelector('#lv-turn');
+    await snap(page, '135-life-book');
+    expect(await page.evaluate(() => document.body.innerText)).not.toMatch(/\{\w+\}/);
+    expect(errors).toEqual([]);
+    await page.close();
   }, 240_000);
 });

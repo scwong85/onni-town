@@ -16,8 +16,8 @@ import type { World } from '../sim/world';
 import { has, thingOf, type LifePlan } from '../sim/town';
 import type { Life } from '../sim/storyslot';
 import {
-  askBy, askOf, bakesNow, birthdayOn, bookOf, brewsNow, canMake, costOf, cupsLeft, eventOf, fishBy, foundOn, giftsLeft, goodsOf, HEART, HEARTS, heartsOf, helpAt, lessonsReady, levelIn, missingFor,
-  nextLevel, priceOf, rewardOf, SEASON, seasonDay, sellable, skillPlan, skyOf, traysLeft, WAGE, wayOf, dayName, type BakeDef, type BrewDef, type Lesson, type Sky, type Taste,
+  askBy, askOf, bakesNow, birthdayIn, birthdayOn, bookOf, brewsNow, canMake, costOf, cupsLeft, eventOf, fishBy, foundOn, giftsLeft, goodsOf, HEART, HEARTS, heartsOf, helpAt, lessonsReady, levelIn, missingFor,
+  nextLevel, priceOf, rewardOf, SEASON, sellable, skillPlan, skyOf, traysLeft, WAGE, wayOf, dayName, type BakeDef, type BrewDef, type Lesson, type Sky, type Taste,
 } from '../sim/living';
 
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
@@ -58,7 +58,7 @@ export function openPerson(o: { content: StoryContent; play: StoryPlay; name: (n
     const give = Object.keys(l.bag).filter((id) => !['seed'].includes(thingOf(p, id)?.kind ?? 'seed') && id !== 'coin' && id !== 'bait');
     const main = `${birthdayOn(p, s.n) === npc ? '<p class="lv-party">🎂 It is their birthday today. A present counts four times.</p>' : ''}
       ${teach.map((q) => `<div class="lv-row"><span class="tw-ico">${q.icon}</span><p><b>Teaches ${esc(q.name.toLowerCase())}</b><span>${nextText(p, l, q.id, s.n, o.name)}</span></p></div>`).join('')}
-      ${ask ? `<div class="lv-row lv-ask"><span class="tw-ico">${nameThing(p, ask.item).icon}</span><p><b>Would like ${ask.n > 1 ? `${ask.n} × ` : ''}${esc(nameThing(p, ask.item).name.toLowerCase())}</b><span>“${esc(ask.text)}”</span></p><button class="btn small" id="pn-ask" ${has(l, ask.item, ask.n) ? 'data-pad-start' : 'disabled'}>${has(l, ask.item, ask.n) ? `Hand over · 🪙 ${rewardOf(p, ask)}` : `You have ${l.bag[ask.item] ?? 0} of ${ask.n}`}</button></div>` : ''}
+      ${ask ? `<div class="lv-row lv-ask"><span class="tw-ico">${nameThing(p, ask.item).icon}</span><p><b>Would like: ${ask.n > 1 ? `${ask.n} × ` : ''}${esc(nameThing(p, ask.item).name.toLowerCase())}</b><span>“${esc(ask.text)}”</span></p><button class="btn small" id="pn-ask" ${has(l, ask.item, ask.n) ? 'data-pad-start' : 'disabled'}>${has(l, ask.item, ask.n) ? `Hand over · 🪙 ${rewardOf(p, ask)}` : `You have ${l.bag[ask.item] ?? 0} of ${ask.n}`}</button></div>` : ''}
       <div class="lv-row"><span class="tw-ico">🎁</span><p><b>A present</b><span>${gifts > 0 ? knows : l.living!.today.did[`gift:${npc}`] ? 'One a day is plenty.' : 'They have had two this week.'}</span></p><button class="btn small secondary" id="pn-gift" ${gifts > 0 && give.length ? '' : 'disabled'}>Look in your bag</button></div>
       ${shop.length ? `<div class="lv-row"><span class="tw-ico">🪙</span><p><b>Has things to sell</b><span>${shop.slice(0, 4).map((g) => (g.tool ? g.tool.icon : nameThing(p, g.id).icon)).join(' ')}</span></p><button class="btn small secondary" id="pn-shop">See</button></div>` : ''}
       ${help ? `<div class="lv-row"><span class="tw-ico">🤝</span><p><b>Could use an hour's help</b><span>Up to 🪙 ${WAGE[3]}, and practice.</span></p><button class="btn small secondary" id="pn-help" ${o.play.run.night ? 'disabled' : ''}>Help</button></div>` : ''}
@@ -165,10 +165,10 @@ export const skillsHtml = (p: LifePlan, l: Life, n: number, points: number, name
 }).join('')}</div><p><button class="btn small${points ? '' : ' secondary'}" id="st-skills">📮 How you carry the post${points ? ` (${points} point${points === 1 ? '' : 's'})` : ''}</button></p>`;
 
 export const peopleHtml = (p: LifePlan, s: StoryState, name: (npc: string) => string): string => {
-  const l = s.life!, day = seasonDay(s.n);
+  const l = s.life!;
   return `<div class="lv-people">${Object.entries(p.living!.folk).sort((a, b) => (l.living!.hearts[b[0]] ?? 0) - (l.living!.hearts[a[0]] ?? 0)).map(([id, f]) => {
-    const h = heartsOf(l, id), more = (l.living!.hearts[id] ?? 0) % HEART;
-    return `<div><b>${esc(name(id))}</b> <small class="muted">${esc(getNpcDef(id).title)} · 🎂 ${f.birthday === day ? 'today!' : `day ${f.birthday}`}</small>${heartRow(h)}<span class="st-bar"><i style="width:${h >= HEARTS ? 100 : more}%"></i></span></div>`;
+    const h = heartsOf(l, id), more = (l.living!.hearts[id] ?? 0) % HEART, days = birthdayIn(f, s.n);
+    return `<div><b>${esc(name(id))}</b> <small class="muted">${esc(getNpcDef(id).title)} · 🎂 ${days ? (days === 1 ? 'tomorrow' : `in ${days} days`) : 'today!'}</small>${heartRow(h)}<span class="st-bar"><i style="width:${h >= HEARTS ? 100 : more}%"></i></span></div>`;
   }).join('')}</div>`;
 };
 
@@ -191,7 +191,7 @@ export function morningHtml(p: LifePlan, s: StoryState, mail: readonly { to: str
   return `<div class="lv-morning">${ev ? row(ev.icon, esc(ev.name), esc(ev.text), 'lv-ask') : ''}${party ? row('🎂', `${esc(name(party))} has a birthday`, 'A present counts four times today.', 'lv-ask') : ''}
     ${ready.map((q) => row('🎓', `${esc(name(q.teacher))} can show you something`, esc(`${q.name}: ${nextLevel(p, l, q.id)!.gives}.`), 'lv-ask')).join('')}
     ${row('📮', `${mail.length} parcels`, `For ${[...new Set(mail.map((m) => name(m.to)))].map(esc).join(', ')}.`)}
-    ${v.asks.map((x) => { const a = askBy(p, x.id)!; return row(nameThing(p, a.item).icon, `${esc(name(a.npc))} would like ${a.n > 1 ? `${a.n} × ` : ''}${esc(nameThing(p, a.item).name.toLowerCase())}`, `🪙 ${rewardOf(p, a)}, ${x.until > s.n + 1 ? 'by tomorrow night' : 'by tonight'}.`); }).join('')}
+    ${v.asks.map((x) => { const a = askBy(p, x.id)!; return row(nameThing(p, a.item).icon, `${a.n > 1 ? `${a.n} × ${esc(nameThing(p, a.item).name.toLowerCase())}` : esc(nameThing(p, a.item).name)} for ${esc(name(a.npc))}`, `🪙 ${rewardOf(p, a)}, ${x.until > s.n + 1 ? 'by tomorrow night' : 'by tonight'}.`); }).join('')}
     ${l.garden.some((_, i) => ripeAt(p, l, i)) ? row('🧺', 'Something is ready in your pots', 'By your own door.') : ''}</div>
     <p class="lv-date"><span class="chip">${SKY[sky][0]} ${SKY[sky][1]}</span> <span class="chip">${coins(v.coins)}</span></p>`;
 }

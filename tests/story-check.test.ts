@@ -7,15 +7,17 @@ import { skillTree, type StoryContent } from '../src/sim/story';
 
 const DIR = join(__dirname, '..', 'src', 'data', 'story');
 const stories = readdirSync(DIR).filter((f) => f.endsWith('.json')).map((f) => JSON.parse(readFileSync(join(DIR, f), 'utf8')) as StoryContent);
+/** The ones that come to an end. (The life in town has none: see tests/living.test.ts.) */
+const ending = stories.filter((s) => !s.life?.living);
 const demo = stories.find((s) => s.id === 'demo')!;
 const copy = (): StoryContent => JSON.parse(JSON.stringify(demo)) as StoryContent;
 
 describe('every story', () => {
-  it.each(stories.map((s) => [s.id, s] as const))('%s: everything is reached, nothing is a dead end, and every big choice ends', (_, s) => {
+  it.each(ending.map((s) => [s.id, s] as const))('%s: everything is reached, nothing is a dead end, and every big choice ends', (_, s) => {
     expect(checkStory(s)).toEqual([]);
   }, 150_000); // over a thousand plays from the first day to the last
 
-  it.each(stories.map((s) => [s.id, s] as const))('%s: a bot plays it to an ending on every seed, and the same way twice', (_, s) => {
+  it.each(ending.map((s) => [s.id, s] as const))('%s: a bot plays it to an ending on every seed, and the same way twice', (_, s) => {
     for (let seed = 1; seed <= 200; seed++) {
       const a = playBot(s, seed);
       expect(a.problems).toEqual([]);

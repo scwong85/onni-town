@@ -391,14 +391,12 @@ export function playStory(content: StoryContent, state: StoryState): StoryPlay {
   };
   return {
     content, run, env, home, garden, person,
-    fought(w, n) {
-      const q = run.fight, p = w.state.players[0]!;
+    fought(_w, n) {
+      const q = run.fight;
       delete run.fight;
       if (run.busy === 'fight') delete run.busy;
       if (!q || !n || !living) return undefined;
-      const out = landed(plan!, life!, q.fish, q.cm, n);
-      w.state.events.push({ tick: w.state.tick, type: 'gather', playerId: p.id, kind: q.fish, why: 'cast' });
-      return out;
+      return landed(plan!, life!, q.fish, q.cm, n);
     },
     fly(w) {
       const f = run.night && !run.talk ? flyNear(flies, w.state.players[0]!.pos, w.state.tick, TICK_RATE) : undefined;
