@@ -566,7 +566,7 @@ describe('M5–M7 planned days, saves and the next day', () => {
   }, 240_000);
 
   it('M27: the title screen has Home: craft with materials only and arrange, no cooking or care', async () => {
-    const { page, errors } = await open(`${BASE}?seed=3`);
+    const { page, errors } = await open(`${BASE}?seed=3&free=1`);
     await page.waitForSelector('#title');
     await page.evaluate(() => { const s = (window as any).__onni.save(); s.home.mats = { driftwood: 4, wool: 3, shell: 2 }; });
     await page.click('#home-btn');
@@ -3465,8 +3465,13 @@ describe('Onboarding: the guide, the Deliver-to card and the day clock', () => {
     await page.close();
   }, 240_000);
 
-  it('the title has a Free play button that opens the endless day, and its morning card goes Back to rounds', async () => {
+  it('free play is hidden on the title; with ?free=1 its button opens the endless day, and its morning card goes Back to rounds', async () => {
     const { page, errors } = await open(`${BASE}?seed=36`);
+    await page.waitForSelector('#title-town');
+    for (const id of ['free-play', 'reset-free', 'home-btn', 'fieldbook-btn', 'challenges-btn']) expect(await page.$(`#${id}`), id).toBeNull();
+    for (const id of ['new-run', 'title-story', 'wardrobe-btn', 'album-btn', 'board-btn']) expect(await page.isVisible(`#${id}`), id).toBe(true);
+    await snap(page, '120-title-no-free');
+    await page.goto(`${BASE}?seed=36&free=1`);
     await page.waitForSelector('#free-play');
     await page.click('#free-play');
     await page.waitForSelector('#morning #start-day', { state: 'visible' });
@@ -4211,7 +4216,7 @@ describe('M41: three more animals, a trick taught, and five more challenges', ()
       s.pets = { ...s.pets, owned: ['cat', 'goat'], along: ['cat'] };
       localStorage.setItem('onni.save', JSON.stringify(s));
     });
-    await page.goto(BASE);
+    await page.goto(`${BASE}?free=1`);
     await page.waitForFunction(() => (window as any).__onni);
   };
 
@@ -4274,7 +4279,7 @@ describe('M41: three more animals, a trick taught, and five more challenges', ()
   }, 240_000);
 
   it('eight challenges are listed, and one far from the harbour begins there', async () => {
-    const { page, errors } = await open(BASE);
+    const { page, errors } = await open(`${BASE}?free=1`);
     await page.click('#challenges-btn');
     expect(await page.$$eval('[data-challenge]', (els) => els.map((e) => (e as HTMLElement).dataset.challenge))).toEqual(['meri', 'olli', 'mei', 'halla', 'mrs_pip', 'liisa', 'maja', 'brynja']);
     await snap(page, '117-challenges');

@@ -145,6 +145,11 @@ setRoundWords(roundMode); // M30: Stamp text in stars for rounds, Warmth in free
 const roundLength = params.get('day') ? dayLength : ROUND.dayLength;
 
 const randomRoom = () => Array.from({ length: 6 }, () => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.floor(Math.random() * 32)]).join('');
+/**
+ * Free play is hidden: Town life takes its place, and will take over what is good in it. Nothing of it is removed:
+ * `?mode=endless` still plays it, a co-op link still opens it, and `?free=1` puts its doors back on the title.
+ */
+const freeDoors = params.get('free') === '1';
 const menuUrl = () => `${location.origin}${location.pathname}`;
 const transportOpts = () => ({ net: netKind, latencyMs, jitterMs });
 
@@ -748,8 +753,10 @@ async function boot() {
     try { setCourierPortraits(renderer.portraits()); } catch (err) { console.warn('courier portraits', err); }
     try { setDresser((c, l) => renderer.dressed(c, l)); } catch (err) { console.warn('try-on', err); }
     show(showTitle({
-      save, onNew: newRunScreen, onStory: storiesScreen, onTown: (id) => { location.href = `${menuUrl()}?story=${id}`; }, onFreePlay: () => { location.href = `${menuUrl()}?mode=endless`; }, onResetFree: () => { persist(resetFreePlay(save)); toTitle(); }, onSettings: settings.toggle, onHelp: () => { showTutorial(input.lastDevice); },
+      save, onNew: newRunScreen, onStory: storiesScreen, onTown: (id) => { location.href = `${menuUrl()}?story=${id}`; }, onSettings: settings.toggle, onHelp: () => { showTutorial(input.lastDevice); },
       onWardrobe: () => show(showWardrobe(save, persist, toTitle), 'title'),
+      ...(freeDoors ? {
+      onFreePlay: () => { location.href = `${menuUrl()}?mode=endless`; }, onResetFree: () => { persist(resetFreePlay(save)); toTitle(); },
       // M27: the house from the title: craft and arrange any time (no evening points needed).
       onHome: () => {
         const ui = showHome({
@@ -760,6 +767,7 @@ async function boot() {
       },
       onFieldBook: () => show(showFieldBook({ save: () => save, change: persist, onClose: toTitle }), 'title'),
       onChallenges: () => show(showChallenges({ postmarks: save.postmarks, onClose: toTitle, play: (id) => { location.href = `${menuUrl()}?mode=endless&challenge=${id}`; } }), 'title'),
+      } : {}),
       onAlbum: (tab) => {
         let shots: Record<string, string> = {}, portraits: Record<string, string> = {};
         try { shots = renderer.parcelShots(); } catch (err) { console.warn('parcel pictures', err); }

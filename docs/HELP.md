@@ -47,8 +47,10 @@ There are three ways to play, all on the title screen:
 | Mode | What it is |
 |---|---|
 | **Rounds** (*New run*) | Five days with one courier, a book of Stamps and a star goal each day. Solo. |
-| **Free play** | One day after another as yourself: ranks, animals, a home, couriers to hire, and eight district challenges. Solo, or online with up to four. |
+| **Town life** | A life of your own over the post office: the mail in the morning, and then skills, friends, crafts and your own home. Solo. |
 | **Story** | Five written stories, one for each courier, with choices and a skill tree. Solo. |
+
+**Free play** is hidden for now: Town life takes its place. Everything this guide says about it still works with `?mode=endless` at the end of the address, and `?free=1` brings its buttons back to the title (Free play, Home, Field book, Challenges). It is also the only mode that can be played online.
 
 The pillars:
 
@@ -110,7 +112,7 @@ The pillars:
 - **Storm:** mail lies about and the water takes it one by one; save at least three of five.
 - **Hand-over:** the parcel has to come down a line. Press the use key to ask a neighbour to stand where you are (no gap longer than 12 m; a pelican or otter adds 4 m), then take it to the start of the line.
 
-In free play the title screen's **Challenges** hold eight harder ones, one for each district:
+In free play the title screen's **Challenges** (with `?free=1`) hold eight harder ones, one for each district:
 
 | Challenge | District | Kind of day | Mail | Weather |
 |---|---|---|---|---|
@@ -908,7 +910,7 @@ Levels bring things you can see: ♥1 walks a little faster (up to 15% at ♥5, 
 
 **Gift-givers.** Each free-play morning names 2–3 of the day's recipients who are feeling generous; they have a 🎁 over their home on the map, and a 2-star delivery to them always brings a gift home.
 
-**From the title screen** the **Home** tile opens the house any time outside a day: craft furniture (materials only, no evening points) and arrange the room. Cooking and pet care are for free play's evenings.
+**From the title screen** (with `?free=1`) the **Home** tile opens the house any time outside a day: craft furniture (materials only, no evening points) and arrange the room. Cooking and pet care are for free play's evenings.
 
 **The room.** Home is a little cottage room you can see: the furniture you craft stands in it, and your pets wander about, nap on the pet bed or the rug, and hop, sway or spin when you care for them. On the Room tab the free spots glow: click or tap one in the room (or in the list beside it) and pick what goes there. Drag the room, or push the right stick sideways, to look round a little.
 
@@ -1006,7 +1008,7 @@ Every key and button can be rebound in **Settings → Controls**, except Setting
 
 ## 15. Co-op and online play
 
-> **Status:** online co-op runs the *free-play day*: start free play, then *Invite friends* on the morning screen copies a `?room=` link. The title has no Host/Join button. Free play now has its own persistent Stamp book and couriers you hire (see *Free play* below); guests send their book in their profile and the host checks it. Rounds are solo today. Plan: `docs/plans/F2-free-play-enrichment.md`.
+> **Status:** online co-op runs the *free-play day*: open free play (`?mode=endless`; it is hidden on the title), then *Invite friends* on the morning screen copies a `?room=` link. The title has no Host/Join button. Free play now has its own persistent Stamp book and couriers you hire (see *Free play* below); guests send their book in their profile and the host checks it. Rounds are solo today. Plan: `docs/plans/F2-free-play-enrichment.md`.
 
 Up to four couriers share a town over WebRTC peer-to-peer (Trystero). The host runs the sim; guests send *InputFrames* and receive snapshots. In free play, press *Invite friends* on the morning screen and share the link. What you can do together:
 
@@ -1084,7 +1086,7 @@ The *Story* button in the day's corner (or the quest key) opens the page with th
 
 ## Free play
 
-The title's *Free play* button opens it (or `?mode=endless` in the URL). Free play keeps its own persistent **Stamp book**, separate from a round's. You always play as yourself (rank, gear, pets, looks); hired couriers add Stamps and kit verbs.
+It is hidden on the title, as Town life takes its place. `?mode=endless` in the URL opens it, and `?free=1` brings its buttons back. Free play keeps its own persistent **Stamp book**, separate from a round's. You always play as yourself (rank, gear, pets, looks); hired couriers add Stamps and kit verbs.
 
 - **Time stops** while a Stamp choice, a dialogue, a shop or a menu is open (solo). In co-op the day waits only when every courier is held.
 - **Where you are:** a district name flashes in the middle of the screen for about a second when you walk into a new district, and when a day starts running a card says which districts the day's mail waits in.
@@ -1105,7 +1107,7 @@ The title's *Free play* button opens it (or `?mode=endless` in the URL). Free pl
 - **Quit to title**: during a round, Settings → Game has *Quit to title* (tap twice). The run is kept from its last dawn or shop visit.
 - **How to play**: the quick-start card on first launch, and the full guide, from the title screen or Settings → Game. It shows your own key bindings. The words are in `src/data/tutorial.json`; its viewer and the one-time tips are in `src/ui/tutorial.ts`. It is remembered in the browser (`onni.tutorial`, `onni.tips`), not in the save, and is off in the e2e build unless the URL has `?tutorial=1`.
 - **Settings**: controls, camera, see-through, volumes, music (including *Custom music*), art style, reduce motion.
-- **URL switches**: `?seed=…` fixes the day seed, `?day=…` (seconds per day; default 300), `?mode=endless` (free play, no rounds), `?story=ronja|kai|wilma|bruno|siri|demo` (a story; `demo` is the writer's example), `?mode=endless&challenge=meri|olli|mei|halla|mrs_pip|liisa|maja|brynja` (a district challenge), `?wild=1` (animals out in dev and test builds, where they are otherwise off), `?weather=…`, `?event=…`, `?style=…` (art style), `?touch=1` forces touch controls, `?room=…` joins a room.
+- **URL switches**: `?seed=…` fixes the day seed, `?day=…` (seconds per day; default 300), `?mode=endless` (free play, no rounds), `?free=1` (free play's buttons on the title), `?story=ronja|kai|wilma|bruno|siri|demo` (a story; `demo` is the writer's example), `?mode=endless&challenge=meri|olli|mei|halla|mrs_pip|liisa|maja|brynja` (a district challenge), `?wild=1` (animals out in dev and test builds, where they are otherwise off), `?weather=…`, `?event=…`, `?style=…` (art style), `?touch=1` forces touch controls, `?room=…` joins a room.
 
 ---
 

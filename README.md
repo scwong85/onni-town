@@ -25,19 +25,21 @@ Publishing to GitHub Pages on merge is off for now. A manual run of `.github/wor
 
 WASD / left stick move · Space / A jump, hold in the air to glide, jump again to double-jump or wall-kick (with the skills) · Shift / LT kick-sled · C / RB gale dash · V or right mouse / Y Mail Hook · E (or F) / X interact (pick up, deliver, advance dialogue) · Q (or G) / B drop · hold left mouse / RT throw · X / LB send (a pet, or your subclass's move; one tap) · 5 6 / d-pad ◀ ▶ eat a Snack · 1 2 3 / d-pad pick a Stamp · mouse / right stick / , . camera · Tab quests · M map · R follow a parcel · T see-through walls · middle mouse (or Z) / R3 ping · Esc settings. Every key and button but Esc and Start can be rebound in Settings → Controls.
 
-URL options: `?seed=<n>` day seed, `?day=<seconds>` day length (default 300 = 5 minutes, the length of a round day and of a free-play day), `?weather=clear|fog|snow|gale` and `?event=market|bridge|lanterns|lantern_market|kites|ice_fair` force today's forecast, `?style=diorama|storybook|cel` (default: Lantern Diorama), `?mode=endless` plays *free play* instead of a round (the title's *Free play* button), and `?mode=endless&challenge=<id>` a district challenge (`halla`, `mrs_pip`, `liisa`, `meri`, `olli`, `maja`, `brynja` or `mei`). `?story=<courier>` opens a story.
+URL options: `?seed=<n>` day seed, `?day=<seconds>` day length (default 300 = 5 minutes, the length of a round day and of a free-play day), `?weather=clear|fog|snow|gale` and `?event=market|bridge|lanterns|lantern_market|kites|ice_fair` force today's forecast, `?style=diorama|storybook|cel` (default: Lantern Diorama), `?mode=endless` plays *free play* instead of a round (hidden for now, see below), and `?mode=endless&challenge=<id>` a district challenge (`halla`, `mrs_pip`, `liisa`, `meri`, `olli`, `maja`, `brynja` or `mei`). `?story=<courier>` opens a story.
 
 On phones and tablets (or with `?touch=1`): left thumb stick to move, buttons on the right, swipe the right side to turn the camera, tap Stamp cards to pick them. Play in landscape.
 
 ## Three ways to play
 
 - **Rounds** (*New run* on the title): five days with one courier, a book of Stamps and a star goal each day. Solo.
-- **Free play**: one day after another as yourself. Ranks open the moves; you hire couriers, meet animals, keep a home and try eight district challenges. Solo or online.
+- **Town life**: a life of your own over the post office, with the mail as your daily job. Solo.
 - **Story**: five written stories. Ronja's has 30 days; Kai, Wilma, Bruno and Siri have 12 days each. Every courier has a skill tree. Solo.
+
+**Free play is hidden.** Town life takes its place. It is all still there: `?mode=endless` plays it, and `?free=1` brings back its doors on the title (Free play, Home, Field book, Challenges).
 
 ## Online play
 
-Online play is the free-play day, for up to 4 players. The title has no Host or Join button. Open *Free play* and click **Invite friends** on the morning screen to copy a share link (`?room=CODE`). Friends who open it join the lobby, and the host starts the day. Solo is the same host code with no guests. How to bring co-op up to the round game is in `docs/plans/F1-free-play-and-co-op.md` (waiting for review).
+Online play is the free-play day, for up to 4 players. The title has no Host or Join button. Add `?mode=endless` to the address and click **Invite friends** on the morning screen to copy a share link (`?room=CODE`). Friends who open it join the lobby, and the host starts the day. Solo is the same host code with no guests. How to bring co-op up to the round game is in `docs/plans/F1-free-play-and-co-op.md` (waiting for review).
 
 - `VITE_TURN_ENDPOINT` (optional): URL of the TURN-credentials Worker (`worker/turn-credentials.js`). Without it, only STUN is used and some networks will not connect.
 - E2E/dev only (`VITE_E2E=1`): `?net=bc` (BroadcastChannel transport), `lat=` / `jit=` simulated one-way latency and jitter in ms, `host=1`, `name=`.

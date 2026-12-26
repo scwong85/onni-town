@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-26 — Free play is hidden
+
+- **Town life takes free play's place.** The title no longer shows *Free play*, *Start free play over*, *Home*, *Field book* and *Challenges*: all of them belong to free play. *Town life* stands next to *Story* now.
+- **Nothing is removed**, and saves keep it all. `?mode=endless` plays it, a co-op link still opens it, and `?free=1` puts the buttons back.
+- For developers: `freeDoors` in `src/main.ts`.
+
 ## 2026-12-26 — Town life: something to spend your coins on
 
 - **Work on your home** (at home: *Room → Work on it*). Six jobs from 900 to 16,000 coins: fresh paint in a colour you can change whenever you like, shelves to the ceiling, a proper range, through to the attic (the room gets half as big again), a copper bath, a tiled stove. Done overnight, one at a time, and there to be seen in the room. Each also does something for you.

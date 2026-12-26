@@ -113,7 +113,7 @@ export interface TitleOptions {
   save: PlayerSave;
   onContinue?: () => void;
   onNew: () => void;
-  /** Free play (the endless day with your own Stamp book): the page reloads into `?mode=endless`. */
+  /** Free play and what belongs to it (start over, the house, the field book, the challenges): hidden unless `?free=1`, see main.ts. The page reloads into `?mode=endless`. */
   onFreePlay?: () => void;
   /** Story mode: the list of stories (`showStories`). */
   onStory?: () => void;
@@ -172,8 +172,9 @@ export function showTitle(o: TitleOptions): Closable {
       ${r ? `<button class="btn" id="continue-run">Continue run <span class="muted">(day ${r.day} of ${ROUND.days})</span></button>` : ''}
       <button class="btn" id="new-run"${r ? ' style="background:#6fa8dc"' : ''}>New run <span class="muted">(five-day round)</span></button>
       <div class="menu-pair">${o.onStory ? `<button class="btn small" id="title-story">Story <span class="muted">(${at})</span></button>` : ''}
-      ${o.onFreePlay ? '<button class="btn small" id="free-play">Free play <span class="muted">(your own Stamps)</span></button>' : ''}</div>
-      ${o.onTown ? `<button class="btn small" id="title-town">Town life <span class="muted">(${s.story.life ? `day ${s.story.life.n}` : 'move in'})</span></button>${s.story.town ? '<button class="btn tiny secondary" id="title-week">The week in town (the test, with its story)</button>' : ''}` : ''}
+      ${o.onTown ? `<button class="btn small" id="title-town">Town life <span class="muted">(${s.story.life ? `day ${s.story.life.n}` : 'move in'})</span></button>` : ''}</div>
+      ${o.onFreePlay ? '<button class="btn small" id="free-play">Free play <span class="muted">(your own Stamps)</span></button>' : ''}
+      ${o.onTown ? `${s.story.town ? '<button class="btn tiny secondary" id="title-week">The week in town (the test, with its story)</button>' : ''}` : ''}
       ${o.onResetFree && hasFreeProgress(s) ? '<button class="btn tiny secondary" id="reset-free">Start free play over…</button>' : ''}
     </div>
     <div class="menu-tiles" id="menu-keep">
