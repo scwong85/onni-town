@@ -41,4 +41,4 @@ What the bots say (`sim/livingcheck.ts`): somebody who does a bit of everything 
 
 ## 5. Later
 
-Teachers planned but not built: Liisa (goats and cheese), Lin (tea, the long way), Ole (boats), Henrik (knots), Arvo (reading the sky), Rolf (sea angling), Ning (drums). Visiting their districts yourself in Town life. Rooms you can walk about in.
+All of this has since been built, see `L5-beyond-the-canal.md`. Teachers planned but not built: Liisa (goats and cheese), Lin (tea, the long way), Ole (boats), Henrik (knots), Arvo (reading the sky), Rolf (sea angling), Ning (drums). Visiting their districts yourself in Town life. Rooms you can walk about in.

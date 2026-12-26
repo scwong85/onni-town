@@ -1042,6 +1042,13 @@ More couriers bring more mail: about one more parcel waits at a time for each. T
 | Herbs | Kerttu, from the Lighthouse Cliffs, on Wednesdays | Make things of herbs | Dye, foot salve, soap, cordial |
 | Paper | Wei, from Chinatown, on Thursdays | Make things of paper | Paper, ink, lanterns, kites |
 | Painting | Meri, from the Lighthouse Cliffs, on Fridays | Paint | Watercolours, postcards, pictures |
+| Goats and cheese | Liisa, on the Hill | Milk the goats, make cheese | Cheeses, a goat bell, milk on your step |
+| Boats | Ole, on the Island | Row, make things for boats | Pine tar, a boat hook, a boat of your own |
+| The sky | Arvo, on the Lighthouse Cliffs | Read the signs | The weather of the days ahead, in your notebook |
+| Tea, the long way | Lin, in Chinatown | Taste, brew | Oolong, jasmine tea, one more pot a day |
+| Knots | Henrik, on the Lighthouse Cliffs | Tie, make things out of rope | Rope, a net bag, a hammock |
+| Sea angling | Rolf, at Fog Point | Fish from the pier there | Five sea fish |
+| Drums | Ning, in Chinatown | Play together | Drums, clappers, a lion's head |
 | Gliding, the second jump, the dash | Albin, Lumi, Bram | – | One lesson each, after a few days and a heart or more |
 
 At level 5 you choose one of two ways, and keep it. A lesson has a question in it. No answer is a mistake; a good one is a little practice extra.
@@ -1049,7 +1056,10 @@ At level 5 you choose one of two ways, and keep it. A lesson has a question in i
 - **Fishing**: stand still at the canal and throw the Hook in; pull when the float goes under. A small thing comes straight out. A fish has to be brought in: **hold** Space (A, or the button) while it rests, **let go** while it runs. If the line goes red it snaps. The reeds, the bridge and the harbour mouth have different fish, by day, at dusk, at night and in rain, and only so many bite in one place each day.
 - **At home** (the door left of the post office): *Stove* bakes and makes coffee and tea. Take the water off while the marker is in the green, then pour in time. *Crate*: what you put in goes with the night boat, and the coins are there in the morning. The first three of a kind bring the full price, the rest half. *Room*, *Bench*, *Table* and *Desk* are for your things, for making, for supper and for letters.
 - **The bench** has six drawers. *Tools and wear* are made once and work every day. *For the day*: press Use (at the bench or in the notebook), one of each a day, and it works until tonight. *For the room*: each thing makes it a little cosier, and a cosy room makes suppers count for more. A padlock says whose lessons bring the rest.
-- **Houses**: stand on the step of the café, the bakery, the post office, the clock tower, the school or Elsa's and press Interact. Inside you talk to whoever is in, buy something that does you good until tonight, and hear or read something. A parcel in your hand is handed over first. Visitors from other districts sit in the café on their weekday, and only then.
+- **Houses**: stand on the step of the café, the bakery, the post office, the clock tower, the school or Elsa's and press Interact. Inside you walk about: keys, left stick, or tap where you want to go. Next to a person, the counter, the shelves, the list or the board, Interact (A, or the button) opens just that; the door, or *Go out*, lets you out. A parcel in your hand is handed over first. Visitors from other districts sit in the café on their weekday; on other days they are at home.
+- **The post bus**: Interact at any stop for the timetable. It says who lives where and who has something to show you (🎓). A ride is free. The Hill and the Cliffs are reached on foot from town, the Island either way. The Skerries are not open in Town life.
+- **A game in time** (milking, rowing, drums): press when the mark meets the ring. Drums play something first, and you play it back.
+- **A parcel for further away** comes each morning from post level 2, and pays more than twice as much.
 - **The town's list** hangs in the post office: ten things to build. Give materials and coins in bits. What is complete stands the next morning, and is of use to you every day.
 - **A parcel for yourself**: order it at the post office. It is there in the morning, and has four surprises in it.
 - **People**: the first talk of a day is a chat. Talk again (or press Drop) for the rest: a present (one a day, two a week), what they asked you for, what they sell, an hour's work, an invitation to supper. At two hearts you know what they like, at four what they love. Hearts never fall. A birthday counts four times, and comes every four weeks.
@@ -1087,7 +1097,7 @@ The title's *Free play* button opens it (or `?mode=endless` in the URL). Free pl
 
 ## 16. Saves, options and URL switches
 
-- Progress is saved in the browser (`localStorage`) with a **version number** (32 now); older saves are migrated automatically (`src/save/migrate.ts`).
+- Progress is saved in the browser (`localStorage`) with a **version number** (34 now); older saves are migrated automatically (`src/save/migrate.ts`).
 - **Quit to title**: during a round, Settings → Game has *Quit to title* (tap twice). The run is kept from its last dawn or shop visit.
 - **How to play**: the quick-start card on first launch, and the full guide, from the title screen or Settings → Game. It shows your own key bindings. The words are in `src/data/tutorial.json`; its viewer and the one-time tips are in `src/ui/tutorial.ts`. It is remembered in the browser (`onni.tutorial`, `onni.tips`), not in the save, and is off in the e2e build unless the URL has `?tutorial=1`.
 - **Settings**: controls, camera, see-through, volumes, music (including *Custom music*), art style, reduce motion.

@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-12-26 — Town life: beyond the canal, seven more teachers, and rooms you walk about in
+
+- **The other districts are open**, from the first morning: the Hill and the Cliffs on foot, the Island on foot or by bus, Fog Point and Chinatown by bus. Press Interact at a stop for the timetable: where it goes, who lives there, and who has something to show you. A ride is free. The five café guests are at home on their other days, and teach there too.
+- **Seven new skills, two lessons each**, with their teachers where they live: goats and cheese (Liisa), boats (Ole), the sky (Arvo), tea the long way (Lin), knots (Henrik), sea angling (Rolf) and drums (Ning). They come one after another from the sixth day on.
+- **What they open:** about twenty things to make, five sea fish at Fog Point's pier, the weather of the days ahead in the notebook, a boat of your own, goat's milk on the step in the morning.
+- **Six more jobs:** milking, rowing and drumming in time, reading the signs, tasting tea, and which knot for what.
+- **A parcel for further away** each morning from post level 2. It pays more than twice what one in town pays.
+- **You walk about in the six houses**: keys, left stick, or tap where you want to go. Go up to a person, the counter, the shelves, the town's list or the board, and only that opens. The door lets you out.
+- For developers: `sim/roomwalk.ts` (what stands where, sliding along it, the way round it), `render/farmodels.ts`, `bus` and `waters` in `story/life/living.json`, the game in time in `sim/townwork.ts`. No change to the save or the protocol. Plan: `docs/plans/L5-beyond-the-canal.md`.
+
 ## 2026-12-26 — Town life: things to make, doors to go in at, and a town to build up
 
 - **The bench has six drawers and 68 things in them**, each with a model of its own: materials, tools and wear (made once, and of use every day: a landing net, an apron, a crab pot, a waxed coat), goods for one day (foot salve, bait balls, candles, a packed lunch), things for the room (a cosier room makes suppers count for more), things to give or sell, and a larder (smoked herring, jam, cordial).

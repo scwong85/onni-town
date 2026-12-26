@@ -1,10 +1,12 @@
 # L5: Beyond the canal
 
+**Status: built, to be play-tested.**
+
 **Asked for:** what L4 had left for later. Seven more teachers, going to the other districts yourself in Town life, and rooms you can walk about in.
 
 ## 1. The other districts
 
-Open from the first morning: the Hill, the Lighthouse Cliffs and the Island (on foot or by bus), Fog Point and Chinatown (by bus). The Skerries stay shut in Town life, as nobody there has anything to teach yet.
+Open from the first morning: the Hill and the Lighthouse Cliffs (on foot), the Island (on foot or by bus), Fog Point and Chinatown (by bus). The Skerries stay shut in Town life, as nobody there has anything to teach yet.
 
 - **The post bus has a timetable.** Press Interact at any stop: a list of where it goes, who lives there, and who has something to show you. A ride is free and takes ten seconds of the day.
 - **The five café guests live at home** on every other day, and teach there too. Their café day stays: it saves you the trip.

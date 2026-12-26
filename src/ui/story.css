@@ -241,6 +241,14 @@ body.tw-lesson .tw-talk { bottom:calc(6vh + 10px); }
 body:has(#home, #tw-place) #tw-catch { background:rgba(47,42,54,.86); border-radius:22px; padding:14px 26px; width:max-content; max-width:min(520px, 86vw); box-sizing:border-box; }
 #tw-place .hm-pane { padding-bottom:64px; } #tw-place .hm-note { max-width:40vw; }
 
+/* On your feet in a house: a sign over everything, and what the button would do. */
+.pl-signs { position:absolute !important; inset:0; overflow:hidden; pointer-events:none !important; }
+.pl-sign { position:absolute; left:0; top:0; padding:3px 10px; border-radius:12px; background:rgba(255,250,242,.86); color:#33415c; font-weight:700; font-size:14px; white-space:nowrap; cursor:pointer; pointer-events:auto; box-shadow:0 2px 8px rgba(0,0,0,.22); user-select:none; } .pl-sign.on { background:#ffd166; } .pl-sign.learn { outline:2px solid var(--accent, #e07a3f); }
+
+.hm-ui.busy .pl-signs, .hm-ui.busy .pl-foot { visibility:hidden; }
+.pl-foot { position:absolute !important; left:50%; bottom:max(16px, env(safe-area-inset-bottom)); transform:translateX(-50%); } .pl-foot .muted { background:rgba(255,250,242,.86); border-radius:12px; padding:5px 12px; font-size:14px; } .pl-key { margin-right:4px; }
+#tw-place .pl-walk #pl-out { position:absolute; right:max(14px, env(safe-area-inset-right)); top:12px; margin:0; cursor:pointer; display:flex; align-items:center; justify-content:center; } #tw-place .pl-walk .hm-note { position:absolute; left:50%; bottom:76px; transform:translateX(-50%); max-width:70vw; }
+#tw-place .pl-walk .hm-note:empty { display:none; }
 /* Beyond the canal: the timetable, the days ahead, and a game in time. */
 .lv-bus { max-height:92vh; overflow:auto; } .lv-sky { display:flex; flex-wrap:wrap; gap:8px; } .lv-sky div { min-width:62px; max-width:104px; padding:6px 8px; border-radius:10px; background:var(--paper, #fff); text-align:center; } .lv-sky b { display:block; font-size:24px; line-height:1.2; } .lv-sky small { display:block; font-size:12px; line-height:1.2; }
 .tw-lane { position:relative; height:96px; max-width:600px; margin:8px auto; border-radius:14px; background:linear-gradient(#e9dcc0, #d9c79f); overflow:hidden; } .tw-lane::before { content:''; position:absolute; left:0; right:0; top:50%; height:3px; background:rgba(74,56,38,.25); }

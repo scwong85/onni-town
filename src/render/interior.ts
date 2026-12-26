@@ -4,6 +4,8 @@ import type { Character } from './character';
 import type { Kit } from './kit';
 import { lifeModel, modelFor } from './lifemodels';
 import type { V3 } from './propkit';
+import { CAPSULE_CENTER_Y } from '../sim/physics';
+import { comeIn, standsAt } from '../sim/roomwalk';
 
 /**
  * Town life: inside a house of the town (docs/plans/L4-doors-and-hands.md). One shell, open to the camera like the room
@@ -19,6 +21,13 @@ export interface Interior {
   serve(model: string | undefined): void;
   /** What the panel at the right covers (CSS px). */
   inset(px: number): void;
+  /** Where you are, and how fast you walk. */
+  you(at: { x: number; z: number; face: number; speed: number }): void;
+  /** Which way the view looks (0: straight at the back wall), so that "up" on a stick is away from you. */
+  yaw(): number;
+  /** A place in the room on the screen (CSS px), and a place on the screen on the floor. */
+  project(x: number, y: number, z: number): { x: number; y: number };
+  tapped(f: (at: { x: number; z: number }) => void): void;
   info(): { art: string; people: string[]; meshes: number };
   dispose(): void;
 }
@@ -33,9 +42,6 @@ const THEMES: Record<string, Theme> = {
   honey: { wall: '#f8e6b4', low: '#e0a63f', floor: ['#b98a5e', '#ad7f54'], trim: '#8a5f2c', sky: ['#a8d8ea', '#e2f0c4'], lamp: 0xffcf6a },
 };
 const WIN = { x: 1.75, y0: 1.2, y1: 2.3, w: 1.5 } as const;
-/** Where the others stand or sit once the first is behind the counter: x, z, which way. */
-const SPOTS = [[1.95, 0.45, -0.5], [-1.9, 0.75, 0.9], [2.45, 1.55, -1.1]] as const;
-const YOU = [0.75, 0.55, Math.PI + 0.55] as const;
 
 export function createInterior(canvas: HTMLCanvasElement, kit: Kit, art: string, keeper: string, figure: (id: string) => Character): Interior {
   const theme = THEMES[art] ?? THEMES.cafe!;
@@ -150,7 +156,7 @@ export function createInterior(canvas: HTMLCanvasElement, kit: Kit, art: string,
     ['loaf', 'ryeloaf', 'bun', 'cake'].forEach((id, i) => { thing(id, -1.1 + i * 0.44, 1.48, bz + 0.2, 0.3); thing(['ryeloaf', 'fishpie', 'loaf', 'bun'][i]!, -1.1 + i * 0.44, 1.98, bz + 0.2, 0.3, 0.4); });
     thing('fishpie', -1.3, TOP, -0.9, 0.42); thing('bun', -0.72, TOP, -0.95, 0.42);
     for (const [x, z] of [[2.6, -1.95], [2.15, -2.05]] as const) { put(new THREE.SphereGeometry(0.28, 20, 16).scale(1, 1.25, 0.9), '#efe2c8', x, 0.34, z); put(new THREE.TorusGeometry(0.1, 0.035, 8, 18).rotateX(Math.PI / 2), '#a87f4c', x, 0.67, z, 0.5); }
-    table(1.95, 1.05, '#e6c9a0', [2.6, 5.7]); thing('loaf', 1.95, 0.71, 1.05, 0.3);
+    table(1.95, 1.2, '#e6c9a0', [2.6, 5.7]); thing('loaf', 1.95, 0.71, 1.2, 0.3);
     hang(-0.4, -0.3, '#d98f5e'); board(0.1, 2.52, 1.1, 0.5);
   } else if (art === 'post') {
     counter(-0.5, 2.9, '#6f93bd', '#c39a62');
@@ -214,7 +220,7 @@ export function createInterior(canvas: HTMLCanvasElement, kit: Kit, art: string,
     for (const y of [1.5, 2.0]) shelf(-1.35, y, 2.4);
     for (let i = 0; i < 16; i++) { const x = -2.4 + (i % 8) * 0.3, y = i < 8 ? 1.525 : 2.025; if (i % 3 === 2) { put(cyl(0.09, 0.09, 0.24), ['#6b4a34', '#8a6fae', '#5f8f6a'][i % 4 % 3]!, x, y + 0.12, bz + 0.2, 0.6); put(cyl(0.095, 0.095, 0.04), '#c39a62', x, y + 0.26, bz + 0.2, 0.4); } else put(cyl(0.085, 0.06, 0.11), ['#fff6e4', '#7fb0d8', '#d9786a', '#e8b84a'][i % 4]!, x, y + 0.055, bz + 0.2, 0.6); }
     board(0.35, 1.85, 0.8, 0.95);
-    table(2.0, -0.55, '#fff6e4', [0.4, 3.6]); thing('espresso', 1.9, 0.71, -0.5, 0.26); thing('cake', 2.15, 0.71, -0.65, 0.26); table(-2.0, 1.55, '#fff6e4', [0.2, 4.0]); thing('teapot', -2.0, 0.71, 1.55, 0.26);
+    table(2.0, -0.55, '#fff6e4', [0.4, 3.6]); thing('espresso', 1.9, 0.71, -0.5, 0.26); thing('cake', 2.15, 0.71, -0.65, 0.26); table(-0.9, 1.75, '#fff6e4', [0, Math.PI]); thing('teapot', -0.9, 0.71, 1.75, 0.26);
     put(cyl(0.24, 0.17, 0.36), '#c2703f', 2.95, 0.18, -2.1); for (let i = 0; i < 9; i++) { const a = i * 2.4, l = put(new THREE.SphereGeometry(0.2, 14, 10).scale(0.32, 1, 0.14), i % 2 ? '#5f9a52' : '#78b062', 2.95 + Math.cos(a) * 0.14, 0.62 + (i % 3) * 0.13, -2.1 + Math.sin(a) * 0.14, 0.5); l.rotation.set(Math.sin(a) * 0.6, -a, Math.cos(a) * 0.6); }
     hang(-0.5, -0.2, '#d9786a'); hang(2.0, -0.4, '#3f7f78', 2.5);
   }
@@ -223,22 +229,30 @@ export function createInterior(canvas: HTMLCanvasElement, kit: Kit, art: string,
   const folk = new Map<string, Character>();
   let here: readonly string[] = [], talking: string | null = null;
   const spotOf = (id: string): readonly [number, number, number] => {
-    if (id === 'you') return art === 'library' ? [-0.4, 0.95, Math.PI + 0.5] : YOU;
-    const i = here.indexOf(id) - (keeperIn ? 1 : 0);
-    return i < 0 ? [art === 'library' ? -1.6 : -0.45, -1.62, 0.12] : SPOTS[i % SPOTS.length]!;
+    if (id === 'you') return [me.x, me.z, me.face];
+    return standsAt(art, keeper, here, id);
   };
-  let keeperIn = false;
+  let me: { x: number; z: number; face: number; speed: number } = comeIn();
   const show = (id: string) => { let c = folk.get(id); if (!c) { c = figure(id); folk.set(id, c); scene.add(c.group); } c.group.visible = true; };
   show('you');
   let served: THREE.Object3D | null = null, servedId: string | undefined;
 
   const cam = new THREE.PerspectiveCamera(38, 1, 0.1, 40);
   const wide = new THREE.Vector3(-0.1, 1.05, -0.5), look = wide.clone(), goal = new THREE.Vector3();
-  let near = 0, insetPx = 0;
+  let near = 0, insetPx = 0, onTap: ((at: { x: number; z: number }) => void) | null = null;
+  const ray = new THREE.Raycaster(), floor = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), hit = new THREE.Vector3();
   let yaw = 0, yawGoal = 0, down: { x: number; yaw: number } | null = null;
   const onDown = (e: PointerEvent) => { down = { x: e.clientX, yaw: yawGoal }; };
   const onMove = (e: PointerEvent) => { if (down) yawGoal = Math.max(-0.4, Math.min(0.45, down.yaw - (e.clientX - down.x) * 0.004)); };
-  const onUp = () => { down = null; };
+  const onUp = (e: PointerEvent) => {
+    // A tap, not a turn of the view: that is where you want to go.
+    if (down && onTap && Math.abs(e.clientX - down.x) < 7) {
+      const b = canvas.getBoundingClientRect();
+      ray.setFromCamera(new THREE.Vector2(((e.clientX - b.left) / b.width) * 2 - 1, 1 - ((e.clientY - b.top) / b.height) * 2), cam);
+      if (ray.ray.intersectPlane(floor, hit)) onTap({ x: hit.x, z: hit.z });
+    }
+    down = null;
+  };
   canvas.addEventListener('pointerdown', onDown); window.addEventListener('pointermove', onMove); window.addEventListener('pointerup', onUp);
   let raf = 0, last = performance.now(), time = 0, dead = false;
   const frame = (now: number) => {
@@ -254,7 +268,7 @@ export function createInterior(canvas: HTMLCanvasElement, kit: Kit, art: string,
     cam.aspect = w / h;
     yaw += (yawGoal - yaw) * Math.min(1, dt * 6);
     near += ((talking ? 1 : 0) - near) * Math.min(1, dt * 3.5);
-    if (talking) { const [x, z] = spotOf(talking); goal.set(x * 0.8 + 0.05, 1.05, z * 0.75); } else goal.copy(wide);
+    if (talking) { const [x, z] = spotOf(talking); goal.set(x * 0.8 + 0.05, 1.05, z * 0.75); } else goal.set(wide.x + me.x * 0.42, wide.y, wide.z + me.z * 0.3);
     look.lerp(goal, Math.min(1, dt * 4));
     const free = Math.max(0.6, (w - insetPx) / h), a = 0.34 + yaw, dist = 7.6 + Math.max(0, 1.5 - free) * 3.4 - near * 3.7;
     cam.position.set(look.x + Math.sin(a) * dist, look.y + 2.7 - near * 1.7 + Math.max(0, 1.5 - free), look.z + Math.cos(a) * dist);
@@ -268,7 +282,8 @@ export function createInterior(canvas: HTMLCanvasElement, kit: Kit, art: string,
       let face: number = turn;
       const other = talking && (id === talking ? 'you' : id === 'you' ? talking : null);
       if (other) { const [ox, oz] = spotOf(other); face = Math.atan2(ox - x, oz - z); }
-      c.placeActivity({ x, y: 0, z }, face, 'idle', dt, i + 3);
+      if (id === 'you') c.update({ facing: face, mode: 'grounded', vel: { x: other ? 0 : me.speed, y: 0, z: 0 } }, { x, y: CAPSULE_CENTER_Y, z }, dt);
+      else c.placeActivity({ x, y: 0, z }, face, 'idle', dt, i + 3);
     });
     renderer.render(scene, cam);
   };
@@ -279,7 +294,6 @@ export function createInterior(canvas: HTMLCanvasElement, kit: Kit, art: string,
       for (const [id, c] of folk) c.group.visible = id === 'you' || ids.includes(id);
       here = [...ids];
       for (const id of ids) show(id);
-      keeperIn = Boolean(ids[0]) && ids[0] === keeper;
     },
     talkTo(id) { talking = id; },
     serve(id) {
@@ -289,6 +303,10 @@ export function createInterior(canvas: HTMLCanvasElement, kit: Kit, art: string,
       served = id ? thing(id, ready[0], ready[1], ready[2] + 0.1, 0.42, 0.3) : null;
     },
     inset(px) { insetPx = Math.max(0, px); },
+    you(at) { me = at; },
+    yaw: () => 0.34 + yaw,
+    project(x, y, z) { const v = new THREE.Vector3(x, y, z).project(cam); return { x: ((v.x + 1) / 2) * (canvas.clientWidth || 1), y: ((1 - v.y) / 2) * (canvas.clientHeight || 1) }; },
+    tapped(f) { onTap = f; },
     info: () => ({ art, people: [...here], meshes }),
     dispose() {
       dead = true;

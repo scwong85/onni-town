@@ -510,7 +510,7 @@ export function openStory(o: StoryOptions): StoryMode {
       }
       if (play?.run.place && !house && !card && !sheet) {
         closePage();
-        house = openPlace({ content: c, play, world: host.world, name, look: o.you.look, said: () => hud.story!(seen)?.html ?? '', flash: (html) => flash(html, 5200), onClose: () => { house = null; } });
+        house = openPlace({ content: c, play, world: host.world, name, look: o.you.look, said: () => hud.story!(seen)?.html ?? '', key: () => (seen === 'touch' ? '' : glyph(seen, 'interact')), flash: (html) => flash(html, 5200), onClose: () => { house = null; } });
       }
       if (play?.run.busy && !sheet && !house && !card) {
         closePage();
