@@ -12,7 +12,7 @@
    "id": "spring",
    "shape": "town",
    "title": "Spring",
-   "src": "life/0-life.txt:30",
+   "src": "life/0-life.txt:50",
    "goal": "Take the post round, and then do as you like.",
    "evening": "Go to bed",
    "routes": {
@@ -164,7 +164,14 @@
      "haunt": "flowerbeds",
      "doing": "listening for owls"
     }
-   }
+   },
+   "absent": [
+    "veikko_carver",
+    "greta_smoke",
+    "kerttu_herbs",
+    "aslak_saw",
+    "meri_painter"
+   ]
   }
  ],
  "scenes": [
@@ -172,7 +179,7 @@
    "id": "first_morning",
    "npc": "",
    "at": "dawn",
-   "src": "life/0-life.txt:49",
+   "src": "life/0-life.txt:70",
    "if": {
     "k": "not",
     "c": {
@@ -245,7 +252,7 @@
    "id": "cat_near",
    "npc": "",
    "at": "call",
-   "src": "life/0-life.txt:62",
+   "src": "life/0-life.txt:83",
    "repeat": true,
    "body": [
     {
@@ -334,7 +341,7 @@
    "id": "aino_worked",
    "npc": "",
    "at": "call",
-   "src": "life/0-life.txt:75",
+   "src": "life/0-life.txt:96",
    "repeat": true,
    "body": [
     {
@@ -367,7 +374,7 @@
    "id": "saga_worked",
    "npc": "",
    "at": "call",
-   "src": "life/0-life.txt:80",
+   "src": "life/0-life.txt:101",
    "repeat": true,
    "body": [
     {
@@ -400,7 +407,7 @@
    "id": "elsa_worked",
    "npc": "",
    "at": "call",
-   "src": "life/0-life.txt:85",
+   "src": "life/0-life.txt:106",
    "repeat": true,
    "body": [
     {
@@ -6197,6 +6204,2386 @@
      "next": -1
     }
    ]
+  },
+  {
+   "id": "learn_make_1",
+   "npc": "lumi_tinker",
+   "at": "lesson",
+   "src": "life/8-hands.txt:5",
+   "item": "make:1",
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "lumi_tinker",
+       "text": "Pull this. Go on. It's only a nettle. I've taken the stings off."
+      },
+      {
+       "who": "",
+       "text": "It is a brown string as long as your arm. You pull. It doesn't so much as creak."
+      },
+      {
+       "cue": {
+        "c": "show",
+        "what": "twine"
+       }
+      },
+      {
+       "who": "lumi_tinker",
+       "text": "You twist two bits to the *right*. Then you twist them round each other to the *left*. That's all there is in it."
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "Where's the glue?",
+       "to": 2
+      },
+      {
+       "text": "How long did it take?",
+       "to": 3
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "who": "lumi_tinker",
+       "text": "Every rope there is does that. Ships' ones, too. So. Why doesn't it come undone?"
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "Both of them want to untwist, and they're in each other's way.",
+       "to": 5
+      },
+      {
+       "text": "The nettle's sticky.",
+       "to": 6
+      },
+      {
+       "text": "It's too scared of you.",
+       "to": 7
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "who": "lumi_tinker",
+       "text": "There isn't any! Everybody asks that."
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "lumi_tinker",
+       "text": "Six minutes. Then I did it again and it took four."
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "do": {
+        "k": "give",
+        "id": "nettle",
+        "n": 2
+       }
+      },
+      {
+       "do": {
+        "k": "give",
+        "id": "driftwood",
+        "n": 2
+       }
+      },
+      {
+       "who": "lumi_tinker",
+       "text": "You've got a bench at home, and nobody's using it. I can see it from the clock. Make something. It's allowed to be crooked."
+      }
+     ],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "who": "lumi_tinker",
+       "text": "*Yes.* It's a quarrel. It's a quarrel that you can hang a piano from."
+      },
+      {
+       "do": {
+        "k": "right"
+       }
+      }
+     ],
+     "next": 4
+    },
+    {
+     "steps": [
+      {
+       "who": "lumi_tinker",
+       "text": "It isn't, I licked it. Both of them want to untwist. But they'd have to do it in opposite directions, so they're stuck."
+      }
+     ],
+     "next": 4
+    },
+    {
+     "steps": [
+      {
+       "who": "lumi_tinker",
+       "text": "That's not a force. They both want to untwist, in opposite directions. So neither of them can."
+      }
+     ],
+     "next": 4
+    }
+   ]
+  },
+  {
+   "id": "learn_make_2",
+   "npc": "lumi_tinker",
+   "at": "lesson",
+   "src": "life/8-hands.txt:26",
+   "item": "make:2",
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "lumi_tinker",
+       "text": "I lifted Bram today. With one hand."
+      },
+      {
+       "cue": {
+        "c": "show",
+        "what": "lever"
+       }
+      },
+      {
+       "who": "lumi_tinker",
+       "text": "He sat on the short end of a plank, and I had the long end. There was a log under it. He went up like bread."
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "Did he mind?",
+       "to": 2
+      },
+      {
+       "text": "How long was the plank?",
+       "to": 3
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "who": "lumi_tinker",
+       "text": "You don't get it for nothing, though. I had to push my end down a long way, and he only went up a bit. It's always like that. You swap far for strong."
+      },
+      {
+       "who": "lumi_tinker",
+       "text": "You've got a lid that's stuck, and a short spoon and a long one. Which one?"
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "The long one, and I hold it right at the end.",
+       "to": 5
+      },
+      {
+       "text": "The short one. It's stronger.",
+       "to": 6
+      },
+      {
+       "text": "I'd ask Bram.",
+       "to": 7
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "who": "lumi_tinker",
+       "text": "He said he'd been lifted by whales. That isn't true. I've written it down anyway."
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "lumi_tinker",
+       "text": "Four metres. Half a metre for him, and three and a half for me. So I'm seven times as strong, on that side."
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "do": {
+        "k": "give",
+        "id": "plank",
+        "n": 1
+       }
+      },
+      {
+       "who": "lumi_tinker",
+       "text": "A net's got a long handle. Scissors, oars, a wheelbarrow, your arm. Once you know, you can't stop seeing them. Sorry."
+      }
+     ],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "who": "lumi_tinker",
+       "text": "Right at the end! People buy a long one, and then hold it in the middle. I don't know why they do that."
+      },
+      {
+       "do": {
+        "k": "right"
+       }
+      }
+     ],
+     "next": 4
+    },
+    {
+     "steps": [
+      {
+       "who": "lumi_tinker",
+       "text": "It *feels* stronger. But the long one makes you stronger. You've got to hold it right at the end."
+      }
+     ],
+     "next": 4
+    },
+    {
+     "steps": [
+      {
+       "who": "lumi_tinker",
+       "text": "He'd do it with his teeth. It's the long one. And you hold it right at the end."
+      }
+     ],
+     "next": 4
+    }
+   ]
+  },
+  {
+   "id": "learn_make_3",
+   "npc": "lumi_tinker",
+   "at": "lesson",
+   "src": "life/8-hands.txt:46",
+   "item": "make:3",
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "",
+       "text": "Lumi has two shapes made of sticks and pins. One of them has four sides, and she is leaning on it. It lies down."
+      },
+      {
+       "cue": {
+        "c": "show",
+        "what": "truss"
+       }
+      },
+      {
+       "who": "lumi_tinker",
+       "text": "That one's a square. It was. If you push a square, it turns into a squashed square. The sticks are fine. It's the corners that give up."
+      },
+      {
+       "who": "lumi_tinker",
+       "text": "Now push that one."
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "It doesn't move.",
+       "to": 2
+      },
+      {
+       "text": "I don't want to break it.",
+       "to": 3
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "who": "lumi_tinker",
+       "text": "That's why there's triangles in cranes, and bridges, and roofs. They're not there to be pretty. I *think* they're pretty."
+      },
+      {
+       "who": "lumi_tinker",
+       "text": "The shelf in the shop is leaning over. You've got one stick left. Where does it go?"
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "Across it, from corner to corner.",
+       "to": 5
+      },
+      {
+       "text": "Under it, in the middle.",
+       "to": 6
+      },
+      {
+       "text": "On top, to hold it down.",
+       "to": 7
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "who": "lumi_tinker",
+       "text": "It *can't*. To change the corners, you'd have to make one of the sticks longer. And sticks don't."
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "lumi_tinker",
+       "text": "You won't. I've sat on it. For it to move, one of the sticks would have to get longer. And sticks don't."
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "lumi_tinker",
+       "text": "Look for them on your way home. I found thirty-one. The bridge has got twelve all by itself."
+      }
+     ],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "who": "lumi_tinker",
+       "text": "And then it's two triangles! I did it on Monday. Noora thinks I bought her a new shelf."
+      },
+      {
+       "do": {
+        "k": "right"
+       }
+      }
+     ],
+     "next": 4
+    },
+    {
+     "steps": [
+      {
+       "who": "lumi_tinker",
+       "text": "Then it'll fall over with a stick under it. You've got to go from corner to corner. That makes two triangles."
+      }
+     ],
+     "next": 4
+    },
+    {
+     "steps": [
+      {
+       "who": "lumi_tinker",
+       "text": "That's just one more thing that's going to fall. From corner to corner! Then it's two triangles."
+      }
+     ],
+     "next": 4
+    }
+   ]
+  },
+  {
+   "id": "learn_make_4",
+   "npc": "lumi_tinker",
+   "at": "lesson",
+   "src": "life/8-hands.txt:66",
+   "item": "make:4",
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "lumi_tinker",
+       "text": "Ilmari let me hold a wheel. A *real* one. I washed my hands twice."
+      },
+      {
+       "cue": {
+        "c": "show",
+        "what": "gears"
+       }
+      },
+      {
+       "who": "lumi_tinker",
+       "text": "This one's got twelve teeth, and that one's got twenty-four. They're holding hands, so no tooth can jump the queue."
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "So the big one goes slower.",
+       "to": 2
+      },
+      {
+       "text": "They turn different ways.",
+       "to": 3
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "who": "lumi_tinker",
+       "text": "And it's twice as strong. It's the plank again! You swap far for strong. It's always the plank."
+      },
+      {
+       "who": "lumi_tinker",
+       "text": "In a clock, the minute hand goes round twelve times and the hour hand once. So what's between them?"
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "Wheels that make it twelve times slower.",
+       "to": 5
+      },
+      {
+       "text": "Two clocks, one behind the other.",
+       "to": 6
+      },
+      {
+       "text": "A very small man.",
+       "to": 7
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "who": "lumi_tinker",
+       "text": "Half as fast. Every time the little one's been all the way round, the big one's only halfway. It's not lazy. It's just got more teeth."
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "lumi_tinker",
+       "text": "They've *got* to. If this one's going down here, that one's got to go down too, and that's the other way round. It's half as fast, as well. It's got twice the teeth."
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "do": {
+        "k": "give",
+        "id": "cog",
+        "n": 3
+       }
+      },
+      {
+       "who": "lumi_tinker",
+       "text": "I'm allowed to give you these. They're ones with a mistake. I can't find the mistake. If you do, don't tell me straight away."
+      }
+     ],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "who": "lumi_tinker",
+       "text": "There's a three and a four. Three times four! I nearly cried. Ilmari pretended that he'd got something in his eye."
+      },
+      {
+       "do": {
+        "k": "right"
+       }
+      }
+     ],
+     "next": 4
+    },
+    {
+     "steps": [
+      {
+       "who": "lumi_tinker",
+       "text": "That would be cheating. It's wheels. One lot makes it three times slower, and the next lot four. Three times four's twelve!"
+      }
+     ],
+     "next": 4
+    },
+    {
+     "steps": [
+      {
+       "who": "lumi_tinker",
+       "text": "I looked. It's wheels. One lot makes it three times slower, and the next lot four. Three times four's twelve!"
+      }
+     ],
+     "next": 4
+    }
+   ]
+  },
+  {
+   "id": "learn_knit_1",
+   "npc": "kaisu_knit",
+   "at": "lesson",
+   "src": "life/8-hands.txt:87",
+   "item": "knit:1",
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "kaisu_knit",
+       "text": "You've come up all those stairs, so you may as well hold this. Arms out. Not like a scarecrow. There."
+      },
+      {
+       "who": "",
+       "text": "She hangs a loop of wool over your hands, and winds it off into a ball. You are now a piece of furniture."
+      },
+      {
+       "cue": {
+        "c": "show",
+        "what": "knitting"
+       }
+      },
+      {
+       "who": "kaisu_knit",
+       "text": "A weaver has hundreds of threads. I've got one. It's one long thread, and I pull a loop through a loop, and then another through that."
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "And if you drop one?",
+       "to": 2
+      },
+      {
+       "text": "It's stretchy!",
+       "to": 3
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "who": "kaisu_knit",
+       "text": "So what would you make out of loops, and what would you rather weave?"
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "Loops for socks, and weave a sail.",
+       "to": 5
+      },
+      {
+       "text": "Loops for a sail. It has to give.",
+       "to": 6
+      },
+      {
+       "text": "Loops for everything.",
+       "to": 7
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "who": "kaisu_knit",
+       "text": "Then it runs all the way down, as if it had remembered something. You pick it up again. I once found one after forty-four rows."
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "kaisu_knit",
+       "text": "Well, of course it is. A loop has room in it. A thread that goes straight has nowhere to go."
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "do": {
+        "k": "give",
+        "id": "wool",
+        "n": 4
+       }
+      },
+      {
+       "who": "kaisu_knit",
+       "text": "Mittens first. Everybody starts with a scarf, and it gets wider and wider, and then they give it up. A mitten *ends*."
+      }
+     ],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "who": "kaisu_knit",
+       "text": "There. A heel wants to bend, and a sail had better not. I knew that you had feet."
+      },
+      {
+       "do": {
+        "k": "right"
+       }
+      }
+     ],
+     "next": 4
+    },
+    {
+     "steps": [
+      {
+       "who": "kaisu_knit",
+       "text": "It'd give, all right. You would sail off with a bag on a stick. Loops are for what has to bend. Socks. Elbows."
+      }
+     ],
+     "next": 4
+    },
+    {
+     "steps": [
+      {
+       "who": "kaisu_knit",
+       "text": "I say that too. But I wouldn't go to sea with it. A sail has to stay as it is, and loops don't. Socks, now. A heel has to bend."
+      }
+     ],
+     "next": 4
+    }
+   ]
+  },
+  {
+   "id": "learn_knit_2",
+   "npc": "kaisu_knit",
+   "at": "lesson",
+   "src": "life/8-hands.txt:107",
+   "item": "knit:2",
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "",
+       "text": "There is a very small jumper on the table. It would fit a cat. It doesn't look as if it had been meant to."
+      },
+      {
+       "who": "kaisu_knit",
+       "text": "That was Bram's. He washed it himself. Hot, he said. With soap. And he gave it a good rub."
+      },
+      {
+       "cue": {
+        "c": "show",
+        "what": "feltball"
+       }
+      },
+      {
+       "who": "kaisu_knit",
+       "text": "Every hair of wool has got scales on it, like a fir cone. Lying down. You make it hot and wet and rub it, and they stand up, and hook into each other."
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "Can you undo it?",
+       "to": 2
+      },
+      {
+       "text": "Is it ruined?",
+       "to": 3
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "who": "kaisu_knit",
+       "text": "So how do you wash a good jumper?"
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "Lukewarm, and don't rub it. Press it.",
+       "to": 5
+      },
+      {
+       "text": "Hot, but quickly.",
+       "to": 6
+      },
+      {
+       "text": "I don't. I air it.",
+       "to": 7
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "who": "kaisu_knit",
+       "text": "No. They only slide the one way. It's like my sister. Once she's got hold of something, that's where she stays."
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "kaisu_knit",
+       "text": "As a jumper. It's a very good hat. You can cut felt with scissors, and it won't run. There are no loops left in it to run."
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "do": {
+        "k": "give",
+        "id": "wool",
+        "n": 3
+       }
+      },
+      {
+       "who": "kaisu_knit",
+       "text": "Take his jumper, if you know a cat. I've told him that it's in the wash."
+      }
+     ],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "who": "kaisu_knit",
+       "text": "And lay it flat, or it'll grow arms like a monkey. You can come again."
+      },
+      {
+       "do": {
+        "k": "right"
+       }
+      }
+     ],
+     "next": 4
+    },
+    {
+     "steps": [
+      {
+       "who": "kaisu_knit",
+       "text": "That's what he said. Quickly's quite long enough. Lukewarm, dear, and you don't rub. You press."
+      }
+     ],
+     "next": 4
+    },
+    {
+     "steps": [
+      {
+       "who": "kaisu_knit",
+       "text": "That's not as silly as it sounds, with wool. But if you do: lukewarm. And you don't rub. You press."
+      }
+     ],
+     "next": 4
+    }
+   ]
+  },
+  {
+   "id": "learn_knit_3",
+   "npc": "kaisu_knit",
+   "at": "lesson",
+   "src": "life/8-hands.txt:127",
+   "item": "knit:3",
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "kaisu_knit",
+       "text": "Turn round. Hm. You've got a draught between the shoulders. I can see it from here."
+      },
+      {
+       "cue": {
+        "c": "show",
+        "what": "jumper"
+       }
+      },
+      {
+       "who": "kaisu_knit",
+       "text": "What do you think keeps you warm in that? Go on. Everybody gets this wrong."
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "The wool.",
+       "to": 2
+      },
+      {
+       "text": "Walking.",
+       "to": 3
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "who": "kaisu_knit",
+       "text": "Wool's curly, so there are thousands of tiny rooms in it, with air in. And air that can't move is a bad carrier. It won't take your warmth anywhere."
+      },
+      {
+       "who": "kaisu_knit",
+       "text": "So it's a cold day, and you've got one thick jumper and two thin ones. What do you put on?"
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "The two thin ones. There's air between them.",
+       "to": 5
+      },
+      {
+       "text": "The thick one. It's thicker.",
+       "to": 6
+      },
+      {
+       "text": "Both. All three.",
+       "to": 7
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "who": "kaisu_knit",
+       "text": "That's what they all say. The wool's only there to hold on to the air."
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "kaisu_knit",
+       "text": "Ha. Well, yes, it does. And the jumper keeps it from getting away. It isn't the wool that does it, either. It's the air."
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "",
+       "text": "She lays a pattern in front of you. A wave, a wave, and a mistake."
+      },
+      {
+       "who": "kaisu_knit",
+       "text": "That's ours. You do it with the mistake, or not at all."
+      }
+     ],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "who": "kaisu_knit",
+       "text": "And if you get warm, you can take one off. Try that with a thick one. My grandmother went out to the boats in three, and she got to ninety-one."
+      },
+      {
+       "do": {
+        "k": "right"
+       }
+      }
+     ],
+     "next": 4
+    },
+    {
+     "steps": [
+      {
+       "who": "kaisu_knit",
+       "text": "It's heavier, that's all. With two thin ones you've got a whole room of air between them. And it's free."
+      }
+     ],
+     "next": 4
+    },
+    {
+     "steps": [
+      {
+       "who": "kaisu_knit",
+       "text": "I can't say that's wrong. You'll walk like a pillow. But two thin ones do, as there's a layer of air between them."
+      }
+     ],
+     "next": 4
+    }
+   ]
+  },
+  {
+   "id": "learn_carve_1",
+   "npc": "veikko_carver",
+   "at": "lesson",
+   "src": "life/8-hands.txt:148",
+   "item": "carve:1",
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "",
+       "text": "A big man sits behind a small cup. There are shavings on the saucer. Noora has decided not to see them."
+      },
+      {
+       "who": "veikko_carver",
+       "text": "Veikko. From the hill. Liisa says I ought to get out. So. Mondays."
+      },
+      {
+       "cue": {
+        "c": "show",
+        "what": "grain"
+       }
+      },
+      {
+       "who": "veikko_carver",
+       "text": "Wood's a bundle of straws. They ran up the tree with water in. That's the grain. You cut with it, and it lets you. You cut against it, and it splits."
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "How do I see which way it runs?",
+       "to": 2
+      },
+      {
+       "text": "What are you carving?",
+       "to": 3
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "who": "veikko_carver",
+       "text": "Say the knife digs in, and it starts to split. What do you do?"
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "Turn it round, and come from the other side.",
+       "to": 5
+      },
+      {
+       "text": "Push harder.",
+       "to": 6
+      },
+      {
+       "text": "Get a sharper knife.",
+       "to": 7
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "who": "veikko_carver",
+       "text": "You stroke it. One way it's a cat. The other way it's a cat that you've stroked the wrong way."
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "veikko_carver",
+       "text": "Spoon. Noora's have all got holes. That's for olives, she says. Hm."
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "do": {
+        "k": "give",
+        "id": "driftwood",
+        "n": 4
+       }
+      },
+      {
+       "who": "veikko_carver",
+       "text": "Spoon first. Everybody needs a spoon. And cut away from your thumb. You only get the two."
+      }
+     ],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "who": "veikko_carver",
+       "text": "Hm. Good. Most people push harder."
+      },
+      {
+       "do": {
+        "k": "right"
+       }
+      }
+     ],
+     "next": 4
+    },
+    {
+     "steps": [
+      {
+       "who": "veikko_carver",
+       "text": "Kindling, then. You turn it round. Come from the other side. Then you're going downhill again."
+      }
+     ],
+     "next": 4
+    },
+    {
+     "steps": [
+      {
+       "who": "veikko_carver",
+       "text": "Always. But it'd only split sharper. You turn it round, and come from the other side."
+      }
+     ],
+     "next": 4
+    }
+   ]
+  },
+  {
+   "id": "learn_carve_2",
+   "npc": "veikko_carver",
+   "at": "lesson",
+   "src": "life/8-hands.txt:168",
+   "item": "carve:2",
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "veikko_carver",
+       "text": "Hm. You've still got both thumbs."
+      },
+      {
+       "who": "",
+       "text": "He puts a slice of a tree on the table, between the cups. It has more circles than you could count standing up."
+      },
+      {
+       "cue": {
+        "c": "show",
+        "what": "rings"
+       }
+      },
+      {
+       "who": "veikko_carver",
+       "text": "One light ring and one dark one make a year. The light one's spring. It grows fast then. Late in the summer it goes slowly, and that's the dark one."
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "This one's very thin.",
+       "to": 2
+      },
+      {
+       "text": "How old was it?",
+       "to": 3
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "who": "veikko_carver",
+       "text": "They've done that with old beams. Put the rings together, one tree on top of the next. Goes back more than ten thousand years. Every summer."
+      },
+      {
+       "who": "veikko_carver",
+       "text": "So you find a beam in an old house, and the last ring's there, under the bark. What do you know?"
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "The very year that it was cut.",
+       "to": 5
+      },
+      {
+       "text": "How old the house is, more or less.",
+       "to": 6
+      },
+      {
+       "text": "That they had a good saw.",
+       "to": 7
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "who": "veikko_carver",
+       "text": "Bad year. Dry, or cold. All the pines on the hill have that one. You can lay them side by side, and it's in all of them."
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "veikko_carver",
+       "text": "Hundred and six. I knew it. It was leaning."
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "do": {
+        "k": "give",
+        "id": "plank",
+        "n": 2
+       }
+      },
+      {
+       "who": "veikko_carver",
+       "text": "A bowl's got them in the bottom. You eat your soup, and there's 1987. That was a wet one."
+      }
+     ],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "who": "veikko_carver",
+       "text": "The year. If it's a full ring, the winter, even. Hm. You'd do, up on the hill."
+      },
+      {
+       "do": {
+        "k": "right"
+       }
+      }
+     ],
+     "next": 4
+    },
+    {
+     "steps": [
+      {
+       "who": "veikko_carver",
+       "text": "Better than that. You've got the year. The last ring's the last summer it had."
+      }
+     ],
+     "next": 4
+    },
+    {
+     "steps": [
+      {
+       "who": "veikko_carver",
+       "text": "Axe. But look at the ring. It's the last summer that it had. So you've got the year."
+      }
+     ],
+     "next": 4
+    }
+   ]
+  },
+  {
+   "id": "learn_smoke_1",
+   "npc": "greta_smoke",
+   "at": "lesson",
+   "src": "life/8-hands.txt:190",
+   "item": "smoke:1",
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "greta_smoke",
+       "text": "There! Sit! You're the post! You're thin! Noora, has this one eaten? Never mind, I've brought my own!"
+      },
+      {
+       "who": "",
+       "text": "She unwraps something in newspaper. The whole café turns round, and then moves a little closer."
+      },
+      {
+       "who": "greta_smoke",
+       "text": "I'm Greta! Fog Point! I've got a smokehouse and four hundred herring, and none of them goes bad on me! And why not?"
+      },
+      {
+       "cue": {
+        "c": "show",
+        "what": "salt"
+       }
+      },
+      {
+       "who": "greta_smoke",
+       "text": "*Salt.* What makes food go off is alive, and what's alive has to drink! Salt pulls the water out of the fish. And out of *them*, too!"
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "So they die of thirst?",
+       "to": 2
+      },
+      {
+       "text": "And what does the smoke do?",
+       "to": 3
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "who": "greta_smoke",
+       "text": "Now, Aino boils her strawberries with a mountain of sugar. She thinks that's for the taste! What's it really for?"
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "It holds the water. It's the salt trick again.",
+       "to": 5
+      },
+      {
+       "text": "To make children like it.",
+       "to": 6
+      },
+      {
+       "text": "To make it set.",
+       "to": 7
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "who": "greta_smoke",
+       "text": "In the middle of a wet fish! Ha! I'd be sorry for them, if I'd ever met a nice one."
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "greta_smoke",
+       "text": "That's for when you've come back twice! Salt first! Smoke with no salt is only a fish with a bad smell!"
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "do": {
+        "k": "give",
+        "id": "salt",
+        "n": 2
+       }
+      },
+      {
+       "do": {
+        "k": "give",
+        "id": "jar",
+        "n": 1
+       }
+      },
+      {
+       "who": "greta_smoke",
+       "text": "Two hours in the salt, then hang it up till it's sticky, then the smoke! Come on Tuesday! I'm always here on a Tuesday, unless there's fog! Ha! There's always fog!"
+      }
+     ],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "who": "greta_smoke",
+       "text": "*Ha!* The very same! Salt or sugar, it's all about who gets the water! You're quick! Have another herring!"
+      },
+      {
+       "do": {
+        "k": "right"
+       }
+      }
+     ],
+     "next": 4
+    },
+    {
+     "steps": [
+      {
+       "who": "greta_smoke",
+       "text": "They'd eat it off the floor! No! The sugar gets hold of the water, and then nothing can grow in it. It's the salt trick!"
+      }
+     ],
+     "next": 4
+    },
+    {
+     "steps": [
+      {
+       "who": "greta_smoke",
+       "text": "It helps with that, too! But mostly it gets hold of the water, so that nothing else can drink it! It's the salt trick!"
+      }
+     ],
+     "next": 4
+    }
+   ]
+  },
+  {
+   "id": "learn_smoke_2",
+   "npc": "greta_smoke",
+   "at": "lesson",
+   "src": "life/8-hands.txt:212",
+   "item": "smoke:2",
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "greta_smoke",
+       "text": "You smell right! You didn't smell of anything last time! Sit!"
+      },
+      {
+       "cue": {
+        "c": "show",
+        "what": "smokehouse"
+       }
+      },
+      {
+       "who": "greta_smoke",
+       "text": "That's mine! Fire at the bottom, fish at the top, and a long way in between! Smoke's not just a smell! There are things in it that keep the small beasts off!"
+      },
+      {
+       "who": "greta_smoke",
+       "text": "And it dries the skin as tight as a drum!"
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "How hot is it?",
+       "to": 2
+      },
+      {
+       "text": "How long does it take?",
+       "to": 3
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "who": "greta_smoke",
+       "text": "And now the wood! I've got alder, and I've got a nice fat pine stump that burns like anything! Which one?"
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "Alder. The pine is full of resin.",
+       "to": 5
+      },
+      {
+       "text": "The pine. It burns better.",
+       "to": 6
+      },
+      {
+       "text": "Whichever is dry.",
+       "to": 7
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "who": "greta_smoke",
+       "text": "Two ways! Hot, like a hot bath and then some, and you eat it tonight! Or cold, like a cool room, for a night and a day. For salmon. It's still raw then, and it's like silk!"
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "greta_smoke",
+       "text": "Hot, an hour or three! Cold, all night, and somebody has to sit up with it! That's how I met my husband! He couldn't sleep, either!"
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "do": {
+        "k": "give",
+        "id": "juniper",
+        "n": 2
+       }
+      },
+      {
+       "who": "greta_smoke",
+       "text": "And a handful of juniper on the fire at the end! Don't tell them at the Point that I told you! They all know!"
+      }
+     ],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "who": "greta_smoke",
+       "text": "*Yes!* Pine makes black smoke that tastes of a painted boat! My cousin did it once! *Once!*"
+      },
+      {
+       "do": {
+        "k": "right"
+       }
+      }
+     ],
+     "next": 4
+    },
+    {
+     "steps": [
+      {
+       "who": "greta_smoke",
+       "text": "It burns lovely, and your fish tastes of a painted boat! It's the resin! You want alder! Or apple, or beech!"
+      }
+     ],
+     "next": 4
+    },
+    {
+     "steps": [
+      {
+       "who": "greta_smoke",
+       "text": "Not too dry, or it won't smoke! But never pine! It's all resin, and it tastes of a painted boat! Alder!"
+      }
+     ],
+     "next": 4
+    }
+   ]
+  },
+  {
+   "id": "learn_herbs_1",
+   "npc": "kerttu_herbs",
+   "at": "lesson",
+   "src": "life/8-hands.txt:233",
+   "item": "herbs:1",
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "",
+       "text": "A small person in a big hat has laid out a row of leaves along the edge of the table, as others lay out cards."
+      },
+      {
+       "who": "kerttu_herbs",
+       "text": "Kerttu. I live under the lighthouse, where nobody else would. Don't touch that one. You've touched it."
+      },
+      {
+       "cue": {
+        "c": "show",
+        "what": "nettleleaf"
+       }
+      },
+      {
+       "who": "kerttu_herbs",
+       "text": "Those hairs are glass. Really. They're little glass needles with a tip that snaps off. And then you've had an injection."
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "Ow. What's in it?",
+       "to": 2
+      },
+      {
+       "text": "Why would a plant do that?",
+       "to": 3
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "who": "kerttu_herbs",
+       "text": "And you eat it. In soup, in spring. I've had it four times this week. So what happens to the glass?"
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "It goes soft in hot water, and the sting is washed out.",
+       "to": 5
+      },
+      {
+       "text": "You pick them out, one at a time.",
+       "to": 6
+      },
+      {
+       "text": "You swallow quickly.",
+       "to": 7
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "who": "kerttu_herbs",
+       "text": "Among other things, histamine. It's what a mosquito makes you make. It'll be gone by the time you've finished telling people."
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "kerttu_herbs",
+       "text": "It tastes of spinach, and it can't run away. What would you do?"
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "do": {
+        "k": "give",
+        "id": "juniper",
+        "n": 2
+       }
+      },
+      {
+       "do": {
+        "k": "give",
+        "id": "flower",
+        "n": 3
+       }
+      },
+      {
+       "who": "kerttu_herbs",
+       "text": "Butterflies lay their eggs on it, too. Four kinds. So you leave the patch behind the sheds alone. I count it."
+      }
+     ],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "who": "kerttu_herbs",
+       "text": "One minute in boiling water. You could give it to a baby. You did very well, for somebody who touched it."
+      },
+      {
+       "do": {
+        "k": "right"
+       }
+      }
+     ],
+     "next": 4
+    },
+    {
+     "steps": [
+      {
+       "who": "kerttu_herbs",
+       "text": "You'd be there until autumn. One minute in boiling water, and they lie down, and what was in them is gone."
+      }
+     ],
+     "next": 4
+    },
+    {
+     "steps": [
+      {
+       "who": "kerttu_herbs",
+       "text": "There's one every year who tries. No. One minute in boiling water. Then they lie down, and what was in them is gone."
+      }
+     ],
+     "next": 4
+    }
+   ]
+  },
+  {
+   "id": "learn_herbs_2",
+   "npc": "kerttu_herbs",
+   "at": "lesson",
+   "src": "life/8-hands.txt:254",
+   "item": "herbs:2",
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "kerttu_herbs",
+       "text": "You've got mint on you. On the left side. Good. You hung it up, then."
+      },
+      {
+       "cue": {
+        "c": "show",
+        "what": "herbbunch"
+       }
+      },
+      {
+       "who": "kerttu_herbs",
+       "text": "Head down, in the shade, with some air. The smell is an oil, and in the sun it just flies off. Then you've got hay."
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "How long?",
+       "to": 2
+      },
+      {
+       "text": "What's the best thing you've ever found?",
+       "to": 3
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "who": "kerttu_herbs",
+       "text": "Now the serious one. There's a white flower in every ditch, like lace. Cow parsley. And there's another white flower like lace, and that one is hemlock."
+      },
+      {
+       "who": "kerttu_herbs",
+       "text": "That's the one they gave to Socrates. It has got purple spots on its stem, and no hairs. You're quite sure that yours is the good one. What do you do?"
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "If I'm only quite sure, I leave it where it is.",
+       "to": 5
+      },
+      {
+       "text": "Taste a very small bit.",
+       "to": 6
+      },
+      {
+       "text": "Look for the spots.",
+       "to": 7
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "who": "kerttu_herbs",
+       "text": "Till it rustles. A week, about. If it bends, it's lying to you."
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "kerttu_herbs",
+       "text": "A thing the size of my nail, on the north side, at noon. I'm not telling you which rock."
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "do": {
+        "k": "give",
+        "id": "wax",
+        "n": 1
+       }
+      },
+      {
+       "who": "kerttu_herbs",
+       "text": "Learn one a week. Really learn it: in spring, in the rain, half eaten. After a year, you'd have fifty-two friends, and they never talk."
+      }
+     ],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "who": "kerttu_herbs",
+       "text": "Yes. *Quite* sure isn't sure. I'm seventy, and I still leave some of them where they are. That's why I'm seventy."
+      },
+      {
+       "do": {
+        "k": "right"
+       }
+      }
+     ],
+     "next": 4
+    },
+    {
+     "steps": [
+      {
+       "who": "kerttu_herbs",
+       "text": "No. Never. There are plants where a very small bit is enough. If you're only quite sure, you leave it there."
+      }
+     ],
+     "next": 4
+    },
+    {
+     "steps": [
+      {
+       "who": "kerttu_herbs",
+       "text": "Look, yes. But when it's young, you may not find any. So if you're only quite sure, you leave it there. That's the whole art."
+      }
+     ],
+     "next": 4
+    }
+   ]
+  },
+  {
+   "id": "learn_paper_1",
+   "npc": "aslak_saw",
+   "at": "lesson",
+   "src": "life/8-hands.txt:275",
+   "item": "paper:1",
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "",
+       "text": "A man in a very clean jacket is holding his napkin up to the light. He looks as if he was reading it."
+      },
+      {
+       "who": "aslak_saw",
+       "text": "This was made by a machine, in a hurry. Sit down. I am Wei. I make lanterns, in Chinatown. On Thursdays I drink other people's tea."
+      },
+      {
+       "cue": {
+        "c": "show",
+        "what": "paperlantern"
+       }
+      },
+      {
+       "who": "aslak_saw",
+       "text": "This is one night's work, and two hundred years. Tell me what holds the paper together."
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "Glue?",
+       "to": 2
+      },
+      {
+       "text": "I don't know.",
+       "to": 3
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "who": "aslak_saw",
+       "text": "You take plants, and beat them in water until they are only hairs. You lift them out on a sieve, and they lie down across each other. When they dry, they hold on."
+      },
+      {
+       "who": "aslak_saw",
+       "text": "In China they were doing that two thousand years ago, with bark and rags and old fishing nets. So. Why does wet paper fall apart?"
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "The water gets in between, and they let go.",
+       "to": 5
+      },
+      {
+       "text": "The ink runs.",
+       "to": 6
+      },
+      {
+       "text": "Because it's sad.",
+       "to": 7
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "who": "aslak_saw",
+       "text": "Everybody says glue. There is none. Tear it slowly, and look at the edge. It has hairs."
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "aslak_saw",
+       "text": "Good. That is quicker. Tear it slowly, and look at the edge. It has hairs."
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "do": {
+        "k": "give",
+        "id": "nettle",
+        "n": 4
+       }
+      },
+      {
+       "who": "aslak_saw",
+       "text": "You have no mulberry here. You have nettles. It will do. It will not be good, and you will be proud of it. That is how it should be."
+      }
+     ],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "who": "aslak_saw",
+       "text": "Correct. They held on to each other for want of water. Give it back, and they forget each other. It is why you can make new paper out of old."
+      },
+      {
+       "do": {
+        "k": "right"
+       }
+      }
+     ],
+     "next": 4
+    },
+    {
+     "steps": [
+      {
+       "who": "aslak_saw",
+       "text": "Ink runs. Paper lets go. The hairs held on to each other as they dried, and water gets in between again. So you can make new paper out of old."
+      }
+     ],
+     "next": 4
+    },
+    {
+     "steps": [
+      {
+       "who": "aslak_saw",
+       "text": "Hm. My grandfather would have liked you. The hairs held on to each other as they dried, and water gets in between again. So you can make new paper out of old."
+      }
+     ],
+     "next": 4
+    }
+   ]
+  },
+  {
+   "id": "learn_paper_2",
+   "npc": "aslak_saw",
+   "at": "lesson",
+   "src": "life/8-hands.txt:296",
+   "item": "paper:2",
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "aslak_saw",
+       "text": "You have paste on your sleeve. That is a good sign. Now watch. Two cups, and one sheet of paper across them."
+      },
+      {
+       "who": "",
+       "text": "He lays a spoon on it. The paper bends like a tired man, and the spoon is on the table."
+      },
+      {
+       "who": "aslak_saw",
+       "text": "Now I fold it. This way, that way, like a fan. It is the same sheet."
+      },
+      {
+       "cue": {
+        "c": "show",
+        "what": "pleats"
+       }
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "It holds!",
+       "to": 2
+      },
+      {
+       "text": "How many folds?",
+       "to": 3
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "who": "aslak_saw",
+       "text": "A flat thing bends easily. A thing that stands on its edge does not. A fold is a flat thing with a great many edges."
+      },
+      {
+       "who": "aslak_saw",
+       "text": "Now you look about you in the town. Where has somebody else had the same thought?"
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "In cardboard. There's a wavy sheet inside.",
+       "to": 5
+      },
+      {
+       "text": "In a book.",
+       "to": 6
+      },
+      {
+       "text": "In your lanterns.",
+       "to": 7
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "who": "aslak_saw",
+       "text": "It holds the spoon, and the sugar bowl, and the sugar. It is the same paper. I only gave it some height."
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "aslak_saw",
+       "text": "Eleven. My daughter does it with nine. We don't talk about it."
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "do": {
+        "k": "give",
+        "id": "paper",
+        "n": 2
+       }
+      },
+      {
+       "who": "aslak_saw",
+       "text": "Make a kite. A kite cannot be argued with. If you have folded it wrong, it tells you in front of everybody."
+      }
+     ],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "who": "aslak_saw",
+       "text": "Correct. And in a tin roof, and a scallop shell. And in the leaf of a beech, which had the thought first."
+      },
+      {
+       "do": {
+        "k": "right"
+       }
+      }
+     ],
+     "next": 4
+    },
+    {
+     "steps": [
+      {
+       "who": "aslak_saw",
+       "text": "A book is only polite. Look into the edge of a cardboard box. There is a wavy sheet inside, and that carries your parcels."
+      }
+     ],
+     "next": 4
+    },
+    {
+     "steps": [
+      {
+       "who": "aslak_saw",
+       "text": "Naturally. But also in your bag. Look into the edge of a cardboard box. There is a wavy sheet inside, and that carries your parcels."
+      }
+     ],
+     "next": 4
+    }
+   ]
+  },
+  {
+   "id": "learn_paint_1",
+   "npc": "meri_painter",
+   "at": "lesson",
+   "src": "life/8-hands.txt:318",
+   "item": "paint:1",
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "meri_painter",
+       "text": "Don't move. The light's on your left ear. It's gone. You moved."
+      },
+      {
+       "who": "",
+       "text": "She has turned her chair with its back to the café, and is painting the wall. There is already more on it than you had seen."
+      },
+      {
+       "who": "meri_painter",
+       "text": "Meri. I live next to the lighthouse. What colour's the sea?"
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "Blue.",
+       "to": 2
+      },
+      {
+       "text": "Today? Grey.",
+       "to": 3
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "cue": {
+        "c": "show",
+        "what": "pigments"
+       }
+      },
+      {
+       "who": "meri_painter",
+       "text": "This one was a stone. Lapis lazuli, from one valley in Afghanistan. They called it ultramarine: from over the sea. It cost as much as gold, so they kept it for Mary's coat."
+      },
+      {
+       "who": "meri_painter",
+       "text": "In 1826 a man in France made it out of clay, soda and sulphur. The same blue. After that, anybody could have a sky."
+      },
+      {
+       "who": "meri_painter",
+       "text": "So you're looking at an old picture. Everybody's in brown and red, and there's one person in deep blue. What do you know?"
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "Somebody paid a lot for that coat.",
+       "to": 5
+      },
+      {
+       "text": "They liked the sea.",
+       "to": 6
+      },
+      {
+       "text": "The painter ran out of brown.",
+       "to": 7
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "who": "meri_painter",
+       "text": "Which one?"
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "meri_painter",
+       "text": "You've looked. Good. Now a blue one."
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "do": {
+        "k": "give",
+        "id": "pigment",
+        "n": 1
+       }
+      },
+      {
+       "do": {
+        "k": "give",
+        "id": "honey",
+        "n": 1
+       }
+      },
+      {
+       "who": "meri_painter",
+       "text": "Grind it with a bit of honey. It keeps it damp, or it cracks. Now go away, you're in front of the green."
+      }
+     ],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "who": "meri_painter",
+       "text": "Look at the purse, not at the face. It's often in the contract: so and so much blue, and none of the cheap one."
+      },
+      {
+       "do": {
+        "k": "right"
+       }
+      }
+     ],
+     "next": 4
+    },
+    {
+     "steps": [
+      {
+       "who": "meri_painter",
+       "text": "They'd never seen it. It's money. That blue cost as much as gold, so you put it on whoever mattered."
+      }
+     ],
+     "next": 4
+    },
+    {
+     "steps": [
+      {
+       "who": "meri_painter",
+       "text": "Nobody has ever run out of brown. It's money. That blue cost as much as gold, so you put it on whoever mattered."
+      }
+     ],
+     "next": 4
+    }
+   ]
+  },
+  {
+   "id": "learn_paint_2",
+   "npc": "meri_painter",
+   "at": "lesson",
+   "src": "life/8-hands.txt:341",
+   "item": "paint:2",
+   "body": [
+    {
+     "steps": [
+      {
+       "who": "meri_painter",
+       "text": "There's blue on your chin. Leave it. It's the best thing that you're wearing."
+      },
+      {
+       "who": "",
+       "text": "She puts a white cup on the table, in the sun, and turns it by its handle until she likes it."
+      },
+      {
+       "cue": {
+        "c": "show",
+        "what": "shadow"
+       }
+      },
+      {
+       "who": "meri_painter",
+       "text": "What colour's the shadow?"
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "Grey.",
+       "to": 2
+      },
+      {
+       "text": "…Blue?",
+       "to": 3
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "who": "meri_painter",
+       "text": "The sun can't get in there. But the sky can, and the sky's blue. So the shadow's lit up blue. And next to something yellow, your eye makes it bluer still."
+      },
+      {
+       "who": "meri_painter",
+       "text": "Look at a red thing till you're bored, and then at a white wall. There's a green one there. That's not on the wall. That's you."
+      },
+      {
+       "who": "meri_painter",
+       "text": "Evening, and the sun's orange. There's snow on the ground. What do you mix for the shadows?"
+      }
+     ],
+     "next": -1,
+     "ask": [
+      {
+       "text": "Blue, and quite a lot of it.",
+       "to": 5
+      },
+      {
+       "text": "Black, with some white.",
+       "to": 6
+      },
+      {
+       "text": "Orange, but darker.",
+       "to": 7
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "who": "meri_painter",
+       "text": "You're telling me what you know. I asked you what you see. Look again. Half shut your eyes."
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "who": "meri_painter",
+       "text": "Blue! There. Now you'll see it all day, and it'll drive you mad."
+      }
+     ],
+     "next": 1
+    },
+    {
+     "steps": [
+      {
+       "do": {
+        "k": "give",
+        "id": "paint",
+        "n": 2
+       }
+      },
+      {
+       "who": "meri_painter",
+       "text": "Paint the town. Everybody paints the sea, and it doesn't care. Put yourself in it. Small. On the bridge."
+      }
+     ],
+     "next": -1
+    },
+    {
+     "steps": [
+      {
+       "who": "meri_painter",
+       "text": "More than you dare. And then people say, what an imagination. They walked through it to get here."
+      },
+      {
+       "do": {
+        "k": "right"
+       }
+      }
+     ],
+     "next": 4
+    },
+    {
+     "steps": [
+      {
+       "who": "meri_painter",
+       "text": "Then you've got a hole in the snow. It's blue. The sky's still blue up there, and the orange pushes it further."
+      }
+     ],
+     "next": 4
+    },
+    {
+     "steps": [
+      {
+       "who": "meri_painter",
+       "text": "That's where the sun *is*. The shadow's where it isn't. The sky lights that, so it's blue. More than you dare."
+      }
+     ],
+     "next": 4
+    }
+   ]
+  },
+  {
+   "id": "halla_worked",
+   "npc": "",
+   "at": "call",
+   "src": "life/8-hands.txt:364",
+   "repeat": true,
+   "body": [
+    {
+     "steps": [
+      {
+       "if": {
+        "k": "work",
+        "min": 3
+       },
+       "who": "halla_post",
+       "text": "Forty-one pigeonholes, and all of them right. I will check. I won't find anything."
+      },
+      {
+       "if": {
+        "k": "not",
+        "c": {
+         "k": "work",
+         "min": 3
+        }
+       },
+       "who": "halla_post",
+       "text": "Two went to the wrong hole. Only two. They would have met on the way. Thank you."
+      }
+     ],
+     "next": -1
+    }
+   ]
+  },
+  {
+   "id": "noora_worked",
+   "npc": "",
+   "at": "call",
+   "src": "life/8-hands.txt:369",
+   "repeat": true,
+   "body": [
+    {
+     "steps": [
+      {
+       "if": {
+        "k": "work",
+        "min": 3
+       },
+       "who": "noora_barista",
+       "text": "You didn't write a single thing down. I saw. They'll ask for you now, you know."
+      },
+      {
+       "if": {
+        "k": "not",
+        "c": {
+         "k": "work",
+         "min": 3
+        }
+       },
+       "who": "noora_barista",
+       "text": "The gentleman got a cocoa. He didn't order it. He says it was the best thing that has happened to him since Easter."
+      }
+     ],
+     "next": -1
+    }
+   ]
+  },
+  {
+   "id": "ilmari_worked",
+   "npc": "",
+   "at": "call",
+   "src": "life/8-hands.txt:374",
+   "repeat": true,
+   "body": [
+    {
+     "steps": [
+      {
+       "if": {
+        "k": "work",
+        "min": 3
+       },
+       "who": "ilmari_clock",
+       "text": "It is running. I have listened to it for one minute. It took one minute."
+      },
+      {
+       "if": {
+        "k": "not",
+        "c": {
+         "k": "work",
+         "min": 3
+        }
+       },
+       "who": "ilmari_clock",
+       "text": "It is running. It is somewhat ahead of the others. I will have a word with it."
+      }
+     ],
+     "next": -1
+    }
+   ]
   }
  ],
  "letters": [],
@@ -6207,7 +8594,7 @@
    "text": [
     "And in the morning there is mail."
    ],
-   "src": "life/0-life.txt:45"
+   "src": "life/0-life.txt:66"
   }
  ],
  "life": {
@@ -6719,7 +9106,10 @@
      "driftwood": 1
     },
     "place": "shelf",
-    "model": "bell"
+    "model": "bell",
+    "group": "home",
+    "cosy": 1,
+    "price": 12
    },
    {
     "id": "reading_lamp",
@@ -6732,7 +9122,10 @@
      "wool": 1
     },
     "place": "shelf",
-    "model": "lamp"
+    "model": "lamp",
+    "group": "home",
+    "cosy": 1,
+    "price": 13
    },
    {
     "id": "wind_chime",
@@ -6745,7 +9138,10 @@
      "driftwood": 1
     },
     "place": "wall",
-    "model": "chime"
+    "model": "chime",
+    "group": "home",
+    "cosy": 1,
+    "price": 13
    },
    {
     "id": "scarf",
@@ -6756,7 +9152,10 @@
     "from": {
      "wool": 3
     },
-    "place": "wall"
+    "place": "wall",
+    "group": "home",
+    "cosy": 1,
+    "price": 12
    },
    {
     "id": "cat_bed",
@@ -6769,7 +9168,10 @@
      "driftwood": 1
     },
     "place": "floor",
-    "model": "petbed"
+    "model": "petbed",
+    "group": "home",
+    "cosy": 2,
+    "price": 10
    },
    {
     "id": "rag_rug",
@@ -6781,7 +9183,10 @@
      "wool": 3
     },
     "place": "floor",
-    "model": "rug"
+    "model": "rug",
+    "group": "home",
+    "cosy": 2,
+    "price": 11
    },
    {
     "id": "flower_jar",
@@ -6794,7 +9199,10 @@
      "sea_glass": 1
     },
     "place": "shelf",
-    "model": "jar"
+    "model": "jar",
+    "group": "home",
+    "cosy": 1,
+    "price": 12
    },
    {
     "id": "firefly",
@@ -6815,7 +9223,1307 @@
     },
     "after": "firefly",
     "place": "shelf",
-    "model": "flyjar"
+    "model": "flyjar",
+    "group": "home",
+    "cosy": 2,
+    "price": 30
+   },
+   {
+    "id": "nettle",
+    "name": "Nettles",
+    "icon": "🌿",
+    "kind": "mat",
+    "about": "Picked with a sleeve pulled down over your hand. There is a rope in every one of them.",
+    "price": 2
+   },
+   {
+    "id": "bark",
+    "name": "Birch bark",
+    "icon": "📜",
+    "kind": "mat",
+    "about": "It peels off a fallen log like a page. It says nothing, in black dashes.",
+    "price": 3
+   },
+   {
+    "id": "juniper",
+    "name": "Juniper berries",
+    "icon": "🫐",
+    "kind": "mat",
+    "about": "They are really little cones. Each takes two or three years to turn blue.",
+    "price": 4
+   },
+   {
+    "id": "stone",
+    "name": "Flat stone",
+    "icon": "🪨",
+    "kind": "mat",
+    "about": "Somebody would skip it. You have put it in your pocket instead.",
+    "price": 2
+   },
+   {
+    "id": "wax",
+    "name": "Beeswax",
+    "icon": "🟨",
+    "kind": "mat",
+    "about": "Elsa says a bee has to eat eight times its weight in honey to make it."
+   },
+   {
+    "id": "jar",
+    "name": "Empty jar",
+    "icon": "🫙",
+    "kind": "mat",
+    "about": "With a lid. Everything looks better in it."
+   },
+   {
+    "id": "sailcloth",
+    "name": "Sailcloth",
+    "icon": "⛵",
+    "kind": "mat",
+    "about": "Offcuts from Juho. It has been round a cape, and will tell you."
+   },
+   {
+    "id": "wire",
+    "name": "Coil of wire",
+    "icon": "➰",
+    "kind": "mat",
+    "about": "Iron, thin enough to bend round a finger."
+   },
+   {
+    "id": "cog",
+    "name": "Brass cog",
+    "icon": "⚙️",
+    "kind": "mat",
+    "about": "Twelve teeth. Ilmari has counted them, and so will you."
+   },
+   {
+    "id": "sugar",
+    "name": "Bag of sugar",
+    "icon": "🍬",
+    "kind": "mat",
+    "about": "For jam. Aino counts the spoons."
+   },
+   {
+    "id": "salt",
+    "name": "Bag of salt",
+    "icon": "🧂",
+    "kind": "mat",
+    "about": "The sea, with the water taken out."
+   },
+   {
+    "id": "pigment",
+    "name": "Jar of pigment",
+    "icon": "🫙",
+    "kind": "mat",
+    "about": "Blue powder. A pinch of it goes a very long way, mostly up your sleeve."
+   },
+   {
+    "id": "plank",
+    "name": "Plank",
+    "icon": "🪵",
+    "kind": "mat",
+    "about": "Driftwood, planed flat. It smells of a tree again.",
+    "from": {
+     "driftwood": 2
+    },
+    "group": "mat",
+    "price": 7,
+    "need": [
+     "make",
+     1
+    ]
+   },
+   {
+    "id": "twine",
+    "name": "Nettle twine",
+    "icon": "🧵",
+    "kind": "mat",
+    "about": "Two strands twisted one way, and then round each other the other way. It holds itself.",
+    "from": {
+     "nettle": 2
+    },
+    "group": "mat",
+    "makes": 2,
+    "price": 4,
+    "need": [
+     "make",
+     1
+    ]
+   },
+   {
+    "id": "yarn",
+    "name": "Ball of yarn",
+    "icon": "🧶",
+    "kind": "mat",
+    "about": "It was a tuft. Now it has a direction.",
+    "from": {
+     "wool": 2
+    },
+    "group": "mat",
+    "price": 9,
+    "need": [
+     "knit",
+     1
+    ]
+   },
+   {
+    "id": "felt",
+    "name": "Piece of felt",
+    "icon": "🟪",
+    "kind": "mat",
+    "about": "Wool that was rubbed until it held on to itself. It will never let go now.",
+    "from": {
+     "wool": 3
+    },
+    "group": "mat",
+    "price": 14,
+    "need": [
+     "knit",
+     2
+    ]
+   },
+   {
+    "id": "dye",
+    "name": "Pot of dye",
+    "icon": "🎨",
+    "kind": "mat",
+    "about": "Yellow, from flowers and an hour of patience. Your spoon is yellow, too.",
+    "from": {
+     "flower": 3
+    },
+    "group": "mat",
+    "makes": 2,
+    "price": 6,
+    "need": [
+     "herbs",
+     1
+    ]
+   },
+   {
+    "id": "paper",
+    "name": "Paper",
+    "icon": "📄",
+    "kind": "mat",
+    "about": "Nettles, boiled, beaten and dried on a window. You can see the window in it.",
+    "from": {
+     "nettle": 2
+    },
+    "group": "mat",
+    "makes": 3,
+    "price": 4,
+    "need": [
+     "paper",
+     1
+    ]
+   },
+   {
+    "id": "paint",
+    "name": "Watercolour",
+    "icon": "🖌️",
+    "kind": "mat",
+    "about": "Pigment, and a drop of honey to keep it from cracking.",
+    "from": {
+     "pigment": 1,
+     "honey": 1
+    },
+    "group": "mat",
+    "makes": 3,
+    "price": 12,
+    "need": [
+     "paint",
+     1
+    ]
+   },
+   {
+    "id": "pocket",
+    "name": "An extra pocket",
+    "icon": "👝",
+    "kind": "gear",
+    "about": "Sewn on the inside, where nobody sees that it is crooked.",
+    "from": {
+     "sailcloth": 1,
+     "twine": 1
+    },
+    "group": "gear",
+    "need": [
+     "make",
+     1
+    ],
+    "gear": {
+     "text": "Room for one more thing.",
+     "effects": [
+      {
+       "stat": "satchel",
+       "op": "add",
+       "value": 1
+      }
+     ]
+    }
+   },
+   {
+    "id": "cork_float",
+    "name": "A bark float",
+    "icon": "🔴",
+    "kind": "gear",
+    "about": "It stands up straight when nothing is happening, which is most of the time.",
+    "from": {
+     "bark": 2,
+     "feather": 1
+    },
+    "group": "gear",
+    "need": [
+     "make",
+     1
+    ],
+    "gear": {
+     "text": "Bigger fish come to look.",
+     "perks": {
+      "rare": 0.4
+     }
+    }
+   },
+   {
+    "id": "garden_gloves",
+    "name": "Garden gloves",
+    "icon": "🧤",
+    "kind": "gear",
+    "about": "Too big. All garden gloves are too big.",
+    "from": {
+     "sailcloth": 1,
+     "twine": 2
+    },
+    "group": "gear",
+    "need": [
+     "make",
+     1
+    ],
+    "gear": {
+     "text": "One more of everything you pick.",
+     "perks": {
+      "pick": 1
+     }
+    }
+   },
+   {
+    "id": "landing_net",
+    "name": "Landing net",
+    "icon": "🥅",
+    "kind": "gear",
+    "about": "The last metre is where fish change their minds.",
+    "from": {
+     "twine": 3,
+     "plank": 1
+    },
+    "group": "gear",
+    "need": [
+     "make",
+     2
+    ],
+    "gear": {
+     "text": "One more bite a day, everywhere.",
+     "perks": {
+      "bites": 1
+     }
+    }
+   },
+   {
+    "id": "crab_pot",
+    "name": "Crab pot",
+    "icon": "🪤",
+    "kind": "gear",
+    "about": "The way in is wide, and the way out is a riddle.",
+    "from": {
+     "twine": 3,
+     "driftwood": 3
+    },
+    "group": "gear",
+    "need": [
+     "make",
+     2
+    ],
+    "gear": {
+     "text": "A crab is waiting in it every morning.",
+     "daily": {
+      "crab": 1
+     }
+    }
+   },
+   {
+    "id": "beach_rake",
+    "name": "Beach rake",
+    "icon": "🧹",
+    "kind": "gear",
+    "about": "Eleven teeth. One was a mistake.",
+    "from": {
+     "plank": 1,
+     "wire": 2
+    },
+    "group": "gear",
+    "need": [
+     "make",
+     2
+    ],
+    "gear": {
+     "text": "You find four more things about town every day.",
+     "perks": {
+      "finds": 4
+     }
+    }
+   },
+   {
+    "id": "apron",
+    "name": "Apron",
+    "icon": "🥼",
+    "kind": "gear",
+    "about": "With a pocket for the spoon that you are looking for.",
+    "from": {
+     "sailcloth": 2,
+     "twine": 2
+    },
+    "group": "gear",
+    "need": [
+     "make",
+     2
+    ],
+    "gear": {
+     "text": "One more out of every tray.",
+     "perks": {
+      "bake": 1
+     }
+    }
+   },
+   {
+    "id": "cold_frame",
+    "name": "Cold frame",
+    "icon": "🪟",
+    "kind": "gear",
+    "about": "A box with a window for a lid. Inside, it is already May.",
+    "from": {
+     "plank": 3,
+     "sea_glass": 5
+    },
+    "group": "gear",
+    "need": [
+     "make",
+     3
+    ],
+    "gear": {
+     "text": "Two more pots by your door.",
+     "perks": {
+      "pots": 2
+     }
+    }
+   },
+   {
+    "id": "raincoat",
+    "name": "Waxed coat",
+    "icon": "🧥",
+    "kind": "gear",
+    "about": "Sailcloth, rubbed with warm beeswax. The rain knocks, and goes away.",
+    "from": {
+     "sailcloth": 3,
+     "wax": 2
+    },
+    "group": "gear",
+    "need": [
+     "make",
+     3
+    ],
+    "gear": {
+     "text": "You are never slowed down by a wet coat: a little faster every day.",
+     "effects": [
+      {
+       "stat": "walk",
+       "op": "mul",
+       "value": 1.05
+      }
+     ]
+    }
+   },
+   {
+    "id": "rain_barrel",
+    "name": "Rain barrel",
+    "icon": "🛢️",
+    "kind": "gear",
+    "about": "It plays the drums all night, and in the morning it is full.",
+    "from": {
+     "plank": 4,
+     "wire": 2
+    },
+    "group": "gear",
+    "need": [
+     "make",
+     4
+    ],
+    "gear": {
+     "text": "Your pots water themselves.",
+     "perks": {
+      "soak": 1
+     }
+    }
+   },
+   {
+    "id": "mittens",
+    "name": "Mittens",
+    "icon": "🧤",
+    "kind": "gear",
+    "about": "A thumb each, and room for the rest to talk.",
+    "from": {
+     "yarn": 2
+    },
+    "group": "gear",
+    "need": [
+     "knit",
+     1
+    ],
+    "gear": {
+     "text": "Things break less easily in warm hands.",
+     "effects": [
+      {
+       "stat": "padding",
+       "op": "mul",
+       "value": 0.85
+      }
+     ]
+    }
+   },
+   {
+    "id": "tea_cosy",
+    "name": "Tea cosy",
+    "icon": "🫖",
+    "kind": "gear",
+    "about": "It is a hat for a pot. Nobody has ever said it to its face.",
+    "from": {
+     "yarn": 2,
+     "dye": 1
+    },
+    "group": "gear",
+    "need": [
+     "knit",
+     2
+    ],
+    "gear": {
+     "text": "One more cup in every pot.",
+     "perks": {
+      "cup": 1
+     }
+    }
+   },
+   {
+    "id": "insoles",
+    "name": "Felt insoles",
+    "icon": "👣",
+    "kind": "gear",
+    "about": "Cut round your own two feet, so nobody can borrow them.",
+    "from": {
+     "felt": 2
+    },
+    "group": "gear",
+    "need": [
+     "knit",
+     2
+    ],
+    "gear": {
+     "text": "You walk a little faster.",
+     "effects": [
+      {
+       "stat": "walk",
+       "op": "mul",
+       "value": 1.07
+      }
+     ]
+    }
+   },
+   {
+    "id": "bird_table",
+    "name": "Bird table",
+    "icon": "🐦",
+    "kind": "gear",
+    "about": "Breakfast from seven. They are not polite about it.",
+    "from": {
+     "plank": 2,
+     "twine": 1
+    },
+    "group": "gear",
+    "need": [
+     "carve",
+     1
+    ],
+    "gear": {
+     "text": "Somebody leaves you a feather every morning.",
+     "daily": {
+      "feather": 1
+     }
+    }
+   },
+   {
+    "id": "belt_lantern",
+    "name": "Lantern for your belt",
+    "icon": "🏮",
+    "kind": "gear",
+    "about": "Oiled paper round a stub of candle. It makes a small room to walk in.",
+    "from": {
+     "paper": 2,
+     "wire": 1,
+     "wax": 1
+    },
+    "group": "gear",
+    "need": [
+     "paper",
+     1
+    ],
+    "gear": {
+     "text": "Six more fireflies come to look at night.",
+     "perks": {
+      "flies": 6
+     }
+    }
+   },
+   {
+    "id": "almanac",
+    "name": "Pocket almanac",
+    "icon": "📒",
+    "kind": "gear",
+    "about": "What the moon does, when to sow, and whose birthday it is. In your own hand.",
+    "from": {
+     "paper": 4,
+     "twine": 1
+    },
+    "group": "gear",
+    "need": [
+     "paper",
+     2
+    ],
+    "gear": {
+     "text": "You always know what to say: a talk counts for more.",
+     "perks": {
+      "talk": 5
+     }
+    }
+   },
+   {
+    "id": "lunch",
+    "name": "Packed lunch",
+    "icon": "🥪",
+    "kind": "use",
+    "about": "Two rolls, cress, and paper with a drawing on it.",
+    "from": {
+     "rolls": 2,
+     "cress": 1
+    },
+    "group": "day",
+    "makes": 1,
+    "price": 32,
+    "need": [
+     "bake",
+     1
+    ],
+    "use": {
+     "text": "You can carry two more things.",
+     "effects": [
+      {
+       "stat": "satchel",
+       "op": "add",
+       "value": 2
+      }
+     ]
+    }
+   },
+   {
+    "id": "candle",
+    "name": "Beeswax candle",
+    "icon": "🕯️",
+    "kind": "use",
+    "about": "Dipped nineteen times. It smells of June.",
+    "from": {
+     "wax": 1,
+     "twine": 1
+    },
+    "group": "day",
+    "makes": 2,
+    "price": 9,
+    "need": [
+     "make",
+     1
+    ],
+    "use": {
+     "text": "Tonight's supper is one they will remember.",
+     "perks": {
+      "supper": 20
+     }
+    }
+   },
+   {
+    "id": "bait_balls",
+    "name": "Bait balls",
+    "icon": "🟤",
+    "kind": "use",
+    "about": "Rye and herring, rolled in the palm. Wash before you shake hands.",
+    "from": {
+     "rye": 1,
+     "herring": 1
+    },
+    "group": "day",
+    "makes": 2,
+    "price": 12,
+    "need": [
+     "fish",
+     2
+    ],
+    "use": {
+     "text": "Two more bites everywhere.",
+     "perks": {
+      "bites": 2
+     }
+    }
+   },
+   {
+    "id": "leaf_mould",
+    "name": "Bag of leaf mould",
+    "icon": "🍂",
+    "kind": "use",
+    "about": "Old leaves that have forgotten that they were leaves. Everything likes to grow in it.",
+    "from": {
+     "radish": 2,
+     "bark": 1
+    },
+    "group": "day",
+    "makes": 1,
+    "price": 26,
+    "need": [
+     "garden",
+     2
+    ],
+    "use": {
+     "text": "Watered pots grow two nights in one.",
+     "perks": {
+      "quick": 1
+     }
+    }
+   },
+   {
+    "id": "foot_salve",
+    "name": "Foot salve",
+    "icon": "🦶",
+    "kind": "use",
+    "about": "Wax and mint. Your feet feel as if someone had opened a window.",
+    "from": {
+     "wax": 1,
+     "mint": 1
+    },
+    "group": "day",
+    "makes": 2,
+    "price": 13,
+    "need": [
+     "herbs",
+     1
+    ],
+    "use": {
+     "text": "You walk a tenth faster.",
+     "effects": [
+      {
+       "stat": "walk",
+       "op": "mul",
+       "value": 1.1
+      }
+     ]
+    }
+   },
+   {
+    "id": "honey_drops",
+    "name": "Honey drops",
+    "icon": "🍬",
+    "kind": "use",
+    "about": "One for you, one for whoever you are talking to.",
+    "from": {
+     "honey": 1,
+     "juniper": 1
+    },
+    "group": "day",
+    "makes": 3,
+    "price": 8,
+    "need": [
+     "herbs",
+     1
+    ],
+    "use": {
+     "text": "Every talk counts for more.",
+     "perks": {
+      "talk": 10
+     }
+    }
+   },
+   {
+    "id": "ink",
+    "name": "Bottle of ink",
+    "icon": "🖋️",
+    "kind": "use",
+    "about": "Bark and iron. It goes on grey, and turns black while you watch.",
+    "from": {
+     "bark": 2,
+     "wire": 1
+    },
+    "group": "day",
+    "makes": 2,
+    "price": 11,
+    "need": [
+     "paper",
+     1
+    ],
+    "use": {
+     "text": "Three more coins for every parcel: you write such a clear receipt.",
+     "perks": {
+      "mail": 3
+     }
+    }
+   },
+   {
+    "id": "wrapping",
+    "name": "Wrapping paper",
+    "icon": "🎀",
+    "kind": "use",
+    "about": "Yellow, with a print of a leaf. Half the present is the noise it makes.",
+    "from": {
+     "paper": 2,
+     "dye": 1
+    },
+    "group": "day",
+    "makes": 2,
+    "price": 10,
+    "need": [
+     "paper",
+     1
+    ],
+    "use": {
+     "text": "Presents count for more.",
+     "perks": {
+      "gift": 15
+     }
+    }
+   },
+   {
+    "id": "stone_tower",
+    "name": "Tower of stones",
+    "icon": "🪨",
+    "kind": "thing",
+    "about": "Six flat stones. You hold your breath as you walk past.",
+    "from": {
+     "stone": 4
+    },
+    "group": "home",
+    "place": "shelf",
+    "cosy": 1,
+    "price": 10
+   },
+   {
+    "id": "shell_frame",
+    "name": "Shell frame",
+    "icon": "🐚",
+    "kind": "thing",
+    "about": "There is no picture in it yet. It looks as if it was waiting for somebody.",
+    "from": {
+     "driftwood": 2,
+     "shell": 3
+    },
+    "group": "home",
+    "place": "wall",
+    "cosy": 1,
+    "price": 17
+   },
+   {
+    "id": "stool",
+    "name": "Three-legged stool",
+    "icon": "🪑",
+    "kind": "thing",
+    "about": "Three legs never wobble, whatever the floor thinks.",
+    "from": {
+     "plank": 2,
+     "twine": 1
+    },
+    "group": "home",
+    "place": "floor",
+    "cosy": 2,
+    "price": 24,
+    "need": [
+     "make",
+     1
+    ]
+   },
+   {
+    "id": "bookcase",
+    "name": "Bookcase",
+    "icon": "📚",
+    "kind": "thing",
+    "about": "Four planks, and a good many plans.",
+    "from": {
+     "plank": 5
+    },
+    "group": "home",
+    "place": "floor",
+    "cosy": 3,
+    "price": 48,
+    "need": [
+     "make",
+     2
+    ]
+   },
+   {
+    "id": "ship_bottle",
+    "name": "Ship in a bottle",
+    "icon": "🍾",
+    "kind": "gift",
+    "about": "The masts lie down to go in, and then you pull a string.",
+    "from": {
+     "sea_glass": 3,
+     "sailcloth": 1,
+     "twine": 2
+    },
+    "group": "home",
+    "place": "shelf",
+    "cosy": 3,
+    "price": 46,
+    "need": [
+     "make",
+     3
+    ]
+   },
+   {
+    "id": "music_box",
+    "name": "Music box",
+    "icon": "🎶",
+    "kind": "gift",
+    "about": "Four cogs and a comb. It knows the first half of a waltz.",
+    "from": {
+     "cog": 3,
+     "plank": 2
+    },
+    "group": "home",
+    "place": "shelf",
+    "cosy": 4,
+    "price": 95,
+    "need": [
+     "make",
+     4
+    ]
+   },
+   {
+    "id": "barometer",
+    "name": "Weather glass",
+    "icon": "🌡️",
+    "kind": "gift",
+    "about": "When the air gets lighter, the needle falls. It is right more often than Rasmus.",
+    "from": {
+     "cog": 1,
+     "wire": 2,
+     "sea_glass": 2
+    },
+    "group": "home",
+    "place": "wall",
+    "cosy": 3,
+    "price": 60,
+    "need": [
+     "make",
+     4
+    ]
+   },
+   {
+    "id": "blanket",
+    "name": "Big wool blanket",
+    "icon": "🛌",
+    "kind": "thing",
+    "about": "A wave, a wave and a mistake, all the way across.",
+    "from": {
+     "yarn": 4,
+     "dye": 1
+    },
+    "group": "home",
+    "place": "floor",
+    "cosy": 4,
+    "price": 66,
+    "need": [
+     "knit",
+     3
+    ]
+   },
+   {
+    "id": "goat",
+    "name": "Wooden goat",
+    "icon": "🐐",
+    "kind": "gift",
+    "about": "It looks like somebody's aunt. Veikko says they all do.",
+    "from": {
+     "plank": 2
+    },
+    "group": "home",
+    "place": "shelf",
+    "cosy": 2,
+    "price": 32,
+    "need": [
+     "carve",
+     2
+    ]
+   },
+   {
+    "id": "wreath",
+    "name": "Juniper wreath",
+    "icon": "🌿",
+    "kind": "gift",
+    "about": "It makes the whole room smell of outdoors.",
+    "from": {
+     "juniper": 2,
+     "twine": 1,
+     "flower": 1
+    },
+    "group": "home",
+    "place": "wall",
+    "cosy": 2,
+    "price": 22,
+    "need": [
+     "herbs",
+     1
+    ]
+   },
+   {
+    "id": "paper_lantern",
+    "name": "Paper lantern",
+    "icon": "🏮",
+    "kind": "gift",
+    "about": "Bamboo wants to be straight. The paper says no. That is what holds it up.",
+    "from": {
+     "paper": 3,
+     "wire": 1
+    },
+    "group": "home",
+    "place": "wall",
+    "cosy": 2,
+    "price": 28,
+    "need": [
+     "paper",
+     1
+    ]
+   },
+   {
+    "id": "koi_lantern",
+    "name": "Koi lantern",
+    "icon": "🎏",
+    "kind": "gift",
+    "about": "A carp with a light in it. It swims when you open the door.",
+    "from": {
+     "paper": 4,
+     "wire": 2,
+     "paint": 1
+    },
+    "group": "home",
+    "place": "wall",
+    "cosy": 4,
+    "price": 58,
+    "need": [
+     "paper",
+     2
+    ]
+   },
+   {
+    "id": "sea_picture",
+    "name": "A picture of the sea",
+    "icon": "🖼️",
+    "kind": "gift",
+    "about": "Four blues, and none of them is the sea. Together they nearly are.",
+    "from": {
+     "paint": 2,
+     "sailcloth": 1
+    },
+    "group": "home",
+    "place": "wall",
+    "cosy": 3,
+    "price": 46,
+    "need": [
+     "paint",
+     1
+    ]
+   },
+   {
+    "id": "town_picture",
+    "name": "A picture of the town",
+    "icon": "🖼️",
+    "kind": "gift",
+    "about": "Every shadow in it has a colour. There is a very small postman on the bridge.",
+    "from": {
+     "paint": 3,
+     "sailcloth": 1,
+     "plank": 1
+    },
+    "group": "home",
+    "place": "wall",
+    "cosy": 4,
+    "price": 72,
+    "need": [
+     "paint",
+     2
+    ]
+   },
+   {
+    "id": "toy_boat",
+    "name": "Toy boat",
+    "icon": "⛵",
+    "kind": "gift",
+    "about": "It leans to one side. All the good ones do.",
+    "from": {
+     "driftwood": 2,
+     "sailcloth": 1
+    },
+    "group": "gift",
+    "price": 22,
+    "need": [
+     "make",
+     1
+    ]
+   },
+   {
+    "id": "spoon",
+    "name": "Wooden spoon",
+    "icon": "🥄",
+    "kind": "gift",
+    "about": "Carved with the grain. It has never been in a hurry.",
+    "from": {
+     "driftwood": 2
+    },
+    "group": "gift",
+    "price": 15,
+    "need": [
+     "carve",
+     1
+    ]
+   },
+   {
+    "id": "bowl",
+    "name": "Turned bowl",
+    "icon": "🥣",
+    "kind": "gift",
+    "about": "You can count its summers in the bottom.",
+    "from": {
+     "plank": 2
+    },
+    "group": "gift",
+    "price": 34,
+    "need": [
+     "carve",
+     2
+    ]
+   },
+   {
+    "id": "hat",
+    "name": "Knitted hat",
+    "icon": "🧢",
+    "kind": "gift",
+    "about": "With a bobble. The bobble was not up for discussion.",
+    "from": {
+     "yarn": 2,
+     "dye": 1
+    },
+    "group": "gift",
+    "price": 42,
+    "need": [
+     "knit",
+     2
+    ]
+   },
+   {
+    "id": "soap",
+    "name": "Herb soap",
+    "icon": "🧼",
+    "kind": "gift",
+    "about": "It has a leaf in it, so that you know it is serious.",
+    "from": {
+     "wax": 1,
+     "juniper": 2
+    },
+    "group": "gift",
+    "price": 15,
+    "need": [
+     "herbs",
+     2
+    ],
+    "makes": 2
+   },
+   {
+    "id": "postcard",
+    "name": "Painted postcard",
+    "icon": "🏞️",
+    "kind": "gift",
+    "about": "The bridge, from memory. The bridge is longer in your memory.",
+    "from": {
+     "paper": 1,
+     "paint": 1
+    },
+    "group": "gift",
+    "price": 15,
+    "need": [
+     "paint",
+     1
+    ],
+    "makes": 2
+   },
+   {
+    "id": "kite",
+    "name": "Kite",
+    "icon": "🪁",
+    "kind": "gift",
+    "about": "Four folds and a tail. It pulls as if it had somewhere to be.",
+    "from": {
+     "paper": 3,
+     "twine": 2,
+     "driftwood": 1
+    },
+    "group": "gift",
+    "price": 38,
+    "need": [
+     "paper",
+     2
+    ]
+   },
+   {
+    "id": "brooch",
+    "name": "Amber brooch",
+    "icon": "🟠",
+    "kind": "gift",
+    "about": "Forty million years old, with a new pin.",
+    "from": {
+     "amber": 1,
+     "wire": 1
+    },
+    "group": "gift",
+    "price": 115,
+    "need": [
+     "make",
+     3
+    ]
+   },
+   {
+    "id": "smoked_herring",
+    "name": "Smoked herring",
+    "icon": "🐟",
+    "kind": "jar",
+    "about": "Gold on the outside. You can smell who has been at Greta's.",
+    "from": {
+     "herring": 2,
+     "salt": 1
+    },
+    "group": "larder",
+    "need": [
+     "smoke",
+     1
+    ],
+    "price": 19,
+    "makes": 2
+   },
+   {
+    "id": "strawberry_jam",
+    "name": "Strawberry jam",
+    "icon": "🍓",
+    "kind": "jar",
+    "about": "June, with a lid on.",
+    "from": {
+     "strawberry": 4,
+     "sugar": 1,
+     "jar": 1
+    },
+    "group": "larder",
+    "need": [
+     "smoke",
+     1
+    ],
+    "price": 50,
+    "makes": 2
+   },
+   {
+    "id": "pickled_radish",
+    "name": "Pickled radishes",
+    "icon": "🥒",
+    "kind": "jar",
+    "about": "They have gone pink right through, and rather sharp.",
+    "from": {
+     "radish": 3,
+     "salt": 1,
+     "jar": 1
+    },
+    "group": "larder",
+    "need": [
+     "smoke",
+     1
+    ],
+    "price": 26,
+    "makes": 2
+   },
+   {
+    "id": "smoked_mackerel",
+    "name": "Smoked mackerel",
+    "icon": "🐠",
+    "kind": "jar",
+    "about": "It shines like a door handle. Eat it with your fingers.",
+    "from": {
+     "mackerel": 1,
+     "juniper": 1
+    },
+    "group": "larder",
+    "need": [
+     "smoke",
+     2
+    ],
+    "price": 48
+   },
+   {
+    "id": "smoked_salmon",
+    "name": "Smoked salmon",
+    "icon": "🍣",
+    "kind": "jar",
+    "about": "Cold smoke, all night. Somebody had to stay up with it.",
+    "from": {
+     "salmon": 1,
+     "salt": 1,
+     "juniper": 1
+    },
+    "group": "larder",
+    "need": [
+     "smoke",
+     2
+    ],
+    "price": 62,
+    "makes": 2
+   },
+   {
+    "id": "mint_bundle",
+    "name": "Dried mint",
+    "icon": "🌿",
+    "kind": "jar",
+    "about": "Hung head down in the dark for a week, so the smell stays in.",
+    "from": {
+     "mint": 3,
+     "twine": 1
+    },
+    "group": "larder",
+    "need": [
+     "herbs",
+     1
+    ],
+    "price": 34
+   },
+   {
+    "id": "cordial",
+    "name": "Juniper cordial",
+    "icon": "🧃",
+    "kind": "jar",
+    "about": "Sharp, and a little like walking through a wood. It wants cold water.",
+    "from": {
+     "juniper": 4,
+     "honey": 1,
+     "jar": 1
+    },
+    "group": "larder",
+    "need": [
+     "herbs",
+     2
+    ],
+    "price": 28,
+    "makes": 2
    }
   ],
   "dishes": [
@@ -6914,7 +10622,166 @@
     "after": "salmon"
    }
   ],
-  "builds": [],
+  "builds": [
+   {
+    "id": "bench_square",
+    "name": "A bench on the square",
+    "icon": "🪑",
+    "about": "People stand about with their shopping. They would sit, if there was anything to sit on.",
+    "text": "People have time to talk: a chat counts for more.",
+    "cost": {
+     "plank": 3
+    },
+    "coins": 60,
+    "perks": {
+     "talk": 3
+    }
+   },
+   {
+    "id": "eino_jetty",
+    "name": "Eino's jetty",
+    "icon": "🛶",
+    "about": "Six posts are still standing. The rest went out one night in March, and has not written.",
+    "text": "One more bite every day, everywhere.",
+    "cost": {
+     "plank": 4,
+     "stone": 3
+    },
+    "coins": 120,
+    "shortcut": "eino_jetty",
+    "perks": {
+     "bites": 1
+    }
+   },
+   {
+    "id": "line_square",
+    "name": "Flags over the square",
+    "icon": "🎏",
+    "about": "There used to be a line right across. The hooks are still there.",
+    "text": "Everybody is in a better mood: two more coins for every parcel.",
+    "cost": {
+     "twine": 4,
+     "dye": 2
+    },
+    "coins": 120,
+    "perks": {
+     "mail": 2
+    }
+   },
+   {
+    "id": "bench_hives",
+    "name": "A bench by the hives",
+    "icon": "🐝",
+    "about": "Elsa stands up all day. The bees have mentioned it.",
+    "text": "Elsa leaves a bit of wax on it for you every morning.",
+    "cost": {
+     "plank": 3,
+     "nettle": 4
+    },
+    "coins": 90,
+    "daily": {
+     "wax": 1
+    }
+   },
+   {
+    "id": "awning_cafe",
+    "name": "An awning for the café",
+    "icon": "☕",
+    "about": "When it rains, Noora has three guests and eleven chairs.",
+    "text": "Your coffee and tea bring a tenth more in the crate.",
+    "cost": {
+     "sailcloth": 4,
+     "plank": 2
+    },
+    "coins": 220,
+    "perks": {
+     "pay_drink": 0.1
+    }
+   },
+   {
+    "id": "awning_crate",
+    "name": "A roof for Marit's books",
+    "icon": "📚",
+    "about": "Page one of everything is a little wavy.",
+    "text": "Marit puts a sheet of good paper aside for you every morning.",
+    "cost": {
+     "sailcloth": 4,
+     "wire": 3
+    },
+    "coins": 220,
+    "daily": {
+     "paper": 1
+    }
+   },
+   {
+    "id": "nest_boxes",
+    "name": "Nest boxes by the canal",
+    "icon": "🐦",
+    "about": "Starlings want a hole of forty-five millimetres. Albin has measured one.",
+    "text": "They drop things. You find three more about town every day.",
+    "cost": {
+     "plank": 4,
+     "twine": 3
+    },
+    "coins": 260,
+    "after": 2,
+    "perks": {
+     "finds": 3
+    }
+   },
+   {
+    "id": "lantern_line",
+    "name": "Lanterns along the canal",
+    "icon": "🏮",
+    "about": "It is dark there from four o'clock, and people hurry. It is much too nice to hurry.",
+    "text": "Suppers earn more ♥, and more fireflies come at night.",
+    "cost": {
+     "paper": 8,
+     "wire": 5,
+     "candle": 4
+    },
+    "coins": 600,
+    "after": 4,
+    "perks": {
+     "supper": 15,
+     "flies": 6
+    }
+   },
+   {
+    "id": "glasshouse",
+    "name": "The glasshouse",
+    "icon": "🌷",
+    "about": "Saga has drawn it on the back of eleven receipts.",
+    "text": "One night in it is worth two: watered pots grow twice as fast.",
+    "cost": {
+     "sea_glass": 14,
+     "plank": 8,
+     "wire": 6
+    },
+    "coins": 1100,
+    "after": 5,
+    "perks": {
+     "quick": 1
+    }
+   },
+   {
+    "id": "bandstand",
+    "name": "The bandstand",
+    "icon": "🎺",
+    "about": "The band has been practising in the bakery cellar for six years. Aino would like her cellar back.",
+    "text": "Music from four o'clock: everything you sell brings a tenth more.",
+    "cost": {
+     "plank": 10,
+     "sailcloth": 4,
+     "paint": 4
+    },
+    "coins": 1800,
+    "after": 7,
+    "perks": {
+     "pay": 0.1
+    }
+   }
+  ],
   "sunk": [],
   "kit": [
    {
@@ -7040,6 +10907,46 @@
      0.5
     ],
     "face": 0
+   },
+   {
+    "id": "side1",
+    "kind": "shelf",
+    "at": [
+     2.05,
+     0.86,
+     -2.2
+    ],
+    "face": 0
+   },
+   {
+    "id": "side2",
+    "kind": "shelf",
+    "at": [
+     2.6,
+     0.86,
+     -2.2
+    ],
+    "face": 0
+   },
+   {
+    "id": "wall3",
+    "kind": "wall",
+    "at": [
+     -2.94,
+     1.75,
+     2.05
+    ],
+    "face": 1.5708
+   },
+   {
+    "id": "floor3",
+    "kind": "floor",
+    "at": [
+     -1.2,
+     0,
+     1.75
+    ],
+    "face": 0.5
    }
   ],
   "stray": {
@@ -7061,14 +10968,18 @@
    ]
   },
   "finds": {
-   "count": 14,
+   "count": 18,
    "kinds": {
     "driftwood": 5,
     "sea_glass": 4,
     "wool": 5,
-    "shell": 4,
+    "shell": 3,
     "flower": 4,
-    "feather": 2
+    "feather": 2,
+    "nettle": 5,
+    "bark": 3,
+    "juniper": 3,
+    "stone": 2
    }
   },
   "garden": {
@@ -7291,6 +11202,57 @@
       },
       "3": {
        "honey": 2
+      }
+     }
+    },
+    {
+     "kind": "sort",
+     "name": "The morning sack",
+     "how": "The rain has been at the addresses. Which pigeonhole?",
+     "then": "halla_worked",
+     "gives": {
+      "1": {
+       "twine": 1
+      },
+      "2": {
+       "twine": 1
+      },
+      "3": {
+       "twine": 2
+      }
+     }
+    },
+    {
+     "kind": "serve",
+     "name": "Six tables",
+     "how": "Look who ordered what. Then carry it to them.",
+     "then": "noora_worked",
+     "gives": {
+      "1": {
+       "beans": 1
+      },
+      "2": {
+       "beans": 1
+      },
+      "3": {
+       "beans": 2
+      }
+     }
+    },
+    {
+     "kind": "mend",
+     "name": "The clock that lost a wheel",
+     "how": "Work out what each wheel does. A tooth is a tooth.",
+     "then": "ilmari_worked",
+     "gives": {
+      "1": {
+       "wire": 1
+      },
+      "2": {
+       "cog": 1
+      },
+      "3": {
+       "cog": 2
       }
      }
     }
@@ -7717,6 +11679,178 @@
        "id": "coffee",
        "name": "Twenty-five seconds",
        "text": "What you brew sells for a quarter more, and a cup makes you quicker still."
+      }
+     ]
+    },
+    {
+     "id": "make",
+     "name": "Making",
+     "icon": "🔨",
+     "teacher": "lumi_tinker",
+     "how": "Make things at your bench, or mend a clock with Ilmari.",
+     "levels": [
+      {
+       "gives": "Planks and twine, candles, an extra pocket, garden gloves",
+       "practice": 0,
+       "hearts": 0,
+       "day": 2,
+       "lesson": "learn_make_1"
+      },
+      {
+       "gives": "A landing net, a crab pot, an apron, a bookcase",
+       "practice": 45,
+       "hearts": 0,
+       "lesson": "learn_make_2"
+      },
+      {
+       "gives": "A cold frame, a waxed coat, a ship in a bottle",
+       "practice": 110,
+       "hearts": 2,
+       "lesson": "learn_make_3"
+      },
+      {
+       "gives": "Things with cogs in: a music box, a weather glass, and a rain barrel",
+       "practice": 170,
+       "hearts": 3,
+       "lesson": "learn_make_4"
+      }
+     ]
+    },
+    {
+     "id": "knit",
+     "name": "Knitting",
+     "icon": "🧶",
+     "teacher": "kaisu_knit",
+     "how": "Make something out of wool.",
+     "levels": [
+      {
+       "gives": "Yarn, and mittens",
+       "practice": 0,
+       "hearts": 0,
+       "day": 3,
+       "lesson": "learn_knit_1"
+      },
+      {
+       "gives": "Felt, hats, a tea cosy, insoles",
+       "practice": 30,
+       "hearts": 0,
+       "lesson": "learn_knit_2"
+      },
+      {
+       "gives": "The big blanket, in Kaisu's own pattern",
+       "practice": 70,
+       "hearts": 2,
+       "lesson": "learn_knit_3"
+      }
+     ]
+    },
+    {
+     "id": "carve",
+     "name": "Carving",
+     "icon": "🪓",
+     "teacher": "veikko_carver",
+     "how": "Carve something.",
+     "levels": [
+      {
+       "gives": "A spoon, and a bird table",
+       "practice": 0,
+       "hearts": 0,
+       "day": 4,
+       "lesson": "learn_carve_1"
+      },
+      {
+       "gives": "Bowls and goats",
+       "practice": 24,
+       "hearts": 1,
+       "lesson": "learn_carve_2"
+      }
+     ]
+    },
+    {
+     "id": "smoke",
+     "name": "Smoking and keeping",
+     "icon": "🔥",
+     "teacher": "greta_smoke",
+     "how": "Put something up for later.",
+     "levels": [
+      {
+       "gives": "Smoked herring, jam and pickles",
+       "practice": 0,
+       "hearts": 0,
+       "day": 4,
+       "lesson": "learn_smoke_1"
+      },
+      {
+       "gives": "Mackerel and salmon, smoked slowly",
+       "practice": 24,
+       "hearts": 1,
+       "lesson": "learn_smoke_2"
+      }
+     ]
+    },
+    {
+     "id": "herbs",
+     "name": "Herbs",
+     "icon": "🌿",
+     "teacher": "kerttu_herbs",
+     "how": "Make something out of plants.",
+     "levels": [
+      {
+       "gives": "Dye, foot salve, honey drops, a wreath",
+       "practice": 0,
+       "hearts": 0,
+       "day": 3,
+       "lesson": "learn_herbs_1"
+      },
+      {
+       "gives": "Soap, and juniper cordial",
+       "practice": 24,
+       "hearts": 1,
+       "lesson": "learn_herbs_2"
+      }
+     ]
+    },
+    {
+     "id": "paper",
+     "name": "Paper",
+     "icon": "📜",
+     "teacher": "aslak_saw",
+     "how": "Make something out of paper.",
+     "levels": [
+      {
+       "gives": "Paper, ink, a lantern",
+       "practice": 0,
+       "hearts": 0,
+       "day": 4,
+       "lesson": "learn_paper_1"
+      },
+      {
+       "gives": "Kites, an almanac, the koi lantern",
+       "practice": 24,
+       "hearts": 1,
+       "lesson": "learn_paper_2"
+      }
+     ]
+    },
+    {
+     "id": "paint",
+     "name": "Painting",
+     "icon": "🎨",
+     "teacher": "meri_painter",
+     "how": "Paint something.",
+     "levels": [
+      {
+       "gives": "Watercolours, postcards, a picture of the sea",
+       "practice": 0,
+       "hearts": 0,
+       "day": 5,
+       "lesson": "learn_paint_1"
+      },
+      {
+       "gives": "A picture of the town",
+       "practice": 24,
+       "hearts": 1,
+       "lesson": "learn_paint_2"
       }
      ]
     },
@@ -8462,7 +12596,10 @@
      "tool": {
       "name": "Aino's second oven",
       "icon": "🔥",
-      "text": "A third tray every day."
+      "text": "A third tray every day.",
+      "perks": {
+       "tray": 1
+      }
      }
     },
     {
@@ -8526,7 +12663,10 @@
      "tool": {
       "name": "A good kettle",
       "icon": "🫖",
-      "text": "It heats more slowly near the end, and there is one more pot in it every day."
+      "text": "It heats more slowly near the end, and there is one more pot in it every day.",
+      "perks": {
+       "pot": 1
+      }
      }
     },
     {
@@ -8589,7 +12729,10 @@
      "tool": {
       "name": "A long planter",
       "icon": "🪴",
-      "text": "Two more pots by your door."
+      "text": "Two more pots by your door.",
+      "perks": {
+       "pots": 2
+      }
      }
     },
     {
@@ -8603,7 +12746,10 @@
      "tool": {
       "name": "A can with a rose on it",
       "icon": "🚿",
-      "text": "One watering lasts for two nights."
+      "text": "One watering lasts for two nights.",
+      "perks": {
+       "wet": 1
+      }
      }
     },
     {
@@ -8643,6 +12789,114 @@
        }
       ]
      }
+    },
+    {
+     "id": "wax",
+     "npc": "elsa_bees",
+     "price": 7
+    },
+    {
+     "id": "jar",
+     "npc": "elsa_bees",
+     "price": 5,
+     "level": [
+      "smoke",
+      1
+     ]
+    },
+    {
+     "id": "sailcloth",
+     "npc": "juho_net",
+     "price": 9
+    },
+    {
+     "id": "wire",
+     "npc": "lumi_tinker",
+     "price": 6,
+     "level": [
+      "make",
+      1
+     ]
+    },
+    {
+     "id": "cog",
+     "npc": "ilmari_clock",
+     "price": 14,
+     "level": [
+      "make",
+      3
+     ]
+    },
+    {
+     "id": "sugar",
+     "npc": "aino_baker",
+     "price": 6,
+     "level": [
+      "smoke",
+      1
+     ]
+    },
+    {
+     "id": "salt",
+     "npc": "aino_baker",
+     "price": 4,
+     "level": [
+      "smoke",
+      1
+     ]
+    },
+    {
+     "id": "pigment",
+     "npc": "marit_books",
+     "price": 10,
+     "level": [
+      "paint",
+      1
+     ]
+    },
+    {
+     "id": "wool",
+     "npc": "kaisu_knit",
+     "price": 5
+    },
+    {
+     "id": "plank",
+     "npc": "veikko_carver",
+     "price": 9
+    },
+    {
+     "id": "driftwood",
+     "npc": "veikko_carver",
+     "price": 3
+    },
+    {
+     "id": "juniper",
+     "npc": "kerttu_herbs",
+     "price": 4
+    },
+    {
+     "id": "paper",
+     "npc": "aslak_saw",
+     "price": 5
+    },
+    {
+     "id": "pigment",
+     "npc": "meri_painter",
+     "price": 7,
+     "level": [
+      "paint",
+      1
+     ]
+    },
+    {
+     "id": "smoked_herring",
+     "npc": "greta_smoke",
+     "price": 22
+    },
+    {
+     "id": "salt",
+     "npc": "greta_smoke",
+     "price": 3
     }
    ],
    "folk": {
@@ -8651,7 +12905,9 @@
       "flower_jar",
       "rye_loaf",
       "black_tea",
-      "wind_chime"
+      "wind_chime",
+      "twine",
+      "ink"
      ],
      "loves": [
       "reading_lamp",
@@ -8664,12 +12920,14 @@
       "driftwood",
       "rolls",
       "coffee",
-      "mackerel"
+      "mackerel",
+      "smoked_herring"
      ],
      "loves": [
       "scarf",
       "rye_loaf",
-      "fish_pie"
+      "fish_pie",
+      "cordial"
      ],
      "birthday": 8
     },
@@ -8678,12 +12936,15 @@
       "flower",
       "sweet_peas",
       "shell",
-      "strawberry"
+      "strawberry",
+      "stone_tower",
+      "postcard"
      ],
      "loves": [
       "lavender",
       "berry_tart",
-      "sunflower"
+      "sunflower",
+      "sea_picture"
      ],
      "birthday": 11
     },
@@ -8692,12 +12953,15 @@
       "strawberry",
       "honey",
       "mint",
-      "flower_jar"
+      "flower_jar",
+      "strawberry_jam",
+      "spoon"
      ],
      "loves": [
       "sunflower",
       "lavender_tea",
-      "amber"
+      "amber",
+      "bowl"
      ],
      "birthday": 4
     },
@@ -8706,12 +12970,15 @@
       "mint",
       "cardamom_buns",
       "sea_glass",
-      "milk"
+      "milk",
+      "smoked_salmon",
+      "candle"
      ],
      "loves": [
       "glass_bell",
       "potato_bread",
-      "green_tea"
+      "green_tea",
+      "koi_lantern"
      ],
      "birthday": 16
     },
@@ -8719,11 +12986,14 @@
      "likes": [
       "feather",
       "rolls",
-      "green_tea"
+      "green_tea",
+      "kite",
+      "goat"
      ],
      "loves": [
       "wind_chime",
-      "berry_tart"
+      "berry_tart",
+      "music_box"
      ],
      "birthday": 21
     },
@@ -8732,11 +13002,14 @@
       "sea_glass",
       "coin",
       "radish",
-      "latte"
+      "latte",
+      "cog",
+      "toy_boat"
      ],
      "loves": [
       "firefly_jar",
-      "cardamom_buns"
+      "cardamom_buns",
+      "barometer"
      ],
      "birthday": 9
     },
@@ -8745,12 +13018,15 @@
       "herring",
       "coffee",
       "shell",
-      "honey_cake"
+      "honey_cake",
+      "smoked_mackerel",
+      "toy_boat"
      ],
      "loves": [
       "fish_pie",
       "wind_chime",
-      "cod"
+      "cod",
+      "ship_bottle"
      ],
      "birthday": 19
     },
@@ -8759,12 +13035,15 @@
       "flower",
       "mint_tea",
       "sweet_peas",
-      "scarf"
+      "scarf",
+      "dye",
+      "soap"
      ],
      "loves": [
       "lavender",
       "sunflower",
-      "glass_bell"
+      "glass_bell",
+      "wreath"
      ],
      "birthday": 25
     },
@@ -8772,12 +13051,15 @@
      "likes": [
       "coin",
       "black_tea",
-      "rolls"
+      "rolls",
+      "cog",
+      "pickled_radish"
      ],
      "loves": [
       "oolong",
       "reading_lamp",
-      "honey_cake"
+      "honey_cake",
+      "music_box"
      ],
      "birthday": 17
     },
@@ -8785,12 +13067,15 @@
      "likes": [
       "feather",
       "black_tea",
-      "apple"
+      "apple",
+      "paper",
+      "candle"
      ],
      "loves": [
       "reading_lamp",
       "oolong",
-      "berry_tart"
+      "berry_tart",
+      "town_picture"
      ],
      "birthday": 12
     },
@@ -8799,12 +13084,15 @@
       "apple",
       "coffee",
       "radish",
-      "strawberry"
+      "strawberry",
+      "postcard",
+      "bookcase"
      ],
      "loves": [
       "latte",
       "cardamom_buns",
-      "flower_jar"
+      "flower_jar",
+      "kite"
      ],
      "birthday": 28
     },
@@ -8812,12 +13100,15 @@
      "likes": [
       "wool",
       "rye_loaf",
-      "mint_tea"
+      "mint_tea",
+      "yarn",
+      "dye"
      ],
      "loves": [
       "scarf",
       "lavender_tea",
-      "sweet_peas"
+      "sweet_peas",
+      "blanket"
      ],
      "birthday": 6
     },
@@ -8825,12 +13116,15 @@
      "likes": [
       "sweet_peas",
       "rolls",
-      "honey"
+      "honey",
+      "strawberry_jam",
+      "candle"
      ],
      "loves": [
       "lily",
       "honey_cake",
-      "scarf"
+      "scarf",
+      "paper_lantern"
      ],
      "birthday": 26
     },
@@ -8838,12 +13132,15 @@
      "likes": [
       "green_tea",
       "feather",
-      "reading_lamp"
+      "reading_lamp",
+      "ink",
+      "soap"
      ],
      "loves": [
       "lily",
       "oolong",
-      "amber"
+      "amber",
+      "brooch"
      ],
      "birthday": 20
     },
@@ -8852,12 +13149,15 @@
       "driftwood",
       "crab",
       "coin",
-      "sea_glass"
+      "sea_glass",
+      "twine",
+      "smoked_herring"
      ],
      "loves": [
       "pike",
       "potato_bread",
-      "garfish"
+      "garfish",
+      "ship_bottle"
      ],
      "birthday": 22
     },
@@ -8865,14 +13165,87 @@
      "likes": [
       "cardamom_buns",
       "coffee",
-      "cress"
+      "cress",
+      "postcard",
+      "honey_drops"
      ],
      "loves": [
       "honey_cake",
       "latte",
-      "rag_rug"
+      "rag_rug",
+      "town_picture"
      ],
      "birthday": 24
+    },
+    "veikko_carver": {
+     "likes": [
+      "rye_loaf",
+      "coffee",
+      "driftwood",
+      "soap"
+     ],
+     "loves": [
+      "fish_pie",
+      "scarf"
+     ],
+     "birthday": 15,
+     "visits": 1
+    },
+    "greta_smoke": {
+     "likes": [
+      "herring",
+      "rolls",
+      "mackerel",
+      "candle"
+     ],
+     "loves": [
+      "berry_tart",
+      "hat"
+     ],
+     "birthday": 23,
+     "visits": 2
+    },
+    "kerttu_herbs": {
+     "likes": [
+      "mint",
+      "juniper",
+      "mint_tea",
+      "stone"
+     ],
+     "loves": [
+      "lavender",
+      "bowl"
+     ],
+     "birthday": 10,
+     "visits": 3
+    },
+    "aslak_saw": {
+     "likes": [
+      "green_tea",
+      "paper",
+      "twine",
+      "cardamom_buns"
+     ],
+     "loves": [
+      "oolong",
+      "kite"
+     ],
+     "birthday": 18,
+     "visits": 4
+    },
+    "meri_painter": {
+     "likes": [
+      "shell",
+      "sea_glass",
+      "latte",
+      "feather"
+     ],
+     "loves": [
+      "sunflower",
+      "amber"
+     ],
+     "birthday": 5,
+     "visits": 5
     }
    },
    "events": [
@@ -8974,6 +13347,26 @@
      "name": "The long table",
      "text": "They have put all the tables on the square in one row. A talk today counts for twice as much.",
      "hearts": 2
+    },
+    {
+     "id": "craft_fair",
+     "icon": "🪡",
+     "name": "Craft fair",
+     "text": "There are tables all along the canal. Whatever you've made with your hands brings twice as much tonight.",
+     "pays": {
+      "kind": "gift",
+      "by": 2
+     }
+    },
+    {
+     "id": "larder_day",
+     "icon": "🫙",
+     "name": "Larder day",
+     "text": "Everybody has opened a cupboard and looked in. Smoked, pickled and potted things bring twice as much tonight.",
+     "pays": {
+      "kind": "jar",
+      "by": 2
+     }
     }
    ],
    "asks": [
@@ -9274,6 +13667,204 @@
      "item": "wind_chime",
      "n": 1,
      "text": "I want to measure the wind, and that's cheaper than a thing that measures wind."
+    },
+    {
+     "id": "halla_twine",
+     "npc": "halla_post",
+     "item": "twine",
+     "n": 3,
+     "level": [
+      "make",
+      1
+     ],
+     "text": "For parcels. Three."
+    },
+    {
+     "id": "juho_twine",
+     "npc": "juho_net",
+     "item": "twine",
+     "n": 4,
+     "level": [
+      "make",
+      1
+     ],
+     "text": "The net's got a hole. Well. It's a net. It's got the wrong hole."
+    },
+    {
+     "id": "lumi_boat",
+     "npc": "lumi_tinker",
+     "item": "toy_boat",
+     "n": 1,
+     "level": [
+      "make",
+      1
+     ],
+     "text": "I want to know when it tips over. You've got to not get fond of it."
+    },
+    {
+     "id": "pip_candle",
+     "npc": "mrs_pip",
+     "item": "candle",
+     "n": 2,
+     "level": [
+      "make",
+      1
+     ],
+     "text": "The electric light tells me how old I am, dear."
+    },
+    {
+     "id": "bram_ship",
+     "npc": "old_bram",
+     "item": "ship_bottle",
+     "n": 1,
+     "level": [
+      "make",
+      3
+     ],
+     "text": "I sailed on her. Near enough. She was a bit bigger."
+    },
+    {
+     "id": "albin_box",
+     "npc": "albin_birds",
+     "item": "music_box",
+     "n": 1,
+     "level": [
+      "make",
+      4
+     ],
+     "text": "I would like to know if they answer it."
+    },
+    {
+     "id": "rasmus_hat",
+     "npc": "rasmus_clerk",
+     "item": "hat",
+     "n": 1,
+     "level": [
+      "knit",
+      2
+     ],
+     "text": "It's for the mayor. It's a surprise. Mostly for me, if he wears it."
+    },
+    {
+     "id": "halla_yarn",
+     "npc": "halla_post",
+     "item": "yarn",
+     "n": 2,
+     "level": [
+      "knit",
+      1
+     ],
+     "text": "My sister knits. Two."
+    },
+    {
+     "id": "aino_spoon",
+     "npc": "aino_baker",
+     "item": "spoon",
+     "n": 2,
+     "level": [
+      "carve",
+      1
+     ],
+     "text": "Mine's gone thin, love. Forty years of stirring, and it's nearly a stick."
+    },
+    {
+     "id": "vesa_bowl",
+     "npc": "vesa_teacher",
+     "item": "bowl",
+     "n": 1,
+     "level": [
+      "carve",
+      2
+     ],
+     "text": "Somebody has sat on the last one. I know who. He knows that I know."
+    },
+    {
+     "id": "noora_herring",
+     "npc": "noora_barista",
+     "item": "smoked_herring",
+     "n": 2,
+     "level": [
+      "smoke",
+      1
+     ],
+     "text": "For the menu. On rye. Nothing else on the plate."
+    },
+    {
+     "id": "hilda_jam",
+     "npc": "hilda_sorter",
+     "item": "strawberry_jam",
+     "n": 1,
+     "level": [
+      "smoke",
+      1
+     ],
+     "text": "First, for toast. Second, there is no second."
+    },
+    {
+     "id": "elsa_wreath",
+     "npc": "elsa_bees",
+     "item": "wreath",
+     "n": 1,
+     "level": [
+      "herbs",
+      1
+     ],
+     "text": "It's for the door. The bees like to know which house is mine."
+    },
+    {
+     "id": "eino_mint",
+     "npc": "eino_fisher",
+     "item": "mint_bundle",
+     "n": 1,
+     "level": [
+      "herbs",
+      1
+     ],
+     "text": "Tea. For the boat."
+    },
+    {
+     "id": "marit_paper",
+     "npc": "marit_books",
+     "item": "paper",
+     "n": 4,
+     "level": [
+      "paper",
+      1
+     ],
+     "text": "Somebody has loved a book until it fell out. I would like to put it back in."
+    },
+    {
+     "id": "saga_lantern",
+     "npc": "saga_florist",
+     "item": "paper_lantern",
+     "n": 1,
+     "level": [
+      "paper",
+      1
+     ],
+     "text": "It's for the seedlings! So they've got something to grow *towards*!"
+    },
+    {
+     "id": "kaisu_card",
+     "npc": "kaisu_knit",
+     "item": "postcard",
+     "n": 2,
+     "level": [
+      "paint",
+      1
+     ],
+     "text": "One for my sister and one for the fridge. Forty-four. Never mind."
+    },
+    {
+     "id": "ilmari_picture",
+     "npc": "ilmari_clock",
+     "item": "sea_picture",
+     "n": 1,
+     "level": [
+      "paint",
+      1
+     ],
+     "text": "I look at one wall for most of the day. It is always ten past four on it."
     }
    ],
    "mail": [
@@ -9523,6 +14114,22 @@
        "hint": "Ask the gulls. Some days there is none."
       },
       {
+       "id": "nettle",
+       "hint": "In corners, all over town."
+      },
+      {
+       "id": "bark",
+       "hint": "About town, wherever a birch has been."
+      },
+      {
+       "id": "juniper",
+       "hint": "About town. Blue."
+      },
+      {
+       "id": "stone",
+       "hint": "About town, underfoot."
+      },
+      {
        "id": "coin",
        "hint": "In the canal, now and then."
       },
@@ -9538,7 +14145,7 @@
     },
     {
      "id": "bench",
-     "name": "Made at the bench",
+     "name": "For the room, and to give away",
      "icon": "🔨",
      "reward": 300,
      "items": [
@@ -9573,6 +14180,370 @@
       {
        "id": "firefly_jar",
        "hint": "At your bench, from what you've found."
+      },
+      {
+       "id": "stone_tower",
+       "hint": "At your own bench."
+      },
+      {
+       "id": "shell_frame",
+       "hint": "At your own bench."
+      },
+      {
+       "id": "stool",
+       "hint": "Making, level 1."
+      },
+      {
+       "id": "bookcase",
+       "hint": "Making, level 2."
+      },
+      {
+       "id": "ship_bottle",
+       "hint": "Making, level 3."
+      },
+      {
+       "id": "music_box",
+       "hint": "Making, level 4."
+      },
+      {
+       "id": "barometer",
+       "hint": "Making, level 4."
+      },
+      {
+       "id": "blanket",
+       "hint": "Knitting, level 3."
+      },
+      {
+       "id": "goat",
+       "hint": "Carving, level 2."
+      },
+      {
+       "id": "wreath",
+       "hint": "Herbs, level 1."
+      },
+      {
+       "id": "paper_lantern",
+       "hint": "Paper, level 1."
+      },
+      {
+       "id": "koi_lantern",
+       "hint": "Paper, level 2."
+      },
+      {
+       "id": "sea_picture",
+       "hint": "Painting, level 1."
+      },
+      {
+       "id": "town_picture",
+       "hint": "Painting, level 2."
+      },
+      {
+       "id": "toy_boat",
+       "hint": "Making, level 1."
+      },
+      {
+       "id": "spoon",
+       "hint": "Carving, level 1."
+      },
+      {
+       "id": "bowl",
+       "hint": "Carving, level 2."
+      },
+      {
+       "id": "hat",
+       "hint": "Knitting, level 2."
+      },
+      {
+       "id": "soap",
+       "hint": "Herbs, level 2."
+      },
+      {
+       "id": "postcard",
+       "hint": "Painting, level 1."
+      },
+      {
+       "id": "kite",
+       "hint": "Paper, level 2."
+      },
+      {
+       "id": "brooch",
+       "hint": "Making, level 3."
+      }
+     ]
+    },
+    {
+     "id": "gear",
+     "name": "Tools, wear and things for the day",
+     "icon": "🧰",
+     "reward": 600,
+     "items": [
+      {
+       "id": "pocket",
+       "hint": "Making, level 1."
+      },
+      {
+       "id": "cork_float",
+       "hint": "Making, level 1."
+      },
+      {
+       "id": "garden_gloves",
+       "hint": "Making, level 1."
+      },
+      {
+       "id": "landing_net",
+       "hint": "Making, level 2."
+      },
+      {
+       "id": "crab_pot",
+       "hint": "Making, level 2."
+      },
+      {
+       "id": "beach_rake",
+       "hint": "Making, level 2."
+      },
+      {
+       "id": "apron",
+       "hint": "Making, level 2."
+      },
+      {
+       "id": "cold_frame",
+       "hint": "Making, level 3."
+      },
+      {
+       "id": "raincoat",
+       "hint": "Making, level 3."
+      },
+      {
+       "id": "rain_barrel",
+       "hint": "Making, level 4."
+      },
+      {
+       "id": "mittens",
+       "hint": "Knitting, level 1."
+      },
+      {
+       "id": "tea_cosy",
+       "hint": "Knitting, level 2."
+      },
+      {
+       "id": "insoles",
+       "hint": "Knitting, level 2."
+      },
+      {
+       "id": "bird_table",
+       "hint": "Carving, level 1."
+      },
+      {
+       "id": "belt_lantern",
+       "hint": "Paper, level 1."
+      },
+      {
+       "id": "almanac",
+       "hint": "Paper, level 2."
+      },
+      {
+       "id": "lunch",
+       "hint": "Baking, level 1."
+      },
+      {
+       "id": "candle",
+       "hint": "Making, level 1."
+      },
+      {
+       "id": "bait_balls",
+       "hint": "Fishing, level 2."
+      },
+      {
+       "id": "leaf_mould",
+       "hint": "Gardening, level 2."
+      },
+      {
+       "id": "foot_salve",
+       "hint": "Herbs, level 1."
+      },
+      {
+       "id": "honey_drops",
+       "hint": "Herbs, level 1."
+      },
+      {
+       "id": "ink",
+       "hint": "Paper, level 1."
+      },
+      {
+       "id": "wrapping",
+       "hint": "Paper, level 1."
+      }
+     ]
+    },
+    {
+     "id": "larder",
+     "name": "The larder",
+     "icon": "🫙",
+     "reward": 350,
+     "items": [
+      {
+       "id": "smoked_herring",
+       "hint": "Smoking and keeping, level 1."
+      },
+      {
+       "id": "strawberry_jam",
+       "hint": "Smoking and keeping, level 1."
+      },
+      {
+       "id": "pickled_radish",
+       "hint": "Smoking and keeping, level 1."
+      },
+      {
+       "id": "smoked_mackerel",
+       "hint": "Smoking and keeping, level 2."
+      },
+      {
+       "id": "smoked_salmon",
+       "hint": "Smoking and keeping, level 2."
+      },
+      {
+       "id": "mint_bundle",
+       "hint": "Herbs, level 1."
+      },
+      {
+       "id": "cordial",
+       "hint": "Herbs, level 2."
+      }
+     ]
+    },
+    {
+     "id": "reads",
+     "name": "Read at the school",
+     "icon": "📖",
+     "reward": 400,
+     "items": [
+      {
+       "id": "read_1",
+       "hint": "A page a day, in the school library."
+      },
+      {
+       "id": "read_2",
+       "hint": "A page a day, in the school library."
+      },
+      {
+       "id": "read_3",
+       "hint": "A page a day, in the school library."
+      },
+      {
+       "id": "read_4",
+       "hint": "A page a day, in the school library."
+      },
+      {
+       "id": "read_5",
+       "hint": "A page a day, in the school library."
+      },
+      {
+       "id": "read_6",
+       "hint": "A page a day, in the school library."
+      },
+      {
+       "id": "read_7",
+       "hint": "A page a day, in the school library."
+      },
+      {
+       "id": "read_8",
+       "hint": "A page a day, in the school library."
+      },
+      {
+       "id": "read_9",
+       "hint": "A page a day, in the school library."
+      },
+      {
+       "id": "read_10",
+       "hint": "A page a day, in the school library."
+      },
+      {
+       "id": "read_11",
+       "hint": "A page a day, in the school library."
+      },
+      {
+       "id": "read_12",
+       "hint": "A page a day, in the school library."
+      },
+      {
+       "id": "read_13",
+       "hint": "A page a day, in the school library."
+      },
+      {
+       "id": "read_14",
+       "hint": "A page a day, in the school library."
+      },
+      {
+       "id": "read_15",
+       "hint": "A page a day, in the school library."
+      },
+      {
+       "id": "read_16",
+       "hint": "A page a day, in the school library."
+      },
+      {
+       "id": "read_17",
+       "hint": "A page a day, in the school library."
+      },
+      {
+       "id": "read_18",
+       "hint": "A page a day, in the school library."
+      },
+      {
+       "id": "read_19",
+       "hint": "A page a day, in the school library."
+      },
+      {
+       "id": "read_20",
+       "hint": "A page a day, in the school library."
+      }
+     ]
+    },
+    {
+     "id": "town",
+     "name": "Built in town",
+     "icon": "🏘️",
+     "reward": 800,
+     "items": [
+      {
+       "id": "bench_square",
+       "hint": "On Halla's list, in the post office."
+      },
+      {
+       "id": "eino_jetty",
+       "hint": "On Halla's list, in the post office."
+      },
+      {
+       "id": "line_square",
+       "hint": "On Halla's list, in the post office."
+      },
+      {
+       "id": "bench_hives",
+       "hint": "On Halla's list, in the post office."
+      },
+      {
+       "id": "awning_cafe",
+       "hint": "On Halla's list, in the post office."
+      },
+      {
+       "id": "awning_crate",
+       "hint": "On Halla's list, in the post office."
+      },
+      {
+       "id": "nest_boxes",
+       "hint": "On Halla's list, in the post office."
+      },
+      {
+       "id": "lantern_line",
+       "hint": "On Halla's list, in the post office."
+      },
+      {
+       "id": "glasshouse",
+       "hint": "On Halla's list, in the post office."
+      },
+      {
+       "id": "bandstand",
+       "hint": "On Halla's list, in the post office."
       }
      ]
     }
@@ -9662,8 +14633,363 @@
     "wing": "A gull's wing",
     "feather": "A feather",
     "spring": "A spring",
-    "sail": "A sail"
-   }
+    "sail": "A sail",
+    "twine": "Twine: two strands, two ways",
+    "lever": "A lever",
+    "truss": "A triangle, and a square",
+    "gears": "Two wheels, one turn",
+    "knitting": "A loop through a loop",
+    "feltball": "Felt",
+    "jumper": "A fisherman's jumper",
+    "grain": "The grain",
+    "rings": "The rings of a tree",
+    "salt": "Salt",
+    "smokehouse": "A smokehouse",
+    "nettleleaf": "A nettle",
+    "herbbunch": "Herbs, hung up to dry",
+    "paperlantern": "A paper lantern",
+    "pleats": "The same sheet, twice",
+    "pigments": "Blues",
+    "shadow": "A white cup"
+   },
+   "places": [
+    {
+     "id": "cafe",
+     "name": "Noora's café",
+     "door": [
+      14,
+      0,
+      -53.5
+     ],
+     "keeper": "noora_barista",
+     "art": "cafe",
+     "out": "Noora is out on the terrace with a cloth.",
+     "about": "Eight tables, and a kettle that is never quite off.",
+     "visitors": true,
+     "gossip": true,
+     "menu": [
+      {
+       "id": "house_coffee",
+       "icon": "☕",
+       "name": "A cup at the counter",
+       "price": 12,
+       "text": "You are quicker on your feet until tonight.",
+       "cup": true
+      },
+      {
+       "id": "soup",
+       "icon": "🍲",
+       "name": "Soup of the day",
+       "price": 18,
+       "text": "Two more things fit in your bag. Nobody knows why soup does that.",
+       "effects": [
+        {
+         "stat": "satchel",
+         "op": "add",
+         "value": 2
+        }
+       ]
+      },
+      {
+       "id": "cinnamon",
+       "icon": "🥐",
+       "name": "A bun by the window",
+       "price": 10,
+       "text": "You feel like talking: every chat counts for more today.",
+       "perks": {
+        "talk": 8
+       }
+      }
+     ]
+    },
+    {
+     "id": "bakery",
+     "name": "Aino's bakery",
+     "door": [
+      0,
+      0,
+      -12.7
+     ],
+     "keeper": "aino_baker",
+     "art": "bakery",
+     "out": "Aino is at lunch. The rolls are minding the shop, and there is a tin for the coins.",
+     "about": "It has been warm in here since 1962.",
+     "menu": [
+      {
+       "id": "hot_roll",
+       "icon": "🥖",
+       "name": "A roll, too hot to hold",
+       "price": 6,
+       "text": "You walk a little faster, as you have to keep passing it from hand to hand.",
+       "effects": [
+        {
+         "stat": "walk",
+         "op": "mul",
+         "value": 1.04
+        }
+       ]
+      },
+      {
+       "id": "big_oven",
+       "icon": "🔥",
+       "name": "A corner of Aino's oven",
+       "price": 20,
+       "text": "One more tray today, at home.",
+       "perks": {
+        "tray": 1
+       }
+      }
+     ]
+    },
+    {
+     "id": "post",
+     "name": "The post office",
+     "door": [
+      12.5,
+      0,
+      -13.4
+     ],
+     "keeper": "halla_post",
+     "art": "post",
+     "out": "Halla is at lunch. The list hangs on its nail.",
+     "about": "Forty-one pigeonholes, and one that nobody talks about.",
+     "ledger": true,
+     "board": true
+    },
+    {
+     "id": "clock",
+     "name": "The clock tower",
+     "door": [
+      0,
+      0,
+      -92.3
+     ],
+     "keeper": "ilmari_clock",
+     "art": "clock",
+     "out": "Ilmari is out. You can hear eleven clocks being quiet about it.",
+     "about": "Every wheel in here is going round because of another one.",
+     "menu": [
+      {
+       "id": "tower_view",
+       "icon": "🔭",
+       "name": "A look from the top",
+       "price": 8,
+       "text": "You see where things lie about in town: the next ones you pick up count double.",
+       "perks": {
+        "double": 1
+       }
+      }
+     ]
+    },
+    {
+     "id": "school",
+     "name": "The school library",
+     "door": [
+      -20.4,
+      0,
+      -82
+     ],
+     "keeper": "vesa_teacher",
+     "art": "library",
+     "out": "Vesa is in the yard, counting. The library is open.",
+     "about": "The chairs are very small. You sit on one anyway.",
+     "reads": true
+    },
+    {
+     "id": "honey",
+     "name": "Elsa's honey kitchen",
+     "door": [
+      -29.4,
+      0,
+      2
+     ],
+     "keeper": "elsa_bees",
+     "art": "honey",
+     "out": "Elsa is with the bees. The door is only leaned to.",
+     "about": "Everything in here is slightly sticky, and nobody minds.",
+     "menu": [
+      {
+       "id": "scraps",
+       "icon": "🟨",
+       "name": "A bag of comb scraps",
+       "price": 4,
+       "text": "Two pieces of wax.",
+       "gives": {
+        "wax": 2
+       }
+      },
+      {
+       "id": "mead",
+       "icon": "🍯",
+       "name": "A spoonful from the spinner",
+       "price": 6,
+       "text": "It makes you sweeter. Presents count for more today.",
+       "perks": {
+        "gift": 10
+       }
+      }
+     ]
+    }
+   ],
+   "chat": {
+    "noora_barista": [
+     "You came in. Good. The window table wobbles, but it's got the light.",
+     "Cold milk makes better foam. It gives you longer before it's too hot. That's all it is.",
+     "Somebody left a glove. One. I've put it on the shelf with the others."
+    ],
+    "aino_baker": [
+     "Mind the tray, love. It's hotter than it looks. Everything in here is.",
+     "You hear that? That's crust. It crackles when it cools, as the inside shrinks slower than the outside.",
+     "Knock on the bottom of a loaf. If it sounds hollow, it's done. If it says come in, sit down."
+    ],
+    "halla_post": [
+     "Wipe your feet. The post does.",
+     "The number comes first. Then the street. People who write it the other way round get it on Thursday.",
+     "That one? That's where they go when there's no address. I read them the envelope once a year."
+    ],
+    "ilmari_clock": [
+     "A pendulum does not care how far it swings. Only how long it is. Galileo saw that in a church, during the sermon.",
+     "Thirty-two teeth. Do not touch it. You may look at it.",
+     "If they all struck at once, it would mean that one of them was wrong. They have never all struck at once."
+    ],
+    "vesa_teacher": [
+     "You may borrow anything. You may even bring it back.",
+     "Otto asked why the sky is blue. I said, sit down. Then I looked it up. It is the small waves that scatter most.",
+     "Quiet, please. No, that was the radiator."
+    ],
+    "elsa_bees": [
+     "You can lick the spoon. Everybody does, and then they say they haven't.",
+     "A bee makes about a twelfth of a teaspoon in her whole life. I think of that. And then I have some toast.",
+     "They dance, you know. The way there is in the dance, and how far. I only ever learned to waltz."
+    ],
+    "veikko_carver": [
+     "Hm. Nice counter. Oak.",
+     "Noora's chair wobbles. I'll see to it.",
+     "Liisa says I should talk more. So. Wood's dry."
+    ],
+    "greta_smoke": [
+     "Ha! There you are! Sit, sit, have you eaten? You haven't eaten!",
+     "I've told Noora her soup needs a fish in it! She said it was apple! So?",
+     "The boat was late! It's always late! That's how you know it's coming!"
+    ],
+    "kerttu_herbs": [
+     "That's dill, on the window. She thinks that it's fennel. I've not said anything.",
+     "I walked down past the rocks. Something is out that shouldn't be out for a week.",
+     "Smell this. No? Well. It'll come to you on the stairs."
+    ],
+    "aslak_saw": [
+     "The light in here is good. It is a pity about the lamp.",
+     "My grandfather made one lantern a day. On the last day of the year he made two, so that he could rest on the first.",
+     "Somebody has folded this napkin wrong. I have been looking at it for some time."
+    ],
+    "meri_painter": [
+     "Stand there. No. There. Now you've got an edge.",
+     "That cup isn't white. Look at it. It's four colours, and none of them is white.",
+     "They've painted that wall cream. Cream! In this light!"
+    ]
+   },
+   "reads": [
+    {
+     "id": "read_1",
+     "name": "Why bread rises",
+     "text": "Yeast eats sugar and breathes out a gas. The dough is stretchy, so the gas can't get out. A loaf is a few thousand very small balloons."
+    },
+    {
+     "id": "read_2",
+     "name": "How a bridge stands",
+     "text": "An arch pushes its weight sideways, into its feet. That is why the ends of an old stone bridge are so fat."
+    },
+    {
+     "id": "read_3",
+     "name": "Why the sea is salt",
+     "text": "Rain takes a little salt out of the rocks, and rivers carry it down. The water goes up again as cloud. The salt can't."
+    },
+    {
+     "id": "read_4",
+     "name": "Where swallows go",
+     "text": "They fly to Africa and back every year. A swallow weighs about as much as four sheets of paper."
+    },
+    {
+     "id": "read_5",
+     "name": "The oldest thing in town",
+     "text": "Granite under your feet may be nearly two thousand million years old. The ice scraped off everything on top of it."
+    },
+    {
+     "id": "read_6",
+     "name": "Why it is dark in winter",
+     "text": "The earth leans. In June our side leans towards the sun, and in December away from it. It isn't further off: in January we are nearest."
+    },
+    {
+     "id": "read_7",
+     "name": "How geese share the wind",
+     "text": "In a V, each goose flies in the lift from the wing in front. The one at the point has the hardest place, so they take turns."
+    },
+    {
+     "id": "read_8",
+     "name": "What a tide is",
+     "text": "The moon pulls at the sea, and the earth turns underneath. In the Baltic you hardly notice, as the door to the ocean is too narrow."
+    },
+    {
+     "id": "read_9",
+     "name": "Letters with no stamp",
+     "text": "Before 1840 it was mostly the one who got the letter who paid. People sent empty ones on purpose, and read the news in how the address was written."
+    },
+    {
+     "id": "read_10",
+     "name": "Why ice floats",
+     "text": "Nearly everything gets smaller as it freezes. Water gets bigger. If it didn't, lakes would freeze from the bottom, and there'd be no fish in spring."
+    },
+    {
+     "id": "read_11",
+     "name": "How trees drink",
+     "text": "The leaves let water out into the air, and that pulls more up from the roots, in one unbroken thread as high as the tree."
+    },
+    {
+     "id": "read_12",
+     "name": "Which way is north",
+     "text": "A needle points at the magnetic pole, and that wanders. It has gone from Canada out towards Siberia in about a hundred years."
+    },
+    {
+     "id": "read_13",
+     "name": "The smell of rain",
+     "text": "It has a name: petrichor. Some of it comes from small bacteria in the earth, and we can smell it better than a shark smells blood."
+    },
+    {
+     "id": "read_14",
+     "name": "Why cats purr",
+     "text": "Nobody is quite sure. They do it when they're happy, and also when they're hurt. Perhaps it's how a cat tells itself that it will be all right."
+    },
+    {
+     "id": "read_15",
+     "name": "How long a day is",
+     "text": "The moon slows the earth down a little. When there were dinosaurs, a day had about twenty-three hours and a half."
+    },
+    {
+     "id": "read_16",
+     "name": "Wool in the rain",
+     "text": "Wool can take up nearly a third of its weight in water before it feels wet. It even gets a little warmer as it does."
+    },
+    {
+     "id": "read_17",
+     "name": "What stars are doing",
+     "text": "The light that you see left them long ago. You may be looking at one that has moved on, like a letter from a house that is empty now."
+    },
+    {
+     "id": "read_18",
+     "name": "Why we yawn",
+     "text": "If you see it, you'll do it. If you read about it, too. It works on dogs."
+    },
+    {
+     "id": "read_19",
+     "name": "How fireflies talk",
+     "text": "Each kind has its own signal: how long, how often. In some kinds, one sort of female copies another's, and eats whoever comes."
+    },
+    {
+     "id": "read_20",
+     "name": "The first map",
+     "text": "People drew maps before they could write. There is one on a mammoth's tusk, from about twenty-five thousand years ago, that may show a river and some hills."
+    }
+   ]
   }
  },
  "town": [
@@ -9688,5 +15014,211 @@
    "yaw": 3.1416,
    "name": "Marit's crate"
   }
- }
+ },
+ "scenery": [
+  {
+   "kind": "seat",
+   "pos": [
+    0,
+    0.5,
+    37
+   ],
+   "size": [
+    2.6,
+    0.5,
+    0.7
+   ],
+   "if": {
+    "k": "built",
+    "id": "bench_square"
+   }
+  },
+  {
+   "kind": "seat",
+   "pos": [
+    -23.4,
+    0.5,
+    0.4
+   ],
+   "size": [
+    0.7,
+    0.5,
+    2.4
+   ],
+   "if": {
+    "k": "built",
+    "id": "bench_hives"
+   }
+  },
+  {
+   "kind": "awning",
+   "pos": [
+    -8.4,
+    2.7,
+    37.8
+   ],
+   "size": [
+    4.6,
+    0.14,
+    3.2
+   ],
+   "if": {
+    "k": "built",
+    "id": "awning_crate"
+   }
+  },
+  {
+   "kind": "awning",
+   "pos": [
+    14.4,
+    2.7,
+    -49.4
+   ],
+   "size": [
+    4.6,
+    0.14,
+    2.8
+   ],
+   "if": {
+    "k": "built",
+    "id": "awning_cafe"
+   }
+  },
+  {
+   "kind": "bunting",
+   "pos": [
+    0,
+    4.6,
+    27
+   ],
+   "size": [
+    20,
+    0.9,
+    0.1
+   ],
+   "if": {
+    "k": "built",
+    "id": "line_square"
+   }
+  },
+  {
+   "kind": "nestbox",
+   "pos": [
+    -24,
+    2.6,
+    -19
+   ],
+   "size": [
+    0.4,
+    0.5,
+    0.4
+   ],
+   "if": {
+    "k": "built",
+    "id": "nest_boxes"
+   }
+  },
+  {
+   "kind": "nestbox",
+   "pos": [
+    20,
+    2.6,
+    -19
+   ],
+   "size": [
+    0.4,
+    0.5,
+    0.4
+   ],
+   "if": {
+    "k": "built",
+    "id": "nest_boxes"
+   }
+  },
+  {
+   "kind": "nestbox",
+   "pos": [
+    -10,
+    2.6,
+    -37
+   ],
+   "size": [
+    0.4,
+    0.5,
+    0.4
+   ],
+   "if": {
+    "k": "built",
+    "id": "nest_boxes"
+   }
+  },
+  {
+   "kind": "lanterns",
+   "pos": [
+    -8,
+    3.6,
+    -19.4
+   ],
+   "size": [
+    14,
+    0.8,
+    0.1
+   ],
+   "if": {
+    "k": "built",
+    "id": "lantern_line"
+   }
+  },
+  {
+   "kind": "lanterns",
+   "pos": [
+    0,
+    3.6,
+    -37
+   ],
+   "size": [
+    18,
+    0.8,
+    0.1
+   ],
+   "if": {
+    "k": "built",
+    "id": "lantern_line"
+   }
+  },
+  {
+   "kind": "glasshouse",
+   "pos": [
+    17.5,
+    2.3,
+    -11.6
+   ],
+   "size": [
+    3,
+    2.3,
+    2.2
+   ],
+   "if": {
+    "k": "built",
+    "id": "glasshouse"
+   }
+  },
+  {
+   "kind": "bandstand",
+   "pos": [
+    -17,
+    0.4,
+    0
+   ],
+   "size": [
+    5.2,
+    0.4,
+    5.2
+   ],
+   "if": {
+    "k": "built",
+    "id": "bandstand"
+   }
+  }
+ ]
 }

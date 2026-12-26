@@ -10,7 +10,7 @@ import { hashSeed, MAX_RANK } from './stamps';
 import type { LetterPlace, LetterState, StoryState } from './storyslot';
 import { newLife, type Life } from './storyslot';
 import { dayFinds, fitLife, give, has, INVITE, inRoom, newToday, nightLife, openUp, showable, take, thingOf, type LifePlan, type Opening, type Try } from './town';
-import { eventOf, feasted, levelUp, livingDay, livingKit, newLiving, parcelBy, PRACTICE, practise, readyWith, restLiving, wake, chooseWay, type Lesson } from './living';
+import { bonus, eventOf, feasted, levelUp, livingDay, livingKit, newLiving, parcelBy, PRACTICE, practise, readyWith, restLiving, wake, chooseWay, type Lesson } from './living';
 import { learnSkill, moreTime, rankOf, skillBlock, skillKit, skillTree, XP } from './storyskills';
 
 export * from './storyskills';
@@ -250,6 +250,8 @@ export interface StoryRun {
   indoors?: boolean;
   /** ...at the pots by the door, or at work for somebody; and out again after dark. */
   busy?: 'garden' | 'work' | 'person' | 'fight';
+  /** Inside one of the houses of the town, by its id. */
+  place?: string;
   /** Whom you are having a longer word with; what pulls on the line; and what you have just been taught. */
   person?: string; fight?: { fish: string; cm: number }; right?: boolean; learned?: Lesson[];
   work?: string;
@@ -919,7 +921,7 @@ export function planStoryDay(c: StoryContent, s: StoryState): DayPlan {
     ...(shape.mail ? {} : { parcels: plan.parcels.filter((p) => p.task), stream: [], mailTarget: 0 }),
     ...(life ? {
       parcels: mailOf(c, s).map((m) => ({ defId: m.def, recipientId: m.to, spawn: POST_OFFICE, senderId: 'halla_post', post: m.id })), giftGivers: [],
-      open: ['harbour', 'oldtown'], shortcuts: life.builds.filter((b) => b.shortcut && s.life!.built.includes(b.id)).map((b) => b.shortcut!), finds: dayFinds(life, hashSeed(s.seed, 0xf1d5, s.n), baseLevel.spots, life.living ? eventOf(life, s.seed, s.n)?.finds : 0),
+      open: ['harbour', 'oldtown'], shortcuts: life.builds.filter((b) => b.shortcut && s.life!.built.includes(b.id)).map((b) => b.shortcut!), finds: dayFinds(life, hashSeed(s.seed, 0xf1d5, s.n), baseLevel.spots, life.living ? (eventOf(life, s.seed, s.n)?.finds ?? 0) + bonus(life, s.life!, 'finds') : 0),
     } : {}),
     ...(day.away ? { open: [day.away.district] } : {}),
     ...(district ? { start: { district, pos: at ? [at.pos[0], at.pos[1] + 1, at.pos[2]] : districtStart(district, baseLevel.busStops) } } : {}),

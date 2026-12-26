@@ -105,8 +105,8 @@ export function kitchenHtml(p: LifePlan, l: Life): string {
   const v = l.living!, bakes = bakesNow(p, l), brews = brewsNow(p, l), cups = sellable(p, l).filter((t) => t.kind === 'drink');
   const card = (b: BakeDef, left: number, word: string) => `<div class="hm-card"><div class="hm-big">${b.icon}</div><b>${esc(b.name)}</b><div class="muted">Makes up to ${b.makes} · 🪙 ${b.price} each</div><div>${cost(p, l, b.from)}</div><div><button class="btn tiny" id="bake-${b.id}" ${canMake(p, l, b.id) ? '' : 'disabled'}>${left > 0 ? word : 'Not today'}</button></div></div>`;
   if (!bakes.length && !brews.length) return '<p class="muted">You can make soup, and that\'s about it. Aino knows ovens, and Noora knows kettles. Somebody would have to show you.</p>';
-  return `${bakes.length ? `<h3>In the oven <small class="muted">${Math.max(0, traysLeft(l))} trays left today</small></h3><div class="hm-grid">${bakes.map((b) => card(b, traysLeft(l), 'Bake')).join('')}</div>` : ''}
-    ${brews.length ? `<h3>On the stove <small class="muted">${Math.max(0, cupsLeft(l))} pots left today</small></h3><div class="hm-grid">${brews.map((b) => card(b, cupsLeft(l), 'Brew')).join('')}</div>` : ''}
+  return `${bakes.length ? `<h3>In the oven <small class="muted">${Math.max(0, traysLeft(p, l))} trays left today</small></h3><div class="hm-grid">${bakes.map((b) => card(b, traysLeft(p, l), 'Bake')).join('')}</div>` : ''}
+    ${brews.length ? `<h3>On the stove <small class="muted">${Math.max(0, cupsLeft(p, l))} pots left today</small></h3><div class="hm-grid">${brews.map((b) => card(b, cupsLeft(p, l), 'Brew')).join('')}</div>` : ''}
     ${v.today.cup ? `<p>${nameThing(p, v.today.cup).icon} You have had your cup. You are quicker on your feet until tonight.</p>` : cups.length ? `<h3>A cup for yourself</h3><div class="tw-chips">${cups.map((t) => `<button class="btn tiny secondary" id="cup-${t.id}">${t.icon} ${esc(t.name)}</button>`).join('')}</div><p class="muted">You walk faster for the rest of the day.</p>` : ''}`;
 }
 export function crateHtml(p: LifePlan, l: Life, s: StoryState): string {

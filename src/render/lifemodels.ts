@@ -1,5 +1,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { CRAFTS } from './craftmodels';
+import { bent, box, lathe, leafShape, sphere, tube, type Kit, type V3 } from './propkit';
 
 /**
  * Town life: what a teacher holds up in a lesson, and what the collection book shows. Everything is made here from
@@ -167,12 +169,6 @@ const skin = (bend: number, stiff = 1): THREE.MeshPhongMaterial => {
 
 // ---- Props ----------------------------------------------------------------------------------------------------
 
-type V3 = [number, number, number];
-interface Kit { (g: THREE.BufferGeometry, hex: string, at?: V3, turn?: V3, size?: V3 | number, soft?: number): THREE.Mesh }
-const sphere = (r: number, n = 20) => new THREE.SphereGeometry(r, n, Math.ceil(n * 0.7)), tube = (a: number, b: number, h: number, n = 24) => new THREE.CylinderGeometry(a, b, h, n), box = (x: number, y: number, z: number) => new THREE.BoxGeometry(x, y, z);
-const lathe = (pts: [number, number][]) => new THREE.LatheGeometry(pts.map(([x, y]) => new THREE.Vector2(x, y)), 32);
-const bent = (pts: V3[], r: number) => new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map((p) => new THREE.Vector3(...p))), 28, r, 9);
-const leafShape = (l: number, w: number) => { const s = new THREE.Shape(); s.moveTo(0, 0); s.quadraticCurveTo(w, l * 0.4, 0, l); s.quadraticCurveTo(-w, l * 0.4, 0, 0); return new THREE.ExtrudeGeometry(s, { depth: 0.012, bevelEnabled: false }); };
 const cup = (add: Kit, drink: string, china = '#f3ece0', x = 0) => {
   add(lathe([[0.001, 0], [0.13, 0], [0.16, 0.03], [0.21, 0.17], [0.225, 0.3], [0.205, 0.3], [0.19, 0.17], [0.13, 0.04], [0.001, 0.035]]), china, [x, 0.03, 0]);
   add(tube(0.198, 0.198, 0.01), drink, [x, 0.285, 0]);
@@ -239,8 +235,11 @@ const PROPS: Record<string, (add: Kit, g: THREE.Group) => void> = {
   spring: (add) => { const pts: V3[] = []; for (let i = 0; i <= 96; i++) { const a = (i / 96) * Math.PI * 2 * 6; pts.push([Math.cos(a) * 0.2, i / 96 * 0.72, Math.sin(a) * 0.2]); } add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map((p) => new THREE.Vector3(...p))), 260, 0.026, 8), '#a9b6be'); add(tube(0.27, 0.27, 0.05), '#b3372c', [0, -0.03, 0]); add(tube(0.27, 0.27, 0.05), '#b3372c', [0, 0.75, 0]); },
   sail: (add) => { add(tube(0.02, 0.026, 1.2), '#6b4226', [0, 0.1, 0]); add(tube(0.016, 0.016, 0.62), '#8a5a34', [0.29, -0.32, 0], [0, 0, Math.PI / 2]); const g = new THREE.PlaneGeometry(1, 1, 12, 14), p = g.getAttribute('position'); for (let i = 0; i < p.count; i++) { const v = p.getY(i) + 0.5, u = p.getX(i) + 0.5, w = 0.6 * (1 - v * 0.95); p.setXYZ(i, 0.02 + u * w, -0.3 + v * 0.95, Math.sin(u * Math.PI) * 0.2 * (1 - v * 0.6)); } g.computeVertexNormals(); add(g, '#f4ecd8'); add(flat([[0, 0], [0.18, 0.05], [0, 0.1]], 0.01), '#b3372c', [0.01, 0.6, 0]); },
 };
+Object.assign(PROPS, CRAFTS);
 /** Things in the book that look like something above. */
 const SAME: Record<string, string> = {
+  jar: 'emptyjar', wire: 'wirecoil', cog: 'cogwheel', sugar: 'sugarbag', salt: 'saltheap', pigment: 'pigmentjar', paper: 'papersheets', paint: 'paintbox', ink: 'inkbottle', paper_lantern: 'paperlantern', nettleleaf: 'nettle',
+  smoked_herring: 'smokedfish', smoked_mackerel: 'smokedfish', smoked_salmon: 'salmonside', strawberry_jam: 'jam', pickled_radish: 'pickles', mint_bundle: 'herbbunch', cordial: 'cordial',
   cardamom_buns: 'bun', rye_loaf: 'ryeloaf', honey_cake: 'cake', fish_pie: 'fishpie', rolls: 'loaf', potato_bread: 'loaf', coffee: 'dripper', latte: 'milkjug', black_tea: 'teapot', green_tea: 'tealeaf', mint_tea: 'mint', oolong: 'oolong', lavender_tea: 'lavendertea', sweet_peas: 'flowerhead', lily: 'lily', flower: 'flowerhead',
 };
 export const modelFor = (id: string): string | undefined => (id in FISH || id in PROPS ? id : SAME[id]);

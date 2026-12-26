@@ -167,7 +167,7 @@ describe('fish', () => {
     expect(landed(p, l, 'perch', 24, 2)).toEqual({ fresh: true, best: true });
     expect(landed(p, l, 'perch', 20, 2)).toEqual({ fresh: false, best: false });
     expect(l.living!.best.perch).toBe(24);
-    expect(bitesLeft(fresh(), 'bridge')).toBeGreaterThan(0);
+    expect(bitesLeft(p, fresh(), 'bridge')).toBeGreaterThan(0);
   });
   const fight = (seed: number, pull: number, hold: (f: ReturnType<typeof newFight>) => boolean) => { let f = newFight(seed, pull); for (let i = 0; i < 6000 && !fightOver(f); i++) f = fightStep(fightHand(f, hold(f)), 1 / 60); return f; };
   it('letting go while it runs lands any fish; only pulling, or only waiting, lands no strong one', () => {

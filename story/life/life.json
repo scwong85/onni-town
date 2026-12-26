@@ -64,15 +64,87 @@
     {"id": "latte", "name": "Coffee with milk", "icon": "🥛", "kind": "drink", "about": "The milk stops at sixty, while it's good.", "price": 30},
     {"id": "oolong", "name": "Oolong", "icon": "🫖", "kind": "drink", "about": "Between green and black. It's a different cup each time.", "price": 30},
     {"id": "lavender_tea", "name": "Lavender and honey", "icon": "🪻", "kind": "drink", "about": "With the lid on, or the smell goes out to the neighbours.", "price": 58},
-    {"id": "glass_bell", "name": "Glass bell", "icon": "🔔", "kind": "gift", "about": "A little dome of sea glass on a wooden ring. Light goes in and wind doesn't.", "from": {"sea_glass": 2, "driftwood": 1}, "place": "shelf", "model": "bell"},
-    {"id": "reading_lamp", "name": "Reading lamp", "icon": "🪔", "kind": "gift", "about": "Green glass over a wool wick. Enough for one page at a time.", "from": {"sea_glass": 2, "wool": 1}, "place": "shelf", "model": "lamp"},
-    {"id": "wind_chime", "name": "Wind chime", "icon": "🎐", "kind": "gift", "about": "Shells on a string. It plays one song, and only when it feels like it.", "from": {"shell": 3, "driftwood": 1}, "place": "wall", "model": "chime"},
-    {"id": "scarf", "name": "Scarf", "icon": "🧣", "kind": "gift", "about": "Long enough for one person and a friend.", "from": {"wool": 3}, "place": "wall"},
-    {"id": "cat_bed", "name": "A bed for something small", "icon": "🧺", "kind": "thing", "about": "You don't have anything small. You have made it a bed.", "from": {"wool": 2, "driftwood": 1}, "place": "floor", "model": "petbed"},
-    {"id": "rag_rug", "name": "Rag rug", "icon": "🟥", "kind": "thing", "about": "It is nearly round.", "from": {"wool": 3}, "place": "floor", "model": "rug"},
-    {"id": "flower_jar", "name": "Flowers in a jar", "icon": "💐", "kind": "thing", "about": "The jar makes it official.", "from": {"flower": 2, "sea_glass": 1}, "place": "shelf", "model": "jar"},
+    {"id": "glass_bell", "name": "Glass bell", "icon": "🔔", "kind": "gift", "about": "A little dome of sea glass on a wooden ring. Light goes in and wind doesn't.", "from": {"sea_glass": 2, "driftwood": 1}, "place": "shelf", "model": "bell", "group": "home", "cosy": 1, "price": 12},
+    {"id": "reading_lamp", "name": "Reading lamp", "icon": "🪔", "kind": "gift", "about": "Green glass over a wool wick. Enough for one page at a time.", "from": {"sea_glass": 2, "wool": 1}, "place": "shelf", "model": "lamp", "group": "home", "cosy": 1, "price": 13},
+    {"id": "wind_chime", "name": "Wind chime", "icon": "🎐", "kind": "gift", "about": "Shells on a string. It plays one song, and only when it feels like it.", "from": {"shell": 3, "driftwood": 1}, "place": "wall", "model": "chime", "group": "home", "cosy": 1, "price": 13},
+    {"id": "scarf", "name": "Scarf", "icon": "🧣", "kind": "gift", "about": "Long enough for one person and a friend.", "from": {"wool": 3}, "place": "wall", "group": "home", "cosy": 1, "price": 12},
+    {"id": "cat_bed", "name": "A bed for something small", "icon": "🧺", "kind": "thing", "about": "You don't have anything small. You have made it a bed.", "from": {"wool": 2, "driftwood": 1}, "place": "floor", "model": "petbed", "group": "home", "cosy": 2, "price": 10},
+    {"id": "rag_rug", "name": "Rag rug", "icon": "🟥", "kind": "thing", "about": "It is nearly round.", "from": {"wool": 3}, "place": "floor", "model": "rug", "group": "home", "cosy": 2, "price": 11},
+    {"id": "flower_jar", "name": "Flowers in a jar", "icon": "💐", "kind": "thing", "about": "The jar makes it official.", "from": {"flower": 2, "sea_glass": 1}, "place": "shelf", "model": "jar", "group": "home", "cosy": 1, "price": 12},
     {"id": "firefly", "name": "Firefly", "icon": "🟡", "kind": "mat", "about": "It goes on and off in your hands, as if it were asking something."},
-    {"id": "firefly_jar", "name": "Jar of fireflies", "icon": "🏮", "kind": "gift", "about": "There are holes in the lid. They take it in turns.", "from": {"firefly": 4, "sea_glass": 1}, "after": "firefly", "place": "shelf", "model": "flyjar"}
+    {"id": "firefly_jar", "name": "Jar of fireflies", "icon": "🏮", "kind": "gift", "about": "There are holes in the lid. They take it in turns.", "from": {"firefly": 4, "sea_glass": 1}, "after": "firefly", "place": "shelf", "model": "flyjar", "group": "home", "cosy": 2, "price": 30},
+    {"id": "nettle", "name": "Nettles", "icon": "🌿", "kind": "mat", "about": "Picked with a sleeve pulled down over your hand. There is a rope in every one of them.", "price": 2},
+    {"id": "bark", "name": "Birch bark", "icon": "📜", "kind": "mat", "about": "It peels off a fallen log like a page. It says nothing, in black dashes.", "price": 3},
+    {"id": "juniper", "name": "Juniper berries", "icon": "🫐", "kind": "mat", "about": "They are really little cones. Each takes two or three years to turn blue.", "price": 4},
+    {"id": "stone", "name": "Flat stone", "icon": "🪨", "kind": "mat", "about": "Somebody would skip it. You have put it in your pocket instead.", "price": 2},
+    {"id": "wax", "name": "Beeswax", "icon": "🟨", "kind": "mat", "about": "Elsa says a bee has to eat eight times its weight in honey to make it."},
+    {"id": "jar", "name": "Empty jar", "icon": "🫙", "kind": "mat", "about": "With a lid. Everything looks better in it."},
+    {"id": "sailcloth", "name": "Sailcloth", "icon": "⛵", "kind": "mat", "about": "Offcuts from Juho. It has been round a cape, and will tell you."},
+    {"id": "wire", "name": "Coil of wire", "icon": "➰", "kind": "mat", "about": "Iron, thin enough to bend round a finger."},
+    {"id": "cog", "name": "Brass cog", "icon": "⚙️", "kind": "mat", "about": "Twelve teeth. Ilmari has counted them, and so will you."},
+    {"id": "sugar", "name": "Bag of sugar", "icon": "🍬", "kind": "mat", "about": "For jam. Aino counts the spoons."},
+    {"id": "salt", "name": "Bag of salt", "icon": "🧂", "kind": "mat", "about": "The sea, with the water taken out."},
+    {"id": "pigment", "name": "Jar of pigment", "icon": "🫙", "kind": "mat", "about": "Blue powder. A pinch of it goes a very long way, mostly up your sleeve."},
+    {"id": "plank", "name": "Plank", "icon": "🪵", "kind": "mat", "about": "Driftwood, planed flat. It smells of a tree again.", "from": {"driftwood": 2}, "group": "mat", "price": 7, "need": ["make", 1]},
+    {"id": "twine", "name": "Nettle twine", "icon": "🧵", "kind": "mat", "about": "Two strands twisted one way, and then round each other the other way. It holds itself.", "from": {"nettle": 2}, "group": "mat", "makes": 2, "price": 4, "need": ["make", 1]},
+    {"id": "yarn", "name": "Ball of yarn", "icon": "🧶", "kind": "mat", "about": "It was a tuft. Now it has a direction.", "from": {"wool": 2}, "group": "mat", "price": 9, "need": ["knit", 1]},
+    {"id": "felt", "name": "Piece of felt", "icon": "🟪", "kind": "mat", "about": "Wool that was rubbed until it held on to itself. It will never let go now.", "from": {"wool": 3}, "group": "mat", "price": 14, "need": ["knit", 2]},
+    {"id": "dye", "name": "Pot of dye", "icon": "🎨", "kind": "mat", "about": "Yellow, from flowers and an hour of patience. Your spoon is yellow, too.", "from": {"flower": 3}, "group": "mat", "makes": 2, "price": 6, "need": ["herbs", 1]},
+    {"id": "paper", "name": "Paper", "icon": "📄", "kind": "mat", "about": "Nettles, boiled, beaten and dried on a window. You can see the window in it.", "from": {"nettle": 2}, "group": "mat", "makes": 3, "price": 4, "need": ["paper", 1]},
+    {"id": "paint", "name": "Watercolour", "icon": "🖌️", "kind": "mat", "about": "Pigment, and a drop of honey to keep it from cracking.", "from": {"pigment": 1, "honey": 1}, "group": "mat", "makes": 3, "price": 12, "need": ["paint", 1]},
+    {"id": "pocket", "name": "An extra pocket", "icon": "👝", "kind": "gear", "about": "Sewn on the inside, where nobody sees that it is crooked.", "from": {"sailcloth": 1, "twine": 1}, "group": "gear", "need": ["make", 1], "gear": {"text": "Room for one more thing.", "effects": [{"stat": "satchel", "op": "add", "value": 1}]}},
+    {"id": "cork_float", "name": "A bark float", "icon": "🔴", "kind": "gear", "about": "It stands up straight when nothing is happening, which is most of the time.", "from": {"bark": 2, "feather": 1}, "group": "gear", "need": ["make", 1], "gear": {"text": "Bigger fish come to look.", "perks": {"rare": 0.4}}},
+    {"id": "garden_gloves", "name": "Garden gloves", "icon": "🧤", "kind": "gear", "about": "Too big. All garden gloves are too big.", "from": {"sailcloth": 1, "twine": 2}, "group": "gear", "need": ["make", 1], "gear": {"text": "One more of everything you pick.", "perks": {"pick": 1}}},
+    {"id": "landing_net", "name": "Landing net", "icon": "🥅", "kind": "gear", "about": "The last metre is where fish change their minds.", "from": {"twine": 3, "plank": 1}, "group": "gear", "need": ["make", 2], "gear": {"text": "One more bite a day, everywhere.", "perks": {"bites": 1}}},
+    {"id": "crab_pot", "name": "Crab pot", "icon": "🪤", "kind": "gear", "about": "The way in is wide, and the way out is a riddle.", "from": {"twine": 3, "driftwood": 3}, "group": "gear", "need": ["make", 2], "gear": {"text": "A crab is waiting in it every morning.", "daily": {"crab": 1}}},
+    {"id": "beach_rake", "name": "Beach rake", "icon": "🧹", "kind": "gear", "about": "Eleven teeth. One was a mistake.", "from": {"plank": 1, "wire": 2}, "group": "gear", "need": ["make", 2], "gear": {"text": "You find four more things about town every day.", "perks": {"finds": 4}}},
+    {"id": "apron", "name": "Apron", "icon": "🥼", "kind": "gear", "about": "With a pocket for the spoon that you are looking for.", "from": {"sailcloth": 2, "twine": 2}, "group": "gear", "need": ["make", 2], "gear": {"text": "One more out of every tray.", "perks": {"bake": 1}}},
+    {"id": "cold_frame", "name": "Cold frame", "icon": "🪟", "kind": "gear", "about": "A box with a window for a lid. Inside, it is already May.", "from": {"plank": 3, "sea_glass": 5}, "group": "gear", "need": ["make", 3], "gear": {"text": "Two more pots by your door.", "perks": {"pots": 2}}},
+    {"id": "raincoat", "name": "Waxed coat", "icon": "🧥", "kind": "gear", "about": "Sailcloth, rubbed with warm beeswax. The rain knocks, and goes away.", "from": {"sailcloth": 3, "wax": 2}, "group": "gear", "need": ["make", 3], "gear": {"text": "You are never slowed down by a wet coat: a little faster every day.", "effects": [{"stat": "walk", "op": "mul", "value": 1.05}]}},
+    {"id": "rain_barrel", "name": "Rain barrel", "icon": "🛢️", "kind": "gear", "about": "It plays the drums all night, and in the morning it is full.", "from": {"plank": 4, "wire": 2}, "group": "gear", "need": ["make", 4], "gear": {"text": "Your pots water themselves.", "perks": {"soak": 1}}},
+    {"id": "mittens", "name": "Mittens", "icon": "🧤", "kind": "gear", "about": "A thumb each, and room for the rest to talk.", "from": {"yarn": 2}, "group": "gear", "need": ["knit", 1], "gear": {"text": "Things break less easily in warm hands.", "effects": [{"stat": "padding", "op": "mul", "value": 0.85}]}},
+    {"id": "tea_cosy", "name": "Tea cosy", "icon": "🫖", "kind": "gear", "about": "It is a hat for a pot. Nobody has ever said it to its face.", "from": {"yarn": 2, "dye": 1}, "group": "gear", "need": ["knit", 2], "gear": {"text": "One more cup in every pot.", "perks": {"cup": 1}}},
+    {"id": "insoles", "name": "Felt insoles", "icon": "👣", "kind": "gear", "about": "Cut round your own two feet, so nobody can borrow them.", "from": {"felt": 2}, "group": "gear", "need": ["knit", 2], "gear": {"text": "You walk a little faster.", "effects": [{"stat": "walk", "op": "mul", "value": 1.07}]}},
+    {"id": "bird_table", "name": "Bird table", "icon": "🐦", "kind": "gear", "about": "Breakfast from seven. They are not polite about it.", "from": {"plank": 2, "twine": 1}, "group": "gear", "need": ["carve", 1], "gear": {"text": "Somebody leaves you a feather every morning.", "daily": {"feather": 1}}},
+    {"id": "belt_lantern", "name": "Lantern for your belt", "icon": "🏮", "kind": "gear", "about": "Oiled paper round a stub of candle. It makes a small room to walk in.", "from": {"paper": 2, "wire": 1, "wax": 1}, "group": "gear", "need": ["paper", 1], "gear": {"text": "Six more fireflies come to look at night.", "perks": {"flies": 6}}},
+    {"id": "almanac", "name": "Pocket almanac", "icon": "📒", "kind": "gear", "about": "What the moon does, when to sow, and whose birthday it is. In your own hand.", "from": {"paper": 4, "twine": 1}, "group": "gear", "need": ["paper", 2], "gear": {"text": "You always know what to say: a talk counts for more.", "perks": {"talk": 5}}},
+    {"id": "lunch", "name": "Packed lunch", "icon": "🥪", "kind": "use", "about": "Two rolls, cress, and paper with a drawing on it.", "from": {"rolls": 2, "cress": 1}, "group": "day", "makes": 1, "price": 32, "need": ["bake", 1], "use": {"text": "You can carry two more things.", "effects": [{"stat": "satchel", "op": "add", "value": 2}]}},
+    {"id": "candle", "name": "Beeswax candle", "icon": "🕯️", "kind": "use", "about": "Dipped nineteen times. It smells of June.", "from": {"wax": 1, "twine": 1}, "group": "day", "makes": 2, "price": 9, "need": ["make", 1], "use": {"text": "Tonight's supper is one they will remember.", "perks": {"supper": 20}}},
+    {"id": "bait_balls", "name": "Bait balls", "icon": "🟤", "kind": "use", "about": "Rye and herring, rolled in the palm. Wash before you shake hands.", "from": {"rye": 1, "herring": 1}, "group": "day", "makes": 2, "price": 12, "need": ["fish", 2], "use": {"text": "Two more bites everywhere.", "perks": {"bites": 2}}},
+    {"id": "leaf_mould", "name": "Bag of leaf mould", "icon": "🍂", "kind": "use", "about": "Old leaves that have forgotten that they were leaves. Everything likes to grow in it.", "from": {"radish": 2, "bark": 1}, "group": "day", "makes": 1, "price": 26, "need": ["garden", 2], "use": {"text": "Watered pots grow two nights in one.", "perks": {"quick": 1}}},
+    {"id": "foot_salve", "name": "Foot salve", "icon": "🦶", "kind": "use", "about": "Wax and mint. Your feet feel as if someone had opened a window.", "from": {"wax": 1, "mint": 1}, "group": "day", "makes": 2, "price": 13, "need": ["herbs", 1], "use": {"text": "You walk a tenth faster.", "effects": [{"stat": "walk", "op": "mul", "value": 1.1}]}},
+    {"id": "honey_drops", "name": "Honey drops", "icon": "🍬", "kind": "use", "about": "One for you, one for whoever you are talking to.", "from": {"honey": 1, "juniper": 1}, "group": "day", "makes": 3, "price": 8, "need": ["herbs", 1], "use": {"text": "Every talk counts for more.", "perks": {"talk": 10}}},
+    {"id": "ink", "name": "Bottle of ink", "icon": "🖋️", "kind": "use", "about": "Bark and iron. It goes on grey, and turns black while you watch.", "from": {"bark": 2, "wire": 1}, "group": "day", "makes": 2, "price": 11, "need": ["paper", 1], "use": {"text": "Three more coins for every parcel: you write such a clear receipt.", "perks": {"mail": 3}}},
+    {"id": "wrapping", "name": "Wrapping paper", "icon": "🎀", "kind": "use", "about": "Yellow, with a print of a leaf. Half the present is the noise it makes.", "from": {"paper": 2, "dye": 1}, "group": "day", "makes": 2, "price": 10, "need": ["paper", 1], "use": {"text": "Presents count for more.", "perks": {"gift": 15}}},
+    {"id": "stone_tower", "name": "Tower of stones", "icon": "🪨", "kind": "thing", "about": "Six flat stones. You hold your breath as you walk past.", "from": {"stone": 4}, "group": "home", "place": "shelf", "cosy": 1, "price": 10},
+    {"id": "shell_frame", "name": "Shell frame", "icon": "🐚", "kind": "thing", "about": "There is no picture in it yet. It looks as if it was waiting for somebody.", "from": {"driftwood": 2, "shell": 3}, "group": "home", "place": "wall", "cosy": 1, "price": 17},
+    {"id": "stool", "name": "Three-legged stool", "icon": "🪑", "kind": "thing", "about": "Three legs never wobble, whatever the floor thinks.", "from": {"plank": 2, "twine": 1}, "group": "home", "place": "floor", "cosy": 2, "price": 24, "need": ["make", 1]},
+    {"id": "bookcase", "name": "Bookcase", "icon": "📚", "kind": "thing", "about": "Four planks, and a good many plans.", "from": {"plank": 5}, "group": "home", "place": "floor", "cosy": 3, "price": 48, "need": ["make", 2]},
+    {"id": "ship_bottle", "name": "Ship in a bottle", "icon": "🍾", "kind": "gift", "about": "The masts lie down to go in, and then you pull a string.", "from": {"sea_glass": 3, "sailcloth": 1, "twine": 2}, "group": "home", "place": "shelf", "cosy": 3, "price": 46, "need": ["make", 3]},
+    {"id": "music_box", "name": "Music box", "icon": "🎶", "kind": "gift", "about": "Four cogs and a comb. It knows the first half of a waltz.", "from": {"cog": 3, "plank": 2}, "group": "home", "place": "shelf", "cosy": 4, "price": 95, "need": ["make", 4]},
+    {"id": "barometer", "name": "Weather glass", "icon": "🌡️", "kind": "gift", "about": "When the air gets lighter, the needle falls. It is right more often than Rasmus.", "from": {"cog": 1, "wire": 2, "sea_glass": 2}, "group": "home", "place": "wall", "cosy": 3, "price": 60, "need": ["make", 4]},
+    {"id": "blanket", "name": "Big wool blanket", "icon": "🛌", "kind": "thing", "about": "A wave, a wave and a mistake, all the way across.", "from": {"yarn": 4, "dye": 1}, "group": "home", "place": "floor", "cosy": 4, "price": 66, "need": ["knit", 3]},
+    {"id": "goat", "name": "Wooden goat", "icon": "🐐", "kind": "gift", "about": "It looks like somebody's aunt. Veikko says they all do.", "from": {"plank": 2}, "group": "home", "place": "shelf", "cosy": 2, "price": 32, "need": ["carve", 2]},
+    {"id": "wreath", "name": "Juniper wreath", "icon": "🌿", "kind": "gift", "about": "It makes the whole room smell of outdoors.", "from": {"juniper": 2, "twine": 1, "flower": 1}, "group": "home", "place": "wall", "cosy": 2, "price": 22, "need": ["herbs", 1]},
+    {"id": "paper_lantern", "name": "Paper lantern", "icon": "🏮", "kind": "gift", "about": "Bamboo wants to be straight. The paper says no. That is what holds it up.", "from": {"paper": 3, "wire": 1}, "group": "home", "place": "wall", "cosy": 2, "price": 28, "need": ["paper", 1]},
+    {"id": "koi_lantern", "name": "Koi lantern", "icon": "🎏", "kind": "gift", "about": "A carp with a light in it. It swims when you open the door.", "from": {"paper": 4, "wire": 2, "paint": 1}, "group": "home", "place": "wall", "cosy": 4, "price": 58, "need": ["paper", 2]},
+    {"id": "sea_picture", "name": "A picture of the sea", "icon": "🖼️", "kind": "gift", "about": "Four blues, and none of them is the sea. Together they nearly are.", "from": {"paint": 2, "sailcloth": 1}, "group": "home", "place": "wall", "cosy": 3, "price": 46, "need": ["paint", 1]},
+    {"id": "town_picture", "name": "A picture of the town", "icon": "🖼️", "kind": "gift", "about": "Every shadow in it has a colour. There is a very small postman on the bridge.", "from": {"paint": 3, "sailcloth": 1, "plank": 1}, "group": "home", "place": "wall", "cosy": 4, "price": 72, "need": ["paint", 2]},
+    {"id": "toy_boat", "name": "Toy boat", "icon": "⛵", "kind": "gift", "about": "It leans to one side. All the good ones do.", "from": {"driftwood": 2, "sailcloth": 1}, "group": "gift", "price": 22, "need": ["make", 1]},
+    {"id": "spoon", "name": "Wooden spoon", "icon": "🥄", "kind": "gift", "about": "Carved with the grain. It has never been in a hurry.", "from": {"driftwood": 2}, "group": "gift", "price": 15, "need": ["carve", 1]},
+    {"id": "bowl", "name": "Turned bowl", "icon": "🥣", "kind": "gift", "about": "You can count its summers in the bottom.", "from": {"plank": 2}, "group": "gift", "price": 34, "need": ["carve", 2]},
+    {"id": "hat", "name": "Knitted hat", "icon": "🧢", "kind": "gift", "about": "With a bobble. The bobble was not up for discussion.", "from": {"yarn": 2, "dye": 1}, "group": "gift", "price": 42, "need": ["knit", 2]},
+    {"id": "soap", "name": "Herb soap", "icon": "🧼", "kind": "gift", "about": "It has a leaf in it, so that you know it is serious.", "from": {"wax": 1, "juniper": 2}, "group": "gift", "price": 15, "need": ["herbs", 2], "makes": 2},
+    {"id": "postcard", "name": "Painted postcard", "icon": "🏞️", "kind": "gift", "about": "The bridge, from memory. The bridge is longer in your memory.", "from": {"paper": 1, "paint": 1}, "group": "gift", "price": 15, "need": ["paint", 1], "makes": 2},
+    {"id": "kite", "name": "Kite", "icon": "🪁", "kind": "gift", "about": "Four folds and a tail. It pulls as if it had somewhere to be.", "from": {"paper": 3, "twine": 2, "driftwood": 1}, "group": "gift", "price": 38, "need": ["paper", 2]},
+    {"id": "brooch", "name": "Amber brooch", "icon": "🟠", "kind": "gift", "about": "Forty million years old, with a new pin.", "from": {"amber": 1, "wire": 1}, "group": "gift", "price": 115, "need": ["make", 3]},
+    {"id": "smoked_herring", "name": "Smoked herring", "icon": "🐟", "kind": "jar", "about": "Gold on the outside. You can smell who has been at Greta's.", "from": {"herring": 2, "salt": 1}, "group": "larder", "need": ["smoke", 1], "price": 19, "makes": 2},
+    {"id": "strawberry_jam", "name": "Strawberry jam", "icon": "🍓", "kind": "jar", "about": "June, with a lid on.", "from": {"strawberry": 4, "sugar": 1, "jar": 1}, "group": "larder", "need": ["smoke", 1], "price": 50, "makes": 2},
+    {"id": "pickled_radish", "name": "Pickled radishes", "icon": "🥒", "kind": "jar", "about": "They have gone pink right through, and rather sharp.", "from": {"radish": 3, "salt": 1, "jar": 1}, "group": "larder", "need": ["smoke", 1], "price": 26, "makes": 2},
+    {"id": "smoked_mackerel", "name": "Smoked mackerel", "icon": "🐠", "kind": "jar", "about": "It shines like a door handle. Eat it with your fingers.", "from": {"mackerel": 1, "juniper": 1}, "group": "larder", "need": ["smoke", 2], "price": 48},
+    {"id": "smoked_salmon", "name": "Smoked salmon", "icon": "🍣", "kind": "jar", "about": "Cold smoke, all night. Somebody had to stay up with it.", "from": {"salmon": 1, "salt": 1, "juniper": 1}, "group": "larder", "need": ["smoke", 2], "price": 62, "makes": 2},
+    {"id": "mint_bundle", "name": "Dried mint", "icon": "🌿", "kind": "jar", "about": "Hung head down in the dark for a week, so the smell stays in.", "from": {"mint": 3, "twine": 1}, "group": "larder", "need": ["herbs", 1], "price": 34},
+    {"id": "cordial", "name": "Juniper cordial", "icon": "🧃", "kind": "jar", "about": "Sharp, and a little like walking through a wood. It wants cold water.", "from": {"juniper": 4, "honey": 1, "jar": 1}, "group": "larder", "need": ["herbs", 2], "price": 28, "makes": 2}
   ],
   "dishes": [
     {"id": "bread", "name": "Bread and butter", "icon": "🍞", "about": "There is always bread and butter.", "from": {}, "known": true},
@@ -85,7 +157,18 @@
     {"id": "potatoes_cod", "name": "Cod and potatoes", "icon": "🍽️", "about": "There's a knob of butter on it, and nobody says anything for a while.", "from": {"cod": 1, "potato": 2}, "after": "cod"},
     {"id": "salmon_soup", "name": "Salmon soup", "icon": "🍲", "about": "Salmon, potatoes and milk. In this town that's a declaration.", "from": {"salmon": 1, "potato": 2, "milk": 1}, "after": "salmon"}
   ],
-  "builds": [],
+  "builds": [
+    {"id": "bench_square", "name": "A bench on the square", "icon": "🪑", "about": "People stand about with their shopping. They would sit, if there was anything to sit on.", "text": "People have time to talk: a chat counts for more.", "cost": {"plank": 3}, "coins": 60, "perks": {"talk": 3}},
+    {"id": "eino_jetty", "name": "Eino's jetty", "icon": "🛶", "about": "Six posts are still standing. The rest went out one night in March, and has not written.", "text": "One more bite every day, everywhere.", "cost": {"plank": 4, "stone": 3}, "coins": 120, "shortcut": "eino_jetty", "perks": {"bites": 1}},
+    {"id": "line_square", "name": "Flags over the square", "icon": "🎏", "about": "There used to be a line right across. The hooks are still there.", "text": "Everybody is in a better mood: two more coins for every parcel.", "cost": {"twine": 4, "dye": 2}, "coins": 120, "perks": {"mail": 2}},
+    {"id": "bench_hives", "name": "A bench by the hives", "icon": "🐝", "about": "Elsa stands up all day. The bees have mentioned it.", "text": "Elsa leaves a bit of wax on it for you every morning.", "cost": {"plank": 3, "nettle": 4}, "coins": 90, "daily": {"wax": 1}},
+    {"id": "awning_cafe", "name": "An awning for the café", "icon": "☕", "about": "When it rains, Noora has three guests and eleven chairs.", "text": "Your coffee and tea bring a tenth more in the crate.", "cost": {"sailcloth": 4, "plank": 2}, "coins": 220, "perks": {"pay_drink": 0.1}},
+    {"id": "awning_crate", "name": "A roof for Marit's books", "icon": "📚", "about": "Page one of everything is a little wavy.", "text": "Marit puts a sheet of good paper aside for you every morning.", "cost": {"sailcloth": 4, "wire": 3}, "coins": 220, "daily": {"paper": 1}},
+    {"id": "nest_boxes", "name": "Nest boxes by the canal", "icon": "🐦", "about": "Starlings want a hole of forty-five millimetres. Albin has measured one.", "text": "They drop things. You find three more about town every day.", "cost": {"plank": 4, "twine": 3}, "coins": 260, "after": 2, "perks": {"finds": 3}},
+    {"id": "lantern_line", "name": "Lanterns along the canal", "icon": "🏮", "about": "It is dark there from four o'clock, and people hurry. It is much too nice to hurry.", "text": "Suppers earn more ♥, and more fireflies come at night.", "cost": {"paper": 8, "wire": 5, "candle": 4}, "coins": 600, "after": 4, "perks": {"supper": 15, "flies": 6}},
+    {"id": "glasshouse", "name": "The glasshouse", "icon": "🌷", "about": "Saga has drawn it on the back of eleven receipts.", "text": "One night in it is worth two: watered pots grow twice as fast.", "cost": {"sea_glass": 14, "plank": 8, "wire": 6}, "coins": 1100, "after": 5, "perks": {"quick": 1}},
+    {"id": "bandstand", "name": "The bandstand", "icon": "🎺", "about": "The band has been practising in the bakery cellar for six years. Aino would like her cellar back.", "text": "Music from four o'clock: everything you sell brings a tenth more.", "cost": {"plank": 10, "sailcloth": 4, "paint": 4}, "coins": 1800, "after": 7, "perks": {"pay": 0.1}}
+  ],
   "sunk": [],
   "kit": [
     {"stat": "canAirJump", "op": "flag", "value": 0},
@@ -106,90 +189,15 @@
     {"id": "wall1", "kind": "wall", "at": [-1.75, 1.75, -2.44], "face": 0},
     {"id": "wall2", "kind": "wall", "at": [1.35, 1.75, -2.44], "face": 0},
     {"id": "floor1", "kind": "floor", "at": [-0.9, 0, -1.2], "face": 0.3},
-    {"id": "floor2", "kind": "floor", "at": [0.4, 0, 0.5], "face": 0}
+    {"id": "floor2", "kind": "floor", "at": [0.4, 0, 0.5], "face": 0},
+    {"id": "side1", "kind": "shelf", "at": [2.05, 0.86, -2.2], "face": 0},
+    {"id": "side2", "kind": "shelf", "at": [2.6, 0.86, -2.2], "face": 0},
+    {"id": "wall3", "kind": "wall", "at": [-2.94, 1.75, 2.05], "face": 1.5708},
+    {"id": "floor3", "kind": "floor", "at": [-1.2, 0, 1.75], "face": 0.5}
   ],
   "stray": {"kind": "cat", "sits": [7.4, 0, -53.9, 0], "hides": [-7, 0, -52.6], "near": "cat_near", "days": ["spring"]},
-  "finds": {"count": 14, "kinds": {"driftwood": 5, "sea_glass": 4, "wool": 5, "shell": 4, "flower": 4, "feather": 2}},
-  "garden": {
-    "at": [11, 0, -13.1],
-    "pots": 4,
-    "plants": [
-      {"id": "cress", "seed": "seed_cress", "name": "Cress", "nights": 1, "icons": ["🌱", "🌿", "🌿"], "gives": {"cress": 2}, "level": 1},
-      {"id": "radish", "seed": "seed_radish", "name": "Radish", "nights": 2, "icons": ["🌱", "🌿", "🌶️"], "gives": {"radish": 3}, "level": 1},
-      {"id": "mint", "seed": "seed_mint", "name": "Mint", "nights": 2, "icons": ["🌱", "🌿", "🍃"], "gives": {"mint": 3}, "level": 2},
-      {"id": "strawberry", "seed": "seed_strawberry", "name": "Strawberries", "nights": 2, "icons": ["🌱", "🌿", "🍓"], "gives": {"strawberry": 4}, "level": 2},
-      {"id": "sweet_peas", "seed": "seed_sweet_peas", "name": "Sweet peas", "nights": 2, "icons": ["🌱", "🌿", "💐"], "gives": {"sweet_peas": 1}, "level": 3},
-      {"id": "potato", "seed": "seed_potato", "name": "Potatoes", "nights": 3, "icons": ["🌱", "🌿", "🥔"], "gives": {"potato": 4}, "level": 4},
-      {"id": "sunflower", "seed": "seed_sunflower", "name": "Sunflower", "nights": 3, "icons": ["🌱", "🌿", "🌻"], "gives": {"sunflower": 1}, "level": 4},
-      {"id": "lavender", "seed": "seed_lavender", "name": "Lavender", "nights": 3, "icons": ["🌱", "🌿", "🪻"], "gives": {"lavender": 2}, "level": 5},
-      {"id": "lily", "seed": "seed_lily", "name": "Lily of the valley", "nights": 4, "icons": ["🌱", "🌿", "🤍"], "gives": {"lily": 1}, "level": 6}
-    ]
-  },
+  "finds": {"count": 18, "kinds": {"driftwood": 5, "sea_glass": 4, "wool": 5, "shell": 3, "flower": 4, "feather": 2, "nettle": 5, "bark": 3, "juniper": 3, "stone": 2}},
+  "garden": {"at": [11, 0, -13.1], "pots": 4, "plants": [{"id": "cress", "seed": "seed_cress", "name": "Cress", "nights": 1, "icons": ["🌱", "🌿", "🌿"], "gives": {"cress": 2}, "level": 1}, {"id": "radish", "seed": "seed_radish", "name": "Radish", "nights": 2, "icons": ["🌱", "🌿", "🌶️"], "gives": {"radish": 3}, "level": 1}, {"id": "mint", "seed": "seed_mint", "name": "Mint", "nights": 2, "icons": ["🌱", "🌿", "🍃"], "gives": {"mint": 3}, "level": 2}, {"id": "strawberry", "seed": "seed_strawberry", "name": "Strawberries", "nights": 2, "icons": ["🌱", "🌿", "🍓"], "gives": {"strawberry": 4}, "level": 2}, {"id": "sweet_peas", "seed": "seed_sweet_peas", "name": "Sweet peas", "nights": 2, "icons": ["🌱", "🌿", "💐"], "gives": {"sweet_peas": 1}, "level": 3}, {"id": "potato", "seed": "seed_potato", "name": "Potatoes", "nights": 3, "icons": ["🌱", "🌿", "🥔"], "gives": {"potato": 4}, "level": 4}, {"id": "sunflower", "seed": "seed_sunflower", "name": "Sunflower", "nights": 3, "icons": ["🌱", "🌿", "🌻"], "gives": {"sunflower": 1}, "level": 4}, {"id": "lavender", "seed": "seed_lavender", "name": "Lavender", "nights": 3, "icons": ["🌱", "🌿", "🪻"], "gives": {"lavender": 2}, "level": 5}, {"id": "lily", "seed": "seed_lily", "name": "Lily of the valley", "nights": 4, "icons": ["🌱", "🌿", "🤍"], "gives": {"lily": 1}, "level": 6}]},
   "night": {"flies": 12, "round": [[0, 0, 25], [-16, 0, 23], [6, 0, -46], [-6, 0, -50]]},
-  "work": {
-    "jobs": [
-      {
-        "kind": "dough",
-        "name": "A hundred rolls",
-        "how": "Let it rise. Push when it stands highest.",
-        "then": "aino_worked",
-        "gives": {"1": {"flour": 1}, "2": {"flour": 1}, "3": {"flour": 2}}
-      },
-      {
-        "kind": "bouquet",
-        "name": "Three bouquets",
-        "how": "Pick the two flowers that say it for them.",
-        "then": "saga_worked",
-        "gives": {"1": {"flower": 1}, "2": {"flower": 2}, "3": {"flower": 3}}
-      },
-      {
-        "kind": "hive",
-        "name": "Three frames",
-        "how": "Lift slowly. When they hum, stop, and wait until they are calm.",
-        "then": "elsa_worked",
-        "gives": {"1": {"honey": 1}, "2": {"honey": 1}, "3": {"honey": 2}}
-      }
-    ],
-    "flowers": [
-      {"id": "daisy", "name": "Daisy", "icon": "🌼", "says": "I'm not angry any more"},
-      {"id": "rose", "name": "Rose", "icon": "🌹", "says": "I love you"},
-      {"id": "tulip", "name": "Tulip", "icon": "🌷", "says": "Will you…?"},
-      {"id": "sunflower", "name": "Sunflower", "icon": "🌻", "says": "Look how well you did"},
-      {"id": "lavender", "name": "Lavender", "icon": "🪻", "says": "Get some rest"},
-      {"id": "clover", "name": "Clover", "icon": "🍀", "says": "Good luck"},
-      {"id": "hibiscus", "name": "Hibiscus", "icon": "🌺", "says": "I'm far away, and I think of you"},
-      {"id": "wheat", "name": "Wheat", "icon": "🌾", "says": "Thank you for all of it"},
-      {"id": "fern", "name": "Fern", "icon": "🌿", "says": "I'll be there"},
-      {"id": "blossom", "name": "Cherry blossom", "icon": "🌸", "says": "It's a new beginning"}
-    ],
-    "wishes": [
-      {
-        "who": "A boy with his cap in his hand",
-        "text": "It's for a girl. There's a dance. I can't dance. She knows that. I'd still like to go.",
-        "want": ["tulip", "rose"]
-      },
-      {
-        "who": "A woman with a suitcase",
-        "text": "My sister starts at the school tomorrow, as a teacher. She hasn't slept since Tuesday.",
-        "want": ["clover", "lavender"]
-      },
-      {
-        "who": "A man who looks at the floor",
-        "text": "We fell out over a fence. It was eight years ago. The fence has fallen down.",
-        "want": ["daisy", "blossom"]
-      },
-      {
-        "who": "Two children with eleven coins",
-        "text": "It's for the crossing lady. She's stopping. She's helped us over every day since we were *small*.",
-        "want": ["wheat", "sunflower"]
-      },
-      {"who": "A sailor", "text": "It's for my mum. I'm off again tonight. I'll be home for her birthday this time. I will.", "want": ["hibiscus", "fern"]},
-      {
-        "who": "A very tidy old lady",
-        "text": "My neighbour has been up with a baby for a month. One hears everything. She is doing it beautifully.",
-        "want": ["sunflower", "lavender"]
-      },
-      {"who": "A bride's father", "text": "I'm supposed to say something tomorrow. I get as far as her name.", "want": ["rose", "blossom"]}
-    ]
-  }
+  "work": {"jobs": [{"kind": "dough", "name": "A hundred rolls", "how": "Let it rise. Push when it stands highest.", "then": "aino_worked", "gives": {"1": {"flour": 1}, "2": {"flour": 1}, "3": {"flour": 2}}}, {"kind": "bouquet", "name": "Three bouquets", "how": "Pick the two flowers that say it for them.", "then": "saga_worked", "gives": {"1": {"flower": 1}, "2": {"flower": 2}, "3": {"flower": 3}}}, {"kind": "hive", "name": "Three frames", "how": "Lift slowly. When they hum, stop, and wait until they are calm.", "then": "elsa_worked", "gives": {"1": {"honey": 1}, "2": {"honey": 1}, "3": {"honey": 2}}}, {"kind": "sort", "name": "The morning sack", "how": "The rain has been at the addresses. Which pigeonhole?", "then": "halla_worked", "gives": {"1": {"twine": 1}, "2": {"twine": 1}, "3": {"twine": 2}}}, {"kind": "serve", "name": "Six tables", "how": "Look who ordered what. Then carry it to them.", "then": "noora_worked", "gives": {"1": {"beans": 1}, "2": {"beans": 1}, "3": {"beans": 2}}}, {"kind": "mend", "name": "The clock that lost a wheel", "how": "Work out what each wheel does. A tooth is a tooth.", "then": "ilmari_worked", "gives": {"1": {"wire": 1}, "2": {"cog": 1}, "3": {"cog": 2}}}], "flowers": [{"id": "daisy", "name": "Daisy", "icon": "🌼", "says": "I'm not angry any more"}, {"id": "rose", "name": "Rose", "icon": "🌹", "says": "I love you"}, {"id": "tulip", "name": "Tulip", "icon": "🌷", "says": "Will you…?"}, {"id": "sunflower", "name": "Sunflower", "icon": "🌻", "says": "Look how well you did"}, {"id": "lavender", "name": "Lavender", "icon": "🪻", "says": "Get some rest"}, {"id": "clover", "name": "Clover", "icon": "🍀", "says": "Good luck"}, {"id": "hibiscus", "name": "Hibiscus", "icon": "🌺", "says": "I'm far away, and I think of you"}, {"id": "wheat", "name": "Wheat", "icon": "🌾", "says": "Thank you for all of it"}, {"id": "fern", "name": "Fern", "icon": "🌿", "says": "I'll be there"}, {"id": "blossom", "name": "Cherry blossom", "icon": "🌸", "says": "It's a new beginning"}], "wishes": [{"who": "A boy with his cap in his hand", "text": "It's for a girl. There's a dance. I can't dance. She knows that. I'd still like to go.", "want": ["tulip", "rose"]}, {"who": "A woman with a suitcase", "text": "My sister starts at the school tomorrow, as a teacher. She hasn't slept since Tuesday.", "want": ["clover", "lavender"]}, {"who": "A man who looks at the floor", "text": "We fell out over a fence. It was eight years ago. The fence has fallen down.", "want": ["daisy", "blossom"]}, {"who": "Two children with eleven coins", "text": "It's for the crossing lady. She's stopping. She's helped us over every day since we were *small*.", "want": ["wheat", "sunflower"]}, {"who": "A sailor", "text": "It's for my mum. I'm off again tonight. I'll be home for her birthday this time. I will.", "want": ["hibiscus", "fern"]}, {"who": "A very tidy old lady", "text": "My neighbour has been up with a baby for a month. One hears everything. She is doing it beautifully.", "want": ["sunflower", "lavender"]}, {"who": "A bride's father", "text": "I'm supposed to say something tomorrow. I get as far as her name.", "want": ["rose", "blossom"]}]}
 }

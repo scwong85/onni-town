@@ -14,7 +14,7 @@ import { actorPose, arrived, cueStage, isProp, newStage, readTime, sayTime, type
 import type { StoryHook } from './storyhook';
 import type { Vec3 } from './types';
 import { biting, castAt, cook, drift, DUSK, EVENING, FLY, flyAt, flyNear, give, has, haul, HOUR, jobOf, make, newFlies, newLine, newStray, opened, paid, pick, pickUp, plant, plantOf, put, ripe, STRAY, strayStep, sunkNear, sunkNow, water as waterPots, writeInvite, writeLetter, type Fly, type Line as Cast, type Stray } from './town';
-import { areaAt, bite, buy, delivered as thanked, drink, eventOf, fulfil, gathered, giveTo, greet, helpAt, helped, hourAt, landed, made, note, pack, PRACTICE, practise, unpack, type Bite, type Taste, type Waters } from './living';
+import { areaAt, bite, bonus, buy, chatOf, chipIn, craft, isAbout, order, placeBy, readPage, useUp, visitorOn, type PlaceDef, delivered as thanked, drink, eventOf, fulfil, gathered, giveTo, greet, helpAt, helped, hourAt, landed, made, note, pack, PRACTICE, practise, unpack, type Bite, type Taste, type Waters } from './living';
 import type { Score } from './townwork';
 import { giveLetter, refreshPerks, startTalk, syncPets, teleportPlayer, townNow, type World } from './world';
 
@@ -51,6 +51,8 @@ export interface StoryPlay extends StoryHook {
   worked(world: World, score: Score): Record<string, number>;
   /** Life without an end: a longer word with somebody, and what pulls on the line. */
   readonly person: PersonPlay;
+  /** Life without an end: the houses you can go into. */
+  readonly place: PlacePlay;
   /** The fish is on land (or has got away: 0). */
   fought(world: World, score: Score | 0): { fresh: boolean; best: boolean } | undefined;
 }
@@ -63,6 +65,21 @@ export interface PersonPlay {
   buy(id: string): boolean;
   invite(): boolean;
   help(): boolean;
+}
+/** Inside a house of the town. The town waits meanwhile. */
+export interface PlacePlay {
+  /** Whose step you are standing on. */
+  near(world: World): PlaceDef | undefined;
+  leave(): void;
+  /** Who is in: the keeper unless they are out, whoever is about just outside, and a guest from another district. */
+  who(world: World): string[];
+  /** A word with one of them: a lesson, or something small. */
+  talk(world: World, npc: string): 'lesson' | string | undefined;
+  order(id: string): boolean;
+  read(): ReturnType<typeof readPage>;
+  chip(id: string, what: 'things' | 'coins'): Record<string, number>;
+  /** An hour's work, from in here. */
+  help(world: World, npc: string): boolean;
 }
 export interface GardenPlay {
   near(world: World): boolean;
@@ -77,6 +94,9 @@ export interface HomePlay {
   near(world: World): boolean;
   leave(): void;
   make(id: string): boolean;
+  /** ...in a life without an end: how many came of it, and is it the first of its kind? And something for the day, used up. */
+  craft(id: string): { n: number; fresh: boolean } | undefined;
+  use(id: string): boolean;
   cook(id: string): boolean;
   invite(): boolean;
   put(id: string): boolean;
@@ -134,6 +154,10 @@ export const filmRoute = (w: World, s: Stage, where: (who: string) => ActorPose)
 const DOOR = 1.6;
 /** ...and to the pots beside it. */
 const POTS = 1.5;
+/** The step of a house you can go into: only the step itself, not whoever stands in front of it. */
+const STEP = 1.15;
+/** How far from their own door somebody still counts as in, and how near anybody else has to be. */
+const KEEPER = 7, NEXT = 5;
 
 export function playStory(content: StoryContent, state: StoryState): StoryPlay {
   const run = newRun(state);
@@ -262,7 +286,7 @@ export function playStory(content: StoryContent, state: StoryState): StoryPlay {
   /** Everything of town life that goes on outdoors. True: it took the press. */
   const outdoors = (w: World, p: PlayerState, did: { next: boolean; drop: boolean; hook?: boolean }, e: StoryEnv): void => {
     if (!bed || !plan || !life) return;
-    for (const f of w.state.bag.slice(bagged)) { give(life, f.kind); if (living) note(life, f.kind); }
+    for (const f of w.state.bag.slice(bagged)) { const n = living && bonus(plan, life, 'double') ? 2 : 1; give(life, f.kind, n); if (living) note(life, f.kind, n); }
     bagged = w.state.bag.length;
     // A Hook in the water: it stays there while you stand still.
     if (line) {
@@ -319,7 +343,9 @@ export function playStory(content: StoryContent, state: StoryState): StoryPlay {
   const home: HomePlay = {
     near: atDoor,
     leave: () => { delete run.indoors; },
-    make: (id) => { const ok = Boolean(plan && life && make(plan, life, id)); if (ok && living) note(life!, id); return ok; },
+    make: (id) => Boolean(plan && life && (living ? craft(plan, life, id) : make(plan, life, id))),
+    craft: (id) => (plan && living ? craft(plan, life!, id) : undefined),
+    use: (id) => Boolean(plan && living && useUp(plan, life!, id)),
     pack: (id, all) => Boolean(plan && living && pack(plan, life!, id, all)),
     unpack: (id) => Boolean(living && unpack(life!, id)),
     made: (id, n) => (plan && living ? made(plan, life!, id, n) : 0),
@@ -351,7 +377,7 @@ export function playStory(content: StoryContent, state: StoryState): StoryPlay {
       setClock(w, DUSK);
       run.night = true;
       life!.nights++;
-      flies = newFlies(plan!, hashSeed(seed, 0xf17e));
+      flies = newFlies(plan!, hashSeed(seed, 0xf17e), living ? bonus(plan!, life!, 'flies') : 0);
       // Most of the town is asleep behind its shutters, the passers-by too.
       w.env = { ...w.env, crowd: 'night' };
       w.state.plan.schedule = Object.fromEntries(Object.entries(dayOf(content, state).night ?? {}).map(([id, q]) => [id, [{ at: 0, ...q }]]));
@@ -376,6 +402,33 @@ export function playStory(content: StoryContent, state: StoryState): StoryPlay {
     },
     pick: (i) => { const got = plan && life ? pick(plan, life, i) : undefined; return got && living ? gathered(plan!, life!, got) : got; },
   };
+  const doorstep = (w: World): PlaceDef | undefined => {
+    const p = w.state.players[0]!;
+    if (!living || run.night || !p.grounded) return undefined;
+    return plan!.living!.places.find((x) => Math.hypot(p.pos.x - x.door[0], p.pos.z - x.door[2]) <= STEP && Math.abs(p.pos.y - CAPSULE_CENTER_Y - x.door[1]) < 1);
+  };
+  const place: PlacePlay = {
+    near: doorstep,
+    leave: () => { delete run.place; },
+    who: (w) => {
+      if (!run.place || !living) return [];
+      const x = placeBy(plan!, run.place), now = townNow(w.level, w.state.plan, w.state.tick / TICK_RATE, w.state.day.dayLength).folk, guest = x.visitors ? visitorOn(plan!, state.n) : undefined;
+      const by = now.filter((f) => plan!.living!.folk[f.id] && Math.hypot(f.x - x.door[0], f.z - x.door[2]) < (f.id === x.keeper ? KEEPER : NEXT)).map((f) => f.id);
+      return [...(by.includes(x.keeper) ? [x.keeper] : []), ...(guest ? [guest] : []), ...by.filter((id) => id !== x.keeper)].slice(0, 4);
+    },
+    talk: (w, npc) => {
+      if (!living || !run.place || run.talk || !isAbout(plan!, npc, state.n)) return undefined;
+      const lesson = lessonWith(content, run, npc);
+      const first = greet(plan!, life!, npc, state.seed, state.n);
+      if (lesson) { openScene(content, run, env(w), lesson.id); run.cues = []; return 'lesson'; }
+      run.person = npc; run.busy = 'person';
+      return first ? chatOf(plan!, npc, state.seed, state.n) ?? '' : '';
+    },
+    order: (id) => Boolean(living && order(plan!, life!, id)),
+    read: () => (living ? readPage(plan!, life!, state.seed, state.n) : undefined),
+    chip: (id, what) => (living ? chipIn(plan!, life!, id, what) : {}),
+    help: (w, npc) => { if (!place.who(w).includes(npc)) return false; run.person = npc; return person.help(); },
+  };
   const person: PersonPlay = {
     leave: () => { if (run.busy === 'person') { delete run.busy; delete run.person; } },
     gift: (item) => (living && run.person ? giveTo(plan!, life!, run.person, item, state.n) : undefined),
@@ -390,7 +443,7 @@ export function playStory(content: StoryContent, state: StoryState): StoryPlay {
     help: () => { const kind = living && run.person ? helpAt(life!, run.person) : undefined; if (!kind || run.night) return false; run.work = kind; run.busy = 'work'; delete run.person; return true; },
   };
   return {
-    content, run, env, home, garden, person,
+    content, run, env, home, garden, person, place,
     fought(_w, n) {
       const q = run.fight;
       delete run.fight;
@@ -412,7 +465,7 @@ export function playStory(content: StoryContent, state: StoryState): StoryPlay {
       score = n;
       setClock(w, Math.min(DUSK, dayFraction(w.state.tick, w.state.day.dayLength) + HOUR));
       openScene(content, run, env(w), jobOf(plan, kind)!.then);
-      sync(w, p);
+      if (run.place) run.cues = []; else sync(w, p); // (said in there, not in the street)
       return got;
     },
     water: (w) => (line ? (biting(line, TICK_RATE) ? 'bite' : 'line') : landing(w, w.state.players[0]!) ? 'cast' : null),
@@ -450,7 +503,7 @@ export function playStory(content: StoryContent, state: StoryState): StoryPlay {
     morning: () => nextMorning(content, run),
     step(w, p, did) {
       if (p.id !== 0) return false;
-      if (run.indoors || run.busy) return false;
+      if (run.indoors || run.busy || run.place) return false;
       clock++;
       if (w.state.plan.story?.stage) w.state.plan.story.stage.t = clock;
       animalNow(w);
@@ -504,6 +557,7 @@ export function playStory(content: StoryContent, state: StoryState): StoryPlay {
       if (run.talk) { /* the stray came, or there was a letter in it */ }
       else if (run.work) { run.busy = 'work'; return true; }
       else if (did.next && atDoor(w)) { run.indoors = true; line = null; return true; }
+      else if (did.next && doorstep(w)) { run.place = doorstep(w)!.id; line = null; return true; }
       else if (did.next && atPots(w)) { run.busy = 'garden'; line = null; return true; }
       else if (!run.dawned) {
         run.dawned = true;

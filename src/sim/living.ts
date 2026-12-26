@@ -2,7 +2,7 @@ import { mulberry32 } from './rng';
 import { hashSeed, type StampEffect } from './stamps';
 import type { Ask, Life, Living } from './storyslot';
 import type { StoryDay } from './story';
-import { give, has, take, thingOf, type LifePlan, type Thing } from './town';
+import { give, has, make, take, thingOf, type Build, type Help, type LifePlan, type Thing } from './town';
 import type { Score } from './townwork';
 
 /**
@@ -25,8 +25,15 @@ export interface FishDef {
 }
 export interface BakeDef { id: string; name: string; icon: string; level: number; from: Record<string, number>; makes: number; price: number; about: string }
 export interface BrewDef extends BakeDef { /** The water in °C, and minutes in the pot: what a good cup needs. */ heat: [number, number]; steep: [number, number] }
-export interface Good { id: string; npc: string; price: number; /** The skill level it takes to be offered it. */ level?: [string, number]; /** A tool: bought once, and it does this. */ tool?: { name: string; icon: string; text: string; effects?: StampEffect[] } }
-export interface Friend { likes: string[]; loves: string[]; birthday: number }
+export interface Good { id: string; npc: string; price: number; /** The skill level it takes to be offered it. */ level?: [string, number]; /** A tool: bought once, and it does this. */ tool?: Help & { name: string; icon: string } }
+export interface Friend { likes: string[]; loves: string[]; birthday: number; /** From another district: at the café on this day of the week (1: Monday). */ visits?: number }
+/** Something at a counter: good for today, or into your bag. */
+export interface MenuItem extends Omit<Help, 'daily'> { id: string; icon: string; name: string; price: number; /** It is the day's cup. */ cup?: boolean; gives?: Record<string, number> }
+/** A house you can go into: its step, who keeps it, and what there is. */
+export interface PlaceDef {
+  id: string; name: string; door: [number, number, number]; keeper: string; art: string; about: string; /** When the keeper is out. */ out: string;
+  menu?: MenuItem[]; visitors?: boolean; gossip?: boolean; ledger?: boolean; board?: boolean; reads?: boolean;
+}
 export interface EventDef { id: string; icon: string; name: string; text: string; /** A kind of thing sells for more. */ pays?: { kind: string; by: number }; bites?: string; finds?: number; cheap?: number; hearts?: number }
 export interface AskDef { id: string; npc: string; item: string; n: number; level?: [string, number]; text: string }
 export interface BookPage { id: string; name: string; icon: string; reward: number; items: { id: string; hint: string }[] }
@@ -38,6 +45,8 @@ export interface LivingPlan {
   weekdays: string[];
   /** What can be held up in a lesson, and what is written under it. */
   models: Record<string, string>;
+  /** Doors to go in at, what people say in there, and the pages in the school library. */
+  places: PlaceDef[]; chat: Record<string, string[]>; reads: { id: string; name: string; text: string }[];
 }
 export type Sky = 'clear' | 'rain' | 'fog' | 'gale';
 
@@ -46,7 +55,7 @@ export const PAY = { parcel: 20, late: 12, request: 1.6 } as const;
 /** What makes people fond of you. */
 export const FOND = { talk: 15, mail: 20, like: 20, love: 40, plain: 6, request: 30, supper: 50, help: 15, lesson: 25, craft: 10 } as const;
 /** ...and what a skill learns from. */
-export const PRACTICE = { parcel: 8, sow: 3, water: 2, pick: 14, tray: 10, cup: 7, help: 12, answer: 10 } as const;
+export const PRACTICE = { parcel: 8, sow: 3, water: 2, pick: 14, tray: 10, cup: 7, help: 12, answer: 10, craft: 7, fresh: 9, read: 8 } as const;
 
 const of = (p: LifePlan): LivingPlan => p.living!;
 export const skillPlan = (p: LifePlan, id: string): SkillPlan => of(p).skills.find((s) => s.id === id)!;
@@ -79,9 +88,13 @@ export const birthdayIn = (f: Friend, n: number): number => (f.birthday - 1 - ((
 export const birthdayOn = (p: LifePlan, n: number): string | undefined => Object.entries(of(p).folk).find(([, f]) => !birthdayIn(f, n))?.[0];
 /** The mail of a day: who gets what. The first few of these go out, more of them as the post office trusts you. */
 export function mailFor(p: LifePlan, seed: number, n: number): { id: string; def: string; to: string }[] {
-  const folk = mixed(Object.keys(of(p).folk).filter((id) => id !== 'halla_post'), hashSeed(seed, 0x3a11, n)), defs = mixed(of(p).mail, hashSeed(seed, 0x3a12, n));
+  const folk = mixed(Object.keys(of(p).folk).filter((id) => id !== 'halla_post' && !of(p).folk[id]!.visits), hashSeed(seed, 0x3a11, n)), defs = mixed(of(p).mail, hashSeed(seed, 0x3a12, n));
   return folk.slice(0, 6).map((to, i) => ({ id: `d${n}_${i}`, def: defs[i % defs.length]!, to }));
 }
+/** Who has come over from another district today. */
+export const visitorOn = (p: LifePlan, n: number): string | undefined => Object.keys(of(p).folk).find((id) => of(p).folk[id]!.visits === ((n - 1) % WEEK) + 1);
+/** Is this person about at all today? */
+export const isAbout = (p: LifePlan, npc: string, n: number): boolean => { const v = of(p).folk[npc]?.visits; return !v || v === ((n - 1) % WEEK) + 1; };
 export const mailCount = (l: Life): number => 4 + (levelIn(l, 'post') >= 3 ? 1 : 0) + (levelIn(l, 'post') >= 5 ? 1 : 0);
 /** A parcel by its id: what was left over from another day is found again. */
 export const parcelBy = (p: LifePlan, seed: number, id: string): { id: string; def: string; to: string } | undefined => { const m = /^d(\d+)_\d$/.exec(id); return m ? mailFor(p, seed, Number(m[1])).find((x) => x.id === id) : undefined; };
@@ -105,7 +118,7 @@ export function missingFor(p: LifePlan, l: Life, id: string, n: number): { pract
   const q = nextLevel(p, l, id);
   return q && { practice: Math.max(0, q.practice - (l.living!.skills[id]?.practice ?? 0)), hearts: Math.max(0, q.hearts - heartsOf(l, skillPlan(p, id).teacher)), day: Math.max(0, (q.day ?? 1) - n) };
 }
-export const isReady = (p: LifePlan, l: Life, id: string, n: number): boolean => { const m = missingFor(p, l, id, n); return Boolean(m && !m.practice && !m.hearts && !m.day); };
+export const isReady = (p: LifePlan, l: Life, id: string, n: number): boolean => { const m = missingFor(p, l, id, n); return Boolean(m && !m.practice && !m.hearts && !m.day && isAbout(p, skillPlan(p, id).teacher, n)); };
 /** The skill this person can take further today. This, and nothing else, is worth a mark over their head. */
 export const readyWith = (p: LifePlan, l: Life, npc: string, n: number): SkillPlan | undefined => of(p).skills.find((s) => s.teacher === npc && isReady(p, l, s.id, n));
 export const lessonsReady = (p: LifePlan, l: Life, n: number): SkillPlan[] => of(p).skills.filter((s) => isReady(p, l, s.id, n));
@@ -130,7 +143,7 @@ export function levelUp(p: LifePlan, l: Life, id: string): Lesson | undefined {
   note(l, q.lesson);
   l.living!.today.lessons.push(id);
   if (id === 'garden' && !l.opened.includes('garden')) l.opened.push('garden');
-  while (id === 'garden' && l.garden.length < potsOf(l)) l.garden.push(null);
+  if (id === 'garden') morePots(p, l);
   return { skill: id, level: s.level + 1, gives: q.gives, points: id === 'post' ? 2 : 0 };
 }
 export const chooseWay = (l: Life, id: string, way: string): void => { (l.living!.skills[id] ??= { level: 0, practice: 0 }).way = way; };
@@ -138,9 +151,101 @@ export const chooseWay = (l: Life, id: string, way: string): void => { (l.living
 /** What you can do with your own legs and hands: from lessons, tools, and the cup you had. */
 export const livingKit = (p: LifePlan, l: Life): StampEffect[] => [
   ...p.kit, ...of(p).skills.flatMap((s) => s.levels.slice(0, levelIn(l, s.id)).flatMap((q) => q.effects ?? [])),
-  ...of(p).shop.filter((g) => l.living!.tools.includes(g.id)).flatMap((g) => g.tool?.effects ?? []),
+  ...helps(p, l).flatMap((h) => h.effects ?? []),
   ...(l.living!.today.cup ? [{ stat: 'walk', op: 'mul', value: wayOf(l, 'brew') === 'coffee' ? 1.18 : 1.1 } as StampEffect] : []),
 ];
+
+// ---- What helps you -----------------------------------------------------------------------------------------------
+
+const menuItem = (p: LifePlan, id: string): MenuItem | undefined => of(p).places.flatMap((x) => x.menu ?? []).find((x) => x.id === id);
+/** Everything that does something for you now: tools, what you made to wear and work with, what the town has built, and what you used today. */
+export const helps = (p: LifePlan, l: Life): { perks?: Record<string, number> | undefined; effects?: StampEffect[] | undefined; daily?: Record<string, number> | undefined }[] => [
+  ...l.living!.tools.flatMap((id) => of(p).shop.find((g) => g.id === id && g.tool)?.tool ?? thingOf(p, id)?.gear ?? []),
+  ...l.built.flatMap((id) => { const b = p.builds.find((x) => x.id === id); return b ? [{ perks: b.perks, daily: b.daily }] : []; }),
+  ...(l.living!.today.used ?? []).flatMap((id) => thingOf(p, id)?.use ?? menuItem(p, id) ?? []),
+];
+/** All perks of a kind added up: the one place where a tool, a coat or a jetty makes a difference. */
+export const bonus = (p: LifePlan, l: Life, kind: string): number => helps(p, l).reduce((n, h) => n + (h.perks?.[kind] ?? 0), 0);
+/** Something for the day out of your bag: one of each kind a day. */
+export function useUp(p: LifePlan, l: Life, id: string): boolean {
+  const t = l.living!.today;
+  if (!thingOf(p, id)?.use || t.used?.includes(id) || !has(l, id)) return false;
+  take(l, id);
+  (t.used ??= []).push(id);
+  return true;
+}
+/** How cosy your room is, and what that is worth at supper. */
+export const cosiness = (p: LifePlan, l: Life): number => Object.values(l.room).reduce((n, id) => n + (thingOf(p, id!)?.cosy ?? 0), 0);
+
+// ---- Making things ----------------------------------------------------------------------------------------------------
+
+/** Made at the bench: how many, and whether it is the first of its kind. It teaches the skill that it takes. */
+export function craft(p: LifePlan, l: Life, id: string): { n: number; fresh: boolean } | undefined {
+  const t = thingOf(p, id);
+  if (!t || !make(p, l, id)) return undefined;
+  const n = t.makes ?? 1, fresh = note(l, id, n);
+  practise(p, l, t.need?.[0] ?? 'make', PRACTICE.craft + (t.need?.[1] ?? 1) * 2 + (fresh ? PRACTICE.fresh : 0));
+  morePots(p, l);
+  return { n, fresh };
+}
+/** What you could make now, or nearly: how many kinds are still ahead, by skill. */
+export const shutRecipes = (p: LifePlan, l: Life, group: string): Thing[] => p.things.filter((t) => t.from && t.group === group && t.need && levelIn(l, t.need[0]) < t.need[1]);
+
+// ---- The town's projects ------------------------------------------------------------------------------------------------
+
+export const projects = (p: LifePlan, l: Life): Build[] => p.builds.filter((b) => b.cost && (b.after ?? 0) <= l.built.length);
+export const gaveTo = (l: Life, b: string, what: string): number => l.living!.gave[`${b}:${what}`] ?? 0;
+export const stillNeeds = (l: Life, b: Build): { things: Record<string, number>; coins: number } => ({
+  things: Object.fromEntries(Object.entries(b.cost ?? {}).flatMap(([id, n]) => { const k = n - gaveTo(l, b.id, id); return k > 0 ? [[id, k]] : []; })), coins: Math.max(0, (b.coins ?? 0) - gaveTo(l, b.id, 'coins')),
+});
+const standing = (l: Life, id: string): boolean => l.built.includes(id) || l.laid.includes(id);
+/** All that you have of what it takes, or a quarter of the coins. What is complete stands in the morning. */
+export function chipIn(p: LifePlan, l: Life, id: string, what: 'things' | 'coins'): Record<string, number> {
+  const b = projects(p, l).find((x) => x.id === id), v = l.living!, got: Record<string, number> = {};
+  if (!b || standing(l, id)) return got;
+  const need = stillNeeds(l, b);
+  if (what === 'coins') { const n = Math.min(need.coins, v.coins, Math.ceil((b.coins ?? 0) / 4)); if (n > 0) { v.coins -= n; got.coins = n; } }
+  else for (const [k, n] of Object.entries(need.things)) { const give_ = Math.min(n, l.bag[k] ?? 0); if (give_) { take(l, k, give_); got[k] = give_; } }
+  for (const [k, n] of Object.entries(got)) v.gave[`${id}:${k}`] = gaveTo(l, id, k) + n;
+  const left = stillNeeds(l, b);
+  if (Object.keys(got).length && !left.coins && !Object.keys(left.things).length) {
+    l.laid.push(id);
+    for (const npc of Object.keys(of(p).folk)) if (!of(p).folk[npc]!.visits) fonder(l, npc, FOND.craft); // (the whole town hears of it)
+  }
+  return got;
+}
+
+// ---- Indoors ----------------------------------------------------------------------------------------------------------------
+
+export const placeBy = (p: LifePlan, id: string): PlaceDef => of(p).places.find((x) => x.id === id)!;
+export const hadToday = (l: Life, item: MenuItem): boolean => (item.cup ? Boolean(l.living!.today.cup) : Boolean(l.living!.today.used?.includes(item.id)));
+/** Bought at a counter: once a day each, and it does you good until tonight. */
+export function order(p: LifePlan, l: Life, id: string): boolean {
+  const m = menuItem(p, id), v = l.living!;
+  if (!m || v.coins < m.price || hadToday(l, m)) return false;
+  v.coins -= m.price;
+  if (m.cup) v.today.cup = 'coffee'; else (v.today.used ??= []).push(id);
+  for (const [k, n] of Object.entries(m.gives ?? {})) give(l, k, n);
+  return true;
+}
+/** One page a day, those you haven't read first. What it is about sinks in somewhere: practice in what you know least of. */
+export function readPage(p: LifePlan, l: Life, seed: number, n: number): { id: string; name: string; text: string; skill: string } | undefined {
+  const v = l.living!, all = of(p).reads;
+  if (v.today.did.read) return undefined;
+  const left = all.filter((r) => !v.book[r.id]), from = left.length ? left : all, page = from[Math.floor(mulberry32(hashSeed(seed, 0x4ead, n))() * from.length)]!;
+  v.today.did.read = 1;
+  note(l, page.id);
+  const know = of(p).skills.filter((s) => !s.move && nextLevel(p, l, s.id) && levelIn(l, s.id) > 0).sort((a, b) => v.skills[a.id]!.level - v.skills[b.id]!.level || v.skills[a.id]!.practice - v.skills[b.id]!.practice)[0];
+  if (know) practise(p, l, know.id, PRACTICE.read);
+  return { ...page, skill: know?.name ?? '' };
+}
+/** What the café is talking about: something that somebody would love to have. A different person every day. */
+export function gossip(p: LifePlan, seed: number, n: number): { npc: string; item: string } {
+  const folk = mixed(Object.keys(of(p).folk), hashSeed(seed, 0x905, Math.floor((n - 1) / 20))), npc = folk[(n - 1) % folk.length]!, loves = of(p).folk[npc]!.loves;
+  return { npc, item: loves[Math.floor(mulberry32(hashSeed(seed, 0x906, n))() * loves.length)]! };
+}
+/** One line for each person each day. */
+export const chatOf = (p: LifePlan, npc: string, seed: number, n: number): string | undefined => { const c = of(p).chat[npc]; return c && c[(n + (seed % c.length)) % c.length]; };
 
 // ---- Hearts ----------------------------------------------------------------------------------------------------
 
@@ -155,7 +260,7 @@ export function greet(p: LifePlan, l: Life, npc: string, seed: number, n: number
   const t = l.living!.today;
   if (t.talked.includes(npc)) return false;
   t.talked.push(npc);
-  fonder(l, npc, FOND.talk * (eventOf(p, seed, n)?.hearts ?? 1));
+  fonder(l, npc, FOND.talk * (eventOf(p, seed, n)?.hearts ?? 1) + bonus(p, l, 'talk'));
   return true;
 }
 export const GIFTS = 2;
@@ -168,14 +273,14 @@ export function giveTo(p: LifePlan, l: Life, npc: string, item: string, n: numbe
   take(l, item);
   l.living!.week[`gift:${npc}`] = (l.living!.week[`gift:${npc}`] ?? 0) + 1;
   l.living!.today.did[`gift:${npc}`] = 1;
-  const taste = tasteOf(p, npc, item), points = fonder(l, npc, FOND[taste] * (birthdayOn(p, n) === npc ? 4 : 1));
+  const taste = tasteOf(p, npc, item), points = fonder(l, npc, (FOND[taste] + bonus(p, l, 'gift')) * (birthdayOn(p, n) === npc ? 4 : 1));
   return { taste, points };
 }
 /** Supper is over: once a week it makes a real difference. */
 export function feasted(p: LifePlan, l: Life, npc: string): number {
   if (l.living!.week[`supper:${npc}`]) return 0;
   l.living!.week[`supper:${npc}`] = 1;
-  return fonder(l, npc, FOND.supper * (wayOf(l, 'bake') === 'host' ? 1.5 : 1));
+  return fonder(l, npc, Math.round((FOND.supper + bonus(p, l, 'supper') + 2 * cosiness(p, l)) * (wayOf(l, 'bake') === 'host' ? 1.5 : 1)));
 }
 
 // ---- Coins -----------------------------------------------------------------------------------------------------
@@ -189,7 +294,7 @@ export function priceOf(p: LifePlan, l: Life, id: string, seed: number, n: numbe
   const t = thingOf(p, id), pays = eventOf(p, seed, n)?.pays;
   if (!t?.price) return 0;
   const way = (t.kind === 'bake' && wayOf(l, 'bake') === 'shop') || (t.kind === 'drink' && wayOf(l, 'brew') === 'coffee') ? 1.25 : t.kind === 'flower' && wayOf(l, 'garden') === 'flowers' ? 1.5 : 1;
-  return Math.round(t.price * way * (pays && pays.kind === t.kind ? pays.by : 1));
+  return Math.round(t.price * way * (1 + bonus(p, l, 'pay') + bonus(p, l, `pay_${t.kind}`)) * (pays && pays.kind === t.kind ? pays.by : 1));
 }
 export const sellable = (p: LifePlan, l: Life): Thing[] => Object.keys(l.bag).flatMap((id) => { const t = thingOf(p, id); return t?.price ? [t] : []; });
 export function pack(p: LifePlan, l: Life, id: string, all = false): boolean {
@@ -207,16 +312,17 @@ export function unpack(l: Life, id: string): boolean {
   return true;
 }
 /** What somebody has for sale to you. */
-export const goodsOf = (p: LifePlan, l: Life, npc: string): Good[] => of(p).shop.filter((g) => g.npc === npc && knows(l, g.level) && !l.living!.tools.includes(g.id));
+export const goodsOf = (p: LifePlan, l: Life, npc: string): Good[] => of(p).shop.filter((g) => g.npc === npc && knows(l, g.level) && !(g.tool && l.living!.tools.includes(g.id)));
 export const costOf = (p: LifePlan, g: Good, seed: number, n: number): number => Math.round(g.price * (g.tool ? 1 : eventOf(p, seed, n)?.cheap ?? 1));
 export function buy(p: LifePlan, l: Life, id: string, npc: string, seed: number, n: number): boolean {
   const g = goodsOf(p, l, npc).find((x) => x.id === id), cost = g ? costOf(p, g, seed, n) : 0, v = l.living!;
   if (!g || v.coins < cost) return false;
   v.coins -= cost;
-  if (g.tool) { v.tools.push(g.id); while (levelIn(l, 'garden') > 0 && l.garden.length < potsOf(l)) l.garden.push(null); } else give(l, id);
+  if (g.tool) { v.tools.push(g.id); morePots(p, l); } else give(l, id);
   return true;
 }
-export const potsOf = (l: Life): number => 4 + (levelIn(l, 'garden') >= 3 ? 2 : 0) + (l.living!.tools.includes('planter') ? 2 : 0);
+export const potsOf = (p: LifePlan, l: Life): number => 4 + (levelIn(l, 'garden') >= 3 ? 2 : 0) + bonus(p, l, 'pots');
+function morePots(p: LifePlan, l: Life): void { while (levelIn(l, 'garden') > 0 && l.garden.length < potsOf(p, l)) l.garden.push(null); }
 
 // ---- Requests ----------------------------------------------------------------------------------------------------
 
@@ -272,16 +378,16 @@ export const hourAt = (fraction: number, night: boolean): Hour => (night ? 'nigh
 export function shoal(p: LifePlan, l: Life, w: Waters): { fish: FishDef; weight: number }[] {
   const lv = levelIn(l, 'fish'), way = wayOf(l, 'fish');
   return of(p).fish.filter((f) => f.level <= lv && f.area.includes(w.area) && (!f.hour || f.hour.includes(w.hour)) && (!f.way || f.way === way))
-    .map((fish) => ({ fish, weight: fish.weight * (w.rain ? fish.rain ?? 1 : 1) * (w.bites === fish.id ? 6 : 1) * (way === 'deep' && fish.level >= 4 ? 2.5 : 1) * (l.living!.today.did.bait && fish.level >= 3 ? 2 : 1) }));
+    .map((fish) => ({ fish, weight: fish.weight * (w.rain ? fish.rain ?? 1 : 1) * (w.bites === fish.id ? 6 : 1) * (way === 'deep' && fish.level >= 4 ? 2.5 : 1) * (l.living!.today.did.bait && fish.level >= 3 ? 2 : 1) * (fish.level >= 3 ? 1 + bonus(p, l, 'rare') : 1) }));
 }
-export const bitesLeft = (l: Life, area: Area): number => BITES - (l.living!.today.did[`cast:${area}`] ?? 0);
+export const bitesLeft = (p: LifePlan, l: Life, area: Area): number => BITES + bonus(p, l, 'bites') - (l.living!.today.did[`cast:${area}`] ?? 0);
 export type Bite = { fish: string; cm: number } | { thing: string };
 /** What is on the Hook. One in five is only what the canal had to spare. */
 export function bite(p: LifePlan, l: Life, w: Waters, seed: number): Bite {
   const rng = mulberry32(hashSeed(seed, 0xf154, l.casts)), draw = <T>(xs: { x: T; w: number }[]): T => { let r = rng() * xs.reduce((n, q) => n + q.w, 0); for (const q of xs) { r -= q.w; if (r <= 0) return q.x; } return xs[0]!.x; };
   const all = shoal(p, l, w);
   // (Before anybody has shown you how, and when they have gone quiet here, it's only that.)
-  if (!all.length || bitesLeft(l, w.area) <= 0 || (l.casts > 0 && rng() < 0.2)) return { thing: draw(Object.entries(p.water).map(([x, k]) => ({ x, w: k }))) };
+  if (!all.length || bitesLeft(p, l, w.area) <= 0 || (l.casts > 0 && rng() < 0.2)) return { thing: draw(Object.entries(p.water).map(([x, k]) => ({ x, w: k }))) };
   const f = draw(all.map((q) => ({ x: q.fish, w: q.weight }))), big = rng() ** 1.6; // small ones are commoner
   return { fish: f.id, cm: Math.round(f.cm[0] + (f.cm[1] - f.cm[0]) * big) };
 }
@@ -299,11 +405,11 @@ export function landed(p: LifePlan, l: Life, id: string, cm: number, score: Scor
 
 export const bakesNow = (p: LifePlan, l: Life): BakeDef[] => of(p).bakes.filter((b) => b.level <= levelIn(l, 'bake'));
 export const brewsNow = (p: LifePlan, l: Life): BrewDef[] => of(p).brews.filter((b) => b.level <= levelIn(l, 'brew'));
-export const traysLeft = (l: Life): number => TRAYS + (l.living!.tools.includes('oven') ? 1 : 0) - (l.living!.today.did.tray ?? 0);
-export const cupsLeft = (l: Life): number => CUPS + (l.living!.tools.includes('kettle') ? 1 : 0) - (l.living!.today.did.cup ?? 0);
+export const traysLeft = (p: LifePlan, l: Life): number => TRAYS + bonus(p, l, 'tray') - (l.living!.today.did.tray ?? 0);
+export const cupsLeft = (p: LifePlan, l: Life): number => CUPS + bonus(p, l, 'pot') - (l.living!.today.did.cup ?? 0);
 const kitchen = (p: LifePlan, l: Life, id: string): { d: BakeDef; skill: 'bake' | 'brew'; left: number } | undefined => {
   const b = bakesNow(p, l).find((x) => x.id === id), c = brewsNow(p, l).find((x) => x.id === id);
-  return b ? { d: b, skill: 'bake', left: traysLeft(l) } : c ? { d: c, skill: 'brew', left: cupsLeft(l) } : undefined;
+  return b ? { d: b, skill: 'bake', left: traysLeft(p, l) } : c ? { d: c, skill: 'brew', left: cupsLeft(p, l) } : undefined;
 };
 export const canMake = (p: LifePlan, l: Life, id: string): boolean => { const k = kitchen(p, l, id); return Boolean(k && k.left > 0 && Object.entries(k.d.from).every(([x, n]) => has(l, x, n))); };
 /** Out of the oven, or off the stove: the better it went, the more there is. */
@@ -315,6 +421,7 @@ export function made(p: LifePlan, l: Life, id: string, score: Score): number {
   const t = l.living!.today.did, key = k.skill === 'bake' ? 'tray' : 'cup';
   t[key] = (t[key] ?? 0) + 1;
   if (wayOf(l, 'brew') === 'tea' && k.skill === 'brew') n++;
+  n += bonus(p, l, k.skill === 'bake' ? 'bake' : 'cup');
   give(l, id, n);
   const fresh = note(l, id, n);
   practise(p, l, k.skill, (k.skill === 'bake' ? PRACTICE.tray : PRACTICE.cup) + score * 4 + (fresh ? 8 : 0));
@@ -330,7 +437,7 @@ const take1 = (l: Life, id: string): boolean => { if (!has(l, id)) return false;
 
 /** An hour's help for somebody, once a day each: a wage, practice, and they like you for it. */
 export const WAGE: Record<Score, number> = { 1: 18, 2: 26, 3: 34 };
-export const HELP: Record<string, { npc: string; skill: string }> = { dough: { npc: 'aino_baker', skill: 'bake' }, bouquet: { npc: 'saga_florist', skill: 'garden' }, hive: { npc: 'elsa_bees', skill: 'garden' } };
+export const HELP: Record<string, { npc: string; skill: string }> = { dough: { npc: 'aino_baker', skill: 'bake' }, bouquet: { npc: 'saga_florist', skill: 'garden' }, hive: { npc: 'elsa_bees', skill: 'garden' }, sort: { npc: 'halla_post', skill: 'post' }, serve: { npc: 'noora_barista', skill: 'brew' }, mend: { npc: 'ilmari_clock', skill: 'make' } };
 export const helpAt = (l: Life, npc: string): string | undefined => Object.keys(HELP).find((k) => HELP[k]!.npc === npc && !l.living!.today.did[`help:${k}`]);
 export function helped(p: LifePlan, l: Life, kind: string, score: Score): number {
   const h = HELP[kind]!, coins = WAGE[score];
@@ -344,14 +451,14 @@ export function helped(p: LifePlan, l: Life, kind: string, score: Score): number
 /** A parcel handed over. */
 export function delivered(p: LifePlan, l: Life, npc: string, late: boolean, fraction: number, stars = 3): void {
   const way = wayOf(l, 'post');
-  earn(l, (late ? PAY.late : PAY.parcel) + 2 * levelIn(l, 'post') + 2 * Math.max(0, stars - 3) + (way === 'swift' && fraction < 0.42 ? 10 : 0), 'mail');
+  earn(l, (late ? PAY.late : PAY.parcel) + 2 * levelIn(l, 'post') + bonus(p, l, 'mail') + 2 * Math.max(0, stars - 3) + (way === 'swift' && fraction < 0.42 ? 10 : 0), 'mail');
   practise(p, l, 'post', PRACTICE.parcel);
   fonder(l, npc, FOND.mail + (way === 'kind' ? 8 : 0));
 }
 
 // ---- Night -------------------------------------------------------------------------------------------------------------
 
-export const newLiving = (): Living => ({ coins: 50, skills: {}, hearts: {}, book: {}, best: {}, tools: [], crate: {}, asks: [], asked: {}, heard: [], pages: [], week: {}, today: { talked: [], lessons: [], did: {}, earned: {} } });
+export const newLiving = (): Living => ({ coins: 50, skills: {}, hearts: {}, book: {}, best: {}, tools: [], crate: {}, asks: [], asked: {}, heard: [], pages: [], week: {}, gave: {}, today: { talked: [], lessons: [], did: {}, earned: {} } });
 /** A morning: what was asked for overnight is up on the board. */
 export function wake(p: LifePlan, l: Life, seed: number, n: number): void {
   const v = (l.living ??= newLiving());
@@ -362,15 +469,22 @@ export function wake(p: LifePlan, l: Life, seed: number, n: number): void {
   const fresh = newAsks(p, l, seed, n);
   v.asks.push(...fresh);
   for (const a of fresh) v.asked[a.id] = n;
-  while (levelIn(l, 'garden') > 0 && l.garden.length < potsOf(l)) l.garden.push(null);
+  morePots(p, l);
+  if (bonus(p, l, 'soak')) l.garden = l.garden.map((q) => q && { ...q, wet: true });
+  for (const id of l.built) note(l, id);
+  // What a pot, a table or a friend has put by for you overnight.
+  for (const h of helps(p, l)) for (const [id, k] of Object.entries(h.daily ?? {})) { give(l, id, k); if (inBook(p, id)) note(l, id, k); }
 }
+const inBook = (p: LifePlan, id: string): boolean => of(p).book.some((x) => x.items.some((y) => y.id === id));
 /** The crate goes with the night boat, and everything that is counted by the day begins again. `n`: the day that ends. True: the pots will still be wet tomorrow. */
 export function restLiving(p: LifePlan, l: Life, seed: number, n: number): boolean {
   const v = l.living!, sold: Record<string, number> = {};
   for (const [id, k] of Object.entries(v.crate)) sold[id] = priceOf(p, l, id, seed, n) * k;
   const crate = Object.values(sold).reduce((a, b) => a + b, 0);
   if (crate) earn(l, crate, 'crate');
-  const wet = v.tools.includes('can') && Boolean(v.today.did.water);
+  const wet = bonus(p, l, 'wet') > 0 && Boolean(v.today.did.water);
+  // A night that counts for two, for whatever had its water.
+  if (bonus(p, l, 'quick')) l.garden = l.garden.map((q) => (q && q.wet ? { ...q, grown: q.grown + 1 } : q));
   v.last = { earned: v.today.earned, sold };
   v.crate = {};
   v.today = { talked: [], lessons: [], did: {}, earned: {} };
@@ -393,7 +507,7 @@ export function fitLiving(p: LifePlan, v: Living): Living {
   return {
     ...v, skills: Object.fromEntries(Object.entries(v.skills).flatMap(([id, s]) => { const d = q.skills.find((x) => x.id === id); return d ? [[id, { ...s, level: Math.min(s.level, d.levels.length) }]] : []; })),
     hearts: keep(v.hearts, folk), book: keep(v.book, (id) => pages.some((x) => x.items.some((y) => y.id === id))), best: keep(v.best, (id) => q.fish.some((f) => f.id === id)),
-    tools: v.tools.filter((id) => q.shop.some((g) => g.tool && g.id === id)), crate: keep(v.crate, thing), asks: v.asks.filter((a) => askBy(p, a.id)), asked: keep(v.asked, (id) => Boolean(askBy(p, id))),
+    tools: v.tools.filter((id) => q.shop.some((g) => g.tool && g.id === id) || thingOf(p, id)?.gear), gave: keep(v.gave, (id) => { const [b, what] = id.split(':'), x = p.builds.find((y) => y.id === b); return Boolean(x?.cost && (what === 'coins' || what! in x.cost)); }), crate: keep(v.crate, thing), asks: v.asks.filter((a) => askBy(p, a.id)), asked: keep(v.asked, (id) => Boolean(askBy(p, id))),
     pages: v.pages.filter((id) => pages.some((x) => x.id === id)),
   };
 }
@@ -406,13 +520,21 @@ export function carryOver(p: LifePlan, l: Life, old: Life): void {
 }
 
 /** The few things worth doing next, for the list on the left. */
-export interface Hint { id: string; icon: string; text: string; how: string; /** Whom it is about. */ npc?: string }
+export interface Hint { id: string; icon: string; text: string; how: string; /** Whom it is about. */ npc?: string; /** ...or where. */ at?: [number, number] }
 export function hintsNow(p: LifePlan, l: Life, n: number, name: (npc: string) => string): Hint[] {
   const out: Hint[] = [];
-  for (const s of lessonsReady(p, l, n)) out.push({ npc: s.teacher, id: `learn_${s.id}`, icon: '🎓', text: `${name(s.teacher)} can show you more`, how: `${s.name}: ${nextLevel(p, l, s.id)!.gives}` });
+  const cafe = of(p).places.find((x) => x.visitors), guest = visitorOn(p, n);
+  const inside = cafe ? { at: [cafe.door[0], cafe.door[2]] as [number, number] } : {};
+  for (const s of lessonsReady(p, l, n)) if (of(p).folk[s.teacher]?.visits) out.push({ ...inside, id: `learn_${s.id}`, icon: '🎓', text: `${name(s.teacher)} is at Noora's today`, how: `In the café, today only. ${s.name}: ${nextLevel(p, l, s.id)!.gives}` });
+  else out.push({ npc: s.teacher, id: `learn_${s.id}`, icon: '🎓', text: `${name(s.teacher)} can show you more`, how: `${s.name}: ${nextLevel(p, l, s.id)!.gives}` });
   for (const x of l.living!.asks) { const a = askBy(p, x.id)!, ok = has(l, a.item, a.n), t = thingOf(p, a.item)!; out.push({ npc: a.npc, id: `ask_${a.id}`, icon: t.icon, text: `${a.n > 1 ? `${a.n} × ${t.name.toLowerCase()}` : t.name} for ${name(a.npc)}`, how: ok ? 'You have it: talk to them, and then once more.' : `${a.text} (${x.until > n + 1 ? 'by tomorrow night' : 'by tonight'})` }); }
   if (l.garden.some((q) => q && !q.wet)) out.push({ id: 'water', icon: '💧', text: 'Your pots want water', how: 'By your own door. They grow at night.' });
   if (levelIn(l, 'fish') && (l.living!.today.did['cast:bridge'] ?? 0) < 1) out.push({ id: 'fish', icon: '🎣', text: 'See what bites today', how: 'Stand still at the edge of the canal: {hook}.' });
+  if (guest && !l.living!.today.talked.includes(guest) && !out.some((h) => h.id.startsWith('learn_') && h.at)) out.push({ ...inside, id: 'visitor', icon: '☕', text: `${name(guest)} is at Noora's today`, how: 'In the café. Stand on the step: {use}.' });
+  const post = of(p).places.find((x) => x.ledger), plan = projects(p, l).filter((b) => !standing(l, b.id)), ripe = plan.find((b) => { const q = stillNeeds(l, b); return Object.keys(q.things).some((id) => has(l, id)) || (!Object.keys(q.things).length && l.living!.coins >= q.coins); });
+  if (post && ripe) out.push({ at: [post.door[0], post.door[2]], id: `build_${ripe.id}`, icon: ripe.icon ?? '🏘️', text: ripe.name, how: 'You have something that it takes. Halla keeps the list, in the post office.' });
+  const bench = p.things.find((t) => t.gear && t.need && levelIn(l, t.need[0]) >= t.need[1] && !l.living!.tools.includes(t.id) && Object.entries(t.from!).every(([id, k]) => has(l, id, k)));
+  if (bench) out.push({ id: `craft_${bench.id}`, icon: bench.icon, text: `You could make ${bench.name.toLowerCase()}`, how: `At your bench at home. ${bench.gear!.text}` });
   const crate = sellable(p, l).filter((t) => t.kind !== 'mat');
   if (crate.length) out.push({ id: 'crate', icon: '📦', text: 'You could sell something', how: 'Your crate at home goes with the night boat.' });
   if ([...bakesNow(p, l), ...brewsNow(p, l)].some((x) => canMake(p, l, x.id)) && !l.living!.today.did.tray && !l.living!.today.did.cup) out.push({ id: 'kitchen', icon: '🔥', text: 'The stove at home is free', how: 'You have all you need for something.' });
@@ -423,7 +545,9 @@ export function hintsNow(p: LifePlan, l: Life, n: number, name: (npc: string) =>
 export function gathered(p: LifePlan, l: Life, got: Record<string, number>): Record<string, number> {
   const more: Record<string, number> = { ...got };
   for (const id of Object.keys(got)) {
-    if (wayOf(l, 'garden') === 'kitchen' && thingOf(p, id)?.kind === 'crop') { give(l, id); more[id] = got[id]! + 1; }
+    if (wayOf(l, 'garden') === 'kitchen' && thingOf(p, id)?.kind === 'crop') { give(l, id); more[id]!++; }
+    const extra = bonus(p, l, 'pick');
+    if (extra) { give(l, id, extra); more[id]! += extra; }
     note(l, id, more[id]!);
   }
   practise(p, l, 'garden', PRACTICE.pick);

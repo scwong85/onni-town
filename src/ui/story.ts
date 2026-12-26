@@ -261,7 +261,7 @@ export function openStory(o: StoryOptions): StoryMode {
       if (play.garden.near(w)) { const g = play.run.state.life!.garden; return `<b>${glyph(device, 'interact')}</b> See to your pots <span class="muted">${g.some((q) => q) ? 'by your door' : 'nothing is planted yet'}</span>`; }
       const fly = play.fly(w);
       if (fly) return fly === 'lit' ? `<b>${glyph(device, 'interact')}</b> <b>Now! Catch it!</b>` : 'A firefly. <span class="muted">Wait until it glows…</span>';
-      if (at === 'cast' && plan) { const left = bitesLeft(play.run.state.life!, areaAt(w.state.players[0]!.pos.x)); return `${key} Throw the Hook in the water <span class="muted">${left > 0 ? `${left} more will bite here today` : 'they have gone quiet here today'}</span>`; }
+      if (at === 'cast' && plan) { const left = bitesLeft(plan, play.run.state.life!, areaAt(w.state.players[0]!.pos.x)); return `${key} Throw the Hook in the water <span class="muted">${left > 0 ? `${left} more will bite here today` : 'they have gone quiet here today'}</span>`; }
       if (at === 'cast') return `${key} Throw the Hook in the water <span class="muted">and see what bites</span>`;
       const cat = play.shy(w);
       if (cat) return cat === 'waits' ? '🐈 It is watching you. <span class="muted">Stand still, and let it come</span>' : '🐈 It is not sure about you today. <span class="muted">Something that smells of fish might help</span>';

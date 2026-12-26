@@ -174,8 +174,8 @@ export const FAR_DUE_SECONDS = 120;
 
 /** Everything about a day that the seed decides. Plain data: the host sends it to guests as is. */
 /** What changes in a town somebody lives in; those in `SOFT` are only to be looked at. */
-export type Scenery = 'wetslot' | 'backwall' | 'backdoor' | 'openback' | 'nook' | 'seat' | 'awning' | 'greenlamp' | 'rosepot' | 'rosebell' | 'kite' | 'cuptable' | 'bunting';
-const SOFT = new Set<string>(['tide', 'openback', 'nook', 'greenlamp', 'kite', 'bunting']);
+export type Scenery = 'wetslot' | 'backwall' | 'backdoor' | 'openback' | 'nook' | 'seat' | 'awning' | 'greenlamp' | 'rosepot' | 'rosebell' | 'kite' | 'cuptable' | 'bunting' | 'nestbox' | 'lanterns' | 'glasshouse' | 'bandstand';
+const SOFT = new Set<string>(['tide', 'openback', 'nook', 'greenlamp', 'kite', 'bunting', 'nestbox', 'lanterns']);
 /** Something put in the way for a day of a story: `pos` is the middle of its top. */
 export interface StoryBlock { /** `tide` is water that comes in while a countdown runs: nothing to stand on. */ kind: 'crate' | 'raft' | 'skiff' | 'pole' | 'plank' | 'stone' | 'tide' | 'slot' | Scenery; pos: [number, number, number]; size: [number, number, number] }
 

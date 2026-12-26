@@ -60,7 +60,9 @@ export interface Living {
   heard: string[];
   /** Counted by the week and by the day: gifts, suppers, casts, trays, wages. */
   week: Record<string, number>;
-  today: { talked: string[]; lessons: string[]; did: Record<string, number>; earned: Record<string, number>; /** Drunk today. */ cup?: string };
+  today: { talked: string[]; lessons: string[]; did: Record<string, number>; earned: Record<string, number>; /** Drunk today. */ cup?: string; /** Used up today, or bought at a counter: good until tonight. */ used?: string[] };
+  /** What has been put towards the town's projects: `<project>:<thing>`, or `<project>:coins`. */
+  gave: Record<string, number>;
   /** The day that was woken up to, and what the last one brought in. */
   day?: number; last?: { earned: Record<string, number>; sold: Record<string, number> };
 }
@@ -128,7 +130,8 @@ function readLiving(x: Raw): Living {
     hearts: only(x.hearts, count), book: only(x.book, count), best: only(x.best, count), pages: strings(x.pages), tools: strings(x.tools), crate: only(x.crate, count),
     asks: Array.isArray(x.asks) ? x.asks.slice(0, 20).flatMap((a) => (isObj(a) && text(a.id) && whole(a.until) ? [{ id: a.id as string, until: a.until }] : [])) : [], asked: only(x.asked, count),
     heard: strings(x.heard), week: only(x.week, count),
-    today: { talked: strings(today.talked), lessons: strings(today.lessons), did: only(today.did, count), earned: only(today.earned, count), ...(cup ? { cup } : {}) },
+    today: { talked: strings(today.talked), lessons: strings(today.lessons), did: only(today.did, count), earned: only(today.earned, count), ...(cup ? { cup } : {}), ...(strings(today.used).length ? { used: strings(today.used) } : {}) },
+    gave: only(x.gave, count),
     ...(day ? { day } : {}), ...(last ? { last: { earned: only(last.earned, count), sold: only(last.sold, count) } } : {}),
   };
 }

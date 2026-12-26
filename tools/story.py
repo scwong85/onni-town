@@ -25,7 +25,9 @@ WEATHERS = ["clear", "fog", "snow", "gale"]
 LOOKS = ["letterbox", "flower", "shell", "feather", "herb", "mark", "beacon", "letter"]
 PROPS = ["van", "boat", "box", "gull", "envelope", "lantern", "wall", "hole", "mail", "flash", "lens", "sack", "table", "chair", "rowboat", "ledger", "urn", "plaque", "suitcase", "goat", "gate", "opengate", "stove", "board", "barn", "fullbarn", "bluedoor", "tin", "kite"]
 HAIR = ["short", "crop", "bald", "swept", "spiky", "bob", "long", "ponytail", "braids", "curly", "bun"]
-BLOCKS = ["crate", "raft", "skiff", "pole", "plank", "stone", "tide", "slot", "wetslot", "backwall", "backdoor", "openback", "nook", "seat", "awning", "greenlamp", "rosepot", "rosebell", "kite", "cuptable", "bunting"]
+# What `bonus` in src/sim/living.ts is asked for.
+PERKS = ["bites", "rare", "finds", "double", "flies", "pots", "pick", "quick", "soak", "wet", "tray", "bake", "pot", "cup", "talk", "gift", "supper", "mail", "pay", "pay_drink"]
+BLOCKS = ["crate", "raft", "skiff", "pole", "plank", "stone", "tide", "slot", "wetslot", "backwall", "backdoor", "openback", "nook", "seat", "awning", "greenlamp", "rosepot", "rosebell", "kite", "cuptable", "bunting", "nestbox", "lanterns", "glasshouse", "bandstand"]
 SOUNDS = ["van", "horn", "bell", "catch", "paper", "heart", "gull", "splash"]
 ACTS = ["idle", "sweep", "knit", "read", "chat", "eat", "work", "look", "doze"]
 MOODS = ["calm", "warm", "happy", "sad", "crying", "angry", "worried", "shocked", "stern", "sly", "thinking", "shy", "brave", "tired", "doubt", "wince"]
@@ -121,6 +123,16 @@ class Story:
             there("the townsperson", x, self.known["npcs"])
         for x in v["mail"]:
             there("the parcel", x, self.known["parcels"])
+        for x in [q["keeper"] for q in v.get("places", [])] + list(v.get("chat", {})):
+            there("the townsperson", x, self.known["npcs"])
+        for x in [t["need"][0] for t in self.life["things"] if "need" in t]:
+            there("the skill", x, [s["id"] for s in v["skills"]])
+        helps = [(t["id"], h) for t in self.life["things"] for h in (t.get("gear"), t.get("use")) if h] + [(b["id"], b) for b in self.life["builds"]]
+        helps += [(g["id"], g["tool"]) for g in v["shop"] if "tool" in g] + [(m["id"], m) for q in v.get("places", []) for m in q.get("menu", [])]
+        for who, h in helps:
+            for x in h.get("perks", {}):
+                if x not in PERKS:
+                    self.errors.append(f"{at}: `{who}` has a perk `{x}`, which nothing in the game listens to" + self.near(x, PERKS))
         for x in [g["level"][0] for g in v["shop"] + v["asks"] if "level" in g]:
             there("the skill", x, [s["id"] for s in v["skills"]])
         def lessons():
@@ -131,6 +143,7 @@ class Story:
         self.late.append(lessons)
         used = [(b["id"], x) for b in v["bakes"] + v["brews"] for x in [b["id"], *b["from"]]] + [(g["id"], g["id"]) for g in v["shop"] if "tool" not in g]
         used += [(f["id"], f["id"]) for f in v["fish"] if not f.get("back")] + [(a["id"], a["item"]) for a in v["asks"]]
+        used += [(who, x) for who, h in helps for x in [*h.get("daily", {}), *h.get("gives", {})]] + [(b["id"], x) for b in self.life["builds"] for x in b.get("cost", {})]
         return used + [(who, x) for who, q in v["folk"].items() for x in q["likes"] + q["loves"]]
 
     def thing(self, at, tid, kind="things"):

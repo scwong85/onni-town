@@ -6,6 +6,7 @@ import { pickupBlip, uiBack, uiTap, findChime } from './audio';
 import { keepFocus, leave } from './feel';
 import { nameThing } from './town';
 import { keyIs } from '../input/keymap';
+import { getNpcDef } from '../sim/content';
 import { hashSeed } from '../sim/stamps';
 import type { StoryContent } from '../sim/story';
 import type { StoryPlay } from '../sim/storyworld';
@@ -14,7 +15,8 @@ import { seasonDay, WAGE } from '../sim/living';
 import {
   bouquetHits, bouquets, bouquetScore, DOUGH, doughHeight, doughOver, doughPush, doughScore, doughStep, hiveHand, hiveOver, hiveScore, hiveStep, humming, newDough, newHive,
   BREW, brewOver, brewPress, brewScore, brewStep, fightHand, fightOver, fightScore, fightStep, heatAt, newBrew, newFight, steepAt,
-  type Score, type WorkKind,
+  mendRounds, pickScore, serveRounds, sortRounds,
+  type PickRound, type Score, type WorkKind,
 } from '../sim/townwork';
 import type { World } from '../sim/world';
 
@@ -77,13 +79,17 @@ export interface GameOptions {
   pull?: number; pot?: { heat: readonly [number, number]; steep: readonly [number, number] }; good?: boolean;
   /** Something of its own at the end (a model that turns). */
   after?: (root: HTMLElement, score: Score | 0) => (() => void) | void;
+  /** Questions with a few answers each (letters, tables, wheels). */
+  rounds?: PickRound[];
   onClose: () => void;
 }
+/** Who sits in the café, for the tables. */
+const GUESTS = ['The lady with the umbrella', 'The man with the paper', 'The two sisters', 'The one with the dog', 'The very tall one', 'The child in the raincoat', 'The one who is reading', 'The captain'];
 export function openWork(o: { content: StoryContent; play: StoryPlay; world: World; onClose: () => void }): Sheet {
   const p = o.content.life!, kind = o.play.run.work as WorkKind, job = jobOf(p, kind)!, s = o.play.run.state;
   let score: Score = 1;
   return openGame({
-    kind, plan: p, name: job.name, how: job.how, seed: hashSeed(s.seed, s.n, 0x40b), bye: 'Show how it went',
+    kind, plan: p, ...(kind === 'sort' ? { rounds: sortRounds(Object.entries(p.living?.folk ?? {}).filter(([, f]) => !f.visits).map(([id]) => getNpcDef(id).name), hashSeed(s.seed, s.n, 0x50f)) } : kind === 'serve' ? { rounds: serveRounds(GUESTS, [...(p.living?.brews ?? []), ...(p.living?.bakes ?? [])].slice(0, 11).map((b) => `${b.icon} ${b.name}`), hashSeed(s.seed, s.n, 0x5e7)) } : kind === 'mend' ? { rounds: mendRounds(hashSeed(s.seed, s.n, 0x3e2)) } : {}), name: job.name, how: job.how, seed: hashSeed(s.seed, s.n, 0x40b), bye: 'Show how it went',
     over: (n) => {
       score = n || 1;
       const got = Object.entries(job.gives[score]).map(([id, k]) => { const t = nameThing(p, id); return `${t.icon} ${esc(t.name)}${k > 1 ? ` ×${k}` : ''}`; }).join(' · ');
@@ -144,7 +150,38 @@ export function openGame(o: GameOptions): Sheet {
   };
   const stop = '<button class="btn secondary" id="wk-stop">That will do</button>';
 
-  if (kind === 'dough') {
+  if (o.rounds) {
+    const all = o.rounds;
+    let i = 0, hits = 0, left = 0, picked: number | null = null, looking = Boolean(all[0]?.look), wait = all[0]?.look?.secs ?? 0;
+    const draw = () => {
+      const q = all[i]!, marks = all.map((_, k) => `<i class="${k < i ? 'on' : k === i ? 'now' : ''}"></i>`).join('');
+      if (looking) {
+        frame(`<div class="tw-look">${q.look!.rows.map((x) => `<p>${esc(x)}</p>`).join('')}</div><div class="tw-cross calm"><i></i></div><p class="tw-said">Remember who ordered what.</p>`, `<button class="btn" id="pk-seen" data-pad-start>I have it</button>`);
+        $('#pk-seen').addEventListener('click', () => { looking = false; start(); });
+        return;
+      }
+      frame(`<div class="tw-round">${marks}</div>${q.big ? `<div class="tw-big-text">${esc(q.big)}</div>` : ''}<p class="tw-ask">${esc(q.ask)}</p>
+        <div class="tw-options">${q.options.map((x, k) => `<button class="btn secondary${picked !== null && k === q.right ? ' right' : ''}${picked === k && k !== q.right ? ' wrong' : ''}" id="pk-${k}" ${picked === null ? '' : 'disabled'} ${!k && picked === null ? 'data-pad-start' : ''}>${esc(x)}</button>`).join('')}</div>
+        ${q.secs ? '<div class="tw-cross calm"><i></i></div>' : ''}<p class="tw-said">${picked === null ? '' : `${picked === q.right ? '✔' : '✘'} ${esc(q.so)}`}</p>`,
+      picked === null ? stop : `<button class="btn" id="pk-next" data-pad-start>${i + 1 < all.length ? 'Next' : 'Done'}</button>`);
+      q.options.forEach((_, k) => $(`#pk-${k}`).addEventListener('click', () => answer(k)));
+      root.querySelector('#wk-stop')?.addEventListener('click', () => finish(pickScore(hits, all.length)));
+      root.querySelector('#pk-next')?.addEventListener('click', () => { i++; if (i >= all.length) { finish(pickScore(hits, all.length)); return; } picked = null; looking = Boolean(all[i]!.look); wait = all[i]!.look?.secs ?? 0; start(); });
+      if (picked !== null) $('#pk-next').focus({ preventScroll: true }); else $('#pk-0').focus({ preventScroll: true });
+    };
+    const start = () => { left = all[i]!.secs ?? 0; root.dataset.right = looking ? '' : String(all[i]!.right); draw(); };
+    const answer = (k: number) => { if (picked !== null) return; picked = k; if (k === all[i]!.right) { hits++; pickupBlip(); } else uiBack(); draw(); };
+    run((dt) => {
+      if (i >= all.length || picked !== null) return;
+      const bar = root.querySelector<HTMLElement>('.tw-cross i'), q = all[i]!;
+      if (looking) { wait -= dt; if (bar) bar.style.width = `${Math.max(0, wait / q.look!.secs) * 100}%`; if (wait <= 0) { looking = false; start(); } return; }
+      if (!q.secs) return;
+      left -= dt;
+      if (bar) bar.style.width = `${Math.max(0, left / q.secs) * 100}%`;
+      if (left <= 0) answer(-1);
+    });
+    start();
+  } else if (kind === 'dough') {
     let d = newDough(), said = 'Wait for it to come up to the line.';
     frame(`<div class="tw-dough"><i class="line"></i><div class="lump"></div><div class="bowl"></div></div><p class="tw-said" aria-live="off"></p><p class="tw-marks"></p>`, `${stop}<button class="btn tw-big" id="wk-act" data-pad-start>Push!</button>`);
     const draw = () => {

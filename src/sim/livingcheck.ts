@@ -38,7 +38,7 @@ export function live(c: StoryContent, seed: number, days: number, style: Style):
     for (let i = 0; i < 5; i++) { const id = ['driftwood', 'shell', 'wool', 'flower', 'sea_glass'][Math.floor(rng() * 5)]!; give(l, id); note(l, id); }
     if (levelIn(l, 'fish')) for (let i = 0; i < style.casts; i++) {
       const area = (['bridge', 'mouth', 'reeds'] as Area[])[Math.floor(i / 5) % 3]!, hour: Hour = i < style.casts * 0.6 ? 'day' : i < style.casts * 0.85 ? 'dusk' : 'night';
-      if (bitesLeft(l, area) <= 0) continue;
+      if (bitesLeft(p, l, area) <= 0) continue;
       l.casts++;
       const got = bite(p, l, { area, hour, rain: Boolean(dayOf(c, s).rain) }, seed);
       if ('thing' in got) { give(l, got.thing); note(l, got.thing); continue; }

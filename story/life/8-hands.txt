@@ -1,0 +1,377 @@
+# Things you make with your hands (docs/plans/L4-doors-and-hands.md): Lumi and Kaisu, and the five who come over to
+# Noora's café, one each weekday. What they say about the world is true.
+
+# ---- Making: Lumi ----
+scene learn_make_1 with lumi at lesson make 1
+  lumi: Pull this. Go on. It's only a nettle. I've taken the stings off.
+  > It is a brown string as long as your arm. You pull. It doesn't so much as creak.
+  @ show twine
+  lumi: You twist two bits to the *right*. Then you twist them round each other to the *left*. That's all there is in it.
+  * Where's the glue?
+    lumi: There isn't any! Everybody asks that.
+  * How long did it take?
+    lumi: Six minutes. Then I did it again and it took four.
+  lumi: Every rope there is does that. Ships' ones, too. So. Why doesn't it come undone?
+  * Both of them want to untwist, and they're in each other's way.
+    lumi: *Yes.* It's a quarrel. It's a quarrel that you can hang a piano from.
+    ! right
+  * The nettle's sticky.
+    lumi: It isn't, I licked it. Both of them want to untwist. But they'd have to do it in opposite directions, so they're stuck.
+  * It's too scared of you.
+    lumi: That's not a force. They both want to untwist, in opposite directions. So neither of them can.
+  ! give nettle 2
+  ! give driftwood 2
+  lumi: You've got a bench at home, and nobody's using it. I can see it from the clock. Make something. It's allowed to be crooked.
+
+scene learn_make_2 with lumi at lesson make 2
+  lumi: I lifted Bram today. With one hand.
+  @ show lever
+  lumi: He sat on the short end of a plank, and I had the long end. There was a log under it. He went up like bread.
+  * Did he mind?
+    lumi: He said he'd been lifted by whales. That isn't true. I've written it down anyway.
+  * How long was the plank?
+    lumi: Four metres. Half a metre for him, and three and a half for me. So I'm seven times as strong, on that side.
+  lumi: You don't get it for nothing, though. I had to push my end down a long way, and he only went up a bit. It's always like that. You swap far for strong.
+  lumi: You've got a lid that's stuck, and a short spoon and a long one. Which one?
+  * The long one, and I hold it right at the end.
+    lumi: Right at the end! People buy a long one, and then hold it in the middle. I don't know why they do that.
+    ! right
+  * The short one. It's stronger.
+    lumi: It *feels* stronger. But the long one makes you stronger. You've got to hold it right at the end.
+  * I'd ask Bram.
+    lumi: He'd do it with his teeth. It's the long one. And you hold it right at the end.
+  ! give plank 1
+  lumi: A net's got a long handle. Scissors, oars, a wheelbarrow, your arm. Once you know, you can't stop seeing them. Sorry.
+
+scene learn_make_3 with lumi at lesson make 3
+  > Lumi has two shapes made of sticks and pins. One of them has four sides, and she is leaning on it. It lies down.
+  @ show truss
+  lumi: That one's a square. It was. If you push a square, it turns into a squashed square. The sticks are fine. It's the corners that give up.
+  lumi: Now push that one.
+  * It doesn't move.
+    lumi: It *can't*. To change the corners, you'd have to make one of the sticks longer. And sticks don't.
+  * I don't want to break it.
+    lumi: You won't. I've sat on it. For it to move, one of the sticks would have to get longer. And sticks don't.
+  lumi: That's why there's triangles in cranes, and bridges, and roofs. They're not there to be pretty. I *think* they're pretty.
+  lumi: The shelf in the shop is leaning over. You've got one stick left. Where does it go?
+  * Across it, from corner to corner.
+    lumi: And then it's two triangles! I did it on Monday. Noora thinks I bought her a new shelf.
+    ! right
+  * Under it, in the middle.
+    lumi: Then it'll fall over with a stick under it. You've got to go from corner to corner. That makes two triangles.
+  * On top, to hold it down.
+    lumi: That's just one more thing that's going to fall. From corner to corner! Then it's two triangles.
+  lumi: Look for them on your way home. I found thirty-one. The bridge has got twelve all by itself.
+
+scene learn_make_4 with lumi at lesson make 4
+  lumi: Ilmari let me hold a wheel. A *real* one. I washed my hands twice.
+  @ show gears
+  lumi: This one's got twelve teeth, and that one's got twenty-four. They're holding hands, so no tooth can jump the queue.
+  * So the big one goes slower.
+    lumi: Half as fast. Every time the little one's been all the way round, the big one's only halfway. It's not lazy. It's just got more teeth.
+  * They turn different ways.
+    lumi: They've *got* to. If this one's going down here, that one's got to go down too, and that's the other way round. It's half as fast, as well. It's got twice the teeth.
+  lumi: And it's twice as strong. It's the plank again! You swap far for strong. It's always the plank.
+  lumi: In a clock, the minute hand goes round twelve times and the hour hand once. So what's between them?
+  * Wheels that make it twelve times slower.
+    lumi: There's a three and a four. Three times four! I nearly cried. Ilmari pretended that he'd got something in his eye.
+    ! right
+  * Two clocks, one behind the other.
+    lumi: That would be cheating. It's wheels. One lot makes it three times slower, and the next lot four. Three times four's twelve!
+  * A very small man.
+    lumi: I looked. It's wheels. One lot makes it three times slower, and the next lot four. Three times four's twelve!
+  ! give cog 3
+  lumi: I'm allowed to give you these. They're ones with a mistake. I can't find the mistake. If you do, don't tell me straight away.
+
+# ---- Knitting: Kaisu ----
+scene learn_knit_1 with kaisu at lesson knit 1
+  kaisu: You've come up all those stairs, so you may as well hold this. Arms out. Not like a scarecrow. There.
+  > She hangs a loop of wool over your hands, and winds it off into a ball. You are now a piece of furniture.
+  @ show knitting
+  kaisu: A weaver has hundreds of threads. I've got one. It's one long thread, and I pull a loop through a loop, and then another through that.
+  * And if you drop one?
+    kaisu: Then it runs all the way down, as if it had remembered something. You pick it up again. I once found one after forty-four rows.
+  * It's stretchy!
+    kaisu: Well, of course it is. A loop has room in it. A thread that goes straight has nowhere to go.
+  kaisu: So what would you make out of loops, and what would you rather weave?
+  * Loops for socks, and weave a sail.
+    kaisu: There. A heel wants to bend, and a sail had better not. I knew that you had feet.
+    ! right
+  * Loops for a sail. It has to give.
+    kaisu: It'd give, all right. You would sail off with a bag on a stick. Loops are for what has to bend. Socks. Elbows.
+  * Loops for everything.
+    kaisu: I say that too. But I wouldn't go to sea with it. A sail has to stay as it is, and loops don't. Socks, now. A heel has to bend.
+  ! give wool 4
+  kaisu: Mittens first. Everybody starts with a scarf, and it gets wider and wider, and then they give it up. A mitten *ends*.
+
+scene learn_knit_2 with kaisu at lesson knit 2
+  > There is a very small jumper on the table. It would fit a cat. It doesn't look as if it had been meant to.
+  kaisu: That was Bram's. He washed it himself. Hot, he said. With soap. And he gave it a good rub.
+  @ show feltball
+  kaisu: Every hair of wool has got scales on it, like a fir cone. Lying down. You make it hot and wet and rub it, and they stand up, and hook into each other.
+  * Can you undo it?
+    kaisu: No. They only slide the one way. It's like my sister. Once she's got hold of something, that's where she stays.
+  * Is it ruined?
+    kaisu: As a jumper. It's a very good hat. You can cut felt with scissors, and it won't run. There are no loops left in it to run.
+  kaisu: So how do you wash a good jumper?
+  * Lukewarm, and don't rub it. Press it.
+    kaisu: And lay it flat, or it'll grow arms like a monkey. You can come again.
+    ! right
+  * Hot, but quickly.
+    kaisu: That's what he said. Quickly's quite long enough. Lukewarm, dear, and you don't rub. You press.
+  * I don't. I air it.
+    kaisu: That's not as silly as it sounds, with wool. But if you do: lukewarm. And you don't rub. You press.
+  ! give wool 3
+  kaisu: Take his jumper, if you know a cat. I've told him that it's in the wash.
+
+scene learn_knit_3 with kaisu at lesson knit 3
+  kaisu: Turn round. Hm. You've got a draught between the shoulders. I can see it from here.
+  @ show jumper
+  kaisu: What do you think keeps you warm in that? Go on. Everybody gets this wrong.
+  * The wool.
+    kaisu: That's what they all say. The wool's only there to hold on to the air.
+  * Walking.
+    kaisu: Ha. Well, yes, it does. And the jumper keeps it from getting away. It isn't the wool that does it, either. It's the air.
+  kaisu: Wool's curly, so there are thousands of tiny rooms in it, with air in. And air that can't move is a bad carrier. It won't take your warmth anywhere.
+  kaisu: So it's a cold day, and you've got one thick jumper and two thin ones. What do you put on?
+  * The two thin ones. There's air between them.
+    kaisu: And if you get warm, you can take one off. Try that with a thick one. My grandmother went out to the boats in three, and she got to ninety-one.
+    ! right
+  * The thick one. It's thicker.
+    kaisu: It's heavier, that's all. With two thin ones you've got a whole room of air between them. And it's free.
+  * Both. All three.
+    kaisu: I can't say that's wrong. You'll walk like a pillow. But two thin ones do, as there's a layer of air between them.
+  > She lays a pattern in front of you. A wave, a wave, and a mistake.
+  kaisu: That's ours. You do it with the mistake, or not at all.
+
+# ---- Carving: Veikko, on Mondays ----
+scene learn_carve_1 with veikko at lesson carve 1
+  > A big man sits behind a small cup. There are shavings on the saucer. Noora has decided not to see them.
+  veikko: Veikko. From the hill. Liisa says I ought to get out. So. Mondays.
+  @ show grain
+  veikko: Wood's a bundle of straws. They ran up the tree with water in. That's the grain. You cut with it, and it lets you. You cut against it, and it splits.
+  * How do I see which way it runs?
+    veikko: You stroke it. One way it's a cat. The other way it's a cat that you've stroked the wrong way.
+  * What are you carving?
+    veikko: Spoon. Noora's have all got holes. That's for olives, she says. Hm.
+  veikko: Say the knife digs in, and it starts to split. What do you do?
+  * Turn it round, and come from the other side.
+    veikko: Hm. Good. Most people push harder.
+    ! right
+  * Push harder.
+    veikko: Kindling, then. You turn it round. Come from the other side. Then you're going downhill again.
+  * Get a sharper knife.
+    veikko: Always. But it'd only split sharper. You turn it round, and come from the other side.
+  ! give driftwood 4
+  veikko: Spoon first. Everybody needs a spoon. And cut away from your thumb. You only get the two.
+
+scene learn_carve_2 with veikko at lesson carve 2
+  veikko: Hm. You've still got both thumbs.
+  > He puts a slice of a tree on the table, between the cups. It has more circles than you could count standing up.
+  @ show rings
+  veikko: One light ring and one dark one make a year. The light one's spring. It grows fast then. Late in the summer it goes slowly, and that's the dark one.
+  * This one's very thin.
+    veikko: Bad year. Dry, or cold. All the pines on the hill have that one. You can lay them side by side, and it's in all of them.
+  * How old was it?
+    veikko: Hundred and six. I knew it. It was leaning.
+  veikko: They've done that with old beams. Put the rings together, one tree on top of the next. Goes back more than ten thousand years. Every summer.
+  veikko: So you find a beam in an old house, and the last ring's there, under the bark. What do you know?
+  * The very year that it was cut.
+    veikko: The year. If it's a full ring, the winter, even. Hm. You'd do, up on the hill.
+    ! right
+  * How old the house is, more or less.
+    veikko: Better than that. You've got the year. The last ring's the last summer it had.
+  * That they had a good saw.
+    veikko: Axe. But look at the ring. It's the last summer that it had. So you've got the year.
+  ! give plank 2
+  veikko: A bowl's got them in the bottom. You eat your soup, and there's 1987. That was a wet one.
+
+# ---- Smoking and keeping: Greta, on Tuesdays ----
+scene learn_smoke_1 with greta at lesson smoke 1
+  greta: There! Sit! You're the post! You're thin! Noora, has this one eaten? Never mind, I've brought my own!
+  > She unwraps something in newspaper. The whole café turns round, and then moves a little closer.
+  greta: I'm Greta! Fog Point! I've got a smokehouse and four hundred herring, and none of them goes bad on me! And why not?
+  @ show salt
+  greta: *Salt.* What makes food go off is alive, and what's alive has to drink! Salt pulls the water out of the fish. And out of *them*, too!
+  * So they die of thirst?
+    greta: In the middle of a wet fish! Ha! I'd be sorry for them, if I'd ever met a nice one.
+  * And what does the smoke do?
+    greta: That's for when you've come back twice! Salt first! Smoke with no salt is only a fish with a bad smell!
+  greta: Now, Aino boils her strawberries with a mountain of sugar. She thinks that's for the taste! What's it really for?
+  * It holds the water. It's the salt trick again.
+    greta: *Ha!* The very same! Salt or sugar, it's all about who gets the water! You're quick! Have another herring!
+    ! right
+  * To make children like it.
+    greta: They'd eat it off the floor! No! The sugar gets hold of the water, and then nothing can grow in it. It's the salt trick!
+  * To make it set.
+    greta: It helps with that, too! But mostly it gets hold of the water, so that nothing else can drink it! It's the salt trick!
+  ! give salt 2
+  ! give jar 1
+  greta: Two hours in the salt, then hang it up till it's sticky, then the smoke! Come on Tuesday! I'm always here on a Tuesday, unless there's fog! Ha! There's always fog!
+
+scene learn_smoke_2 with greta at lesson smoke 2
+  greta: You smell right! You didn't smell of anything last time! Sit!
+  @ show smokehouse
+  greta: That's mine! Fire at the bottom, fish at the top, and a long way in between! Smoke's not just a smell! There are things in it that keep the small beasts off!
+  greta: And it dries the skin as tight as a drum!
+  * How hot is it?
+    greta: Two ways! Hot, like a hot bath and then some, and you eat it tonight! Or cold, like a cool room, for a night and a day. For salmon. It's still raw then, and it's like silk!
+  * How long does it take?
+    greta: Hot, an hour or three! Cold, all night, and somebody has to sit up with it! That's how I met my husband! He couldn't sleep, either!
+  greta: And now the wood! I've got alder, and I've got a nice fat pine stump that burns like anything! Which one?
+  * Alder. The pine is full of resin.
+    greta: *Yes!* Pine makes black smoke that tastes of a painted boat! My cousin did it once! *Once!*
+    ! right
+  * The pine. It burns better.
+    greta: It burns lovely, and your fish tastes of a painted boat! It's the resin! You want alder! Or apple, or beech!
+  * Whichever is dry.
+    greta: Not too dry, or it won't smoke! But never pine! It's all resin, and it tastes of a painted boat! Alder!
+  ! give juniper 2
+  greta: And a handful of juniper on the fire at the end! Don't tell them at the Point that I told you! They all know!
+
+# ---- Herbs: Kerttu, on Wednesdays ----
+scene learn_herbs_1 with kerttu at lesson herbs 1
+  > A small person in a big hat has laid out a row of leaves along the edge of the table, as others lay out cards.
+  kerttu: Kerttu. I live under the lighthouse, where nobody else would. Don't touch that one. You've touched it.
+  @ show nettleleaf
+  kerttu: Those hairs are glass. Really. They're little glass needles with a tip that snaps off. And then you've had an injection.
+  * Ow. What's in it?
+    kerttu: Among other things, histamine. It's what a mosquito makes you make. It'll be gone by the time you've finished telling people.
+  * Why would a plant do that?
+    kerttu: It tastes of spinach, and it can't run away. What would you do?
+  kerttu: And you eat it. In soup, in spring. I've had it four times this week. So what happens to the glass?
+  * It goes soft in hot water, and the sting is washed out.
+    kerttu: One minute in boiling water. You could give it to a baby. You did very well, for somebody who touched it.
+    ! right
+  * You pick them out, one at a time.
+    kerttu: You'd be there until autumn. One minute in boiling water, and they lie down, and what was in them is gone.
+  * You swallow quickly.
+    kerttu: There's one every year who tries. No. One minute in boiling water. Then they lie down, and what was in them is gone.
+  ! give juniper 2
+  ! give flower 3
+  kerttu: Butterflies lay their eggs on it, too. Four kinds. So you leave the patch behind the sheds alone. I count it.
+
+scene learn_herbs_2 with kerttu at lesson herbs 2
+  kerttu: You've got mint on you. On the left side. Good. You hung it up, then.
+  @ show herbbunch
+  kerttu: Head down, in the shade, with some air. The smell is an oil, and in the sun it just flies off. Then you've got hay.
+  * How long?
+    kerttu: Till it rustles. A week, about. If it bends, it's lying to you.
+  * What's the best thing you've ever found?
+    kerttu: A thing the size of my nail, on the north side, at noon. I'm not telling you which rock.
+  kerttu: Now the serious one. There's a white flower in every ditch, like lace. Cow parsley. And there's another white flower like lace, and that one is hemlock.
+  kerttu: That's the one they gave to Socrates. It has got purple spots on its stem, and no hairs. You're quite sure that yours is the good one. What do you do?
+  * If I'm only quite sure, I leave it where it is.
+    kerttu: Yes. *Quite* sure isn't sure. I'm seventy, and I still leave some of them where they are. That's why I'm seventy.
+    ! right
+  * Taste a very small bit.
+    kerttu: No. Never. There are plants where a very small bit is enough. If you're only quite sure, you leave it there.
+  * Look for the spots.
+    kerttu: Look, yes. But when it's young, you may not find any. So if you're only quite sure, you leave it there. That's the whole art.
+  ! give wax 1
+  kerttu: Learn one a week. Really learn it: in spring, in the rain, half eaten. After a year, you'd have fifty-two friends, and they never talk.
+
+# ---- Paper: Wei, on Thursdays ----
+scene learn_paper_1 with wei at lesson paper 1
+  > A man in a very clean jacket is holding his napkin up to the light. He looks as if he was reading it.
+  wei: This was made by a machine, in a hurry. Sit down. I am Wei. I make lanterns, in Chinatown. On Thursdays I drink other people's tea.
+  @ show paperlantern
+  wei: This is one night's work, and two hundred years. Tell me what holds the paper together.
+  * Glue?
+    wei: Everybody says glue. There is none. Tear it slowly, and look at the edge. It has hairs.
+  * I don't know.
+    wei: Good. That is quicker. Tear it slowly, and look at the edge. It has hairs.
+  wei: You take plants, and beat them in water until they are only hairs. You lift them out on a sieve, and they lie down across each other. When they dry, they hold on.
+  wei: In China they were doing that two thousand years ago, with bark and rags and old fishing nets. So. Why does wet paper fall apart?
+  * The water gets in between, and they let go.
+    wei: Correct. They held on to each other for want of water. Give it back, and they forget each other. It is why you can make new paper out of old.
+    ! right
+  * The ink runs.
+    wei: Ink runs. Paper lets go. The hairs held on to each other as they dried, and water gets in between again. So you can make new paper out of old.
+  * Because it's sad.
+    wei: Hm. My grandfather would have liked you. The hairs held on to each other as they dried, and water gets in between again. So you can make new paper out of old.
+  ! give nettle 4
+  wei: You have no mulberry here. You have nettles. It will do. It will not be good, and you will be proud of it. That is how it should be.
+
+scene learn_paper_2 with wei at lesson paper 2
+  wei: You have paste on your sleeve. That is a good sign. Now watch. Two cups, and one sheet of paper across them.
+  > He lays a spoon on it. The paper bends like a tired man, and the spoon is on the table.
+  wei: Now I fold it. This way, that way, like a fan. It is the same sheet.
+  @ show pleats
+  * It holds!
+    wei: It holds the spoon, and the sugar bowl, and the sugar. It is the same paper. I only gave it some height.
+  * How many folds?
+    wei: Eleven. My daughter does it with nine. We don't talk about it.
+  wei: A flat thing bends easily. A thing that stands on its edge does not. A fold is a flat thing with a great many edges.
+  wei: Now you look about you in the town. Where has somebody else had the same thought?
+  * In cardboard. There's a wavy sheet inside.
+    wei: Correct. And in a tin roof, and a scallop shell. And in the leaf of a beech, which had the thought first.
+    ! right
+  * In a book.
+    wei: A book is only polite. Look into the edge of a cardboard box. There is a wavy sheet inside, and that carries your parcels.
+  * In your lanterns.
+    wei: Naturally. But also in your bag. Look into the edge of a cardboard box. There is a wavy sheet inside, and that carries your parcels.
+  ! give paper 2
+  wei: Make a kite. A kite cannot be argued with. If you have folded it wrong, it tells you in front of everybody.
+
+# ---- Painting: Meri, on Fridays ----
+scene learn_paint_1 with meri at lesson paint 1
+  meri: Don't move. The light's on your left ear. It's gone. You moved.
+  > She has turned her chair with its back to the café, and is painting the wall. There is already more on it than you had seen.
+  meri: Meri. I live next to the lighthouse. What colour's the sea?
+  * Blue.
+    meri: Which one?
+  * Today? Grey.
+    meri: You've looked. Good. Now a blue one.
+  @ show pigments
+  meri: This one was a stone. Lapis lazuli, from one valley in Afghanistan. They called it ultramarine: from over the sea. It cost as much as gold, so they kept it for Mary's coat.
+  meri: In 1826 a man in France made it out of clay, soda and sulphur. The same blue. After that, anybody could have a sky.
+  meri: So you're looking at an old picture. Everybody's in brown and red, and there's one person in deep blue. What do you know?
+  * Somebody paid a lot for that coat.
+    meri: Look at the purse, not at the face. It's often in the contract: so and so much blue, and none of the cheap one.
+    ! right
+  * They liked the sea.
+    meri: They'd never seen it. It's money. That blue cost as much as gold, so you put it on whoever mattered.
+  * The painter ran out of brown.
+    meri: Nobody has ever run out of brown. It's money. That blue cost as much as gold, so you put it on whoever mattered.
+  ! give pigment 1
+  ! give honey 1
+  meri: Grind it with a bit of honey. It keeps it damp, or it cracks. Now go away, you're in front of the green.
+
+scene learn_paint_2 with meri at lesson paint 2
+  meri: There's blue on your chin. Leave it. It's the best thing that you're wearing.
+  > She puts a white cup on the table, in the sun, and turns it by its handle until she likes it.
+  @ show shadow
+  meri: What colour's the shadow?
+  * Grey.
+    meri: You're telling me what you know. I asked you what you see. Look again. Half shut your eyes.
+  * …Blue?
+    meri: Blue! There. Now you'll see it all day, and it'll drive you mad.
+  meri: The sun can't get in there. But the sky can, and the sky's blue. So the shadow's lit up blue. And next to something yellow, your eye makes it bluer still.
+  meri: Look at a red thing till you're bored, and then at a white wall. There's a green one there. That's not on the wall. That's you.
+  meri: Evening, and the sun's orange. There's snow on the ground. What do you mix for the shadows?
+  * Blue, and quite a lot of it.
+    meri: More than you dare. And then people say, what an imagination. They walked through it to get here.
+    ! right
+  * Black, with some white.
+    meri: Then you've got a hole in the snow. It's blue. The sky's still blue up there, and the orange pushes it further.
+  * Orange, but darker.
+    meri: That's where the sun *is*. The shadow's where it isn't. The sky lights that, so it's blue. More than you dare.
+  ! give paint 2
+  meri: Paint the town. Everybody paints the sea, and it doesn't care. Put yourself in it. Small. On the bridge.
+
+# ---- After an hour's work ----
+scene halla_worked at call
+  again: daily
+  [if work 3] halla: Forty-one pigeonholes, and all of them right. I will check. I won't find anything.
+  [if not work 3] halla: Two went to the wrong hole. Only two. They would have met on the way. Thank you.
+
+scene noora_worked at call
+  again: daily
+  [if work 3] noora: You didn't write a single thing down. I saw. They'll ask for you now, you know.
+  [if not work 3] noora: The gentleman got a cocoa. He didn't order it. He says it was the best thing that has happened to him since Easter.
+
+scene ilmari_worked at call
+  again: daily
+  [if work 3] ilmari: It is running. I have listened to it for one minute. It took one minute.
+  [if not work 3] ilmari: It is running. It is somewhat ahead of the others. I will have a word with it.
