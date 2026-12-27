@@ -4276,6 +4276,7 @@ describe('M41: three more animals, a trick taught, and five more challenges', ()
     await tap(page, 1); // B closes the book
     await page.waitForSelector('#fieldbook', { state: 'detached', timeout: 15_000 });
     expect(errors).toEqual([]);
+    await page.close(); // two games drawing at once on a slow machine: a tap took five times as long
 
     const phone = await phoneContext({ viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true });
     const small = await phone.newPage();
