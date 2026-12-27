@@ -484,6 +484,7 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
   const focus = new THREE.Vector3();
   const projV = new THREE.Vector3();
   const todParam = Number(new URLSearchParams(location.search).get('tod'));
+  let drawn = 0; // pictures of the town so far (dev hook)
   const forcedTod = (import.meta.env.DEV || import.meta.env.VITE_E2E) && todParam > 0 ? Math.min(1, todParam) : null;
   return {
     follow,
@@ -617,7 +618,7 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
     /** Dev: show or hide a top-level scene child (by the index `breakdown` reports), and shadows, to see what a frame costs. */
     toggle: (i: number, on: boolean) => { const c = scene.children[i]; if (c) c.visible = on; },
     shadows: (on: boolean) => { renderer.shadowMap.enabled = on; sun.castShadow = on; },
-    stats: () => ({ calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, geometries: renderer.info.memory.geometries }),
+    stats: () => ({ calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, geometries: renderer.info.memory.geometries, drawn }),
     /** Streamed regions and GPU memory (E2E hook). */
     regions: () => ({ regions: streamer.info(), memory: { ...renderer.info.memory } }),
     setSeeThrough(on: boolean) { kit.occ.uOn.value = on ? 1 : 0; },
@@ -1288,6 +1289,7 @@ export function createRenderer(container: HTMLElement, opts: RendererOptions) {
         m.rotation.y = time * 1.5 + i;
       });
       renderer.info.reset();
+      drawn++;
       if (filming) for (const b of beacons.values()) b.visible = false;
       for (const m of letterboxes) m.visible = !filming;
       if (post) post.render(time); else renderer.render(scene, follow.camera);

@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-27 — The whole screen, and a lighter field book
+
+- **The black strip along the top on some phones** (installed game): Android keeps the hidden status bar's place free. The first tap now asks for the whole screen, and again when you come back to the game. Not yet tried on a real phone.
+- **The field book is lighter on a phone**: the town behind it stands still while the book is open.
+
 ## 2026-12-27 — Out into the night, and a second trailer
 
 - **Fixed: in Town life you could never go out again after dark.** *Out into the night* now stands at home every evening, once a night, with the fireflies and the fish that only bite then.
