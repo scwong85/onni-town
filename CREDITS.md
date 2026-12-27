@@ -25,6 +25,7 @@ Play-test 2: townsfolk faces, hair styles and figures (`src/render/face.ts`) are
 - **Nunito** (`src/assets/fonts/nunito-600.woff2`, `nunito-800.woff2`; Latin subset from [Fontsource](https://fontsource.org/fonts/nunito)), © 2014 The Nunito Project Authors, [SIL Open Font License 1.1](src/assets/fonts/OFL-Nunito.txt). Used for body text, name labels and the map.
 - UI icons (`src/ui/icons.ts`): our own SVG drawings.
 - Stamp art: our own SVG (`src/assets/stamps/glyphs.svg`); frames generated in `src/ui/stampart.ts`.
+- Title picture (`src/assets/title/lighthouse.webp`): our own, filmed in the game (the last shot of the trailer, `tools/trailer` shot `s17` without its beam).
 - App icon (`public/icons/icon.svg`, and the PNGs rendered from it): our own SVG drawing.
 
 ## Audio

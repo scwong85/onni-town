@@ -31,7 +31,7 @@ On phones and tablets (or with `?touch=1`): left thumb stick to move, buttons on
 
 ## Three ways to play
 
-- **Rounds** (*New run* on the title): five days with one courier, a book of Stamps and a star goal each day. Solo.
+- **Rounds**: five days with one courier, a book of Stamps and a star goal each day. Solo.
 - **Town life**: a life of your own over the post office, with the mail as your daily job. Solo.
 - **Origin stories**: five written stories. Ronja's has 30 days; Kai, Wilma, Bruno and Siri have 12 days each. Every courier has a skill tree. Solo.
 

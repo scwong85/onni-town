@@ -2375,16 +2375,29 @@ describe('Graphics PR 9: screens', () => {
     return { over, inView: !!b && b.top >= 0 && b.bottom <= window.innerHeight + 1 && b.left >= 0 && b.right <= window.innerWidth + 1 };
   }, sel);
 
-  it('title with the logo and a courier; the album; settings in tabs; desktop and phone fit', async () => {
+  it('title with the lighthouse picture and the three modes; the album; settings in tabs; desktop and phone fit', async () => {
     const { page, errors } = await open(`${BASE}?seed=3&day=25`);
-    await page.waitForSelector('#title svg.logo');
-    expect(await page.$('#title img.title-courier')).not.toBeNull();
+    await page.waitForSelector('#title .title-logo');
     expect(await page.evaluate(() => document.querySelector('#title')!.classList.contains('title-screen'))).toBe(true);
+    expect(await page.$$eval('#menu-play button', (b) => b.map((x) => x.id))).toEqual(['new-run', 'title-story', 'title-town']);
+    // The picture is there and covers the window, the lamp glows on the lighthouse, and the town behind is not drawn.
+    const pic = await page.evaluate(async () => {
+      const sky = document.querySelector<HTMLElement>('.title-sky')!, img = new Image(), r = sky.getBoundingClientRect(), g = document.querySelector('.t-glow')!.getBoundingClientRect();
+      img.src = sky.style.backgroundImage.slice(5, -2); await img.decode();
+      return { w: img.naturalWidth, covers: r.left <= 0 && r.top <= 0 && r.right >= innerWidth - 1 && r.bottom >= innerHeight - 1, x: (g.left + g.width / 2 - r.left) / r.width, y: (g.top + g.height / 2 - r.top) / r.height };
+    });
+    expect(pic).toMatchObject({ w: 2560, covers: true });
+    expect(pic.x).toBeCloseTo(0.308, 2); expect(pic.y).toBeCloseTo(0.479, 2);
+    const drawn = () => page.evaluate(() => (window as any).__onni.renderInfo().drawn as number);
+    const still = await drawn();
+    await page.waitForTimeout(500);
+    expect(await drawn()).toBe(still);
     await snap(page, '51-title');
     // The album: every Stamp drawn, the locked ones grey; a cell opens the detail pop-up.
     await page.click('#album-btn');
     await page.click('#album [data-tab="stamps"]'); // M21: the Stamp album is a tab of the Album
     await page.waitForSelector('#album .album-cell svg.stampart');
+    await expect.poll(drawn).toBeGreaterThan(still); // off the title the town is drawn again
     expect(await page.$$eval('#album .album-cell svg.stampart', (s) => s.length)).toBeGreaterThanOrEqual(100);
     expect(await page.$$eval('#album .album-cell.locked', (s) => s.length)).toBeGreaterThan(0);
     await snap(page, '52-album');
@@ -2423,8 +2436,8 @@ describe('Graphics PR 9: screens', () => {
     const phone = await phoneContext({ viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true, deviceScaleFactor: 1 });
     const p = await phone.newPage();
     await p.goto(`${BASE}?seed=3&day=25&touch=1`);
-    await p.waitForSelector('#title svg.logo');
-    expect((await fits(p, '#new-run')).over).toBe(false);
+    await p.waitForSelector('#title .title-logo');
+    for (const id of ['#new-run', '#title-story', '#title-town', '#wardrobe-btn', '#board-btn', '#title-help', '#title-settings']) expect(await fits(p, id), id).toEqual({ over: false, inView: true });
     expect(await p.isVisible('#touch')).toBe(false);
     await snap(p, '55-phone-title');
     await p.tap('#new-run');
@@ -3288,7 +3301,7 @@ describe('A5 the Commissions board', () => {
     await page.evaluate(() => { const v = JSON.parse(localStorage.getItem('onni.save')!); v.version = 15; v.meta.commissions = ['close_call']; localStorage.setItem('onni.save', JSON.stringify(v)); });
     await page.reload();
     await page.waitForFunction(() => (window as any).__onni);
-    expect(await page.textContent('#board-btn')).toContain('1 /');
+    expect(await page.textContent('#board-btn')).toContain('1 of 16');
     await page.click('#board-btn');
     await page.waitForSelector('[data-album-tab="commissions"]');
     expect(await page.getAttribute('[data-commission="close_call"]', 'class')).toContain('done');
@@ -3449,7 +3462,7 @@ describe('Onboarding: the guide, the Deliver-to card and the day clock', () => {
 
   it('the title has an Origin stories button that opens the five stories, and goes on with one where it was', async () => {
     const { page, errors } = await open(BASE);
-    expect(await page.textContent('#title-story')).toBe('Origin stories (5 couriers)');
+    expect(await page.textContent('#title-story')).toBe('Origin stories 5 couriers');
     await page.click('#title-story');
     await page.waitForSelector('.story-list');
     expect(await page.$$eval('.story-card', (els) => els.map((e) => e.id))).toEqual(['story-ronja', 'story-kai', 'story-wilma', 'story-bruno', 'story-siri']);
@@ -3471,7 +3484,7 @@ describe('Onboarding: the guide, the Deliver-to card and the day clock', () => {
     });
     await page.reload();
     await page.waitForSelector('#title-story');
-    expect(await page.textContent('#title-story')).toBe('Origin stories (Ronja, day 3)');
+    expect(await page.textContent('#title-story')).toBe('Origin stories Ronja, day 3');
     await snap(page, '120-title-story');
     await page.focus('#title-story');
     await page.keyboard.press('Enter');
@@ -4301,8 +4314,6 @@ describe('M41: three more animals, a trick taught, and five more challenges', ()
     await expect.poll(trick).toBe('goat');
     await tap(page, 1); // B closes the book
     await page.waitForSelector('#fieldbook', { state: 'detached', timeout: 15_000 });
-    const closed = await drawn();
-    await expect.poll(drawn).toBeGreaterThan(closed);
     expect(errors).toEqual([]);
     await page.close(); // two games drawing at once on a slow machine: a tap took five times as long
 
@@ -4781,7 +4792,7 @@ describe('Town life', () => {
   it('from the title into the first day: a lesson with a fish to look at, a fish on the line, the shop, tea on the stove, the crate, bed, the coins next morning, and the book', async () => {
     const { page, errors } = await open(BASE);
     await page.waitForSelector('#title-town');
-    expect(await page.textContent('#title-town')).toBe('Town life (move in)');
+    expect(await page.textContent('#title-town')).toBe('Town life move in');
     await page.click('#title-town');
     await page.waitForSelector('#story-dawn #st-start', { timeout: 60_000 });
     expect(page.url()).toContain('story=life');

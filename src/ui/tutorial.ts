@@ -217,6 +217,7 @@ export class Tips {
   /** Show tip `id` if it has not been shown before (and one is not already up: it waits its turn). */
   show(id: string, vars: Record<string, string> = {}): void {
     if (!this.enabled || this.done.has(id) || !tutorialTips[id] || this.queue.includes(id) || this.current === id) return;
+    if (document.getElementById('title')) return; // the title page is a picture and a menu: the tip comes in the day
     if (this.current) { this.queue.push(id); return; }
     this.current = id;
     this.done.add(id);
