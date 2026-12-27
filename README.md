@@ -33,7 +33,7 @@ On phones and tablets (or with `?touch=1`): left thumb stick to move, buttons on
 
 - **Rounds** (*New run* on the title): five days with one courier, a book of Stamps and a star goal each day. Solo.
 - **Town life**: a life of your own over the post office, with the mail as your daily job. Solo.
-- **Story**: five written stories. Ronja's has 30 days; Kai, Wilma, Bruno and Siri have 12 days each. Every courier has a skill tree. Solo.
+- **Origin stories**: five written stories. Ronja's has 30 days; Kai, Wilma, Bruno and Siri have 12 days each. Every courier has a skill tree. Solo.
 
 **Free play is hidden.** Town life takes its place. It is all still there: `?mode=endless` plays it, and `?free=1` brings back its doors on the title (Free play, Home, Field book, Challenges).
 

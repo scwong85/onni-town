@@ -217,7 +217,7 @@ All movement: rooftop to rooftop, and the mail dropped from above.
 
 ## 9. Story mode: the skill trees
 
-**Story** on the title screen has five stories. Ronja's is 30 days, and Kai, Wilma, Bruno and Siri have 12 days each. This section is only about skills, not about what happens.
+**Origin stories** on the title screen has five stories. Ronja's is 30 days, and Kai, Wilma, Bruno and Siri have 12 days each. This section is only about skills, not about what happens.
 
 **Points.** You earn experience and level up. The first level takes 100, and each one after takes 15 more. Every level is one point.
 

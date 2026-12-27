@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-27 — Out into the night, and a second trailer
+
+- **Fixed: in Town life you could never go out again after dark.** *Out into the night* now stands at home every evening, once a night, with the fireflies and the fish that only bite then.
+- **The title's *Story* button is now called *Origin stories***, as in the trailer.
+- **For developers: the trailer scripts** are in `tools/trailer/` (one command films, sounds and joins both cuts). No videos in the repository.
+
 ## 2026-12-27 — The morning card on a phone
 
 - **Fixed: cards in Town life and Story stood at a slant** with *Reduce motion* on. The picture postcard, which should, had the same style name.

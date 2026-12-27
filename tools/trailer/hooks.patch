@@ -1,0 +1,195 @@
+--- a/src/main.ts
++++ b/src/main.ts
+@@ -1,3 +1,5 @@
++import { stampSvg, ensureGlyphs } from './ui/stampart';
++import { addPlayer, setCourier, syncPets, setParcels, beginDay } from './sim/world';
+ import type { StoryContent } from './sim/story';
+ import type { StoryMode } from './ui/story';
+ import { trackBlind } from './ui/blind';
+@@ -231,6 +233,7 @@
+       pets: profiles.flatMap((p) => (p.profile.pets ?? []).filter(isPetKind).slice(0, petCap(p.profile.rank, p.profile.gear ?? [], p.profile.free?.couriers))
+         .map((kind) => ({ owner: p.id, kind, ...(cleanTricks(p.profile.tricks)[kind] ? { trick: cleanTricks(p.profile.tricks)[kind]! } : {}) }))),
+       trophies: save.meta.trophies,
++      ...((window as any).__plan ?? {}),
+       // M38: today may hold an animal you have not met, and the right one along pays a star.
+       ...(wildOn ? { known: Object.keys(save.animals) as PetKind[], paws: true } : {}),
+       // M27: free play has the evening at home: route finds and thank-you gifts, and the pets' bonds.
+@@ -495,7 +498,8 @@
+ 
+   if (import.meta.env.DEV || e2e) {
+     (window as unknown as Record<string, unknown>).__onni = {
+-      moves: movesStage,
++      moves: movesStage, renderer, host, stampSvg: (id: string, n: number) => { ensureGlyphs(); return stampSvg(id, n); },
++      sim: { addPlayer, setCourier, syncPets, teleportPlayer, setParcels, beginDay, planDay, perksOf },
+       session, input, fps: 0,
+       renderInfo: () => renderer.stats(),
+       breakdown: () => renderer.breakdown(),
+--- a/src/net/host.ts
++++ b/src/net/host.ts
+@@ -188,6 +188,7 @@
+     const inputs: (InputFrame | undefined)[] = [];
+     inputs[0] = sample(w.state.tick);
+     const acks = new Map<number, number>([[0, 0]]);
++    const bot = (globalThis as any).__bot; if (bot) for (const p of w.state.players) if (p.active) { const f = bot(p.id, w.state.tick, w); if (f) inputs[p.id] = { tick: w.state.tick, moveX: 0, moveZ: 0, buttons: 0, ...f }; }
+     for (const id of this.queues.keys()) {
+       const q = this.queues.get(id)!;
+       inputs[id] = q.next().frame;
+--- a/src/render/homeroom.ts
++++ b/src/render/homeroom.ts
+@@ -757,11 +757,12 @@
+       p.view.update({ x: p.pos.x, y: floorY, z: p.pos.z }, p.facing + spin + sway, moving, false, dt, time);
+       p.view.group.position.y = floorY + hop;
+     });
++    (globalThis as any).__room?.({ THREE, scene, cam, dt, renderer, canvas });
+     renderer.render(scene, cam);
+   };
+   raf = requestAnimationFrame(frame);
+ 
+-  return {
++  return (globalThis as any).__home = {
+     setPlaced,
+     setSpots(show, pick) { showSpots = show; picking = pick; },
+     onPick(f) { pickCb = f; },
+--- a/src/render/interior.ts
++++ b/src/render/interior.ts
+@@ -353,10 +353,11 @@
+       if (id === 'you') c.update({ facing: face, mode: 'grounded', vel: { x: other ? 0 : me.speed, y: 0, z: 0 } }, { x, y: CAPSULE_CENTER_Y, z }, dt);
+       else c.placeActivity({ x, y: 0, z }, face, 'idle', dt, i + 3);
+     });
++    (globalThis as any).__room?.({ THREE, scene, cam, dt, renderer, canvas });
+     renderer.render(scene, cam);
+   };
+   raf = requestAnimationFrame(frame);
+-  return {
++  return (globalThis as any).__inn = {
+     people(ids) {
+       if (ids.join() === here.join()) return;
+       for (const [id, c] of folk) c.group.visible = id === 'you' || ids.includes(id);
+--- a/src/render/scene.ts
++++ b/src/render/scene.ts
+@@ -1,3 +1,4 @@
++import { lifeModel, createViewer } from './lifemodels';
+ import { chainPoints, taskDef } from '../sim/tasks';
+ import * as THREE from 'three';
+ import { isDuo, isHeavy } from '../sim/carry';
+@@ -155,6 +156,7 @@
+   const fogSky = { setFogScale(k: number) { baseFog = k; } };
+ 
+   const characters = new Map<number, Character>();
++  (globalThis as any).__R = { THREE, scene, renderer, hemi, sun, sky, town, dressing: () => dressing, kit, characters, follow: () => follow, post: () => post, npcs: () => npcs, trails: () => trails, trailMat: () => trailMat, fx: () => fx, petViews: () => petViews, parcelMeshes: () => parcelMeshes, stageProp: makeStageProp, lifeModel, createViewer };
+   const characterKeys = new Map<number, string>();
+   /** A courier's character, rebuilt when their cosmetics change. */
+   const characterFor = (id: number, look?: Look, courier?: string) => {
+@@ -665,7 +667,7 @@
+       time += dt;
+ 
+       const present = new Set<number>();
+-      const stage = state.plan?.story?.stage, filming = Boolean(stage?.film && stage.view);
++      const stage = state.plan?.story?.stage, cam = (globalThis as any).__cam, filming = Boolean(stage?.film && stage.view) || Boolean(cam);
+       const tickNow = stage?.t ?? 0;
+       // Story mode: everybody's face, and whose mouth moves for the line showing.
+       const cast = state.plan?.story?.cast;
+@@ -693,7 +695,7 @@
+         // Graphics PR 7: straining under a heavy or shared parcel, or winding up a throw.
+         c.effort = (p.throwCharge ?? 0) > 0.05 || state.parcels.some((q) => !q.delivered && (q.holder === p.id || q.holder2 === p.id) && isHeavy(q.defId));
+         c.update(p, pos, dt);
+-        c.feel(p.id === localId && cast ? cast.moods.you ?? 'calm' : null, p.id === localId && speaking('you'), dt);
++        c.feel((globalThis as any).__mood?.[p.id] ? (globalThis as any).__mood[p.id] : p.id === localId && cast ? cast.moods.you ?? 'calm' : null, p.id === localId && speaking('you'), dt);
+         const sled = sledFor(p.id, p.look);
+         sled.visible = p.mode === 'sledding';
+         if (sled.visible) { sled.position.set(pos.x, pos.y - 0.86, pos.z); sled.rotation.y = c.group.rotation.y; }
+@@ -719,7 +721,7 @@
+           else if (!near || reduceMotion) { if (talkWith) { talkWith = ''; follow.setShot(null); } }
+           else if (talkWith !== talk!.npcId) { talkWith = talk!.npcId; follow.setShot(talkShot(pos, { x: them.x, y: them.y + CAPSULE_CENTER_Y, z: them.z }, follow.yawTarget, inView)); }
+           // A film has the camera: a new shot is a cut, or a glide from the one before.
+-          if (!filming) { if (follow.filming) follow.setFilm(null); filmShot = -1; turned = false; } else {
++          if (cam) { follow.setFilm({ ...cam(p, pos), over: 0 }); } else if (!filming) { if (follow.filming) follow.setFilm(null); filmShot = -1; turned = false; } else {
+             const v = stage!.view!, cut = stage!.shot !== filmShot;
+             // Over the shoulder of the one who listens: when the other answers, the camera is behind the first, on the same side of the two.
+             const turn = 'a' in v ? (cast?.who === v.a ? true : cast?.who === v.b || cut ? false : turned) : false;
+@@ -783,11 +785,11 @@
+       if (filming) { const c = follow.camera, d = c.getWorldDirection(tmpStage); focus.set(c.position.x + d.x * 7, 0.9, c.position.z + d.z * 7); }
+       const restored = state.plan?.restored ?? [];
+       sky.setDeepNight(Boolean(state.plan?.story?.night) && !stage);
+-      const glow = sky.update(forcedTod ?? stage?.light ?? (state.plan?.story?.night ? 1 : state.plan?.story?.late ? STORY_EVENING : dayFraction(state.tick, state.day.dayLength)), focus, follow.camera, dt);
++      const glow = sky.update((globalThis as any).__tod ?? forcedTod ?? stage?.light ?? (state.plan?.story?.night ? 1 : state.plan?.story?.late ? STORY_EVENING : dayFraction(state.tick, state.day.dayLength)), focus, follow.camera, dt);
+       kit.setGlow(glow);
+       kit.occ.uCam.value.copy(follow.camera.position);
+       kit.occ.uPlayer.value.set(focus.x, focus.y + 0.3, focus.z);
+-      town.update(dt, focus, glow, style, state.plan ? state.tick / TICK_RATE : undefined, crowdDayOf(state.plan), filming);
++      town.update(dt, focus, glow, style, state.plan ? state.tick / TICK_RATE : undefined, crowdDayOf(state.plan), filming && !(globalThis as any).__crowd);
+       town.setSun(sky.sunDir, sun.color, (0.25 + 0.55 * glow) * (1 - sky.night) * (1 - sky.mist));
+       town.setFog(sky.fog, sky.mist);
+       dressing.setPlan(state.plan, fogSky);
+@@ -804,7 +806,7 @@
+       dressing.setBroken(state.broken ?? []);
+       finds.update(state.plan?.finds, state.found, time);
+       hooks.update(state.players, positions, me, time, follow.camera);
+-      townLife.update(state.plan, positions[me] ?? state.players[me]?.pos, follow.camera, Math.max(0, Math.min(1, (dayFraction(state.tick, state.day.dayLength) - 0.62) / 0.15)), dt, time);
++      townLife.update(state.plan, positions[me] ?? state.players[me]?.pos, follow.camera, (globalThis as any).__evening ?? Math.max(0, Math.min(1, (dayFraction(state.tick, state.day.dayLength) - 0.62) / 0.15)), dt, time);
+       follow.skyward = townLife.skyward;
+       // M23c Road Works: a striped speed strip where a Ram broke something.
+       {
+@@ -850,12 +852,12 @@
+         const loaded = state.parcels.some((x) => x.pet && !x.delivered && x.petOf === pet.owner && (x.petSlot ?? 0) === slot);
+         v.setBond(state.plan?.pets.find((x) => x.owner === pet.owner && x.kind === pet.kind)?.bond ?? 0);
+         // In a film the animal keeps to its courier's side, wherever the film has put them.
+-        const lead = filming && pet.owner === localId ? stage!.actors.you : undefined;
+-        if (filming && pet.owner === localId && stage!.gone.includes('you')) v.group.visible = false;
++        const lead = filming && stage && pet.owner === localId ? stage!.actors.you : undefined;
++        if (filming && stage && pet.owner === localId && stage!.gone.includes('you')) v.group.visible = false;
+         if (lead) {
+           const q = actorPose(lead, tickNow), side = 0.75 + slot * 0.5;
+           v.update({ x: q.x - Math.cos(q.yaw) * side - Math.sin(q.yaw) * 0.1, y: q.y, z: q.z + Math.sin(q.yaw) * side - Math.cos(q.yaw) * 0.1 }, q.yaw, q.moving, loaded, dt, time);
+-        } else v.update(pet.pos, pet.facing, pet.moving, loaded, dt, time);
++        } else { const o = (globalThis as any).__pet?.(pet); if (o) v.update(o.pos, o.facing, o.moving, loaded, dt, time); else v.update(pet.pos, pet.facing, pet.moving, loaded, dt, time); }
+         const dark = getPetDef(pet.kind).sees && (state.plan?.weather === 'fog' || isGoldenHour(dayFraction(state.tick, state.day.dayLength), state.plan?.goldenFraction));
+         if ((pet.kind === 'corgi' || dark) && pet.owner === localId) {
+           // The corgi's own parcel; for an owl, the one in its courier's hands (a secret letter stays a riddle).
+@@ -903,7 +905,7 @@
+       });
+       for (const n of npcs) {
+         const a = stage?.actors[n.def.id];
+-        n.pose = a ? stagePose(a, tickNow) : npcAt(level, n.def.id, secs, schedule, state.day.dayLength);
++        n.pose = (globalThis as any).__npc?.[n.def.id] ? (globalThis as any).__npc[n.def.id] : a ? stagePose(a, tickNow) : npcAt(level, n.def.id, secs, schedule, state.day.dayLength);
+       }
+       // Pairs chatting together: a line each, taking turns (render only).
+       const chatLine = new Map<string, string>();
+@@ -918,7 +920,7 @@
+       for (const n of npcs) {
+         const def = getNpcDef(n.def.id);
+         n.character.group.visible = isAvailable(def, restored) && (!(state.plan?.story?.place || state.plan?.story?.night) || Boolean(schedule?.[n.def.id] || stage?.actors[n.def.id])) && !stage?.gone.includes(n.def.id);
+-        const acting = stage?.actors[n.def.id];
++        const acting: any = (globalThis as any).__npc?.[n.def.id] ?? stage?.actors[n.def.id];
+         if (!n.character.group.visible) continue;
+         const pose = n.pose!;
+         const at = { x: pose.x, y: pose.y, z: pose.z };
+@@ -981,7 +983,7 @@
+           else if (acting && cast && act === 'idle') n.character.placeIdle(at, n.yaw, dt);
+           else n.character.placeActivity(at, n.yaw, act, dt, n.seed);
+           const held = fx.poseOf(def.id);
+-          n.character.feel(cast ? cast.moods[def.id] ?? (cast.who === def.id ? 'calm' : null) : held ? HELD_MOOD[held as ReactionPose] : null, speaking(def.id), dt);
++          n.character.feel(acting?.mood ? acting.mood : cast ? cast.moods[def.id] ?? (cast.who === def.id ? 'calm' : null) : held ? HELD_MOOD[held as ReactionPose] : null, speaking(def.id), dt);
+         }
+         if (!state.plan || stage?.film) continue;
+         const top = { x: at.x, y: at.y + n.head, z: at.z };
+@@ -1290,6 +1292,8 @@
+       renderer.info.reset();
+       if (filming) for (const b of beacons.values()) b.visible = false;
+       for (const m of letterboxes) m.visible = !filming;
++      (globalThis as any).__pre?.(dt, time);
++      if ((globalThis as any).__skip) return;
+       if (post) post.render(time); else renderer.render(scene, follow.camera);
+     },
+   };
+--- a/src/sim/world.ts
++++ b/src/sim/world.ts
+@@ -3303,7 +3303,7 @@
+   world.bodies[id]!.teleport(pos);
+ }
+ 
+-export const MAX_PLAYERS = 4;
++export const MAX_PLAYERS = 5;
+ 
+ /** Where courier `i` stands at dawn and after a fall: the day's start (M32), else the Harbour spawn; a step apart each. */
+ export const spawnFor = (i: number, plan?: Pick<DayPlan, 'start'> | null): Vec3 => {
