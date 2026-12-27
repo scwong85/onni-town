@@ -3427,9 +3427,9 @@ describe('Onboarding: the guide, the Deliver-to card and the day clock', () => {
     expect(errors).toEqual([]);
   }, 240_000);
 
-  it('the title has a Story button that opens the five stories, and goes on with one where it was', async () => {
+  it('the title has an Origin stories button that opens the five stories, and goes on with one where it was', async () => {
     const { page, errors } = await open(BASE);
-    expect(await page.textContent('#title-story')).toBe('Story (5 couriers)');
+    expect(await page.textContent('#title-story')).toBe('Origin stories (5 couriers)');
     await page.click('#title-story');
     await page.waitForSelector('.story-list');
     expect(await page.$$eval('.story-card', (els) => els.map((e) => e.id))).toEqual(['story-ronja', 'story-kai', 'story-wilma', 'story-bruno', 'story-siri']);
@@ -3451,7 +3451,7 @@ describe('Onboarding: the guide, the Deliver-to card and the day clock', () => {
     });
     await page.reload();
     await page.waitForSelector('#title-story');
-    expect(await page.textContent('#title-story')).toBe('Story (Ronja, day 3)');
+    expect(await page.textContent('#title-story')).toBe('Origin stories (Ronja, day 3)');
     await snap(page, '120-title-story');
     await page.focus('#title-story');
     await page.keyboard.press('Enter');
@@ -4846,6 +4846,7 @@ describe('Town life', () => {
     await snap(page, '134-life-crate');
     await press('#tab-room');
     await press('#wait');
+    expect(await page.textContent('#walk')).toContain('Out into the night');
     await press('#bed');
     // The evening counts it all, and in the morning it is another day.
     await page.waitForSelector('#story-evening #st-next', { timeout: 20_000 });

@@ -1,4 +1,5 @@
 import { beforeAll, describe, expect, it } from 'vitest';
+import lifeData from '../src/data/story/life.json';
 import townData from '../src/data/story/town.json';
 import { TICK_RATE } from '../src/sim/constants';
 import { dayFraction } from '../src/sim/day';
@@ -607,3 +608,35 @@ describe('saved', () => {
 });
 
 const _: LifePlan = plan; void _;
+
+describe('Town life without an end', () => {
+  const life = lifeData as unknown as StoryContent;
+  it('from the first evening you can go out again after dark, once a night, and catch a firefly', async () => {
+    openBook(life);
+    const s = beginDay(life, newStory(life, 7));
+    const w = await createWorld(1, 1, { plan: planStoryDay(life, s), dayLength: storyDayLength(life, s) }), play = playStory(life, s);
+    setCourier(w, 0, { courier: life.courier, ...kitOf(life, s), snacks: [] });
+    w.story = play;
+    run(w, 2, frame());
+    read(w, play);
+    stand(w, 8.9, -12.6);
+    press(w, Button.INTERACT);
+    expect(play.run.indoors).toBe(true);
+    expect(play.home.canWalk(w)).toBe(false); // by day
+    play.home.rest(w);
+    expect(play.home.canWalk(w)).toBe(true);
+    expect(play.home.walk(w)).toBe(true);
+    run(w, 2, frame());
+    expect(w.state.plan.story!.night).toBe(true);
+    for (let k = 0; k < 900 && !bag(play).firefly; k++) {
+      const q = w.state.plan.story!.flies!.find((x) => x.lit);
+      if (q) { teleportPlayer(w, 0, { x: q.x, y: CAPSULE_CENTER_Y + 0.05, z: q.z }); run(w, 6, frame()); if (play.fly(w) === 'lit') press(w, Button.INTERACT); read(w, play); }
+      run(w, 5, frame());
+    }
+    expect(bag(play).firefly).toBeGreaterThanOrEqual(1);
+    stand(w, 8.9, -12.6);
+    press(w, Button.INTERACT);
+    expect(play.home.canWalk(w)).toBe(false); // once a night
+    expect(play.home.sleep(w)).toBe(true);
+  });
+});

@@ -48,7 +48,7 @@ There are three ways to play, all on the title screen:
 |---|---|
 | **Rounds** (*New run*) | Five days with one courier, a book of Stamps and a star goal each day. Solo. |
 | **Town life** | A life of your own over the post office: the mail in the morning, and then skills, friends, crafts and your own home. Solo. |
-| **Story** | Five written stories, one for each courier, with choices and a skill tree. Solo. |
+| **Origin stories** | Five written stories, one for each courier, with choices and a skill tree. Solo. |
 
 **Free play** is hidden for now: Town life takes its place. Everything this guide says about it still works with `?mode=endless` at the end of the address, and `?free=1` brings its buttons back to the title (Free play, Home, Field book, Challenges). It is also the only mode that can be played online.
 
@@ -1084,7 +1084,7 @@ At level 5 you choose one of two ways, and keep it. A lesson has a question in i
 
 ## Story mode
 
-**Story** on the title screen asks whose story: Ronja's is thirty days in six parts, and Kai, Wilma, Bruno and Siri have one of their own each, twelve days in six parts. Any of them can be first, but Ronja's is the best to begin with: the others happen in the same weeks and speak of things from it. A story is for one courier, one day at a time, and each is saved by itself, so several can be under way. Each day begins with a recap and ends on *Call it a day*; the story is saved between days, so leaving in the middle of one starts that day again. The title button then says whose story and which day you go on with. How a story ends depends on what you chose. A story touches nothing in rounds or free play.
+**Origin stories** on the title screen asks whose story: Ronja's is thirty days in six parts, and Kai, Wilma, Bruno and Siri have one of their own each, twelve days in six parts. Any of them can be first, but Ronja's is the best to begin with: the others happen in the same weeks and speak of things from it. A story is for one courier, one day at a time, and each is saved by itself, so several can be under way. Each day begins with a recap and ends on *Call it a day*; the story is saved between days, so leaving in the middle of one starts that day again. The title button then says whose story and which day you go on with. How a story ends depends on what you chose. A story touches nothing in rounds or free play.
 
 The *Story* button in the day's corner (or the quest key) opens the page with the question, what you know and the skills. Replies marked 📌 are remembered.
 

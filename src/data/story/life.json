@@ -14,7 +14,6 @@
    "title": "Spring",
    "src": "life/0-life.txt:74",
    "goal": "Take the post round, and then do as you like.",
-   "evening": "Go to bed",
    "routes": {
     "halla_post": [
      {
@@ -172,7 +171,7 @@
    "id": "first_morning",
    "npc": "",
    "at": "dawn",
-   "src": "life/0-life.txt:93",
+   "src": "life/0-life.txt:92",
    "if": {
     "k": "not",
     "c": {
@@ -245,7 +244,7 @@
    "id": "cat_near",
    "npc": "",
    "at": "call",
-   "src": "life/0-life.txt:106",
+   "src": "life/0-life.txt:105",
    "repeat": true,
    "body": [
     {
@@ -334,7 +333,7 @@
    "id": "aino_worked",
    "npc": "",
    "at": "call",
-   "src": "life/0-life.txt:119",
+   "src": "life/0-life.txt:118",
    "repeat": true,
    "body": [
     {
@@ -367,7 +366,7 @@
    "id": "saga_worked",
    "npc": "",
    "at": "call",
-   "src": "life/0-life.txt:124",
+   "src": "life/0-life.txt:123",
    "repeat": true,
    "body": [
     {
@@ -400,7 +399,7 @@
    "id": "elsa_worked",
    "npc": "",
    "at": "call",
-   "src": "life/0-life.txt:129",
+   "src": "life/0-life.txt:128",
    "repeat": true,
    "body": [
     {
@@ -14704,7 +14703,7 @@
    "text": [
     "And in the morning there is mail."
    ],
-   "src": "life/0-life.txt:89"
+   "src": "life/0-life.txt:88"
   }
  ],
  "life": {

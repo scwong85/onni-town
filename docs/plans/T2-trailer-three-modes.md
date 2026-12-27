@@ -1,6 +1,6 @@
 # T2: a trailer for the three ways to play
 
-Status: **plan, 2026-12-27, for review. Nothing is filmed.** It follows [`T1-trailer.md`](T1-trailer.md), whose trailer (76 s and 17 s) was finished on 2026-12-25.
+Status: **done, 2026-12-27**: 87.7 s and 17.2 s, 1920×1080. The videos are not in the repository; the scripts are in `tools/trailer/`. It follows [`T1-trailer.md`](T1-trailer.md), whose trailer (76 s and 17 s) was finished on 2026-12-25.
 
 **No story spoilers.** The story shots show a person, a place and a mood. No line, question or event from any story is in the trailer or in this file.
 
@@ -107,7 +107,7 @@ Town life is the longest part, and it is built out of **things you can do**: one
 |---|---|---|---|---|---|---|---|
 | 30 | **77.7–78.9** | Out over the whole town, letters flying | behind her | Siri, gale and kites | **Run.** | **lift**, drum | **From T1** (`s12`, another piece of it) |
 | 31 | 78.9–80.1 | The door of shot 18 opens, and light falls on her face | close | Ronja | **Choose.** | drum, door | **New** warm light on cue; we don't see who is there |
-| 32 | 80.1–82.5 | Fireworks over the harbour; you and the neighbours at the long table, seen from behind, looking up | rises slowly | you, Noora, Aino, Eino, Kerttu; the square | **Stay.** | drum, fireworks | **New +** fireworks and long table on one evening |
+| 32 | 80.1–82.5 | Fireworks over the square; you and the neighbours standing, seen from behind, looking up | rises slowly | you, Noora, Aino, Eino, Kerttu; the square | **Stay.** | drum, fireworks | **New +** fireworks and long table on one evening |
 | 33 | 82.5–87.7 | The beam sweeps over and leaves the name behind | still | the cliffs | **Onni town** · *Rounds · Origin stories · Town life* · *Play free in your browser* | last chord, gull | **From T1** (`s17`), new words |
 
 **Check:** opening 3.3 + 2.4×3 + 4.8 = 15.3 · Rounds 2.4×2 + 1.2×4 + 4.8 = 14.4 (29.7) · Origin stories 4.8 + 2.4×4 + 4.8 = 19.2 (48.9) · Town life 2.4×8 + 4.8 + 2.4×2 = 28.8 (77.7) · lift 1.2×2 + 2.4 = 4.8 (82.5) · title 5.2 = **87.7 s**.
@@ -260,7 +260,9 @@ Music from 99.3 to 116.5 s of the track, as in T1, with the lift at 7.2.
 - **Not there, so not promised:** anyone kneading, watering or milking in the 3D picture; musicians playing in the band; more than one treat on a day; playing together in any of the three modes.
 - **Not filmed yet, so not proven:** every shot marked *New*. The places are taken from the game's data and tests; the framing is my proposal.
 
-## 12. Decisions for you
+## 12. Decisions
+
+Decided on 2026-12-27: 1 yes; 2 *Origin stories* in both; 3 co-op left out; 4 the same music, and the project owner confirms it is fine for a public video; 5 **fireworks only**, no long table; 6 yes, without videos.
 
 | # | Question | Recommendation |
 |---|---|---|
