@@ -440,6 +440,7 @@ async function boot() {
   // about 2 fps instead of slowing whenever rendering drops below 12 fps.
   const menuOpen = () => Boolean(story?.open) || Boolean(document.getElementById('moves')) || Boolean(document.getElementById('fb-ask')) || settings.panel.classList.contains('show') || (map.isOpen && !map.isBoard) || Boolean(shop.isOpen);
   let upWas = 0;
+  let drawnSize = 0;
   let onTick: (() => void) | null = null; // dev/e2e probe: runs after every sim tick
   const loop = createFixedLoop(() => {
     session.tick((t) => {
@@ -947,7 +948,9 @@ async function boot() {
     const upNow = state.players.find((q) => q.id === session.localId)?.up ?? 0;
     if (upNow > upWas) { stepUp(upNow); buzz('pickup'); }
     upWas = upNow;
-    if (!story?.indoors) renderer.draw(positions, state, dt, session.localId);
+    // The field book covers the town: the last picture stays behind it, which spares a phone (a new size needs a new one).
+    const size = innerWidth * 1e5 + innerHeight, covered = Boolean(document.getElementById('fieldbook')) && size === drawnSize;
+    if (!story?.indoors && !covered) { renderer.draw(positions, state, dt, session.localId); drawnSize = size; }
     hud.update(state, input.lastDevice, session.localId);
     draftWaiting = Boolean(state.players.find((p) => p.id === session.localId)?.drafts.length);
     input.draftOpen = draftWaiting;

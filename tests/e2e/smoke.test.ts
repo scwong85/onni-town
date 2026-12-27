@@ -2923,6 +2923,26 @@ describe('UX: courier select, the Tomorrow dialog, the shop, the wardrobe', () =
     expect(errors).toEqual([]);
   });
 
+  it('PWA: installed, a tap asks for the whole screen only where the phone keeps a strip of it, and once more after coming back', async () => {
+    for (const [height, asks] of [[345, [1, 1, 2]], [393, [0, 0, 0]]] as [number, number[]][]) {
+      const phone = await phoneContext({ viewport: { width: 873, height }, screen: { width: 873, height: 393 }, hasTouch: true, isMobile: true, deviceScaleFactor: 1 });
+      const p = await phone.newPage();
+      await p.addInitScript(() => {
+        const real = window.matchMedia.bind(window);
+        window.matchMedia = (q: string) => (q.includes('display-mode') ? { ...real(q), matches: true } : real(q)) as MediaQueryList;
+        (window as any).__asked = 0;
+        Element.prototype.requestFullscreen = () => { (window as any).__asked++; return Promise.resolve(); };
+      });
+      await p.goto(`${BASE}?seed=3&day=60`);
+      await p.waitForFunction(() => (window as any).__onni);
+      const tapped = () => p.evaluate(() => { window.dispatchEvent(new PointerEvent('pointerup')); return (window as any).__asked as number; });
+      const first = await tapped(), second = await tapped();
+      await p.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+      expect([first, second, await tapped()], `${height} px high`).toEqual(asks);
+      await phone.close();
+    }
+  });
+
   it('Controls: rebind a key in Settings → Controls; the game, the HUD line and the store follow; Reset puts back the defaults', async () => {
     const { page, errors } = await open(`${BASE}?seed=3&day=60`);
     await page.evaluate(() => localStorage.removeItem('onni.keys'));
@@ -4251,6 +4271,12 @@ describe('M41: three more animals, a trick taught, and five more challenges', ()
     // Mouse. Only the cat can learn: nobody else's page is full, so the goat has no teacher.
     await page.click('#fieldbook-btn');
     expect(await page.$('[data-learn="goat"]')).toBeNull();
+    // The town behind the book is a still picture, until the book is closed or the window has another size.
+    const drawn = () => page.evaluate(() => (window as any).__onni.renderInfo().drawn as number);
+    await page.waitForTimeout(300);
+    const still = await drawn();
+    await page.waitForTimeout(700);
+    expect(await drawn()).toBe(still);
     await page.click('[data-learn="cat"]');
     await snap(page, '117-teach');
     await page.click('[data-teach="cat"][data-from="goat"]');
@@ -4275,6 +4301,8 @@ describe('M41: three more animals, a trick taught, and five more challenges', ()
     await expect.poll(trick).toBe('goat');
     await tap(page, 1); // B closes the book
     await page.waitForSelector('#fieldbook', { state: 'detached', timeout: 15_000 });
+    const closed = await drawn();
+    await expect.poll(drawn).toBeGreaterThan(closed);
     expect(errors).toEqual([]);
     await page.close(); // two games drawing at once on a slow machine: a tap took five times as long
 
