@@ -6,6 +6,7 @@
 - **The three ways to play stand side by side**: *Rounds*, *Origin stories* and *Town life*, each saying where you are in it. *Continue run* is on top while a round is under way. Wardrobe, Album and Commissions are under them, then *How to play* and *Settings*.
 - **Lighter on a phone**: the town is no longer drawn behind the title.
 - **Fixed**: a tip about moving (*Vault*) could pop up over the title.
+- **Fixed**: in Settings → Controls, a key or button pressed very quickly after choosing what to rebind could be missed.
 
 ## 2026-12-27 — The whole screen, and a lighter field book
 

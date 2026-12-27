@@ -74,18 +74,22 @@ function listenKey(b: HTMLButtonElement, action: Action, slot: 0 | 1, redraw: (n
     take(`Mouse${e.button}`);
   };
   const menu = (e: Event) => e.preventDefault();
-  setTimeout(() => {
-    window.addEventListener('keydown', key, true);
-    window.addEventListener('mousedown', mouse, true);
-    window.addEventListener('contextmenu', menu, true);
-  }, 0);
+  // At once: a quick press right after the click must not slip by.
+  window.addEventListener('keydown', key, true);
+  window.addEventListener('mousedown', mouse, true);
+  window.addEventListener('contextmenu', menu, true);
 }
 
 function listenPad(b: HTMLButtonElement, action: Action, redraw: (note?: string) => void): void {
   b.textContent = 'Press a button…';
   b.classList.add('listening');
   setRebinding(true);
-  let armed = false;
+  const pressed = (): boolean[] => {
+    const pad = Array.from(navigator.getGamepads?.() ?? []).find((p) => p && p.connected);
+    return pad ? pad.buttons.map((x) => x.pressed || (x.value ?? 0) > 0.5) : [];
+  };
+  // What is held as this opens (the A that opened it) doesn't count until it is let go; any other press does, at once.
+  let held = pressed();
   const start = performance.now();
   const finish = (note: string) => { window.removeEventListener('keydown', key, true); setTimeout(() => setRebinding(false), 0); redraw(note); };
   const key = (e: KeyboardEvent) => {
@@ -102,11 +106,9 @@ function listenPad(b: HTMLButtonElement, action: Action, redraw: (note?: string)
   const tick = () => {
     if (done) return;
     if (!b.isConnected || performance.now() - start > 8000) { done = true; finish('No button pressed.'); return; }
-    const pad = Array.from(navigator.getGamepads?.() ?? []).find((p) => p && p.connected);
-    const down = pad ? pad.buttons.map((x) => x.pressed || (x.value ?? 0) > 0.5) : [];
-    // Wait until the button that opened this (A) is let go, then take the next one pressed.
-    if (!armed) { if (!down.some(Boolean)) armed = true; requestAnimationFrame(tick); return; }
-    const i = down.findIndex(Boolean);
+    const down = pressed();
+    held = held.map((h, i) => h && Boolean(down[i]));
+    const i = down.findIndex((d, i) => d && !held[i]);
     if (i < 0) { requestAnimationFrame(tick); return; }
     done = true;
     if (i === PAD_RESERVED) { finish('Start always opens settings: pick another.'); return; }
