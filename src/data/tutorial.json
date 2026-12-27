@@ -70,7 +70,7 @@
     {
       "id": "ready",
       "title": "You are ready",
-      "body": "<ul class=\"tut-list\"><li>Start with <b>New run</b>, pick a courier and deliver the first parcels. Day 1 is gentle.</li><li>Look for the <b>Deliver to</b> card at the top: it always tells you where to go.</li><li>Open the <b>map</b> and the <b>quests</b> list whenever you are lost.</li><li>Replay this guide from <b>Settings → Game → How to play</b>, or from the title screen.</li></ul><p class=\"muted\">Small tips will pop up the first time something new happens.</p>"
+      "body": "<ul class=\"tut-list\"><li>Start with <b>Rounds</b>, pick a courier and deliver the first parcels. Day 1 is gentle.</li><li>Look for the <b>Deliver to</b> card at the top: it always tells you where to go.</li><li>Open the <b>map</b> and the <b>quests</b> list whenever you are lost.</li><li>Replay this guide from <b>Settings → Game → How to play</b>, or from the title screen.</li></ul><p class=\"muted\">Small tips will pop up the first time something new happens.</p>"
     }
   ],
   "tips": {

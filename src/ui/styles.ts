@@ -500,11 +500,6 @@ body.reduce-motion #stamp-detail, body.reduce-motion #stamp-detail .sheet { anim
 #stamp-gallery figure { margin:0; width:110px; text-align:center; font-size:11px; } #stamp-gallery figure.fallback figcaption { color:var(--bad); }
 /* ---- Graphics PR 9: screens */
 .sr { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); }
-.screen.title-screen { background:radial-gradient(ellipse at 50% 45%, rgba(207,230,245,.22) 35%, rgba(28,38,58,.5) 100%); }
-.title-card { box-shadow:0 12px 40px rgba(20,28,48,.35); }
-.title-head { display:flex; align-items:center; justify-content:center; gap:6px; margin:-6px 0 4px; }
-.logo { width:min(300px, 64vw); height:auto; filter:drop-shadow(0 3px 0 rgba(51,65,92,.12)); }
-.title-courier { width:84px; height:84px; margin-left:-22px; border-radius:50%; background:radial-gradient(circle at 50% 42%, var(--courier-soft, #ffe9d6) 0 60%, transparent 61%); }
 .sticky-foot { position:sticky; bottom:0; margin:12px 0 0; padding:12px 0 4px; background:linear-gradient(rgba(255,250,242,0), var(--paper) 30%); text-align:center; z-index:2; }
 .sticky-foot .btn { margin:2px 4px; }
 .brief { text-align:left; max-width:520px; } .brief .brief-top { text-align:center; }
@@ -686,17 +681,41 @@ body.touch #settings-panel .tab { min-height:40px; padding:8px 12px; }
 .screen.full .brief .brief-top { margin:0 0 4px; font-size:15px; }
 .screen.full .brief .sticky-foot { margin-top:0; background:none; }
 .screen.full .brief .sticky-foot #start-day { min-width:min(320px, 60vw); font-size:20px; }
-/* The title: every menu item in one column. */
-.title-card { display:flex; flex-direction:column; align-items:center; }
-.title-menu { display:flex; flex-direction:column; align-items:stretch; gap:8px; width:min(300px, 80vw); margin:14px auto 4px; }
-.title-menu .btn { margin:0; width:100%; }
-#title-best { margin-top:10px; font-size:13px; } #title-best summary { cursor:pointer; text-align:center; }
-.title-menu .menu-group, .title-menu .menu-pair { display:flex; flex-direction:column; gap:8px; } .title-menu .menu-tiles { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; }
-.title-menu .tile { display:flex; flex-direction:column; align-items:center; gap:1px; padding:8px 4px; font:inherit; background:var(--paper); border:2px solid var(--line); border-radius:12px; cursor:pointer; color:var(--ink); }
-.title-menu .tile b { font:600 13px var(--display); } .title-menu .tile .muted { font-size:11px; }
-.title-menu .tile:hover, .title-menu .tile:focus-visible, .title-menu .tile.pad-focus { border-color:var(--accent); }
-.title-menu .menu-foot { display:flex; gap:6px; justify-content:center; } .title-menu .menu-foot .btn { width:auto; flex:1; }
-.title-menu .btn.tiny { padding:4px 10px; font-size:12px; }
+/* The title: the trailer's last picture, the name in the beam of the lighthouse, the three ways to play under it. */
+.screen.title-screen { background:#2b1c4d; color:#fff1d6; align-items:safe center; justify-content:flex-end; padding:12px calc(4vw + env(safe-area-inset-right)) 12px 12px; box-sizing:border-box; }
+.title-pic { position:fixed; inset:0; overflow:hidden; container-type:size; }
+/* The picture covers the window and keeps its shape, so the lamp stays under the beam. */
+.title-sky { position:absolute; top:50%; left:42%; width:max(100.4vw, 178.5vh); width:max(100.4cqw, 178.5cqh); aspect-ratio:16/9; transform:translate(-42%, -50%); background-size:100% 100%; }
+.title-sky i { position:absolute; display:block; }
+.t-glow { left:30.8%; top:47.9%; width:22%; aspect-ratio:1; margin:-11% 0 0 -11%; background:radial-gradient(circle, #fffbe0 0 6%, rgba(255,236,170,.85) 9%, rgba(255,214,150,.32) 24%, transparent 62%); animation:tGlow 14s linear infinite; }
+.t-beam { left:30.8%; top:47.9%; width:90%; height:46%; margin-top:-12.94%; transform-origin:0 50%; background:conic-gradient(from 79deg at 0 50%, transparent, rgba(255,226,170,.28) 5deg, rgba(255,236,190,.85) 11deg, rgba(255,226,170,.28) 17deg, transparent 22deg); -webkit-mask-image:linear-gradient(90deg, #000, rgba(0,0,0,.55) 40%, transparent); mask-image:linear-gradient(90deg, #000, rgba(0,0,0,.55) 40%, transparent); animation:tBeam 14s linear infinite; }
+.t-star { width:.5%; aspect-ratio:1; margin:-.25% 0 0 -.25%; border-radius:50%; background:#fff6dc; box-shadow:0 0 6px 1px rgba(255,240,200,.7); animation:tStar 4.2s ease-in-out infinite; }
+/* Once round: along the picture, towards you (short and bright), the other way, and behind the tower. */
+@keyframes tBeam { 0%, 30%, 100% { transform:rotate(-8deg) scaleX(1); opacity:.95; } 40% { transform:rotate(-5deg) scaleX(.5); opacity:.9; } 46% { transform:rotate(0) scaleX(.02); opacity:.6; } 54% { transform:rotate(5deg) scaleX(-.6); opacity:.6; } 66% { transform:rotate(8deg) scaleX(-1); opacity:.5; } 80% { transform:rotate(3deg) scaleX(-.4); opacity:.25; } 86% { transform:rotate(0) scaleX(.02); opacity:.15; } 93% { transform:rotate(-5deg) scaleX(.6); opacity:.6; } }
+@keyframes tGlow { 0%, 34%, 56%, 100% { transform:scale(1); opacity:.9; } 46% { transform:scale(1.9); opacity:1; } 82% { transform:scale(.8); opacity:.7; } }
+@keyframes tStar { 0%, 100% { opacity:.95; } 50% { opacity:.25; } }
+body.reduce-motion .title-sky i { animation:none; }
+.title-page { position:relative; width:min(660px, 56vw); display:flex; flex-direction:column; align-items:center; gap:clamp(8px, 2.4vh, 20px); text-align:center; }
+.title-logo { margin:0; font:400 clamp(54px, min(9.6vw, 21vh), 150px)/1 var(--display); color:#fff1d6; text-shadow:0 .045em 0 #8a3a4c, 0 0 .35em rgba(255,214,150,.55); white-space:nowrap; }
+.title-note { margin:0; font-size:14px; background:rgba(34,18,56,.72); border-radius:12px; padding:8px 14px; }
+.title-menu { display:flex; flex-direction:column; gap:clamp(6px, 1.6vh, 14px); width:100%; }
+.title-menu button { font-family:var(--display); color:#fff1d6; cursor:pointer; text-shadow:0 2px 3px rgba(30,12,44,.6); }
+.title-menu span { font:600 13px var(--body); opacity:.92; }
+#continue-run { margin:0 auto; min-width:60%; text-shadow:none; color:#3a2140; background:#ffd98f; } #continue-run span { margin-left:6px; }
+.title-modes { display:grid; grid-auto-flow:column; grid-auto-columns:1fr; gap:10px; }
+.title-menu .mode { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; min-height:clamp(52px, 11vh, 92px); padding:6px; background:rgba(44,22,66,.62); border:2px solid rgba(255,217,143,.55); border-radius:16px; }
+.title-menu .mode b { font:400 clamp(17px, 2vw, 27px)/1.1 var(--display); color:#ffd98f; }
+.menu-tiles { display:grid; grid-template-columns:repeat(3, 1fr); gap:8px; }
+.title-menu .tile { display:flex; flex-direction:column; align-items:center; gap:1px; min-height:44px; padding:6px 4px; background:rgba(44,22,66,.5); border:2px solid transparent; border-radius:12px; }
+.title-menu .tile b { font:400 15px var(--display); } .title-menu .tile span { font-size:12px; }
+.title-menu .mode:hover, .title-menu .mode:focus-visible, .title-menu .mode.pad-focus, .title-menu .tile:hover, .title-menu .tile:focus-visible, .title-menu .tile.pad-focus { background:#ffd98f; border-color:#fff1d6; text-shadow:none; outline:none; color:#3a2140; }
+.title-menu .mode:hover b, .title-menu .mode:focus-visible b, .title-menu .mode.pad-focus b { color:#3a2140; }
+.menu-foot { display:flex; flex-wrap:wrap; gap:4px 10px; justify-content:center; }
+.title-menu .link { background:none; border:0; border-radius:10px; padding:8px 12px; min-height:36px; font-size:15px; }
+.title-menu .link:hover, .title-menu .link:focus-visible, .title-menu .link.pad-focus { color:#ffd98f; background:rgba(44,22,66,.6); }
+#title-best { font-size:13px; } #title-best[open] { background:rgba(34,18,56,.72); border-radius:12px; padding:8px 14px; } #title-best summary { cursor:pointer; text-align:center; text-shadow:0 1px 3px rgba(30,12,44,.8); }
+@media (max-width: 760px) and (min-height: 521px) { .screen.title-screen { justify-content:safe center; padding:12px; } .title-page { width:100%; } }
+@media (max-height: 520px) { .title-logo { font-size:min(9.4vw, 19vh); } .title-menu .btn { padding:6px 18px; font-size:16px; } .title-menu .tile b { font-size:14px; } .title-menu .link { padding:4px 10px; font-size:14px; } }
 @media (max-width: 760px), (max-height: 520px) {
   .screen.full, .screen-ghost.full { padding:0; }
   .screen.full > .card, .screen-ghost.full > .card { border-radius:0; border-width:0; padding:8px calc(12px + env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left)); }
@@ -720,10 +739,6 @@ body.touch:has(> .screen.full:not(#briefing)) #settings-btn, body.touch:has(> .s
   .screen .nr-strip .courier-card { flex-direction:row; justify-content:center; gap:6px; padding:2px 6px; }
   .screen .nr-strip .courier-card .portrait { width:30px; height:30px; margin:0; } .screen .nr-strip .courier-card b { font-size:13px; }
   .screen.full .nr { gap:4px; }
-  .title-card { display:grid; grid-template-columns:auto auto; grid-template-areas:"side menu" "best menu"; gap:0 24px; align-items:center; text-align:center; padding:12px 20px; }
-  .title-side { grid-area:side; } .title-menu { grid-area:menu; width:250px; gap:6px; margin:0; } #title-best { grid-area:best; margin:4px 0 0; font-size:12px; }
-  .title-card .logo { width:min(250px, 36vw); }
-  .title-menu .menu-pair { flex-direction:row; gap:6px; } .title-menu .menu-pair .btn { flex:1; min-width:0; padding:5px 4px; } .title-menu .menu-pair .muted { display:block; font-size:10.5px; line-height:1.15; }
   .brief-cols { grid-template-columns:minmax(0, 1.1fr) minmax(0, 1fr); }
 }
 /* A narrow window (taller than a phone held sideways): stack, the courier on top. */

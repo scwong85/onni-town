@@ -1,3 +1,4 @@
+import lighthouse from '../assets/title/lighthouse.webp?url';
 import { animalDefs } from '../sim/animals';
 import { challengeDefs } from '../sim/tasks';
 import { stampWords } from './words';
@@ -134,24 +135,13 @@ export interface TitleOptions {
   onChallenges?: () => void;
   /** M27: the house (craft and arrange from the title screen). */
   onHome?: () => void;
-  /** The courier last played, to stand beside the logo (a portrait from render/portraits.ts). */
-  courier?: string;
 }
-
-/** Graphics PR 9: our own logo, a postage stamp with a perforated edge, the name lettered in the display font. */
-export const LOGO = `<svg class="logo" viewBox="0 0 320 132" role="img" aria-label="Onni town">
-  <defs><pattern id="logo-perf" width="12" height="12" patternUnits="userSpaceOnUse"><circle cx="6" cy="6" r="4.2" fill="#fff"/></pattern></defs>
-  <rect x="6" y="6" width="308" height="120" rx="6" fill="var(--paper)" stroke="var(--ink)" stroke-width="3"/>
-  <rect x="0" y="0" width="320" height="12" fill="url(#logo-perf)"/><rect x="0" y="120" width="320" height="12" fill="url(#logo-perf)"/>
-  <rect x="16" y="16" width="288" height="100" rx="4" fill="none" stroke="var(--accent)" stroke-width="2" stroke-dasharray="6 4"/>
-  <g transform="translate(266 50) rotate(-12)" opacity=".85"><circle r="30" fill="none" stroke="#d9506a" stroke-width="3"/><circle r="22" fill="none" stroke="#d9506a" stroke-width="1.5"/>
-    <path d="M-16 -6h32v16h-32z" fill="#fffaf2" stroke="#d9506a" stroke-width="2"/><path d="M-16 -6l16 11 16-11" fill="none" stroke="#d9506a" stroke-width="2"/></g>
-  <text x="32" y="74" font-family="var(--display)" font-weight="700" font-size="58" fill="var(--ink)">Onni</text>
-  <text x="36" y="104" font-family="var(--display)" font-weight="500" font-size="26" fill="var(--accent-ink)" letter-spacing="4">TOWN POST</text>
-</svg>`;
 
 /** Whether free play has anything to start over. */
 const hasFreeProgress = (s: PlayerSave): boolean => s.free.stamps.length > 0 || s.free.couriers.length > 0 || s.free.delivered > 0 || s.coins > 0 || s.warmth > 0 || s.rank > 1 || s.town.day > 0 || s.gear.length > 0;
+
+/** Stars that twinkle on the title picture: left and top in percent of the picture, and where in its turn each starts. */
+const STARS = [[26, 31, 0], [14.8, 37.8, 1.3], [54.7, 16.1, 2.1], [62, 18.1, 0.6], [90.2, 49.3, 2.8], [44, 8, 1.7], [73, 9, 3.3], [83, 24, 0.9], [36, 24, 2.5]] as const;
 
 export function showTitle(o: TitleOptions): Closable {
   const s = o.save;
@@ -160,36 +150,37 @@ export function showTitle(o: TitleOptions): Closable {
   const best = courierDefs.some((c) => s.meta.couriers[c.id]);
   const going = storyCards.filter((c) => s.story[c.id] && !s.story[c.id]!.ended);
   const at = going.length === 1 ? `${courierTheme(going[0]!.courier).name}, day ${s.story[going[0]!.id]!.n}` : going.length ? `${going.length} under way` : `${storyCards.length} couriers`;
-  const pic = o.courier ? portraits[o.courier] : undefined;
-  const root = el(`<div class="card title-card"><div class="title-side">
-    <div class="title-head">${LOGO}${pic ? `<img class="title-courier" src="${pic}" alt="">` : ''}</div>
-    <h1 class="sr">Onni town</h1>
-    <p class="muted">A delivery round in five short days</p>
-    ${s.notice === 'fresh' ? `<p class="story" id="fresh-notice">The post office has changed how it works: deliveries now come in rounds of five days. Your name and your clothes came with you; everything else starts fresh.</p>` : ''}
-    </div>
+  // The last picture of the trailer: the lighthouse at dusk (filmed in the game, `tools/trailer` shot s17 without its beam); beam, lamp and stars move over it.
+  const mode = (id: string, name: string, line: string) => `<button class="mode" id="${id}" data-nav><b>${name}</b> <span>${line}</span></button>`;
+  const small = (id: string, name: string, line: string) => `<button class="tile" id="${id}"><b>${name}</b><span>${line}</span></button>`;
+  const root = el(`<div class="title-pic" aria-hidden="true"><div class="title-sky" style="background-image:url(${lighthouse})">
+      <i class="t-beam"></i><i class="t-glow"></i>${STARS.map(([x, y, d]) => `<i class="t-star" style="left:${x}%;top:${y}%;animation-delay:-${d}s"></i>`).join('')}</div></div>
+    <div class="title-page">
+    <h1 class="title-logo">Onni town</h1>
+    ${s.notice === 'fresh' ? `<p class="title-note" id="fresh-notice">The post office has changed how it works: deliveries now come in rounds of five days. Your name and your clothes came with you; everything else starts fresh.</p>` : ''}
     <nav class="title-menu" aria-label="Menu">
-    <div class="menu-group" id="menu-play">
-      ${r ? `<button class="btn" id="continue-run">Continue run <span class="muted">(day ${r.day} of ${ROUND.days})</span></button>` : ''}
-      <button class="btn" id="new-run"${r ? ' style="background:#6fa8dc"' : ''}>New run <span class="muted">(five-day round)</span></button>
-      <div class="menu-pair">${o.onStory ? `<button class="btn small" id="title-story">Origin stories <span class="muted">(${at})</span></button>` : ''}
-      ${o.onTown ? `<button class="btn small" id="title-town">Town life <span class="muted">(${s.story.life ? `day ${s.story.life.n}` : 'move in'})</span></button>` : ''}</div>
-      ${o.onFreePlay ? '<button class="btn small" id="free-play">Free play <span class="muted">(your own Stamps)</span></button>' : ''}
-      ${o.onTown ? `${s.story.town ? '<button class="btn tiny secondary" id="title-week">The week in town (the test, with its story)</button>' : ''}` : ''}
-      ${o.onResetFree && hasFreeProgress(s) ? '<button class="btn tiny secondary" id="reset-free">Start free play over…</button>' : ''}
-    </div>
-    <div class="menu-tiles" id="menu-keep">
-      <button class="tile" id="wardrobe-btn"><b>Wardrobe</b><span class="muted">${s.meta.postStamps} ✉</span></button>
-      ${o.onHome ? `<button class="tile" id="home-btn"><b>Home</b><span class="muted">${Object.values(s.home.mats).reduce((a, b) => a + b, 0)} 🧺 · ${Object.keys(s.home.placed).length} in the room</span></button>` : ''}
-      ${o.onFieldBook ? `<button class="tile" id="fieldbook-btn"><b>Field book</b><span class="muted">${Object.keys(s.animals).length} of ${animalDefs.length} met</span></button>` : ''}
-      ${o.onChallenges ? `<button class="tile" id="challenges-btn"><b>Challenges</b><span class="muted">${s.postmarks.length} of ${challengeDefs.length} postmarks</span></button>` : ''}
-      ${o.onAlbum ? `<button class="tile" id="album-btn"><b>Album</b><span class="muted">Stamps &amp; more</span></button><button class="tile" id="board-btn"><b>Commissions</b><span class="muted">${commissionDefs.filter((c) => (s.meta.commissions ?? []).includes(c.id)).length} / ${commissionDefs.length}</span></button>` : ''}
-    </div>
-    <div class="menu-foot">
-      ${o.onHelp ? '<button class="btn tiny secondary" id="title-help">How to play</button>' : ''}
-      <button class="btn tiny secondary" id="title-settings">Settings</button>
-    </div>
+      ${r ? `<button class="btn" id="continue-run">Continue run <span>day ${r.day} of ${ROUND.days}</span></button>` : ''}
+      <div class="title-modes" id="menu-play">
+        ${mode('new-run', 'Rounds', r ? 'start a new run' : 'five short days')}
+        ${o.onStory ? mode('title-story', 'Origin stories', at) : ''}
+        ${o.onTown ? mode('title-town', 'Town life', s.story.life ? `day ${s.story.life.n}` : 'move in') : ''}
+      </div>
+      <div class="menu-tiles" id="menu-keep">
+        ${small('wardrobe-btn', 'Wardrobe', `${s.meta.postStamps} ✉`)}
+        ${o.onAlbum ? small('album-btn', 'Album', 'Stamps &amp; more') + small('board-btn', 'Commissions', `${commissionDefs.filter((c) => (s.meta.commissions ?? []).includes(c.id)).length} of ${commissionDefs.length}`) : ''}
+        ${o.onHome ? small('home-btn', 'Home', `${Object.values(s.home.mats).reduce((a, b) => a + b, 0)} 🧺 · ${Object.keys(s.home.placed).length} in the room`) : ''}
+        ${o.onFieldBook ? small('fieldbook-btn', 'Field book', `${Object.keys(s.animals).length} of ${animalDefs.length} met`) : ''}
+        ${o.onChallenges ? small('challenges-btn', 'Challenges', `${s.postmarks.length} of ${challengeDefs.length} postmarks`) : ''}
+      </div>
+      <div class="menu-foot">
+        ${o.onFreePlay ? '<button class="link" id="free-play">Free play</button>' : ''}
+        ${o.onTown && s.story.town ? '<button class="link" id="title-week">The week in town (test)</button>' : ''}
+        ${o.onResetFree && hasFreeProgress(s) ? '<button class="link" id="reset-free">Start free play over…</button>' : ''}
+        ${o.onHelp ? '<button class="link" id="title-help">How to play</button>' : ''}
+        <button class="link" id="title-settings">Settings</button>
+      </div>
     </nav>
-    ${best ? `<details id="title-best"><summary class="muted">Courier records</summary>${courierDefs.filter((c) => s.meta.couriers[c.id]).map((c) => { const b = s.meta.couriers[c.id]!; const t = masterTitle(c.id, b.ascension); return `<span class="best-line muted">${c.icon} ${esc(c.name)}${t ? `, <i class="master-title">${esc(t)}</i>` : ''} · A${b.ascension} · best ${b.bestScore} · ${b.wins} of ${b.rounds} won</span>`; }).join('<br>')}</details>` : ''}
+    ${best ? `<details id="title-best"><summary>Courier records</summary>${courierDefs.filter((c) => s.meta.couriers[c.id]).map((c) => { const b = s.meta.couriers[c.id]!; const t = masterTitle(c.id, b.ascension); return `<span class="best-line">${c.icon} ${esc(c.name)}${t ? `, <i class="master-title">${esc(t)}</i>` : ''} · A${b.ascension} · best ${b.bestScore} · ${b.wins} of ${b.rounds} won</span>`; }).join('<br>')}</details>` : ''}
   </div>`, 'title');
   if (o.onContinue) on(root, '#continue-run', o.onContinue);
   on(root, '#new-run', o.onNew);

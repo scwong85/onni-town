@@ -42,11 +42,11 @@ Onni town is a cozy 3D delivery roguelite that runs in the browser, for 1 to 4 p
 
 It is a **roguelite**: you play *rounds* of five days. During a round you build a **book of Stamps** (passive perks, like cards in a deckbuilder). You choose a courier, pick Stamps, adapt to the day's weather and event, and meet each day's **star goal**; the Festival on day 5 has a star target that decides the round. Winning a round unlocks more Stamps, higher **Ascension** levels (harder rules), cosmetics and town trophies.
 
-There are three ways to play, all on the title screen:
+There are three ways to play, side by side on the title screen (under them: Wardrobe, Album, Commissions, *How to play* and *Settings*; *Continue run* stands on top while a round is under way):
 
 | Mode | What it is |
 |---|---|
-| **Rounds** (*New run*) | Five days with one courier, a book of Stamps and a star goal each day. Solo. |
+| **Rounds** | Five days with one courier, a book of Stamps and a star goal each day. Solo. |
 | **Town life** | A life of your own over the post office: the mail in the morning, and then skills, friends, crafts and your own home. Solo. |
 | **Origin stories** | Five written stories, one for each courier, with choices and a skill tree. Solo. |
 

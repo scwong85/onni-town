@@ -779,7 +779,6 @@ async function boot() {
         try { portraits = renderer.portraits(); } catch (err) { console.warn('courier portraits', err); }
         show(showAlbum(save, toTitle, { shots, portraits, ...(tab ? { tab } : {}) }), 'title');
       },
-      courier: run?.courier ?? localStorage.getItem('onni.courier') ?? 'ronja',
       ...(run ? { onContinue: resumeRun } : {}),
     }), 'title');
     if (notice) { const { notice: _n, ...rest } = save; persist(rest); }
@@ -948,8 +947,8 @@ async function boot() {
     const upNow = state.players.find((q) => q.id === session.localId)?.up ?? 0;
     if (upNow > upWas) { stepUp(upNow); buzz('pickup'); }
     upWas = upNow;
-    // The field book covers the town: the last picture stays behind it, which spares a phone (a new size needs a new one).
-    const size = innerWidth * 1e5 + innerHeight, covered = Boolean(document.getElementById('fieldbook')) && size === drawnSize;
+    // The title picture and the field book cover the town: the last picture stays behind it, which spares a phone (a new size needs a new one).
+    const size = innerWidth * 1e5 + innerHeight, covered = Boolean(document.querySelector('#title, #fieldbook')) && size === drawnSize;
     if (!story?.indoors && !covered) { renderer.draw(positions, state, dt, session.localId); drawnSize = size; }
     hud.update(state, input.lastDevice, session.localId);
     draftWaiting = Boolean(state.players.find((p) => p.id === session.localId)?.drafts.length);

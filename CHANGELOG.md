@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-27 — A new title page
+
+- **The title is the trailer's last picture**: the lighthouse at dusk, with *Onni town* in its light. The beam sweeps round, the lamp flares as it passes you and the stars twinkle (all still with *Reduce motion*).
+- **The three ways to play stand side by side**: *Rounds*, *Origin stories* and *Town life*, each saying where you are in it. *Continue run* is on top while a round is under way. Wardrobe, Album and Commissions are under them, then *How to play* and *Settings*.
+- **Lighter on a phone**: the town is no longer drawn behind the title.
+- **Fixed**: a tip about moving (*Vault*) could pop up over the title.
+
 ## 2026-12-27 — The whole screen, and a lighter field book
 
 - **The black strip along the top on some phones** (installed game): Android keeps the hidden status bar's place free. The first tap now asks for the whole screen, and again when you come back to the game. Not yet tried on a real phone.
