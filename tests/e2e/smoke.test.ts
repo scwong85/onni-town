@@ -3301,7 +3301,7 @@ describe('A5 the Commissions board', () => {
     await page.evaluate(() => { const v = JSON.parse(localStorage.getItem('onni.save')!); v.version = 15; v.meta.commissions = ['close_call']; localStorage.setItem('onni.save', JSON.stringify(v)); });
     await page.reload();
     await page.waitForFunction(() => (window as any).__onni);
-    expect(await page.textContent('#board-btn')).toContain('1 /');
+    expect(await page.textContent('#board-btn')).toContain('1 of 16');
     await page.click('#board-btn');
     await page.waitForSelector('[data-album-tab="commissions"]');
     expect(await page.getAttribute('[data-commission="close_call"]', 'class')).toContain('done');
