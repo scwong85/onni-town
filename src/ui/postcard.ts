@@ -38,5 +38,5 @@ export function postcard(on: ReadonlySet<string>): string {
     has('bottle') ? `<g transform="translate(150 214) rotate(68)">${r(-3.5, -7, 7, 14, '#4fae74', 'rx="3"')}${r(-1.5, -12, 3, 6, '#4fae74')}${r(-1.6, -14, 3.2, 3, '#c9975a')}</g>` : '',
     has('cat') ? `${p('M146 172 q-1 -10 6 -10 q8 0 8 10 Z', '#e8923c')}${c(149, 160, 4.2, '#e8923c')}${p('M145.6 158 l0.6 -4.4 l3 2.4 Z M152.6 158 l-0.6 -4.4 l-3 2.4 Z', '#e8923c')}${line('M160 171 q6 0 5 -7', '#e8923c', 2.4)}` : '',
   ];
-  return `<div class="st-card" role="img" aria-label="A postcard of the canal in the evening"><svg viewBox="0 0 400 240" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="pc-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a3f74"/><stop offset="0.45" stop-color="#8f6a96"/><stop offset="0.68" stop-color="#f0a878"/></linearGradient></defs>${out.join('')}</svg></div>`;
+  return `<div class="st-picture" role="img" aria-label="A postcard of the canal in the evening"><svg viewBox="0 0 400 240" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="pc-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a3f74"/><stop offset="0.45" stop-color="#8f6a96"/><stop offset="0.68" stop-color="#f0a878"/></linearGradient></defs>${out.join('')}</svg></div>`;
 }

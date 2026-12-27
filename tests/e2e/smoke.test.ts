@@ -5081,6 +5081,35 @@ describe('Town life', () => {
     expect(errors).toEqual([]);
     await page.close();
   }, 420_000);
+  it('on a phone the morning card stands straight and shows the whole day, even where the screen is lower than its height says', async () => {
+    const phone = await phoneContext({ viewport: { width: 800, height: 344 }, hasTouch: true, isMobile: true, deviceScaleFactor: 1, reducedMotion: 'reduce' });
+    const page = await phone.newPage();
+    const card = () => page.evaluate(() => {
+      const c = document.querySelector<HTMLElement>('#story-dawn > .card')!, r = c.getBoundingClientRect(), b = document.querySelector('#st-start')!.getBoundingClientRect();
+      return { turned: getComputedStyle(c).transform, out: Math.max(0, r.bottom - document.querySelector('#story-dawn')!.getBoundingClientRect().bottom), below: Math.max(0, b.bottom - r.bottom), hidden: c.scrollHeight - c.clientHeight };
+    });
+    await page.goto(`${BASE}?story=life&seed=5`);
+    await page.waitForSelector('#story-dawn #st-start', { timeout: 60_000 });
+    await page.evaluate(() => document.body.classList.add('reduce-motion')); // (the animation hid a turned card)
+    expect(await card()).toEqual({ turned: 'none', out: 0, below: 0, hidden: 0 });
+    await snap(page, '149-life-morning-phone');
+    // Some phones keep a strip for the camera: 100vh is more than what is in view then.
+    await page.evaluate(() => { document.querySelector<HTMLElement>('#story-dawn')!.style.bottom = '48px'; });
+    expect(await card()).toMatchObject({ out: 0, below: 0 });
+    // A later day, with a lesson waiting at every door: one row for them all.
+    await page.click('#story-dawn #st-start');
+    await page.waitForFunction(() => Object.keys(localStorage).some((k) => localStorage[k].includes('"story"') && JSON.parse(localStorage[k]).story?.life), undefined, { timeout: 60_000 });
+    await page.evaluate(() => {
+      const key = Object.keys(localStorage).find((k) => localStorage[k].includes('"story"') && JSON.parse(localStorage[k]).story?.life)!, save = JSON.parse(localStorage[key]!);
+      save.story.life.n = 9; localStorage[key] = JSON.stringify(save);
+    });
+    await page.reload();
+    await page.waitForSelector('#story-dawn #st-start', { timeout: 60_000 });
+    await page.evaluate(() => document.body.classList.add('reduce-motion'));
+    expect(await page.textContent('.lv-morning')).toMatch(/\d+ people can show you something/);
+    expect(await card()).toMatchObject({ turned: 'none', out: 0, below: 0 });
+    await snap(page, '150-life-morning-busy');
+  }, 300_000);
   it('an errand opens the Skerries: the last word at the post office, a ferry in the timetable next morning, a lamp room to go into, and a lesson there', async () => {
     const { page, errors } = await open(`${BASE}?story=life`);
     await page.waitForSelector('#story-dawn #st-start', { timeout: 60_000 });
