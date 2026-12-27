@@ -141,6 +141,8 @@ body.reduce-motion #handoff .stamp { animation:none; } body.reduce-motion #hando
 #prompt .due.express { color:#fffaf2; background:#d9603b; border-radius:4px; padding:0 5px; font-variant-numeric:tabular-nums; }
 #day-info { right:12px; top:72px; font-size:13px; background:var(--card); border-radius:10px; padding:3px 10px; z-index:10; display:none; }
 .card.wide { max-width:560px; max-height:88vh; overflow:auto; text-align:left; } .card.wide h2 { text-align:center; }
+/* Never taller than the screen it stands in: on a phone 100vh can be more than what is in view. (62px: its padding and border.) */
+.screen > .card.wide { max-height:min(88vh, calc(100% - 62px)); }
 .card h3 { margin:14px 0 4px; font-size:17px; } .card hr { border:0; border-top:1px solid #d8dbe2; margin:12px 0; }
 .card .list { max-height:30vh; overflow:auto; }
 .story { font-style:italic; font-size:14px; margin:2px 0 8px 12px; opacity:.85; }
@@ -221,7 +223,7 @@ body.touch #stamps { top:126px; }
 .card, .card.wide, #settings-panel { touch-action:pan-y; -webkit-user-select:text; user-select:text; }
 @media (max-width: 760px), (max-height: 520px) {
   .card { padding:16px 18px; min-width:0; max-width:92vw; } .card h1 { font-size:26px; } .card h2 { font-size:21px; }
-  .card.wide { max-height:92vh; } .btn { font-size:15px; padding:8px 20px; margin-top:10px; }
+  .card.wide { max-height:92vh; } .screen > .card.wide { box-sizing:border-box; max-height:100%; } .btn { font-size:15px; padding:8px 20px; margin-top:10px; }
   #day-info { top:56px; } #purse { top:82px; font-size:13px; } #deliveries { top:124px; font-size:11px; width:46vw; }
   #draft .stamp { width:min(150px, 30vw); padding:6px 8px; font-size:12px; }
   #dialogue .text { font-size:16px; } #toast { max-width:70vw; font-size:13px; }

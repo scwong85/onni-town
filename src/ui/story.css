@@ -80,7 +80,7 @@ body.touch #story-found { bottom:calc(62px + env(safe-area-inset-bottom)); max-w
   .st-treebody { gap:8px; margin-top:2px; grid-template-columns:1fr 220px; } .st-grove { height:calc(100vh - 160px); min-height:196px; } .st-treehead h2 { font-size:18px; } .st-level { margin:3px auto; font-size:12px; }
   .st-node .ic { width:30px; height:30px; font-size:15px; border-width:2px; } .st-node.top .ic { width:26px; height:26px; border-radius:9px; } .st-node .nm { font-size:10px; margin-top:1px; } .st-node.top .nm { margin-top:5px; } .st-node .pips i { width:6px; height:6px; } .st-node .pips { margin-top:1px; }
   .st-branch h4 { font-size:12px; margin:0; } .st-side { font-size:13px; } .st-side h3 { font-size:15px; } .card.st-card:has(#st-tree) .st-foot { margin-top:4px; padding-bottom:8px; }
-  body:has(#st-tree) .card.st-card { max-height:100vh; }
+  body:has(#st-tree) .screen > .card.st-card { max-height:100%; }
   #dialogue .replies { gap:5px; margin-top:4px; }
 }
 /* On a phone the conversation goes to the bottom, so both people stay in view; a tap anywhere reads on, so the buttons can go. */
@@ -153,8 +153,8 @@ body.town-life.story-talk #tip { display:none !important; }
 .reduce-motion #tw-catch.on { animation:none; } @media (max-height:520px) { #tw-catch .big { font-size:64px; } #tw-catch b { font-size:20px; } #tw-catch span { font-size:13px; } }
 
 /* The picture postcard at the end of a week in town. */
-.st-card { width: min(420px, 88%); margin: 6px auto 14px; padding: 9px; background: #fffaf0; border-radius: 6px; box-shadow: 0 6px 18px rgb(58 46 42 / 0.28); transform: rotate(-1.4deg); }
-.st-card svg { display: block; width: 100%; height: auto; max-height: 42vh; border-radius: 2px; }
+.st-picture { width: min(420px, 88%); margin: 6px auto 14px; padding: 9px; background: #fffaf0; border-radius: 6px; box-shadow: 0 6px 18px rgb(58 46 42 / 0.28); transform: rotate(-1.4deg); }
+.st-picture svg { display: block; width: 100%; height: auto; max-height: 42vh; border-radius: 2px; }
 
 /* The week's new things (docs/plans/L2): on the dawn card, at the desk, at the pots, and an hour's work. */
 .tw-new { display:flex; gap:12px; align-items:flex-start; text-align:left; margin:10px 0; padding:10px 14px; border-radius:12px; border:2px solid var(--accent); background:var(--paper, #fff); } .tw-new i { font-style:normal; font-size:34px; line-height:1.1; } .tw-new p { margin:0; } .tw-new p > * { display:block; } .tw-new small { font-weight:700; letter-spacing:.04em; opacity:.65; } .tw-new b { font-size:18px; } .tw-new span { font-size:15px; line-height:1.35; margin-top:3px; } .tw-new span b { display:inline; font-size:inherit; }
@@ -275,3 +275,16 @@ body .hm-pane .hs-shop { grid-template-columns:repeat(auto-fill, minmax(136px, 1
 .tw-bars { display:grid; grid-template-columns:auto 1fr 92px; gap:5px 10px; align-items:center; max-width:560px; margin:6px auto; font-size:14.5px; } .tw-bars > b { text-align:right; } .tw-bars .tw-line { margin:0; width:100%; } .tw-near { height:16px; border-radius:8px; background:rgba(51,65,92,.14); overflow:hidden; } .tw-near i { display:block; height:100%; width:0; background:#2f8fb3; }
 [data-look=ok] #wk-act { background:#2f7d46; } [data-look=bad] #wk-act { background:#c23a24; } .tw-why { font-weight:700; }
 @media (max-height:520px) { .tw-now { padding:3px 10px; margin:0 auto 4px; } .tw-now b { font-size:18px; line-height:1.35; } .tw-now span { font-size:12.5px; } .tw-bars { font-size:12.5px; gap:2px 8px; } .tw-near, .tw-bars .tw-line { height:11px; } .tw-fight .fish em { top:-15px; font-size:16px; } }
+
+/* The morning card on a phone: wide and low, two rows side by side, so that the whole day is in view at once. */
+@media (max-height:520px) {
+  #story-dawn > .card:has(.lv-morning) { width:min(860px, calc(100% - 128px - env(safe-area-inset-left) - env(safe-area-inset-right))); padding:10px 16px 8px; position:relative; }
+  #story-dawn > .card:has(.lv-morning) > .st-kind { position:absolute; left:18px; top:14px; margin:0; }
+  #story-dawn > .card:has(.lv-morning) > .lv-date { position:absolute; right:14px; top:9px; margin:0; }
+  #story-dawn > .card:has(.lv-morning) > h2 { font-size:21px; margin:0; } #story-dawn > .card:has(.lv-morning) > h2::after { display:none; }
+  #story-dawn > .card:has(.lv-morning) > .st-recap { margin:2px auto 4px; max-width:none; font-size:14px; line-height:1.25; }
+  #story-dawn .lv-morning { display:grid; grid-template-columns:repeat(auto-fit, minmax(225px, 1fr)); gap:5px 8px; } #story-dawn .lv-morning .lv-row { margin:0; } #story-dawn .lv-morning .tw-ico { font-size:22px; } #story-dawn .lv-morning .lv-row { padding:4px 9px; gap:9px; flex-wrap:nowrap; } #story-dawn .lv-morning .lv-row p > b { font-size:14px; line-height:1.2; } #story-dawn .lv-morning .lv-row p span { font-size:12px; line-height:1.25; }
+  #story-dawn > .card:has(.lv-morning) .tw-new { margin:5px 0; padding:5px 12px; align-items:center; } #story-dawn .lv-morning ~ .tw-new i { font-size:26px; } #story-dawn .lv-morning ~ .tw-new b { font-size:15px; } #story-dawn .lv-morning ~ .tw-new span { font-size:12.5px; margin-top:0; }
+  #story-dawn > .card:has(.lv-morning) > .muted:not(.st-kind) { font-size:12px; margin:4px 0; }
+  #story-dawn > .card:has(.lv-morning) > .st-foot { margin-top:2px; padding-top:6px; padding-bottom:4px; bottom:-8px; margin-bottom:-8px; } #story-dawn > .card:has(.lv-morning) > .st-foot:not(:last-child) { bottom:-8px; margin-bottom:0; }
+}

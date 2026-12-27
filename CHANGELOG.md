@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-27 — The morning card on a phone
+
+- **Fixed: cards in Town life and Story stood at a slant** with *Reduce motion* on. The picture postcard, which should, had the same style name.
+- **Fixed: on some phones a card was taller than the screen**, with its buttons out of view. A card now measures the screen it stands in.
+- **The morning card fits a phone**: wide and low, two rows side by side, date and coins in the corners. When three or more people have something to teach you, they share one row (on every screen).
+- **A plan for a second trailer**, for review: `docs/plans/T2-trailer-three-modes.md` (rounds, origin stories, Town life).
+
 ## 2026-12-26 — Town life: the Skerries
 
 - **The Skerries can be opened.** From day 6 Halla has an errand: a boat, planks and tar, a rope, the right day. The ferry sails the next morning, and the Skerries are in the bus timetable.
